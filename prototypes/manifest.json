@@ -1,0 +1,20 @@
+{
+  "updatedAt": "2026-12-04T03:40:48.430Z",
+  "count": 1,
+  "prototypes": [
+    {
+      "id": "1bit-signalman",
+      "title": "1비트 신호수: 마지막 등대",
+      "platform": "웹 / 모바일",
+      "genre": "1비트 모스부호 관제 서바이벌 퍼즐",
+      "summary": "밤바다 불빛(모스 부호)과 무전 파형으로 구조선과 심해 괴수를 판별하는 관제 퍼즐",
+      "grade": "S",
+      "score": 91,
+      "status": "proto_ready",
+      "path": "./1bit-signalman/",
+      "updatedAt": "2026-12-04T03:10:11.820Z",
+      "promotedWorker": "1bit-signalman",
+      "hubUrl": "https://neoburi.racoon.workers.dev/games/1bit-signalman/"
+    }
+  ]
+}

@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NEOBURI Game Factory Studio</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #121722;
+      --panel-2: #182030;
+      --border: #263146;
+      --text: #e6edf7;
+      --muted: #93a1b8;
+      --accent: #38bdf8;
+      --mint: #5eead4;
+      --gold: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px 80px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button, .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover, .btn-link:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary, .btn-link.primary {
+      background: linear-gradient(135deg, var(--mint), var(--accent));
+      color: #05131c;
+      border: none;
+    }
+    button.warn {
+      border-color: rgba(251, 191, 36, 0.45);
+      color: var(--gold);
+    }
+    button.danger {
+      border-color: rgba(251, 113, 133, 0.45);
+      color: var(--rose);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi .label { color: var(--muted); font-size: 0.76rem; }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .search {
+      width: 260px;
+      max-width: 100%;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      cursor: pointer;
+    }
+    .card:hover { border-color: var(--accent); }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .st-idea { color: var(--muted); }
+    .st-reviewed { color: var(--accent); border-color: rgba(56,189,248,0.4); }
+    .st-spec_ready { color: var(--violet); border-color: rgba(167,139,250,0.45); }
+    .st-proto_building { color: var(--gold); border-color: rgba(251,191,36,0.45); }
+    .st-proto_ready { color: var(--mint); border-color: rgba(94,234,212,0.45); }
+    .st-promoted { color: #4ade80; border-color: rgba(74,222,128,0.45); }
+    .st-dropped { color: var(--rose); border-color: rgba(251,113,133,0.45); }
+    .card-meta { font-size: 0.78rem; color: var(--accent); }
+    .card-summary {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0;
+      flex: 1;
+    }
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.75);
+      display: none;
+      justify-content: flex-end;
+      z-index: 40;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(680px, 100%);
+      height: 100%;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .drawer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .scores {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .score-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      text-align: center;
+      font-size: 0.76rem;
+    }
+    .score-box strong { display: block; font-size: 1rem; margin-top: 3px; color: var(--gold); }
+    .doc-box {
+      background: #090c12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      max-height: 300px;
+      overflow-y: auto;
+      color: #d6e0f0;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #090c12;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+    }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .console-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #0d121c;
+      border-top: 1px solid var(--border);
+      z-index: 30;
+    }
+    .console-head {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .console-body {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px 14px;
+      display: none;
+    }
+    .console-body.open { display: block; }
+    .console-logs {
+      background: #06080c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      height: 180px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: min(460px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>NEOBURI Game Factory Studio</h1>
+        <p>아이디어 생성 · 교차 브레인스토밍 · 심층 검토 · 프로토 제작 · 개별 리포 승격 관제판</p>
+      </div>
+      <div class="toolbar">
+        <button id="btn-idea">+ 신규 아이디어</button>
+        <button id="btn-brainstorm">교차 브레인스토밍</button>
+        <button id="btn-review-all">미검토 일괄 검토</button>
+        <a class="btn-link" href="/proto/" target="_blank">로컬 Proto Lab</a>
+        <a class="btn-link primary" href="https://neoburi.racoon.workers.dev/proto/" target="_blank">NEOBURI Proto Lab</a>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="filters">
+      <div class="tabs" id="tabs"></div>
+      <input class="search" id="search" type="search" placeholder="제목·장르·ID 검색..." />
+    </section>
+
+    <section class="cards" id="cards"></section>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop">
+    <div class="drawer" id="drawer"></div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin:0;">개별 리포 승격 확인</h3>
+      <p id="modal-desc" style="margin:0;color:var(--muted);font-size:0.88rem;line-height:1.5;"></p>
+      <div class="actions-row" style="justify-content:flex-end;">
+        <button id="modal-cancel">취소</button>
+        <button id="modal-confirm" class="primary">승격 실행</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="console-bar">
+    <div class="console-head" id="console-toggle">
+      <span id="job-status-text">대기 중 (동시 실행 1건 제한 · E2.1.Micro)</span>
+      <span>작업 로그 열기/닫기 ▲</span>
+    </div>
+    <div class="console-body" id="console-body">
+      <div class="console-logs" id="console-logs">실행된 작업 로그가 여기에 표시됩니다.</div>
+    </div>
+  </div>
+
+  <script>
+    const STATUS_LABELS = {
+      idea: "아이디어",
+      reviewed: "검토완료",
+      spec_ready: "기획서완료",
+      proto_building: "프로토제작중",
+      proto_ready: "프로토완료",
+      promoted: "정식승격",
+      dropped: "보류",
+    };
+
+    const STAGE_TABS = [
+      { key: "all", label: "전체" },
+      { key: "idea", label: "아이디어" },
+      { key: "spec", label: "검토 / 기획서" },
+      { key: "proto", label: "프로토타입" },
+      { key: "promoted", label: "정식승격" },
+      { key: "dropped", label: "보류" },
+    ];
+
+    let state = { items: [], activeJob: null, queue: [], recentJobs: [] };
+    let currentTab = "all";
+    let searchQuery = "";
+    let selectedId = null;
+    let watchedJobId = null;
+    let currentDocTab = "spec";
+    let pendingPromoteId = null;
+
+    async function api(url, options) {
+      const res = await fetch(url, options);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function matchesTab(item, tab) {
+      if (tab === "all") return item.status !== "dropped";
+      if (tab === "idea") return item.status === "idea";
+      if (tab === "spec") return item.status === "reviewed" || item.status === "spec_ready";
+      if (tab === "proto") return item.status === "proto_building" || item.status === "proto_ready";
+      return item.status === tab;
+    }
+
+    function renderKPIs() {
+      const counts = {
+        total: state.items.filter((i) => i.status !== "dropped").length,
+        idea: state.items.filter((i) => i.status === "idea").length,
+        spec: state.items.filter((i) => i.status === "spec_ready" || i.status === "reviewed").length,
+        proto: state.items.filter((i) => i.status === "proto_ready" || i.status === "proto_building").length,
+        promoted: state.items.filter((i) => i.status === "promoted").length,
+      };
+      document.getElementById("kpis").innerHTML = [
+        ["활성 파이프라인", counts.total],
+        ["대기 아이디어", counts.idea],
+        ["검토 / 세부기획서", counts.spec],
+        ["프로토타입", counts.proto],
+        ["정식 승격", counts.promoted],
+      ]
+        .map(([k, v]) => `<div class="kpi"><div class="label">${k}</div><div class="val">${v}</div></div>`)
+        .join("");
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("tabs");
+      tabsEl.innerHTML = "";
+      for (const tab of STAGE_TABS) {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (currentTab === tab.key ? " active" : "");
+        btn.textContent = tab.label;
+        btn.onclick = () => {
+          currentTab = tab.key;
+          renderTabs();
+          renderCards();
+        };
+        tabsEl.appendChild(btn);
+      }
+    }
+
+    function renderCards() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = state.items.filter((item) => {
+        if (!matchesTab(item, currentTab)) return false;
+        if (!q) return true;
+        return [item.id, item.title, item.genre, item.platform, item.summary]
+          .filter(Boolean)
+          .some((s) => s.toLowerCase().includes(q));
+      });
+
+      const cardsEl = document.getElementById("cards");
+      cardsEl.innerHTML = "";
+      for (const item of filtered) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.onclick = () => openDrawer(item.id);
+
+        const scoreLabel = item.scores?.total != null ? `${item.grade || ""} · ${item.scores.total}점` : "미채점";
+        const parentInfo = item.parentIds?.length ? ` · 융합(${item.parentIds.join("+")})` : "";
+        card.innerHTML = `
+          <div class="card-head">
+            <h3 class="card-title"></h3>
+            <span class="pill st-${item.status}">${STATUS_LABELS[item.status] || item.status}</span>
+          </div>
+          <div class="card-meta"></div>
+          <p class="card-summary"></p>
+          <div class="card-foot">
+            <span></span>
+            <span>${scoreLabel}</span>
+          </div>
+        `;
+        card.querySelector(".card-title").textContent = item.title;
+        card.querySelector(".card-meta").textContent = `${item.platform || ""} · ${item.genre || ""}${parentInfo}`;
+        card.querySelector(".card-summary").textContent = item.summary || "";
+        card.querySelector(".card-foot span").textContent = `${item.id} (${item.createdAt || ""})`;
+        cardsEl.appendChild(card);
+      }
+    }
+
+    async function loadDoc(docPath) {
+      if (!docPath) return "아직 작성된 문서가 없습니다.";
+      try {
+        const data = await api(`/api/doc?path=${encodeURIComponent(docPath)}`);
+        return data.content;
+      } catch (err) {
+        return `문서 로드 실패: ${err.message}`;
+      }
+    }
+
+    async function openDrawer(id) {
+      selectedId = id;
+      const item = state.items.find((it) => it.id === id);
+      if (!item) return;
+
+      if (!item.specPath && item.ideaPath) currentDocTab = "idea";
+      else currentDocTab = "spec";
+
+      const drawer = document.getElementById("drawer");
+      const sc = item.scores || {};
+      const docPath =
+        currentDocTab === "spec" ? item.specPath : currentDocTab === "review" ? item.reviewPath : item.ideaPath;
+      const docText = await loadDoc(docPath);
+
+      drawer.innerHTML = `
+        <div class="drawer-top">
+          <div>
+            <h2 style="margin:0;">${escapeHtml(item.title)}</h2>
+            <div style="color:var(--muted);font-size:0.84rem;margin-top:4px;">${escapeHtml(item.id)} · ${escapeHtml(item.platform || "")} · ${escapeHtml(item.bm || "")}</div>
+          </div>
+          <button id="drawer-close">닫기</button>
+        </div>
+
+        <div class="scores">
+          <div class="score-box">독창성<strong>${sc.originality ?? "-"}</strong></div>
+          <div class="score-box">기술/비용<strong>${sc.techCost ?? "-"}</strong></div>
+          <div class="score-box">수익성<strong>${sc.monetization ?? "-"}</strong></div>
+          <div class="score-box">바이럴<strong>${sc.viral ?? "-"}</strong></div>
+          <div class="score-box">총점<strong>${sc.total != null ? `${sc.total} (${item.grade || ""})` : "-"}</strong></div>
+        </div>
+
+        <div class="actions-row">
+          <button data-doc="idea" class="${currentDocTab === "idea" ? "primary" : ""}">아이디어 원안</button>
+          <button data-doc="review" class="${currentDocTab === "review" ? "primary" : ""}">심층 검토</button>
+          <button data-doc="spec" class="${currentDocTab === "spec" ? "primary" : ""}">세부 기획서</button>
+        </div>
+
+        <div class="doc-box" id="doc-content"></div>
+
+        <div>
+          <label style="font-size:0.8rem;color:var(--muted);display:block;margin-bottom:4px;">관리자 메모</label>
+          <textarea id="notes-input" rows="2"></textarea>
+          <div class="actions-row" style="margin-top:6px;">
+            <button id="btn-save-notes">메모 저장</button>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="act-review">심층 검토 실행</button>
+          <button id="act-spec">세부 기획서 작성/보강</button>
+          <button id="act-proto" class="primary">프로토 제작 시작</button>
+          ${item.protoPath ? `<a class="btn-link" href="/proto/${encodeURIComponent(item.id)}/" target="_blank">로컬 플레이</a>` : ""}
+          ${item.protoPath ? `<a class="btn-link primary" href="https://neoburi.racoon.workers.dev/proto/${encodeURIComponent(item.id)}/" target="_blank">NEOBURI에서 플레이</a>` : ""}
+          ${item.protoPath ? `<button id="act-promote" class="warn">개별 리포 승격 (neoburi-${escapeHtml(item.id)})</button>` : ""}
+          ${item.promotedRepo ? `<a class="btn-link" href="${escapeHtml(item.promotedRepo)}" target="_blank">GitHub 리포</a>` : ""}
+          <button id="act-drop" class="danger">${item.status === "dropped" ? "보류 해제" : "보류 처리"}</button>
+        </div>
+
+        ${
+          item.protoPath
+            ? `<div>
+                 <label style="font-size:0.8rem;color:var(--muted);display:block;margin-bottom:4px;">프로토 피드백 수정 요청</label>
+                 <div class="actions-row">
+                   <input id="feedback-input" type="text" placeholder="예: 모바일 버튼 키우고 난이도 20% 낮춰줘" />
+                   <button id="act-revise">수정 요청</button>
+                 </div>
+               </div>`
+            : ""
+        }
+      `;
+
+      drawer.querySelector("#doc-content").textContent = docText;
+      drawer.querySelector("#notes-input").value = item.notes || "";
+      drawer.querySelector("#drawer-close").onclick = closeDrawer;
+
+      drawer.querySelectorAll("[data-doc]").forEach((btn) => {
+        btn.onclick = async () => {
+          currentDocTab = btn.getAttribute("data-doc");
+          const p =
+            currentDocTab === "spec" ? item.specPath : currentDocTab === "review" ? item.reviewPath : item.ideaPath;
+          drawer.querySelectorAll("[data-doc]").forEach((b) => b.classList.remove("primary"));
+          btn.classList.add("primary");
+          drawer.querySelector("#doc-content").textContent = await loadDoc(p);
+        };
+      });
+
+      drawer.querySelector("#btn-save-notes").onclick = async () => {
+        await api(`/api/items/${encodeURIComponent(item.id)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ notes: drawer.querySelector("#notes-input").value }),
+        });
+        await refreshState();
+      };
+
+      drawer.querySelector("#act-review").onclick = () => triggerJob("review", item.id);
+      drawer.querySelector("#act-spec").onclick = () => triggerJob("spec", item.id);
+      drawer.querySelector("#act-proto").onclick = () => triggerJob("proto", item.id);
+
+      const reviseBtn = drawer.querySelector("#act-revise");
+      if (reviseBtn) {
+        reviseBtn.onclick = () => {
+          const fb = drawer.querySelector("#feedback-input").value.trim();
+          if (fb) triggerJob("revise", item.id, fb);
+        };
+      }
+
+      const promoteBtn = drawer.querySelector("#act-promote");
+      if (promoteBtn) {
+        promoteBtn.onclick = () => openPromoteModal(item);
+      }
+
+      drawer.querySelector("#act-drop").onclick = async () => {
+        const nextStatus = item.status === "dropped" ? (item.protoPath ? "proto_ready" : item.specPath ? "spec_ready" : "idea") : "dropped";
+        await api(`/api/items/${encodeURIComponent(item.id)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: nextStatus }),
+        });
+        await refreshState();
+        openDrawer(item.id);
+      };
+
+      document.getElementById("drawer-backdrop").classList.add("open");
+    }
+
+    function closeDrawer() {
+      selectedId = null;
+      document.getElementById("drawer-backdrop").classList.remove("open");
+    }
+
+    function openPromoteModal(item) {
+      pendingPromoteId = item.id;
+      document.getElementById("modal-desc").textContent =
+        `'${item.title}' 프로토타입을 신규 GitHub 저장소 sanghwanyeo/neoburi-${item.id} 로 분리 생성하고 푸시합니다. 기존 다른 저장소는 수정하지 않습니다.`;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    async function triggerJob(type, id = null, feedback = "") {
+      try {
+        const data = await api("/api/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, id, feedback }),
+        });
+        watchedJobId = data.job.jobId;
+        document.getElementById("console-body").classList.add("open");
+        await refreshState();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function refreshState() {
+      state = await api("/api/state");
+      renderKPIs();
+      renderTabs();
+      renderCards();
+
+      const statusEl = document.getElementById("job-status-text");
+      if (state.activeJob) {
+        statusEl.textContent = `실행 중: ${state.activeJob.type} ${state.activeJob.id || ""} (대기열 ${state.queue.length}건)`;
+        watchedJobId = state.activeJob.jobId;
+      } else if (state.recentJobs.length > 0) {
+        const last = state.recentJobs[0];
+        statusEl.textContent = `최근 작업: ${last.type} ${last.id || ""} → ${last.status} (대기열 ${state.queue.length}건)`;
+      }
+
+      if (watchedJobId) {
+        try {
+          const j = await api(`/api/jobs/${encodeURIComponent(watchedJobId)}`);
+          document.getElementById("console-logs").textContent = j.job.logs || "(로그 대기 중)";
+        } catch {}
+      }
+    }
+
+    document.getElementById("search").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderCards();
+    });
+    document.getElementById("drawer-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "drawer-backdrop") closeDrawer();
+    });
+    document.getElementById("console-toggle").onclick = () => {
+      document.getElementById("console-body").classList.toggle("open");
+    };
+    document.getElementById("btn-idea").onclick = () => triggerJob("idea");
+    document.getElementById("btn-brainstorm").onclick = () => triggerJob("brainstorm");
+    document.getElementById("btn-review-all").onclick = () => triggerJob("review");
+    document.getElementById("modal-cancel").onclick = () => {
+      pendingPromoteId = null;
+      document.getElementById("modal-backdrop").classList.remove("open");
+    };
+    document.getElementById("modal-confirm").onclick = () => {
+      const id = pendingPromoteId;
+      pendingPromoteId = null;
+      document.getElementById("modal-backdrop").classList.remove("open");
+      if (id) triggerJob("promote", id);
+    };
+
+    refreshState();
+    setInterval(refreshState, 4000);
+  </script>
+</body>
+</html>
