@@ -246,11 +246,15 @@ async function cmdProto(targetId) {
 
 필수 규칙 (NEOBURI 호환 + 1GB RAM 서버 친화):
 1. prototypes/${id}/index.html 단일 파일(또는 최소 정적 파일)로 구현하세요. npm/Vite 등 무거운 빌드 도구는 사용하지 마세요.
-2. 모든 에셋·스크립트·링크 경로는 반드시 상대 경로(./...)만 사용하세요. 절대 경로(/...) 금지.
-3. 브라우저 저장소(localStorage 등) 키는 반드시 'neoburi:${id}:' 접두사를 사용하세요.
-4. 데스크톱과 모바일 터치 화면 모두에서 플레이 가능하도록 반응형 UI/조작을 넣으세요.
-5. 타이틀 → 플레이 → 결과/재도전 핵심 루프가 실제로 동작하고 오류가 없어야 합니다.
-6. 완료 후 registry.json에서 id === "${id}" 항목의 status를 "proto_ready", protoPath를 "prototypes/${id}/index.html", protoUrl을 "${HUB_BASE}/proto/${id}/"로 업데이트하세요.`;
+2. 게임 자체 에셋·링크 경로는 반드시 상대 경로(./...)만 사용하세요. 단, NEOBURI 공용 저장·랭킹 SDK는 <script src="/neoburi-sdk.js"></script> 로 불러오고, window.Neoburi가 존재할 때만 옵셔널하게 호출하세요(독립 실행·앱 패키징 호환 유지).
+3. window.Neoburi 연동:
+   - 초기화: window.Neoburi?.init({ gameId: "${id}", position: "bottom-right" })
+   - 진행 저장/복원: window.Neoburi?.save(stateObj), await window.Neoburi?.load()
+   - 점수/기록 제출: 게임 종료·스테이지 클리어 시 window.Neoburi?.submitScore(score, meta)
+4. 브라우저 저장소(localStorage 등) 키는 반드시 'neoburi:${id}:' 접두사를 사용하세요.
+5. 데스크톱과 모바일 터치 화면 모두에서 플레이 가능하도록 반응형 UI/조작을 넣으세요.
+6. 타이틀 → 플레이 → 결과/재도전 핵심 루프가 실제로 동작하고 오류가 없어야 합니다.
+7. 완료 후 registry.json에서 id === "${id}" 항목의 status를 "proto_ready", protoPath를 "prototypes/${id}/index.html", protoUrl을 "${HUB_BASE}/proto/${id}/"로 업데이트하세요.`;
 
   try {
     await runAgy(prompt);
