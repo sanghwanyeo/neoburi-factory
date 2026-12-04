@@ -514,7 +514,7 @@ function renderer(canvas,frag){
 class Sound{
   constructor(){this.ctx=null;this.muted=!!store.get("mute",false);this.raw=new Float32Array(1024)}
   open(){
-    if(this.ctx){if(this.ctx.state==="suspended")this.ctx.resume().catch(()=>{});return}
+    if(this.ctx&&this.ctx.state!=="closed"){if(this.ctx.state==="suspended")this.ctx.resume().catch(()=>{});return}
     try{
       const AC=window.AudioContext||window.webkitAudioContext;
       if(!AC)return;
@@ -544,8 +544,21 @@ class Sound{
       c.resume().catch(()=>{});
     }catch(e){console.warn("오디오 초기화 실패",e)}
   }
+  suspend(){
+    if(!this.ctx)return;
+    try{if(this.out)this.out.gain.setValueAtTime(0,this.ctx.currentTime)}catch{}
+    if(this.ctx.state==="running")this.ctx.suspend().catch(()=>{});
+  }
+  close(){
+    const c=this.ctx;
+    if(!c)return;
+    this.ctx=this.out=this.dirty=this.an=null;
+    for(const n of [this.noise,this.carrier,this.growl]){try{n&&n.stop()}catch{}}
+    this.noise=this.carrier=this.growl=null;
+    try{c.close().catch(()=>{})}catch{}
+  }
   update(s,q,r,running){
-    if(!this.out||!this.dirty)return;
+    if(!this.ctx||!this.out||!this.dirty)return;
     const at=this.ctx.currentTime;
     const f=(node,val)=>node.setTargetAtTime(val,at,.028);
     f(this.out.gain,this.muted||!running?0:.62);
@@ -556,7 +569,7 @@ class Sound{
     if(s)f(this.growl.frequency,51+Math.sin(s.t*8)*9);
   }
   note(hz,duration=.12,volume=.15,type="sine",fall=1){
-    if(!this.out||this.muted)return;
+    if(!this.ctx||!this.out||this.muted)return;
     const c=this.ctx,t=c.currentTime,o=c.createOscillator(),g=c.createGain();
     o.type=type;o.frequency.setValueAtTime(hz,t);
     o.frequency.exponentialRampToValueAtTime(Math.max(18,hz*fall),t+duration);
@@ -768,8 +781,11 @@ document.addEventListener("keydown",e=>{
   }
 });
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden&&mode==="play")pauseGame();
+  if(document.hidden){if(mode==="play")pauseGame();sound.suspend()}
+  else if(mode==="play")sound.open();
 });
+window.addEventListener("pagehide",()=>sound.close());
+window.addEventListener("beforeunload",()=>sound.close());
 $("shade").addEventListener("keydown",e=>{
   if(e.key!=="Tab"||$("shade").hidden)return;
   const items=[...$("sheet").querySelectorAll("button:not(:disabled)")];
