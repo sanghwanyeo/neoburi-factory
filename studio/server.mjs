@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { evaluatePromotionReadiness } from "../scripts/promote_checks.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
@@ -20,11 +21,22 @@ const VALID_STATUSES = new Set([
   "spec_ready",
   "proto_building",
   "proto_ready",
+  "promoting",
   "promoted",
+  "store_ready",
   "dropped",
 ]);
 const ALLOWED_DOC_DIRS = ["ideas/", "reviews/", "specs/"];
-const ALLOWED_JOBS = new Set(["idea", "brainstorm", "review", "spec", "proto", "revise", "promote"]);
+const ALLOWED_JOBS = new Set([
+  "idea",
+  "brainstorm",
+  "review",
+  "spec",
+  "proto",
+  "revise",
+  "promote",
+  "publish-hub",
+]);
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -214,6 +226,17 @@ const server = http.createServer(async (req, res) => {
         queue: jobQueue,
         recentJobs,
       });
+    }
+
+    if (req.method === "GET" && pathname === "/api/check-promote") {
+      const id = (url.searchParams.get("id") || "").trim();
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+        return sendJson(res, 400, { error: "유효하지 않은 게임 ID입니다." });
+      }
+      const registry = readRegistry();
+      const item = registry.items.find((it) => it.id === id);
+      if (!item) return sendJson(res, 404, { error: "Item not found" });
+      return sendJson(res, 200, evaluatePromotionReadiness(repoRoot, id, item));
     }
 
     if (req.method === "GET" && pathname === "/api/doc") {

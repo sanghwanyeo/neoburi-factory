@@ -353,8 +353,9 @@
 
   <div class="modal-backdrop" id="modal-backdrop">
     <div class="modal">
-      <h3 style="margin:0;">개별 리포 승격 확인</h3>
+      <h3 style="margin:0;">개별 리포 승격 확인 (1/2단계)</h3>
       <p id="modal-desc" style="margin:0;color:var(--muted);font-size:0.88rem;line-height:1.5;"></p>
+      <div id="modal-checklist" style="font-size:0.82rem;line-height:1.55;background:#0b101b;border:1px solid var(--border);border-radius:10px;padding:10px 12px;max-height:220px;overflow:auto;">체크리스트 검사 중...</div>
       <div class="actions-row" style="justify-content:flex-end;">
         <button id="modal-cancel">취소</button>
         <button id="modal-confirm" class="primary">승격 실행</button>
@@ -379,7 +380,9 @@
       spec_ready: "기획서완료",
       proto_building: "프로토제작중",
       proto_ready: "프로토완료",
-      promoted: "정식승격",
+      promoting: "허브등록대기",
+      promoted: "네오부리정식",
+      store_ready: "스토어독립",
       dropped: "보류",
     };
 
@@ -388,7 +391,8 @@
       { key: "idea", label: "아이디어" },
       { key: "spec", label: "검토 / 기획서" },
       { key: "proto", label: "프로토타입" },
-      { key: "promoted", label: "정식승격" },
+      { key: "promoted", label: "네오부리 정식" },
+      { key: "store_ready", label: "스토어 독립" },
       { key: "dropped", label: "보류" },
     ];
 
@@ -412,6 +416,7 @@
       if (tab === "idea") return item.status === "idea";
       if (tab === "spec") return item.status === "reviewed" || item.status === "spec_ready";
       if (tab === "proto") return item.status === "proto_building" || item.status === "proto_ready";
+      if (tab === "promoted") return item.status === "promoting" || item.status === "promoted";
       return item.status === tab;
     }
 
@@ -421,14 +426,16 @@
         idea: state.items.filter((i) => i.status === "idea").length,
         spec: state.items.filter((i) => i.status === "spec_ready" || i.status === "reviewed").length,
         proto: state.items.filter((i) => i.status === "proto_ready" || i.status === "proto_building").length,
-        promoted: state.items.filter((i) => i.status === "promoted").length,
+        promoted: state.items.filter((i) => i.status === "promoting" || i.status === "promoted").length,
+        store: state.items.filter((i) => i.status === "store_ready").length,
       };
       document.getElementById("kpis").innerHTML = [
         ["활성 파이프라인", counts.total],
         ["대기 아이디어", counts.idea],
         ["검토 / 세부기획서", counts.spec],
         ["프로토타입", counts.proto],
-        ["정식 승격", counts.promoted],
+        ["네오부리 정식", counts.promoted],
+        ["스토어 독립", counts.store],
       ]
         .map(([k, v]) => `<div class="kpi"><div class="label">${k}</div><div class="val">${v}</div></div>`)
         .join("");
@@ -552,7 +559,10 @@
           <button id="act-proto" class="primary">프로토 제작 시작</button>
           ${item.protoPath ? `<a class="btn-link" href="/proto/${encodeURIComponent(item.id)}/" target="_blank">로컬 플레이</a>` : ""}
           ${item.protoPath ? `<a class="btn-link primary" href="https://neoburi.racoon.workers.dev/proto/${encodeURIComponent(item.id)}/" target="_blank">NEOBURI에서 플레이</a>` : ""}
-          ${item.protoPath ? `<button id="act-promote" class="warn">개별 리포 승격 (neoburi-${escapeHtml(item.id)})</button>` : ""}
+          ${item.protoPath && !item.promotedRepo ? `<button id="act-promote" class="warn">1단계: 개별 리포 승격 (neoburi-${escapeHtml(item.id)})</button>` : ""}
+          ${item.promotedRepo && !item.hubRegistered ? `<button id="act-publish-hub" class="primary">2단계: NEOBURI 허브 등록 (publish-hub)</button>` : ""}
+          ${item.hubUrl && item.hubRegistered ? `<a class="btn-link primary" href="${escapeHtml(item.hubUrl)}" target="_blank">NEOBURI 정식 페이지</a>` : ""}
+          ${item.status === "promoted" ? `<button id="act-store-ready" class="warn">3단계: 스토어 독립 완료 (Play/Steam)</button>` : ""}
           ${item.promotedRepo ? `<a class="btn-link" href="${escapeHtml(item.promotedRepo)}" target="_blank">GitHub 리포</a>` : ""}
           <button id="act-drop" class="danger">${item.status === "dropped" ? "보류 해제" : "보류 처리"}</button>
         </div>
@@ -611,6 +621,29 @@
         promoteBtn.onclick = () => openPromoteModal(item);
       }
 
+      const publishHubBtn = drawer.querySelector("#act-publish-hub");
+      if (publishHubBtn) {
+        publishHubBtn.onclick = () => {
+          if (confirm(`Cloudflare에 '${item.promotedWorker || "neoburi-" + item.id}' Worker를 배포 완료하셨나요?\n확인 시 minigame-hub에 정식 등록하고 Proto Lab에서 졸업 처리합니다.`)) {
+            triggerJob("publish-hub", item.id);
+          }
+        };
+      }
+
+      const storeReadyBtn = drawer.querySelector("#act-store-ready");
+      if (storeReadyBtn) {
+        storeReadyBtn.onclick = async () => {
+          if (!confirm(`'${item.title}'을(를) Play Store / Steam 별도 앱 독립(store_ready) 단계로 표시할까요?`)) return;
+          await api(`/api/items/${encodeURIComponent(item.id)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "store_ready" }),
+          });
+          await refreshState();
+          openDrawer(item.id);
+        };
+      }
+
       drawer.querySelector("#act-drop").onclick = async () => {
         const nextStatus = item.status === "dropped" ? (item.protoPath ? "proto_ready" : item.specPath ? "spec_ready" : "idea") : "dropped";
         await api(`/api/items/${encodeURIComponent(item.id)}`, {
@@ -630,11 +663,31 @@
       document.getElementById("drawer-backdrop").classList.remove("open");
     }
 
-    function openPromoteModal(item) {
+    async function openPromoteModal(item) {
       pendingPromoteId = item.id;
+      const confirmBtn = document.getElementById("modal-confirm");
+      const checklistEl = document.getElementById("modal-checklist");
       document.getElementById("modal-desc").textContent =
-        `'${item.title}' 프로토타입을 신규 GitHub 저장소 sanghwanyeo/neoburi-${item.id} 로 분리 생성하고 푸시합니다. 기존 다른 저장소는 수정하지 않습니다.`;
+        `'${item.title}' 프로토타입을 신규 GitHub 저장소 sanghwanyeo/neoburi-${item.id} 로 분리 생성합니다. 배포 후 2단계(publish-hub)로 NEOBURI 허브에 정식 등록됩니다.`;
+      checklistEl.textContent = "승격 사전 기준 검사 중...";
+      confirmBtn.disabled = true;
       document.getElementById("modal-backdrop").classList.add("open");
+
+      try {
+        const report = await api(`/api/check-promote?id=${encodeURIComponent(item.id)}`);
+        checklistEl.innerHTML = report.checks
+          .map((c) => {
+            const color = c.pass ? "#4ade80" : c.required ? "#f87171" : "#fbbf24";
+            const badge = c.pass ? "PASS" : c.required ? "FAIL" : "WARN";
+            return `<div style="margin-bottom:4px;"><b style="color:${color}">[${badge}]</b> ${escapeHtml(c.label)} <span style="color:var(--muted)">— ${escapeHtml(c.detail)}</span></div>`;
+          })
+          .join("");
+        confirmBtn.disabled = !report.ok;
+        confirmBtn.textContent = report.ok ? "승격 실행" : `필수 기준 ${report.requiredFailedCount}건 미충족`;
+      } catch (err) {
+        checklistEl.textContent = `검증 실패: ${err.message}`;
+        confirmBtn.disabled = true;
+      }
     }
 
     async function triggerJob(type, id = null, feedback = "") {

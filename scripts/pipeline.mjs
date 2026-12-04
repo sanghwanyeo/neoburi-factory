@@ -3,6 +3,7 @@ import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { syncManifest } from "./sync_manifest.mjs";
+import { evaluatePromotionReadiness } from "./promote_checks.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const repoRoot = path.resolve(__dirname, "..");
@@ -13,6 +14,7 @@ const SPEC_THRESHOLD = Number(process.env.SPEC_THRESHOLD) || 80;
 const GITHUB_OWNER = process.env.GITHUB_OWNER || "sanghwanyeo";
 const WORKER_SUBDOMAIN = process.env.WORKER_SUBDOMAIN || "racoon.workers.dev";
 const HUB_BASE = process.env.HUB_BASE || `https://neoburi.${WORKER_SUBDOMAIN}`;
+const HUB_REPO_DIR = path.resolve(process.env.HUB_REPO_DIR || path.join(repoRoot, "..", "minigame-hub"));
 
 export function loadRegistry() {
   const raw = fs.readFileSync(registryPath, "utf8");
@@ -298,19 +300,50 @@ async function cmdRevise(targetId, feedback) {
   await maybeCommitAndPush(`fix(proto): revise ${id}`);
 }
 
-async function cmdPromote(targetId) {
+function printReadinessReport(report) {
+  console.log(`\n=== NEOBURI 승격 사전 검증 (${report.id}) ===`);
+  for (const c of report.checks) {
+    const icon = c.pass ? "PASS" : c.required ? "FAIL" : "WARN";
+    const reqTag = c.required ? "[필수]" : "[권장]";
+    console.log(`  [${icon}] ${reqTag} ${c.label} — ${c.detail}`);
+  }
+  console.log(
+    report.ok
+      ? `=> 결과: 승격 가능 (필수 통과, 권장 미충족 ${report.recommendedFailedCount}건)\n`
+      : `=> 결과: 승격 불가 (필수 미충족 ${report.requiredFailedCount}건)\n`,
+  );
+}
+
+async function cmdCheckPromote(targetId) {
   const id = assertId(targetId);
+  const registry = loadRegistry();
+  const item = registry.items.find((it) => it.id === id);
+  if (!item) throw new Error(`아이템을 찾을 수 없습니다: ${id}`);
+
+  const report = evaluatePromotionReadiness(repoRoot, id, item);
+  printReadinessReport(report);
+  if (!report.ok) {
+    process.exitCode = 1;
+  }
+  return report;
+}
+
+async function cmdPromote(targetId, flags = []) {
+  const id = assertId(targetId);
+  const force = flags.includes("--force");
   ensureTool("gh", "GitHub CLI(gh)를 설치하고 gh auth login을 완료하세요.");
 
   const registry = loadRegistry();
   const item = registry.items.find((it) => it.id === id);
   if (!item) throw new Error(`아이템을 찾을 수 없습니다: ${id}`);
 
-  const protoDir = path.join(repoRoot, "prototypes", id);
-  if (!fs.existsSync(path.join(protoDir, "index.html"))) {
-    throw new Error(`프로토타입이 없습니다: ${protoDir}`);
+  const report = evaluatePromotionReadiness(repoRoot, id, item);
+  printReadinessReport(report);
+  if (!report.ok && !force) {
+    throw new Error(`승격 필수 기준 ${report.requiredFailedCount}건 미충족. 수정 후 재실행하거나 --force 로 강제 진행하세요.`);
   }
 
+  const protoDir = path.join(repoRoot, "prototypes", id);
   const repoName = `neoburi-${id}`;
   const targetDir = path.resolve(repoRoot, "..", repoName);
   if (fs.existsSync(targetDir)) {
@@ -341,14 +374,131 @@ async function cmdPromote(targetId) {
   await runProcess("git", ["commit", "-m", `Promote ${id} from neoburi-factory`], targetDir);
   await runProcess("gh", ["repo", "create", `${GITHUB_OWNER}/${repoName}`, "--public", "--source=.", "--remote=origin", "--push"], targetDir);
 
-  item.status = "promoted";
+  item.status = "promoting";
   item.promotedRepo = `https://github.com/${GITHUB_OWNER}/${repoName}`;
   item.promotedWorker = repoName;
   item.hubUrl = `${HUB_BASE}/games/${id}/`;
+  item.hubRegistered = false;
   saveRegistry(registry);
 
-  await maybeCommitAndPush(`chore(factory): promote ${id} to ${repoName}`);
-  console.log(`승격 완료: ${item.promotedRepo} (Cloudflare에서 Worker '${repoName}' 연결 후 minigame-hub에 등록하세요)`);
+  await maybeCommitAndPush(`chore(factory): promote ${id} to ${repoName} (awaiting hub publish)`);
+  console.log(`\n[1/2 완료] 독립 리포 생성됨: ${item.promotedRepo}`);
+  console.log(`[다음 단계]`);
+  console.log(`  1) Cloudflare Workers에서 '${repoName}' 리포를 연결·배포 (https://${repoName}.${WORKER_SUBDOMAIN}/ 확인)`);
+  console.log(`  2) 실행: node scripts/pipeline.mjs publish-hub ${id}\n`);
+}
+
+function parseJsonc(raw) {
+  const cleaned = raw
+    .replace(/^\s*\/\/.*$/gm, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+  return JSON.parse(cleaned);
+}
+
+function toServiceBinding(id) {
+  return `GAME_${id.toUpperCase().replace(/-/g, "_")}`;
+}
+
+async function cmdPublishHub(targetId, flags = []) {
+  const id = assertId(targetId);
+  const skipLiveCheck = flags.includes("--skip-live-check");
+  const noBinding = flags.includes("--no-binding");
+  const featured = flags.includes("--featured");
+
+  const registry = loadRegistry();
+  const item = registry.items.find((it) => it.id === id);
+  if (!item) throw new Error(`아이템을 찾을 수 없습니다: ${id}`);
+
+  const workerName = item.promotedWorker || `neoburi-${id}`;
+  const upstreamUrl = `https://${workerName}.${WORKER_SUBDOMAIN}`;
+  const bindingName = toServiceBinding(id);
+
+  if (!skipLiveCheck) {
+    console.log(`업스트림 Worker 응답 확인 중: ${upstreamUrl}/`);
+    let res;
+    try {
+      res = await fetch(`${upstreamUrl}/`, { method: "GET", redirect: "follow" });
+    } catch (err) {
+      throw new Error(`업스트림 Worker에 연결할 수 없습니다 (${upstreamUrl}): ${err.message}\n먼저 Cloudflare에서 '${workerName}' Worker를 배포한 뒤 다시 실행하세요.`);
+    }
+    if (!res.ok) {
+      throw new Error(`업스트림 Worker가 HTTP ${res.status}를 반환했습니다 (${upstreamUrl}). 배포 상태를 확인하세요.`);
+    }
+    console.log(`업스트림 Worker 정상 (HTTP ${res.status})`);
+  }
+
+  const gamesJsonPath = path.join(HUB_REPO_DIR, "public", "games.json");
+  const hubWranglerPath = path.join(HUB_REPO_DIR, "wrangler.jsonc");
+  if (!fs.existsSync(gamesJsonPath) || !fs.existsSync(hubWranglerPath)) {
+    throw new Error(`minigame-hub 저장소를 찾을 수 없습니다: ${HUB_REPO_DIR} (HUB_REPO_DIR 환경변수로 지정 가능)`);
+  }
+
+  const games = JSON.parse(fs.readFileSync(gamesJsonPath, "utf8"));
+  if (!Array.isArray(games)) throw new Error("minigame-hub/public/games.json 형식이 배열이 아닙니다.");
+
+  const koTitle = item.title || id;
+  const enTitle = item.enTitle || koTitle;
+  const koTag = [item.platform, item.genre].filter(Boolean).join(" · ") || "아케이드";
+  const enTag = item.enTag || item.genre || "Arcade";
+  const koSummary = item.summary || "";
+  const enSummary = item.enSummary || koSummary;
+
+  const entry = {
+    id,
+    title: enTitle,
+    tag: enTag,
+    summary: enSummary,
+    upstream: upstreamUrl,
+    ...(noBinding ? {} : { serviceBinding: bindingName }),
+    path: `/games/${id}/`,
+    enabled: true,
+    featured,
+    i18n: {
+      en: { title: enTitle, tag: enTag, summary: enSummary },
+      ko: { title: koTitle, tag: koTag, summary: koSummary },
+    },
+  };
+
+  const existingIdx = games.findIndex((g) => g && g.id === id);
+  if (existingIdx >= 0) {
+    games[existingIdx] = { ...games[existingIdx], ...entry };
+  } else {
+    games.push(entry);
+  }
+  fs.writeFileSync(gamesJsonPath, JSON.stringify(games, null, 2) + "\n", "utf8");
+
+  if (!noBinding) {
+    const wrangler = parseJsonc(fs.readFileSync(hubWranglerPath, "utf8"));
+    if (!Array.isArray(wrangler.services)) wrangler.services = [];
+    const svcIdx = wrangler.services.findIndex((s) => s && s.binding === bindingName);
+    if (svcIdx >= 0) {
+      wrangler.services[svcIdx].service = workerName;
+    } else {
+      wrangler.services.push({ binding: bindingName, service: workerName });
+    }
+    fs.writeFileSync(hubWranglerPath, JSON.stringify(wrangler, null, 2) + "\n", "utf8");
+  }
+
+  const hubStatus = spawnSync("git", ["status", "--porcelain"], { cwd: HUB_REPO_DIR, encoding: "utf8" });
+  if ((hubStatus.stdout || "").trim()) {
+    await runProcess("git", ["add", "public/games.json", "wrangler.jsonc"], HUB_REPO_DIR);
+    await runProcess("git", ["commit", "-m", `Publish promoted game ${id} to NEOBURI hub`], HUB_REPO_DIR);
+    if (process.env.AUTO_PUSH !== "0") {
+      await runProcess("git", ["push", "origin", "HEAD"], HUB_REPO_DIR);
+    }
+  }
+
+  item.status = "promoted";
+  item.promotedWorker = workerName;
+  item.hubUrl = `${HUB_BASE}/games/${id}/`;
+  item.hubRegistered = true;
+  item.promotedAt = new Date().toISOString();
+  saveRegistry(registry);
+
+  await maybeCommitAndPush(`chore(factory): publish ${id} to NEOBURI hub and graduate from Proto Lab`);
+  console.log(`\n[2/2 완료] NEOBURI 허브 정식 등록 완료: ${item.hubUrl}`);
+  console.log(`- Proto Lab 목록(manifest.json)에서 중복 노출이 자동 정리되었습니다.`);
+  console.log(`- 기존 /proto/${id}/ 저장·랭킹 데이터는 동일한 gameId('${id}')로 그대로 이어집니다.\n`);
 }
 
 async function main() {
@@ -372,19 +522,27 @@ async function main() {
     case "revise":
       await cmdRevise(arg1, rest.join(" "));
       break;
+    case "check-promote":
+      await cmdCheckPromote(arg1);
+      break;
     case "promote":
-      await cmdPromote(arg1);
+      await cmdPromote(arg1, rest);
+      break;
+    case "publish-hub":
+      await cmdPublishHub(arg1, rest);
       break;
     case "sync":
       syncManifest();
       break;
     default:
-      console.error("Usage: node scripts/pipeline.mjs <idea|brainstorm|review [id]|spec <id>|proto <id>|revise <id> <feedback>|promote <id>|sync>");
+      console.error(
+        "Usage: node scripts/pipeline.mjs <idea|brainstorm|review [id]|spec <id>|proto <id>|revise <id> <feedback>|check-promote <id>|promote <id> [--force]|publish-hub <id> [--featured|--no-binding|--skip-live-check]|sync>",
+      );
       process.exit(1);
   }
 }
 
 main().catch((err) => {
-  console.error(err?.message || err);
+  console.error(err.message || err);
   process.exit(1);
 });

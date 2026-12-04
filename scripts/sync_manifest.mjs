@@ -16,6 +16,8 @@ export function syncManifest() {
   const prototypes = [];
   for (const item of items) {
     if (!item || !item.id) continue;
+    if (item.status === "dropped" || item.status === "store_ready") continue;
+    if (item.status === "promoted" && item.hubRegistered === true) continue;
     const indexHtml = path.join(prototypesDir, item.id, "index.html");
     if (!fs.existsSync(indexHtml)) continue;
 
