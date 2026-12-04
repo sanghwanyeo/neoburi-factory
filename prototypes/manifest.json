@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T03:40:48.430Z",
+  "updatedAt": "2026-12-04T03:50:43.599Z",
   "count": 1,
   "prototypes": [
     {
@@ -13,8 +13,8 @@
       "status": "proto_ready",
       "path": "./1bit-signalman/",
       "updatedAt": "2026-12-04T03:10:11.820Z",
-      "promotedWorker": "1bit-signalman",
-      "hubUrl": "https://neoburi.racoon.workers.dev/games/1bit-signalman/"
+      "promotedWorker": null,
+      "hubUrl": null
     }
   ]
 }

@@ -238,9 +238,9 @@
       "protoPath": "prototypes/1bit-signalman/index.html",
       "protoUrl": "https://neoburi.racoon.workers.dev/proto/1bit-signalman/",
       "promotedRepo": null,
-      "promotedWorker": "1bit-signalman",
-      "hubUrl": "https://neoburi.racoon.workers.dev/games/1bit-signalman/",
-      "notes": "기준 프로토타입 (c:\\dev\\1bit-signalman에서 이관)"
+      "promotedWorker": null,
+      "hubUrl": null,
+      "notes": "프로토타입으로 일원화 (기존 개별 리포 정리, GDD v1.1은 specs/1bit-signalman-gdd.md에 보존)"
     },
     {
       "id": "necromancer-excel",
