@@ -5935,87 +5935,175 @@ try {
     g.pop();
   };
 
-  // ---- 5대 부유 하늘섬 서식지(Floating Habitat) 렌더러 ----
+  // ---- 5대 부유 하늘섬 서식지 & 단계별 영토(땅) 확장 렌더러 ----
   art.habitat = function (elem, lvl, cx, cy, w, h, o) {
     const g = G.gfx;
     const info = G.ELEMS[elem] || G.ELEMS.forest;
     o = o || {};
     const t = o.t || G.time || 0;
     const bob = sin(t * 1.4 + (o.phase || 0)) * 3.5;
-    const hw = w * 0.5, hh = h * 0.5;
+
+    // 땅 레벨(0~4)에 따라 실제 부유섬 대지 면적이 시각적으로 확장됨!
+    const tierScale = [0.74, 0.78, 0.91, 1.03, 1.14][G.clamp(lvl | 0, 0, 4)];
+    const hw = w * 0.5 * tierScale;
+    const hh = h * 0.5 * (0.86 + Math.min(4, Math.max(0, lvl)) * 0.055);
 
     g.push();
     g.translate(cx, cy + bob);
 
+    // 다음 단계 땅 확장 예정 경계선 프리뷰 (모달 내 표시용)
+    if (o.nextOutline && lvl >= 0 && lvl < 4) {
+      const nextScale = [0.78, 0.91, 1.03, 1.14][lvl];
+      const nhw = w * 0.5 * nextScale;
+      const nhh = h * 0.5 * (0.86 + (lvl + 1) * 0.055);
+      const pulse = 0.42 + 0.28 * Math.abs(sin(t * 3.2));
+      g.noStroke();
+      for (let i = 0; i < 16; i++) {
+        const a0 = (i / 16) * TAU + t * 0.25;
+        const px = cos(a0) * nhw * 1.03;
+        const py = sin(a0) * nhh * 0.80;
+        g.circle(px, py, 3.6, 0xffe98a, pulse);
+      }
+    }
+
     // 부유섬 그림자·하단 암반 뿌리
     g.noStroke();
-    g.glow(0, 12, hw * 1.08, lvl > 0 ? info.col : 0x5c5275, lvl > 0 ? 0.22 : 0.08);
+    g.glow(0, 12, hw * (lvl >= 4 ? 1.24 : 1.08), lvl > 0 ? info.col : 0x5c5275, lvl >= 4 ? 0.36 : (lvl > 0 ? 0.22 : 0.08));
+    if (lvl >= 4) {
+      // 4단계 대영토 황금 오라 링
+      g.ring(0, 6, hw * 1.04, 3, 0xffe46b, 0.42 + 0.18 * sin(t * 2.5));
+    }
+
     g.stroke(3.5, P.line);
     const rockCol = lvl < 1 ? 0x675e78 : elem === 'fire' ? 0x6e3b3b : elem === 'galaxy' ? 0x6d529e : 0x8c684c;
     const rockDark = G.col.dark(rockCol, 0.26);
-    g.tri(-hw * 0.72, 8, hw * 0.72, 8, 0, hh + 26, rockDark);
-    g.tri(-hw * 0.86, 4, -hw * 0.2, 8, -hw * 0.48, hh + 12, rockCol);
-    g.tri(hw * 0.86, 4, hw * 0.2, 8, hw * 0.48, hh + 12, rockCol);
+    g.tri(-hw * 0.72, 8, hw * 0.72, 8, 0, hh + 24 + lvl * 3, rockDark);
+    g.tri(-hw * 0.86, 4, -hw * 0.2, 8, -hw * 0.48, hh + 12 + lvl * 2, rockCol);
+    g.tri(hw * 0.86, 4, hw * 0.2, 8, hw * 0.48, hh + 12 + lvl * 2, rockCol);
 
     if (lvl < 1) {
-      // 미건설 고대 봉인 섬
-      g.ellipse(0, 0, hw, hh * 0.74, 0x7f7691);
+      // 미개척 봉인 부유지 (안개 구름 + 경계 말뚝 + 개간 표지판)
+      g.ellipse(0, 2, hw, hh * 0.76, 0x766d8a);
       g.noStroke();
-      g.ellipse(0, -3, hw * 0.86, hh * 0.58, 0x968ca8);
-      g.ring(0, -3, 28, 3, 0xd4c8eb, 0.55);
-      art.icon(info.icon, 0, -4, 40, { a: 0.85 });
+      g.ellipse(0, -2, hw * 0.86, hh * 0.58, 0x8f85a3);
+      // 점선 경계석
+      for (let i = 0; i < 10; i++) {
+        const a0 = (i / 10) * TAU;
+        g.circle(cos(a0) * hw * 0.88, -1 + sin(a0) * hh * 0.58, 4.2, 0xc9bee0, 0.75);
+      }
+      g.ring(0, -3, 25, 3, 0xd4c8eb, 0.55);
+      art.icon(info.icon, 0, -4, 36, { a: 0.85 });
+      // 우측 나무 개간 표지판
+      g.stroke(2.8, P.line);
+      g.line(hw * 0.56, 2, hw * 0.56, -24, 5, 0x8c5e3c);
+      g.crect(hw * 0.56, -24, 28, 18, 4, 0xd9a86c);
+      g.noStroke();
+      g.line(hw * 0.56 - 7, -24, hw * 0.56 + 7, -24, 2.5, 0x6e472b);
+      // 감싸는 구름 안개
+      const drift = sin(t * 1.8) * 6;
+      g.ellipse(-hw * 0.48 + drift, 8, 34, 13, 0xdcd2f0, 0.42);
+      g.ellipse(hw * 0.44 - drift, 10, 30, 12, 0xdcd2f0, 0.38);
       g.pop();
       return;
     }
 
-    // 상판 테라스 지형
+    // 상판 테라스 색상
     const topCol = elem === 'forest' ? 0x79db65
       : elem === 'fire' ? 0xd95843
       : elem === 'water' ? 0x6cd4bd
       : elem === 'thunder' ? 0xf5e27a
       : 0xd8b4ff;
+    const edgeCol = G.col.dark(topCol, 0.22);
 
+    // Lv.3+ 좌우 확장 부속 하늘섬(Wing Terraces) & 연결 다리
+    if (lvl >= 3) {
+      for (let s = -1; s <= 1; s += 2) {
+        const wx = s * hw * 0.94, wy = 2 + sin(t * 2 + s) * 2;
+        g.stroke(3, P.line);
+        g.tri(wx - 22, wy + 4, wx + 22, wy + 4, wx, wy + 24, rockDark);
+        g.ellipse(wx, wy, 30, 15, edgeCol);
+        g.ellipse(wx, wy - 3, 28, 13, topCol);
+        // 연결 나무·돌 다리
+        g.crect(s * hw * 0.78, wy - 2, 22, 9, 3, lvl >= 4 ? 0xffe082 : 0xc9935b);
+        if (lvl >= 4) {
+          g.noStroke();
+          g.star(wx, wy - 16, 8, 3.5, 4, 0xfff3a8, 0.92, t * 2 * s);
+        }
+      }
+    }
+
+    // Lv.2+ 보조 확장 단상(하단 테두리 턱)
+    if (lvl >= 2) {
+      g.stroke(3.4, P.line);
+      g.ellipse(0, 8, hw * 1.04, hh * 0.80, rockCol);
+    }
+
+    // 메인 상판 테라스 지형
     g.stroke(3.8, P.line);
-    g.ellipse(0, 4, hw, hh * 0.76, G.col.dark(topCol, 0.22));
+    g.ellipse(0, 4, hw, hh * 0.76, edgeCol);
     g.ellipse(0, -2, hw * 0.97, hh * 0.72, topCol);
     g.noStroke();
     g.ellipse(0, -5, hw * 0.82, hh * 0.54, G.col.light(topCol, 0.22), 0.65);
 
-    // 속성별 고유 배경 조경 (레벨에 따라 풍성해짐)
+    // Lv.2+ 영토 울타리 말뚝 / Lv.4 황금 경계 비석
+    if (lvl >= 2) {
+      const postCol = lvl >= 4 ? 0xffd93b : 0xc9935b;
+      const postAngles = [-2.55, -2.15, -0.99, -0.59];
+      g.stroke(2.4, P.line);
+      for (let i = 0; i < postAngles.length; i++) {
+        const a0 = postAngles[i];
+        const px = cos(a0) * hw * 0.88;
+        const py = -2 + sin(a0) * hh * 0.62;
+        g.crect(px, py - 6, 6, 12, 2, postCol);
+      }
+      g.noStroke();
+    }
+
+    // 속성별 고유 배경 조경 (땅 확장 단계마다 구조물 추가!)
     if (elem === 'forest') {
-      art.prop('tree', -hw * 0.62, -hh * 0.18, 56 + lvl * 4, { t: t, fruit: lvl >= 2 });
-      if (lvl >= 2) art.prop('bush', hw * 0.62, -hh * 0.12, 46, { t: t });
-      art.prop('flower', hw * 0.45, hh * 0.2, 34, { t: t, seed: 1 });
-      if (lvl >= 3) art.prop('mushroom_deco', -hw * 0.52, hh * 0.22, 34, { t: t });
+      art.prop('tree', -hw * 0.60, -hh * 0.18, 52 + lvl * 5, { t: t, fruit: lvl >= 2 });
+      if (lvl >= 2) art.prop('bush', hw * 0.60, -hh * 0.14, 44, { t: t });
+      art.prop('flower', hw * 0.42, hh * 0.2, 32, { t: t, seed: 1 });
+      if (lvl >= 3) {
+        art.prop('tree', hw * 0.72, -hh * 0.24, 48, { t: t + 1, fruit: true });
+        art.prop('mushroom_deco', -hw * 0.50, hh * 0.22, 34, { t: t });
+      }
+      if (lvl >= 4) art.prop('flower', -hw * 0.28, -hh * 0.34, 34, { t: t + 2, seed: 3 });
     } else if (elem === 'fire') {
       // 용암 온천 웅덩이 & 화염 수정
       g.stroke(3, P.line);
-      g.ellipse(hw * 0.42, -hh * 0.12, 36, 17, 0xff9f38);
+      g.ellipse(hw * 0.40, -hh * 0.12, 32 + lvl * 3, 15 + lvl, 0xff9f38);
       g.noStroke();
-      g.ellipse(hw * 0.42, -hh * 0.12, 24 + sin(t * 4) * 3, 10, 0xfff078);
+      g.ellipse(hw * 0.40, -hh * 0.12, 22 + lvl * 2 + sin(t * 4) * 3, 9 + lvl * 0.6, 0xfff078);
       g.stroke(3, P.line);
-      g.tri(-hw * 0.68, -4, -hw * 0.48, -4, -hw * 0.58, -38 - lvl * 5, 0xff4d3d);
-      if (lvl >= 2) g.tri(-hw * 0.50, 0, -hw * 0.34, 0, -hw * 0.42, -26 - lvl * 4, 0xffae3d);
+      g.tri(-hw * 0.66, -4, -hw * 0.46, -4, -hw * 0.56, -34 - lvl * 6, 0xff4d3d);
+      if (lvl >= 2) g.tri(-hw * 0.48, 0, -hw * 0.32, 0, -hw * 0.40, -24 - lvl * 5, 0xffae3d);
+      if (lvl >= 3) g.tri(hw * 0.60, -2, hw * 0.76, -2, hw * 0.68, -30 - lvl * 4, 0xff5e42);
     } else if (elem === 'water') {
-      // 맑은 연못 & 연꽃잎
+      // 맑은 연못 & 연꽃잎 & 폭포 물줄기
       g.stroke(3, P.line);
-      g.ellipse(0, -2, hw * 0.62, hh * 0.42, 0x3ba8ff);
+      g.ellipse(0, -2, hw * 0.60, hh * 0.42, 0x3ba8ff);
       g.noStroke();
       g.ellipse(-12, -5, hw * 0.36, hh * 0.2, 0x9ce3ff, 0.65);
       g.stroke(2.5, P.line);
       g.ellipse(-hw * 0.46, -hh * 0.14, 16, 9, 0x62d96b);
       if (lvl >= 2) g.circle(-hw * 0.46, -hh * 0.2, 7, 0xff94c2);
+      if (lvl >= 3) {
+        g.ellipse(hw * 0.44, hh * 0.08, 15, 8, 0x62d96b);
+        g.circle(hw * 0.44, hh * 0.02, 6.5, 0xfff3a8);
+      }
     } else if (elem === 'thunder') {
       // 구름 봉우리 & 번개 수정 기둥
       g.stroke(3, P.line);
-      g.poly([-hw * 0.64, -2, -hw * 0.50, -2, -hw * 0.54, -40 - lvl * 5, -hw * 0.62, -34 - lvl * 5], 0x5ce1ff);
-      if (lvl >= 2) g.poly([hw * 0.50, -2, hw * 0.64, -2, hw * 0.60, -34 - lvl * 4, hw * 0.52, -28 - lvl * 4], 0xffd93b);
+      g.poly([-hw * 0.64, -2, -hw * 0.50, -2, -hw * 0.54, -36 - lvl * 6, -hw * 0.62, -30 - lvl * 6], 0x5ce1ff);
+      if (lvl >= 2) g.poly([hw * 0.50, -2, hw * 0.64, -2, hw * 0.60, -32 - lvl * 5, hw * 0.52, -26 - lvl * 5], 0xffd93b);
+      if (lvl >= 3) g.poly([-hw * 0.44, 2, -hw * 0.33, 2, -hw * 0.36, -24 - lvl * 4, -hw * 0.42, -20 - lvl * 4], 0xffdf59);
       g.noStroke();
-      g.star(-hw * 0.57, -44 - lvl * 5, 10, 4, 4, 0xffffff, 0.9, t * 3);
+      g.star(-hw * 0.57, -40 - lvl * 6, 10, 4, 4, 0xffffff, 0.9, t * 3);
     } else if (elem === 'galaxy') {
       // 은하 성소 기둥 & 별빛 연못
       g.noStroke();
-      g.glow(0, -8, hw * 0.85, 0xffe478, 0.3);
+      g.glow(0, -8, hw * 0.85, 0xffe478, 0.32);
       g.stroke(3, P.line);
       g.ellipse(0, -2, hw * 0.54, hh * 0.38, 0x56369c);
       g.noStroke();
@@ -6023,8 +6111,8 @@ try {
       g.star(16, 2, 6, 2.5, 4, 0x8cf4ff, 0.9, -t * 2);
       g.stroke(3, P.line);
       for (let s = -1; s <= 1; s += 2) {
-        g.crect(s * hw * 0.64, -18, 14, 34 + lvl * 4, 4, 0xfff5d6);
-        g.star(s * hw * 0.64, -40 - lvl * 2, 10, 4.5, 5, 0xffd93b, 1, t);
+        g.crect(s * hw * 0.64, -18, 14, 32 + lvl * 5, 4, 0xfff5d6);
+        g.star(s * hw * 0.64, -38 - lvl * 3, 10, 4.5, 5, 0xffd93b, 1, t);
       }
     }
     g.noStroke();
@@ -6751,7 +6839,7 @@ try {
 
 // ===== src/games/sanctuary.js =====
 try {
-// sanctuary.js — 에테르 정원 메인 하늘 정원 (5대 서식지 별빛 수확 · 속성 융합 · 정령알 부화 · 열매 먹이기 & 3단 진화)
+// sanctuary.js — 에테르 정원 메인 하늘 정원 (5대 영토·서식지 땅 개간/확장 · 별빛 수확 · 속성 융합 · 정령알 부화 · 열매 먹이기 & 3단 진화)
 (function () {
   'use strict';
   const G = window.G;
@@ -6766,6 +6854,8 @@ try {
     thunder: { cx: 536, cy: 632, w: 300, h: 102, phase: 4.7 },
   };
 
+  const LAND_TIERS = ['미개척 봉인 땅', '1단계 · 작은 쉼터', '2단계 · 넓은 들판', '3단계 · 풍요의 복층섬', '4단계 · 대영토 성소'];
+
   let modal = null;         // null | 'fuse' | 'care' | 'nest' | 'hab'
   let fuseTab = 'fuse';     // 'fuse' | 'shop'
   let parentSlot = 0;       // 0 = 부모A 선택 중, 1 = 부모B 선택 중
@@ -6774,6 +6864,7 @@ try {
   let careUid = 0, carePage = 0;
   let selHab = 'forest';
   let celeb = null;         // { kind:'hatch'|'evolve', spirit, prevStage, newStage, prevRate, newRate, isNew, t }
+  let landFx = null;        // { elem, lvl, isNew, t } 땅 개간·확장 시각 연출
   let treeBerries = 3.0;    // 별열매 나무에 자연 열리는 열매 (최대 6)
   let botT = 0;
 
@@ -6782,6 +6873,84 @@ try {
   const bgStars = [];
 
   function sfx(n, o) { try { G.audio.sfx(n, o); } catch (e) {} }
+
+  function drawElemBadges(elems, cx, y, size) {
+    if (!elems || !elems.length) return;
+    const n = elems.length, gap = size * 1.05;
+    for (let i = 0; i < n; i++) {
+      const e = G.ELEMS[elems[i]];
+      if (!e) continue;
+      art.icon(e.icon, cx + (i - (n - 1) * 0.5) * gap, y, size);
+    }
+  }
+
+  function elemNamesStr(elems) {
+    if (!elems || !elems.length) return '';
+    const out = [];
+    for (let i = 0; i < elems.length; i++) {
+      const e = G.ELEMS[elems[i]];
+      if (e) out.push(e.name);
+    }
+    return out.join('·');
+  }
+
+  function starsStr(n) {
+    let s = '';
+    for (let i = 0; i < n; i++) s += '★';
+    return s;
+  }
+
+  function totalLandLvl() {
+    let sum = 0;
+    for (let i = 0; i < G.ELEM_IDS.length; i++) {
+      sum += (G.state.habs[G.ELEM_IDS[i]] && G.state.habs[G.ELEM_IDS[i]].lvl) || 0;
+    }
+    return sum;
+  }
+
+  function pickNextExpandHab() {
+    // 1순위: 지금 바로 개간 가능한 미개척 땅
+    for (let i = 0; i < G.ELEM_IDS.length; i++) {
+      const e = G.ELEM_IDS[i], h = G.state.habs[e];
+      if (h.lvl < 1 && E.canPay(G.habUpgradeCost(e, 0))) return e;
+    }
+    // 2순위: 지금 바로 확장 가능한 서식지 땅
+    for (let i = 0; i < G.ELEM_IDS.length; i++) {
+      const e = G.ELEM_IDS[i], h = G.state.habs[e];
+      if (h.lvl >= 1 && h.lvl < 4 && E.canPay(G.habUpgradeCost(e, h.lvl))) return e;
+    }
+    // 3순위: 다음 미개척 땅 또는 확장 여지가 남은 땅
+    for (let i = 0; i < G.ELEM_IDS.length; i++) {
+      const e = G.ELEM_IDS[i];
+      if (G.state.habs[e].lvl < 1) return e;
+    }
+    for (let i = 0; i < G.ELEM_IDS.length; i++) {
+      const e = G.ELEM_IDS[i];
+      if (G.state.habs[e].lvl < 4) return e;
+    }
+    return 'forest';
+  }
+
+  function triggerLandFx(elem, newLvl, isNew) {
+    const lay = HAB_LAYOUT[elem] || HAB_LAYOUT.forest;
+    const info = G.ELEMS[elem] || G.ELEMS.forest;
+    landFx = { elem: elem, lvl: newLvl, isNew: !!isNew, t: 0 };
+    sfx(isNew ? 'win' : 'build');
+    if (G.gfx && G.gfx.shake) G.gfx.shake(7, 0.24);
+    if (fx) {
+      fx.confetti(isNew ? 75 : 55);
+      fx.sparkle(lay.cx, lay.cy - 10, info.col);
+      fx.burst(lay.cx, lay.cy, {
+        n: 20, col: [info.col, 0xffe98a, 0xffffff], spd: 190, life: 0.75, size: 11, grav: 90, shape: 'star', add: true,
+      });
+      fx.pop(
+        lay.cx,
+        lay.cy - 54,
+        isNew ? '🏞️ ' + info.name + '의 땅 개간 완료!' : '🏞️ 땅 확장! Lv.' + newLvl + ' (수용 ' + G.habMaxUnits(elem, newLvl) + '마리)',
+        { col: 0xffe98a, size: 28 }
+      );
+    }
+  }
 
   function ensureFuseParents() {
     const list = G.state.spirits;
@@ -6823,7 +6992,7 @@ try {
     if (!G.state.flags.seenIntro) {
       G.state.flags.seenIntro = true;
       G.touch();
-      ui.hint('서식지의 별빛 구슬을 탭해 수확하고, 부화 둥지에서 새 정령을 깨워보세요!');
+      ui.hint('서식지의 별빛 구슬을 수확해 새 땅을 개간·확장하고 정령을 키워보세요!');
     }
   }
 
@@ -6834,7 +7003,10 @@ try {
       const p = list[i];
       alive.add(p.uid);
       const lay = HAB_LAYOUT[p.hab] || HAB_LAYOUT.forest;
-      const rx = lay.w * 0.31, ry = lay.h * 0.21;
+      const hlvl = Math.max(1, (G.state.habs[p.hab] && G.state.habs[p.hab].lvl) || 1);
+      // 땅 레벨이 확장될수록 정령들의 실제 활동 반경도 넓어짐!
+      const rx = lay.w * (0.21 + hlvl * 0.038);
+      const ry = lay.h * (0.17 + hlvl * 0.018);
       let a = actors[p.uid];
       if (!a) {
         const ang = (i * 2.399) % TAU;
@@ -6915,12 +7087,12 @@ try {
     if (!res.ok) {
       if (res.reason === 'need_hab') {
         const eInfo = G.ELEMS[res.elem];
-        ui.toast(eInfo.name + ' 서식지를 먼저 건설해 주세요!');
+        ui.toast(eInfo.name + '의 땅을 먼저 개간해 주세요!');
         selHab = res.elem;
         modal = 'hab';
       } else if (res.reason === 'hab_full') {
         const eInfo = G.ELEMS[res.elem];
-        ui.toast(eInfo.name + ' 서식지가 가득 찼어요! 확장하거나 은하 성소를 지어보세요.');
+        ui.toast(eInfo.name + ' 서식지가 가득 찼어요! 땅을 확장하거나 은하 성소를 개간해 보세요.');
         selHab = res.elem;
         modal = 'hab';
       }
@@ -6950,6 +7122,10 @@ try {
     syncActors(dt);
     if (treeBerries < 6) treeBerries = Math.min(6, treeBerries + dt * 0.28);
     if (celeb) celeb.t += dt;
+    if (landFx) {
+      landFx.t += dt;
+      if (landFx.t > 1.6) landFx = null;
+    }
     if (I.keyPressed('Space') && !modal && !celeb) doHarvestAll();
   }
 
@@ -6976,11 +7152,11 @@ try {
       }
     }
 
-    // 3. 미건설 서식지 건설
+    // 3. 미개척 서식지 땅 개간
     for (let i = 0; i < G.ELEM_IDS.length; i++) {
       const e = G.ELEM_IDS[i];
       if (G.state.habs[e].lvl < 1 && E.canPay(G.habUpgradeCost(e, 0))) {
-        G.upgradeHab(e);
+        if (G.upgradeHab(e)) triggerLandFx(e, G.state.habs[e].lvl, true);
         return;
       }
     }
@@ -7003,7 +7179,16 @@ try {
       }
     }
 
-    // 6. 단속성 기본 정령 확보 또는 융합
+    // 6. 가득 찬 서식지 땅 확장
+    for (let i = 0; i < G.ELEM_IDS.length; i++) {
+      const e = G.ELEM_IDS[i], h = G.state.habs[e];
+      if (h.lvl >= 1 && h.lvl < 4 && G.spiritsInHab(e).length >= G.habMaxUnits(e, h.lvl) && E.canPay(G.habUpgradeCost(e, h.lvl))) {
+        if (G.upgradeHab(e)) triggerLandFx(e, h.lvl, false);
+        return;
+      }
+    }
+
+    // 7. 단속성 기본 정령 확보 또는 융합
     const basicOrder = ['pyro', 'bubbly', 'zappy'];
     for (let i = 0; i < basicOrder.length; i++) {
       const bid = basicOrder[i];
@@ -7020,12 +7205,12 @@ try {
       }
     }
 
-    // 7. 도감 미수령 보석 수령
+    // 8. 도감 미수령 보석 수령
     for (const spId in G.state.codex) {
       if (!G.state.codex[spId].claimed) { G.claimCodexReward(spId); return; }
     }
 
-    // 8. 열매 부족 시 별열매 미니게임 입장
+    // 9. 열매 부족 시 별열매 미니게임 입장
     if (G.wallet.get('berry') < 6 && G.chance(0.25)) {
       G.game.start('berry');
     }
@@ -7051,6 +7236,79 @@ try {
     }
   }
 
+  // 개간·확장된 부유섬들 사이를 잇는 하늘 징검다리 (영토 연결감 표현)
+  function drawSkyBridges(g, t) {
+    const links = [
+      ['forest', 'water', 3],
+      ['fire', 'thunder', 3],
+      ['forest', 'fire', 4],
+      ['water', 'thunder', 4],
+      ['forest', 'galaxy', 3],
+      ['fire', 'galaxy', 3],
+    ];
+    for (let i = 0; i < links.length; i++) {
+      const aId = links[i][0], bId = links[i][1], steps = links[i][2];
+      const onA = G.state.habs[aId].lvl > 0, onB = G.state.habs[bId].lvl > 0;
+      const active = onA && onB;
+      if (!onA && !onB) continue;
+      const la = HAB_LAYOUT[aId], lb = HAB_LAYOUT[bId];
+      for (let s = 1; s <= steps; s++) {
+        const u = s / (steps + 1);
+        const sx = G.lerp(la.cx, lb.cx, u);
+        const sy = G.lerp(la.cy + 8, lb.cy + 8, u) + Math.sin(t * 2 + i + s) * 2.5 - Math.sin(u * PI) * 10;
+        if (active) {
+          g.stroke(2.4, P.line);
+          g.ellipse(sx, sy + 3, 12, 5.5, 0x8d6e53, 0.9);
+          g.ellipse(sx, sy, 11, 5, 0xe8d8b8, 0.95);
+          g.noStroke();
+        } else {
+          g.noStroke();
+          g.ellipse(sx, sy, 8, 4, 0xd8c9f0, 0.28);
+        }
+      }
+    }
+    // 하단 본섬 정원(360, 795)과 물/번개/숲/불 영토 연결 징검다리
+    const baseLinks = ['water', 'thunder'];
+    for (let i = 0; i < baseLinks.length; i++) {
+      const eId = baseLinks[i];
+      const on = G.state.habs[eId].lvl > 0;
+      const le = HAB_LAYOUT[eId];
+      const bx0 = i === 0 ? 250 : 470, by0 = 788;
+      for (let s = 1; s <= 3; s++) {
+        const u = s / 4;
+        const sx = G.lerp(bx0, le.cx, u);
+        const sy = G.lerp(by0, le.cy + 34, u) + Math.sin(t * 2.2 + s + i) * 2;
+        if (on) {
+          g.stroke(2.4, P.line);
+          g.ellipse(sx, sy + 2, 11, 5, 0x8d6e53, 0.88);
+          g.ellipse(sx, sy, 10, 4.5, 0xe8d8b8, 0.94);
+          g.noStroke();
+        } else {
+          g.noStroke();
+          g.ellipse(sx, sy, 7, 3.5, 0xd8c9f0, 0.25);
+        }
+      }
+    }
+  }
+
+  function drawLandBurstAt(g, cx, cy, w, col, prog) {
+    const e1 = G.ease.outCubic(G.clamp(prog / 0.9, 0, 1));
+    const a1 = 1 - G.clamp((prog - 0.25) / 0.75, 0, 1);
+    if (a1 <= 0) return;
+    g.push();
+    g.noStroke();
+    g.glow(cx, cy, w * (0.45 + 0.45 * e1), 0xffe98a, 0.45 * a1);
+    g.ring(cx, cy, w * (0.25 + 0.42 * e1), 6 * a1, 0xffe98a, 0.9 * a1);
+    g.ring(cx, cy, w * (0.16 + 0.34 * e1), 4 * a1, col, 0.85 * a1);
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * TAU + prog * 2.2;
+      const rx = cx + Math.cos(ang) * w * (0.24 + 0.36 * e1);
+      const ry = cy + Math.sin(ang) * w * (0.10 + 0.16 * e1) - prog * 18;
+      g.star(rx, ry, 10 * a1, 4.2 * a1, 4, i % 2 ? 0xffffff : 0xffe46b, a1, ang);
+    }
+    g.pop();
+  }
+
   function drawTopHud(g) {
     // 상단 반투명 바
     g.noStroke();
@@ -7069,8 +7327,11 @@ try {
     ui.chip('berry', 302, 18, { size: 42, w: 154 });
     ui.chip('gems', 462, 18, { size: 42, w: 150 });
 
-    // 하단 보조 상태줄 (분당 별빛 생산량 + 보유 정령)
-    g.text('⚡ 별빛 생산 +' + G.fmt(G.totalRate()) + '/분   ·   🐾 정령 ' + G.state.spirits.length + '마리   ·   📖 도감 ' + G.codexCount() + '/15', 372, 90, 19, 0xe8ddff, { outline: P.line, ow: 3 });
+    // 하단 보조 상태줄 (분당 별빛 생산량 + 보유 정령 + 영토 확장도)
+    g.text(
+      '⚡ +' + G.fmt(G.totalRate()) + '/분  ·  🐾 정령 ' + G.state.spirits.length + '마리  ·  🏞️ 영토 Lv.' + totalLandLvl() + '/20  ·  📖 ' + G.codexCount() + '/15',
+      372, 90, 18, 0xe8ddff, { outline: P.line, ow: 3, maxW: 484 }
+    );
 
     // 우측 소리/메뉴 버튼
     const sOn = G.state.settings.sfx > 0 || G.state.settings.music > 0;
@@ -7117,7 +7378,20 @@ try {
       const info = G.ELEMS[elem];
       const bob = Math.sin(t * 1.4 + lay.phase) * 3.5;
 
-      art.habitat(elem, h.lvl, lay.cx, lay.cy, lay.w, lay.h, { t: t, phase: lay.phase });
+      // 땅 개간·확장 직후 탄성 스케일 연출
+      const fxActive = landFx && landFx.elem === elem;
+      if (fxActive) {
+        const popS = 1 + 0.14 * Math.sin(G.clamp(landFx.t / 0.45, 0, 1) * PI);
+        g.push();
+        g.translate(lay.cx, lay.cy + bob);
+        g.scale(popS);
+        g.translate(-lay.cx, -(lay.cy + bob));
+        art.habitat(elem, h.lvl, lay.cx, lay.cy, lay.w, lay.h, { t: t, phase: lay.phase });
+        g.pop();
+        drawLandBurstAt(g, lay.cx, lay.cy + bob, lay.w, info.col, landFx.t / 1.4);
+      } else {
+        art.habitat(elem, h.lvl, lay.cx, lay.cy, lay.w, lay.h, { t: t, phase: lay.phase });
+      }
 
       const hitX = lay.cx - lay.w * 0.5, hitY = lay.cy - lay.h * 0.62;
       const hitW = lay.w, hitH = lay.h * 1.25;
@@ -7125,10 +7399,22 @@ try {
       if (h.lvl < 1) {
         const bCost = G.habUpgradeCost(elem, 0);
         const canB = E.canPay(bCost);
-        g.stroke(2.8, P.line);
-        g.rrect(lay.cx - 98, lay.cy + 14 + bob, 196, 36, 18, canB ? info.col : 0x5a506e, 0.95);
+        const pulse = canB ? (1 + 0.04 * Math.sin(t * 5)) : 1;
+        g.push();
+        if (pulse !== 1) {
+          g.translate(lay.cx, lay.cy + 30 + bob);
+          g.scale(pulse);
+          g.translate(-lay.cx, -(lay.cy + 30 + bob));
+        }
+        if (canB) g.glow(lay.cx, lay.cy + 30 + bob, 90, 0xffe98a, 0.36);
+        g.stroke(2.8, canB ? P.gold : P.line);
+        g.rrect(lay.cx - 104, lay.cy + 12 + bob, 208, 36, 18, canB ? info.col : 0x524769, 0.95);
         g.noStroke();
-        g.text(info.name + ' 서식지 건설 (' + G.fmt(bCost.orb) + '🔵)', lay.cx, lay.cy + 32 + bob, 17, P.white, { outline: P.line, ow: 3, maxW: 184 });
+        g.text(
+          (canB ? '🏞️ 땅 개간 가능! ' : '🪧 ' + info.name + '의 땅 개간 ') + '(' + G.fmt(bCost.orb) + '🔵)',
+          lay.cx, lay.cy + 30 + bob, 16, P.white, { outline: P.line, ow: 3, maxW: 194 }
+        );
+        g.pop();
 
         if (ui.tapped(hitX, hitY, hitW, hitH)) {
           sfx('tap');
@@ -7157,14 +7443,28 @@ try {
         });
       }
 
-      // 하단 서식지 이름·수용량 배지 (탭 시 서식지 관리 모달 오픈)
+      // 하단 서식지 속성 아이콘·영토 레벨·수용량 배지 + 땅 확장 가능 표시
       const maxU = G.habMaxUnits(elem, h.lvl);
-      const badgeW = 166, badgeH = 28;
+      const canExpand = h.lvl < 4 && E.canPay(G.habUpgradeCost(elem, h.lvl));
+      const isFull = h.lvl < 4 && residents.length >= maxU;
+      const badgeW = 194, badgeH = 30;
       const bx = lay.cx - badgeW / 2, by = lay.cy + lay.h * 0.36 + bob;
-      g.stroke(2.5, P.line);
-      g.rrect(bx, by, badgeW, badgeH, 14, 0x281c45, 0.9);
+      g.stroke(2.5, canExpand ? P.gold : P.line);
+      g.rrect(bx, by, badgeW, badgeH, 15, 0x281c45, 0.92);
       g.noStroke();
-      g.text(info.name + ' Lv.' + h.lvl + ' (' + residents.length + '/' + maxU + ') ⚙️', lay.cx, by + 14, 16, 0xf2e8ff, { outline: null, maxW: badgeW - 12 });
+      art.icon(info.icon, bx + 18, by + 15, 22);
+      g.text(
+        info.name + ' 땅 Lv.' + h.lvl + ' (' + residents.length + '/' + maxU + ')',
+        bx + 106, by + 15, 15, 0xf2e8ff, { outline: null, maxW: 146 }
+      );
+
+      if (canExpand || isFull) {
+        const tagX = bx + badgeW - 26, tagY = by - 11;
+        g.stroke(2.2, P.line);
+        g.rrect(tagX - 30, tagY - 11, 60, 22, 11, canExpand ? P.green : P.orange);
+        g.noStroke();
+        g.text('⬆️확장', tagX, tagY, 13, P.white, { outline: P.line, ow: 3 });
+      }
 
       // 별빛 구슬 수확 말풍선 (stored >= 3 이상일 때 떠오름!)
       const storedInt = Math.floor(h.stored);
@@ -7182,8 +7482,8 @@ try {
         g.text('+' + G.fmt(storedInt), mx + 14, my + 1, 22, P.white, { outline: P.line, ow: 4 });
       }
 
-      // 서식지 탭 판정: 배지 탭 → 서식지 관리 모달, 별빛 구슬 쌓여 있으면 즉시 수확, 아니면 서식지 관리
-      if (ui.tapped(bx - 10, by - 4, badgeW + 20, badgeH + 10)) {
+      // 서식지 탭 판정: 배지 탭 → 서식지·땅 확장 모달, 별빛 구슬 쌓여 있으면 즉시 수확, 아니면 서식지 모달
+      if (ui.tapped(bx - 12, by - 14, badgeW + 24, badgeH + 22)) {
         sfx('tap');
         selHab = elem;
         modal = 'hab';
@@ -7200,6 +7500,49 @@ try {
   }
 
   function drawBottomShrines(g, t) {
+    // 하단 천공 본섬 대지(총 영토 레벨에 따라 넓어지고 꽃·돌길·등불이 피어남!)
+    const landLv = totalLandLvl();
+    const baseGrow = Math.min(1, (landLv - 1) / 14);
+    const terraceW = 310 + baseGrow * 42;
+    g.noStroke();
+    g.glow(W / 2, 875, terraceW * 1.05, 0x9d72ff, 0.16 + baseGrow * 0.12);
+    g.stroke(3.5, P.line);
+    g.tri(W / 2 - terraceW * 0.65, 878, W / 2 + terraceW * 0.65, 878, W / 2, 956, 0x6b5040);
+    g.ellipse(W / 2, 872, terraceW, 56, 0x529e49);
+    g.ellipse(W / 2, 866, terraceW * 0.97, 52, 0x74d164);
+    g.noStroke();
+    g.ellipse(W / 2, 864, terraceW * 0.84, 38, 0x96e882, 0.55);
+    // 돌길 징검돌
+    for (let i = -3; i <= 3; i++) {
+      if (i === 0) continue;
+      g.ellipse(W / 2 + i * 68, 874 + Math.abs(i % 2) * 5, 14, 6, 0xeae0c8, 0.72);
+    }
+    if (landLv >= 3) {
+      art.prop('flower', 238, 862, 26, { t: t, seed: 2 });
+      art.prop('flower', 482, 862, 26, { t: t + 1, seed: 4 });
+    }
+    if (landLv >= 7) {
+      art.prop('flower', 258, 892, 28, { t: t + 2, seed: 5 });
+      art.prop('flower', 462, 892, 28, { t: t + 3, seed: 6 });
+    }
+
+    // 중앙 상단 영토 개척 현황 미니 배지 (탭 시 바로 개간·확장 모달 오픈!)
+    const nextE = pickNextExpandHab();
+    const nextH = G.state.habs[nextE];
+    const canAnyLand = nextH.lvl < 4 && E.canPay(G.habUpgradeCost(nextE, nextH.lvl));
+    g.stroke(2.5, canAnyLand ? P.gold : P.line);
+    g.rrect(W / 2 - 116, 756, 232, 30, 15, canAnyLand ? 0x3b6e3c : 0x2c1f4a, 0.92);
+    g.noStroke();
+    g.text(
+      canAnyLand ? '🏞️ 새 땅 개간·확장 가능! (탭)' : ('🏞️ 개척 영토 Lv.' + landLv + '/20 · 관리'),
+      W / 2, 771, 15, canAnyLand ? 0xfff3a8 : 0xe8ddff, { outline: P.line, ow: 3, maxW: 218 }
+    );
+    if (ui.tapped(W / 2 - 120, 750, 240, 40)) {
+      sfx('tap');
+      selHab = nextE;
+      modal = 'hab';
+    }
+
     // 1. 좌측: 별열매 나무숲 성소 (cx: 120, cy: 860)
     const tx = 120, ty = 860;
     g.stroke(3.5, P.line);
@@ -7249,7 +7592,7 @@ try {
     g.noStroke();
     g.text('🔮 정령 융합의 샘', ax, ay + 54, 18, 0xfff3a8, { outline: P.line, ow: 3 });
 
-    if (ui.tapped(ax - 108, ay - 65, 216, 138)) {
+    if (ui.tapped(ax - 108, ay - 52, 216, 126)) {
       sfx('tap');
       ensureFuseParents();
       fuseTab = 'fuse';
@@ -7317,7 +7660,7 @@ try {
       fuseTab = 'fuse';
       modal = 'fuse';
     }
-    if (ui.button(154, y, 134, h, '육성·진화', { stack: true, col: 0xff7868, size: 22, icon: 'berry', sub: '열매 먹이기' })) {
+    if (ui.button(154, y, 134, h, '육성·진화', { stack: true, col: 0xff7868, size: 22, icon: 'berry', sub: '속성·서식지' })) {
       ensureCareTarget();
       modal = 'care';
     }
@@ -7363,10 +7706,11 @@ try {
         g.noStroke();
         art.spirit(sp.id, 1, 126, y + 110, 78, { t: t + i, pose: 'cheer' });
         art.egg(sp.id, 212, y + 90, 56, { t: t, nest: false });
-        g.text(sp.name + ' (' + eInfo.name + ' 속성)', 262, y + 38, 27, P.line, { align: 'left', outline: null });
+        art.icon(eInfo.icon, 276, y + 38, 26);
+        g.text(sp.name + ' (' + eInfo.name + ' 속성)', 296, y + 38, 26, P.line, { align: 'left', outline: null, maxW: 172 });
         g.text('생산 +' + sp.baseRate + '/분 · 부화 ' + sp.hatchSec + '초', 262, y + 74, 20, 0x7c6252, { align: 'left', outline: null, maxW: 202 });
         const habReady = G.state.habs[sp.elems[0]].lvl >= 1;
-        g.text(habReady ? '✓ 서식지 보유 중' : '⚠ 부화 전 ' + eInfo.name + ' 서식지 건설 필요', 262, y + 106, 18, habReady ? 0x2e8b47 : 0xc95238, { align: 'left', outline: null, maxW: 202 });
+        g.text(habReady ? '✓ 서식지 땅 보유 중' : '⚠ 부화 전 ' + eInfo.name + '의 땅 개간 필요', 262, y + 106, 18, habReady ? 0x2e8b47 : 0xc95238, { align: 'left', outline: null, maxW: 202 });
 
         const canBuy = G.canAddEgg() && E.canPay(sp.shopCost);
         if (ui.button(476, y + 26, 166, 86, '정령알 구입', {
@@ -7403,11 +7747,9 @@ try {
       if (p) {
         const sp = G.SPECIES[p.species];
         art.spirit(p.species, G.stageOf(p.level), sx + 74, sy + 142, 78, { t: t + s, pose: active ? 'cheer' : 'idle' });
-        g.text(sp.name, sx + 176, sy + 72, 25, P.line, { outline: null, maxW: 130 });
-        g.text('Lv.' + p.level + ' (' + G.stageOf(p.level) + '단)', sx + 176, sy + 104, 20, 0x7c6252, { outline: null });
-        for (let e = 0; e < sp.elems.length; e++) {
-          art.icon(G.ELEMS[sp.elems[e]].icon, sx + 158 + e * 34, sy + 140, 30);
-        }
+        g.text(sp.name, sx + 176, sy + 68, 25, P.line, { outline: null, maxW: 130 });
+        g.text('Lv.' + p.level + ' (' + G.stageOf(p.level) + '단)', sx + 176, sy + 100, 19, 0x7c6252, { outline: null });
+        drawElemBadges(sp.elems, sx + 176, sy + 138, 28);
       } else {
         g.text('정령이 더 필요해요!\n(기본 정령알 상점 이용)', sx + sw / 2, sy + 102, 19, 0x8a6f5c, { outline: null });
       }
@@ -7435,14 +7777,15 @@ try {
         g.rrect(cx, cy, cw, 84, 14, it.known ? 0xfff5de : 0x3f2d6b);
         g.noStroke();
         art.spirit(it.id, 1, cx + 34, cy + 68, 46, { t: t, silhouette: !it.known, question: false, shadow: false });
-        g.text(it.known ? sp.name : '???', cx + 90, cy + 30, 19, it.known ? P.line : 0xffe98a, { outline: null, maxW: 82 });
-        g.text(Math.max(1, Math.round(it.prob * 100)) + '% · ★' + it.rarity, cx + 90, cy + 58, 16, it.known ? 0x7c6252 : 0xd8c7ff, { outline: null });
+        g.text(it.known ? sp.name : '???', cx + 90, cy + 24, 18, it.known ? P.line : 0xffe98a, { outline: null, maxW: 82 });
+        drawElemBadges(sp.elems, cx + 90, cy + 48, 19);
+        g.text(Math.max(1, Math.round(it.prob * 100)) + '% · ★' + it.rarity, cx + 90, cy + 71, 14, it.known ? 0x7c6252 : 0xd8c7ff, { outline: null });
       }
     } else {
       g.text('서로 다른 정령 2마리를 선택하면 예상 정령알이 표시됩니다!\n(정령이 1마리뿐이면 상단 [기본 정령알 상점]에서 새 친구를 데려오세요)', W / 2, 546, 20, 0xe8ddff, { outline: null });
     }
 
-    // 보유 정령 선택 리스트 (최대 6개 페이지네이션)
+    // 보유 정령 선택 리스트 (최대 6개 페이지네이션 + 속성 아이콘 표시!)
     g.text('보유 정령 선택 (' + (parentSlot === 0 ? '부모 A' : '부모 B') + ' 슬롯에 배치):', 64, 640, 19, P.line, { align: 'left', outline: null });
     const perPage = 6;
     const maxPage = Math.max(0, Math.ceil(list.length / perPage) - 1);
@@ -7461,9 +7804,10 @@ try {
       g.stroke(isA || isB ? 4 : 2.5, isA ? P.purple : (isB ? P.blue : P.line));
       g.rrect(bx, by, bw, bh, 16, isA || isB ? 0xfff0c2 : 0xfffaf0);
       g.noStroke();
-      art.spirit(p.species, G.stageOf(p.level), bx + 44, by + 76, 54, { t: t + i, shadow: false });
-      g.text(sp.name, bx + 124, by + 32, 21, P.line, { outline: null, maxW: 112 });
-      g.text('Lv.' + p.level + (isA ? ' [A]' : isB ? ' [B]' : ''), bx + 124, by + 62, 18, isA ? P.purple : (isB ? P.blue : 0x7c6252), { outline: null });
+      art.spirit(p.species, G.stageOf(p.level), bx + 42, by + 76, 52, { t: t + i, shadow: false });
+      g.text(sp.name, bx + 132, by + 24, 20, P.line, { outline: null, maxW: 108 });
+      g.text('Lv.' + p.level + (isA ? ' [A]' : isB ? ' [B]' : ''), bx + 132, by + 48, 17, isA ? P.purple : (isB ? P.blue : 0x7c6252), { outline: null });
+      drawElemBadges(sp.elems, bx + 132, by + 74, 21);
 
       if (ui.tapped(bx, by, bw, bh)) {
         sfx('tap');
@@ -7556,8 +7900,8 @@ try {
         const ready = s.remSec <= 0.05;
         art.egg(s.species, 142, y + 92, 88, { t: t + i, ready: ready });
 
-        const labelName = known ? sp.name + '의 정령알' : '신비한 ★' + sp.rarity + ' 정령알 (미발견!)';
-        g.text(labelName, 224, y + 42, 24, sp.rarity >= 4 ? 0xb86b00 : P.line, { align: 'left', outline: null, maxW: 390 });
+        const labelName = known ? sp.name + '의 정령알 (' + elemNamesStr(sp.elems) + ')' : '신비한 ★' + sp.rarity + ' 정령알 (' + elemNamesStr(sp.elems) + ')';
+        g.text(labelName, 224, y + 42, 23, sp.rarity >= 4 ? 0xb86b00 : P.line, { align: 'left', outline: null, maxW: 398 });
 
         const frac = 1 - G.clamp(s.remSec / Math.max(1, s.totalSec), 0, 1);
         ui.bar(224, y + 68, 404, 26, frac, ready ? P.gold : sp.col, {
@@ -7597,7 +7941,7 @@ try {
     if (ui.button(372, 906, 256, 86, '닫기', { col: 0x7d6e96, size: 28 })) modal = null;
   }
 
-  // ---- 모달 3: 정령 육성 · 별열매 먹이기 · 3단계 외형 진화실 ----
+  // ---- 모달 3: 정령 육성 · 속성 확인 · 서식지 연결 · 3단계 외형 진화실 ----
   function drawCareModal(g, t) {
     ensureCareTarget();
     const list = G.state.spirits;
@@ -7616,22 +7960,41 @@ try {
       g.stroke(3, P.line);
       g.rrect(56, 212, 608, 304, 24, 0xfff8ea);
       g.noStroke();
-      g.circle(176, 356, 94, G.col.light(sp.col, 0.55), 0.85);
-      g.glow(176, 350, 120, sp.col, 0.3);
-      art.spirit(p.species, stg, 176, 418, 122, { t: t, pose: 'cheer' });
+      g.circle(168, 338, 86, G.col.light(sp.col, 0.55), 0.85);
+      g.glow(168, 332, 110, sp.col, 0.3);
+      art.spirit(p.species, stg, 168, 398, 114, { t: t, pose: 'cheer' });
+
+      // 좌측 단상 하단: 정령 속성 아이콘 + 속성명 캡슐 배지
+      g.stroke(2.2, P.line);
+      g.rrect(74, 414, 188, 36, 18, 0x2c1f4a, 0.94);
+      g.noStroke();
+      const iconSpan = sp.elems.length * 24;
+      drawElemBadges(sp.elems, 92 + (sp.elems.length - 1) * 12, 432, 23);
+      g.text(elemNamesStr(sp.elems) + ' 속성', 86 + iconSpan, 432, 16, 0xffe98a, { align: 'left', outline: null, maxW: 162 - iconSpan });
 
       // 다음 진화 단계 실루엣 티저 (아직 3단계 전일 때)
       if (stg < 3) {
         g.stroke(2.5, 0xb9a8d9);
-        g.rrect(534, 228, 114, 128, 16, 0x352659);
+        g.rrect(536, 224, 112, 112, 16, 0x352659);
         g.noStroke();
-        art.spirit(p.species, stg + 1, 591, 326, 66, { t: t, silhouette: true, question: false, shadow: false });
-        g.text('Lv.' + (stg === 1 ? 4 : 7) + ' 진화형', 591, 248, 15, 0xffe98a, { outline: null });
+        art.spirit(p.species, stg + 1, 592, 314, 60, { t: t, silhouette: true, question: false, shadow: false });
+        g.text('Lv.' + (stg === 1 ? 4 : 7) + ' 진화형', 592, 243, 14, 0xffe98a, { outline: null });
       }
 
-      g.text(sp.name + '  Lv.' + p.level + ' / ' + G.MAX_SPIRIT_LVL, 292, 250, 30, P.line, { align: 'left', outline: null, maxW: 235 });
-      g.text(G.stageName(stg), 292, 286, 22, P.purple, { align: 'left', outline: null });
-      g.text('분당 생산: +' + curRate + ' 별빛/분', 292, 322, 22, 0x2d7a47, { align: 'left', outline: null });
+      const topMaxW = stg < 3 ? 242 : 362;
+      g.text(sp.name + '  Lv.' + p.level + '/' + G.MAX_SPIRIT_LVL, 282, 242, 28, P.line, { align: 'left', outline: null, maxW: topMaxW });
+
+      // 이름 바로 아래: 등급(★) + 속성 배지 인라인 표시
+      const rarityCol = sp.rarity === 4 ? 0xd98a00 : sp.rarity === 3 ? 0x7c3aed : sp.rarity === 2 ? 0x2563eb : 0x3b7a45;
+      g.rrect(282, 262, stg < 3 ? 242 : 356, 32, 16, 0xf2e4c6);
+      drawElemBadges(sp.elems, 302 + (sp.elems.length - 1) * 12, 278, 22);
+      g.text(
+        elemNamesStr(sp.elems) + ' · ' + starsStr(sp.rarity),
+        320 + (sp.elems.length - 1) * 24, 278, 17, rarityCol,
+        { align: 'left', outline: null, maxW: (stg < 3 ? 196 : 310) - (sp.elems.length - 1) * 24 }
+      );
+
+      g.text(G.stageName(stg) + ' · +' + curRate + ' 별빛/분', 282, 315, 20, 0x2d7a47, { align: 'left', outline: null, maxW: topMaxW });
 
       if (p.level < G.MAX_SPIRIT_LVL) {
         const nextP = { species: p.species, level: p.level + 1 };
@@ -7640,18 +8003,18 @@ try {
           nextStg > stg
             ? '✨ 다음 레벨에 ' + nextStg + '단계로 외형 진화!! (+' + G.spiritRate(nextP) + '/분)'
             : '다음 레벨 생산량: +' + G.spiritRate(nextP) + ' 별빛/분',
-          292, 358, 19, nextStg > stg ? 0xd96b18 : 0x7c6252, { align: 'left', outline: null, maxW: 345 }
+          282, 349, 18, nextStg > stg ? 0xd96b18 : 0x7c6252, { align: 'left', outline: null, maxW: 364 }
         );
       } else {
-        g.text('👑 최고 레벨 각성 완료!', 292, 358, 21, 0xd98a00, { align: 'left', outline: null });
+        g.text('👑 최고 레벨 각성 완료!', 282, 349, 20, 0xd98a00, { align: 'left', outline: null });
       }
 
       // 별열매 먹이기 버튼 + 별빛 구슬로 즉시 열매 재배 보조 버튼
       if (p.level < G.MAX_SPIRIT_LVL) {
         const fCost = G.feedCost(p.level);
         const canFeed = G.wallet.can('berry', fCost);
-        if (ui.button(292, 386, 226, 82, '🍎 열매 먹이기', {
-          col: 0xff6e59, size: 23,
+        if (ui.button(282, 372, 236, 80, '🍎 열매 먹이기', {
+          col: 0xff6e59, size: 22,
           sub: '별열매 ' + fCost + '개 (보유 ' + G.wallet.get('berry') + ')',
           disabled: !canFeed,
         })) {
@@ -7674,13 +8037,13 @@ try {
             } else {
               sfx('levelup');
               if (fx) {
-                fx.sparkle(176, 360, P.yellow);
-                fx.pop(176, 300, 'Lv.' + p.level + ' UP!', { col: P.gold, size: 32 });
+                fx.sparkle(168, 348, P.yellow);
+                fx.pop(168, 290, 'Lv.' + p.level + ' UP!', { col: P.gold, size: 32 });
               }
             }
           }
         }
-        if (ui.button(526, 386, 124, 82, '열매 재배', {
+        if (ui.button(526, 372, 124, 80, '열매 재배', {
           col: P.green, size: 19,
           sub: '35🔵→+8🍎',
           disabled: !G.wallet.can('orb', 35),
@@ -7688,28 +8051,52 @@ try {
           if (G.wallet.spend('orb', 35)) {
             G.wallet.add('berry', 8);
             sfx('coin');
-            if (fx) fx.pop(588, 380, '+8 별열매!', { col: 0xff9a8b, size: 26 });
+            if (fx) fx.pop(588, 370, '+8 별열매!', { col: 0xff9a8b, size: 26 });
           }
         }
       } else {
-        g.rrect(292, 396, 356, 62, 16, 0xffeeb5);
-        g.text('🌟 3단계 최종 각성 마스터 정령입니다!', 470, 427, 20, 0x8c5800, { outline: null });
+        g.rrect(282, 382, 366, 62, 16, 0xffeeb5);
+        g.text('🌟 3단계 최종 각성 마스터 정령입니다!', 465, 413, 20, 0x8c5800, { outline: null });
       }
 
-      // 서식지 배치 변경 & 방생 줄
-      g.text('배치 서식지: ' + G.ELEMS[p.hab].name, 74, 492, 19, 0x6b5848, { align: 'left', outline: null });
+      // 서식지 정보·땅 확장 바로가기 & 서식지 이동 & 방생 바
+      const curHabInfo = G.ELEMS[p.hab];
+      const curHabSt = G.state.habs[p.hab];
+      const curHabCapU = G.habMaxUnits(p.hab, curHabSt.lvl);
+      const curHabCurU = G.spiritsInHab(p.hab).length;
+
+      g.rrect(68, 460, 584, 46, 14, 0xf3e4c3);
+      art.icon(curHabInfo.icon, 88, 483, 25);
+      g.text(
+        curHabInfo.name + ' 땅 Lv.' + curHabSt.lvl + ' (' + curHabCurU + '/' + curHabCapU + ')',
+        106, 483, 17, 0x5c4636, { align: 'left', outline: null, maxW: 204 }
+      );
+
+      if (ui.button(316, 465, 114, 36, '🏞️ 땅 정보·확장', { col: curHabInfo.col, size: 14 })) {
+        selHab = p.hab;
+        modal = 'hab';
+        return;
+      }
+
       const candElems = sp.elems.concat(sp.elems.indexOf('galaxy') < 0 ? ['galaxy'] : []);
+      let moveElem = null;
       for (let i = 0; i < candElems.length; i++) {
         const ce = candElems[i];
-        if (ce === p.hab || G.state.habs[ce].lvl < 1) continue;
-        if (ui.button(248 + i * 116, 474, 110, 36, G.ELEMS[ce].name + '으로 이동', {
-          col: G.ELEMS[ce].col, size: 15, disabled: !G.canPlaceInHab(p.species, ce),
-        })) {
-          if (G.moveSpiritHab(p.uid, ce)) ui.toast(G.ELEMS[ce].name + ' 서식지로 이동했어요!');
+        if (ce !== p.hab && G.state.habs[ce].lvl >= 1) {
+          moveElem = ce;
+          if (G.canPlaceInHab(p.species, ce)) break;
         }
       }
+      if (moveElem) {
+        if (ui.button(436, 465, 106, 36, G.ELEMS[moveElem].name + ' 땅 이동', {
+          col: G.ELEMS[moveElem].col, size: 14, disabled: !G.canPlaceInHab(p.species, moveElem),
+        })) {
+          if (G.moveSpiritHab(p.uid, moveElem)) ui.toast(G.ELEMS[moveElem].name + '의 땅으로 이동했어요!');
+        }
+      }
+
       if (list.length > 1) {
-        if (ui.button(544, 474, 108, 36, '방생(환급)', { col: 0xa395b8, size: 15 })) {
+        if (ui.button(548, 465, 98, 36, '방생(환급)', { col: 0xa395b8, size: 14 })) {
           if (G.releaseSpirit(p.uid)) {
             sfx('bubble');
             ui.toast(sp.name + '을(를) 자연으로 보내고 별빛 구슬과 열매를 돌려받았어요.');
@@ -7720,8 +8107,8 @@ try {
       }
     }
 
-    // 하단 보유 정령 선택 그리드 (9개 페이지네이션)
-    g.text('내 정원의 정령들 (탭해서 선택):', 60, 546, 20, P.line, { align: 'left', outline: null });
+    // 하단 보유 정령 선택 그리드 (9개 페이지네이션 + 모든 카드에 속성 아이콘·서식지 표시!)
+    g.text('내 정원의 정령들 (속성 · 배치 서식지 · 탭해서 선택):', 60, 546, 19, P.line, { align: 'left', outline: null });
     const perPage = 9;
     const maxP = Math.max(0, Math.ceil(list.length / perPage) - 1);
     carePage = G.clamp(carePage, 0, maxP);
@@ -7740,10 +8127,12 @@ try {
       g.stroke(sel ? 4.2 : 2.5, sel ? 0xff7868 : P.line);
       g.rrect(bx, by, bw, bh, 18, sel ? 0xfff0c7 : 0xfffaf2);
       g.noStroke();
-      art.spirit(it.species, G.stageOf(it.level), bx + 48, by + 98, 62, { t: t + i, shadow: false });
-      g.text(sp.name, bx + 126, by + 34, 21, P.line, { outline: null, maxW: 112 });
-      g.text('Lv.' + it.level + ' · ' + G.stageOf(it.level) + '단', bx + 126, by + 64, 18, P.purple, { outline: null });
-      g.text('+' + G.spiritRate(it) + '/분', bx + 126, by + 94, 18, 0x2d7a47, { outline: null });
+      art.spirit(it.species, G.stageOf(it.level), bx + 44, by + 98, 58, { t: t + i, shadow: false });
+      g.text(sp.name, bx + 136, by + 24, 20, P.line, { outline: null, maxW: 102 });
+      drawElemBadges(sp.elems, bx + 104, by + 53, 22);
+      g.text('Lv.' + it.level, bx + 184, by + 53, 17, P.purple, { align: 'right', outline: null, maxW: 54 });
+      g.text(G.stageOf(it.level) + '단 · +' + G.spiritRate(it) + '/분', bx + 136, by + 81, 15, 0x2d7a47, { outline: null, maxW: 104 });
+      g.text('🏞️ ' + G.ELEMS[it.hab].name + ' 땅 배치중', bx + 136, by + 104, 14, 0x7c6252, { outline: null, maxW: 104 });
       if (ui.tapped(bx, by, bw, bh)) { sfx('tap'); careUid = it.uid; }
     }
 
@@ -7754,98 +8143,212 @@ try {
     if (ui.button(370, 990, 264, 90, '닫기', { col: 0x7d6e96, size: 28 })) modal = null;
   }
 
-  // ---- 모달 4: 서식지 건설·확장·배치 현황 ----
+  // ---- 모달 4: 서식지 정보 · 땅 개간/확장 · 배치 정령 확인 ----
   function drawHabModal(g, t) {
     const info = G.ELEMS[selHab] || G.ELEMS.forest;
     const h = G.state.habs[selHab];
     g.noStroke();
     g.rect(0, 0, W, H, 0x120c24, 0.76);
-    ui.panel(50, 250, 620, 740, { title: info.name + '의 서식지', titleCol: info.col });
+    ui.panel(36, 176, 648, 816, { title: '🏞️ ' + info.name + '의 서식지 · 땅 확장', titleCol: info.col });
 
-    art.habitat(selHab, Math.max(1, h.lvl), W / 2, 396, 340, 108, { t: t });
+    // 상단 5대 영토 전환 탭 바 (모든 땅의 개척 상태와 속성을 한눈에 전환!)
+    for (let i = 0; i < G.ELEM_IDS.length; i++) {
+      const eId = G.ELEM_IDS[i];
+      const eInfo = G.ELEMS[eId];
+      const eh = G.state.habs[eId];
+      const tx = 58 + i * 122, ty = 224, tw = 116, th = 58;
+      const active = selHab === eId;
+      if (ui.button(tx, ty, tw, th, eInfo.name, {
+        col: active ? eInfo.col : (eh.lvl > 0 ? 0x6b5d8a : 0x8f86a3),
+        size: 19,
+        icon: eInfo.icon,
+        sub: eh.lvl > 0 ? 'Lv.' + eh.lvl + ' 땅' : '미개척',
+      })) {
+        selHab = eId;
+        return;
+      }
+    }
+
+    // 서식지 속성 안내 & 현재 영토 단계 배너
+    g.stroke(2.5, P.line);
+    g.rrect(58, 292, 604, 38, 19, 0x2c1f4a);
+    g.noStroke();
+    art.icon(info.icon, 82, 311, 25);
+    g.text(
+      selHab === 'galaxy' ? '은하 속성 (전설 은하 + 모든 속성 정령 배치 가능)' : (info.name + ' 속성 서식지 (' + info.name + ' 속성 보유 정령 배치 가능)'),
+      102, 311, 16, 0xfff3a8, { align: 'left', outline: null, maxW: 345 }
+    );
+    g.text(LAND_TIERS[G.clamp(h.lvl, 0, 4)], 646, 311, 15, 0xc9f0ff, { align: 'right', outline: null, maxW: 185 });
+
+    // 라이브 하늘섬 영토 프리뷰 박스 (다음 땅 확장 경계선 점선 + 거주 정령 표시!)
+    g.stroke(2.8, P.line);
+    g.rrect(58, 338, 604, 158, 22, 0x2f3f7a, 0.42);
+    g.noStroke();
+    const pCx = W / 2, pCy = 428;
+    const fxHere = landFx && landFx.elem === selHab;
+    if (fxHere) {
+      const popS = 1 + 0.14 * Math.sin(G.clamp(landFx.t / 0.45, 0, 1) * PI);
+      g.push();
+      g.translate(pCx, pCy);
+      g.scale(popS);
+      g.translate(-pCx, -pCy);
+      art.habitat(selHab, h.lvl, pCx, pCy, 332, 102, { t: t, nextOutline: h.lvl < 4 });
+      g.pop();
+      drawLandBurstAt(g, pCx, pCy, 332, info.col, landFx.t / 1.4);
+    } else {
+      art.habitat(selHab, h.lvl, pCx, pCy, 332, 102, { t: t, nextOutline: h.lvl < 4 });
+    }
+
+    const residents = G.spiritsInHab(selHab);
+    if (h.lvl >= 1) {
+      for (let i = 0; i < residents.length; i++) {
+        const rp = residents[i];
+        const ox = (i - (residents.length - 1) * 0.5) * Math.min(62, 220 / Math.max(1, residents.length));
+        art.spirit(rp.species, G.stageOf(rp.level), pCx + ox, pCy + 4, 56, { t: t + i, pose: fxHere ? 'cheer' : 'idle' });
+      }
+      if (h.lvl < 4) {
+        g.text('✨ 점선 테두리: 다음 단계 땅 확장 범위', 598, 480, 14, 0xffe98a, { align: 'right', outline: P.line, ow: 3, maxW: 260 });
+      }
+    }
 
     if (h.lvl < 1) {
       const cost = G.habUpgradeCost(selHab, 0);
       g.text(
         selHab === 'galaxy'
-          ? '전설 은하 속성 정령은 물론, 모든 속성 정령이 머물 수 있는\n신비로운 천공의 은하 성소 서식지입니다!'
-          : info.name + ' 속성 정령들이 뛰어놀며 별빛 구슬을 생산하는 부유섬입니다.\n건설하면 새로운 속성 정령을 부화·배치할 수 있어요!',
-        W / 2, 535, 22, P.line, { outline: null, maxW: 540 }
+          ? '전설 은하 속성 정령은 물론, 모든 속성 정령이 머물 수 있는\n신비로운 천공의 은하 성소 대지입니다!'
+          : '구름 안개에 잠든 미개척 ' + info.name + '의 땅입니다.\n개간하면 부유섬 영토가 열리고 새 속성 정령을 부화·배치할 수 있어요!',
+        W / 2, 542, 20, P.line, { outline: null, maxW: 560 }
       );
-      g.text('초기 수용 정령: ' + G.habMaxUnits(selHab, 1) + '마리  ·  별빛 저장 한도: ' + G.habCap(selHab, 1), W / 2, 610, 21, 0x6b5848, { outline: null });
+      g.rrect(76, 588, 568, 46, 14, 0xf3e4c3);
+      g.text(
+        '개간 효과: 1단계 땅 개방  ·  수용 정령 ' + G.habMaxUnits(selHab, 1) + '마리  ·  별빛 저장 한도 ' + G.habCap(selHab, 1),
+        W / 2, 611, 18, 0x5c4636, { outline: null, maxW: 540 }
+      );
 
-      if (ui.button(110, 680, 500, 104, info.name + ' 서식지 건설하기!', {
-        col: info.col, size: 30, sub: E.costText(cost), disabled: !E.canPay(cost),
+      // 이 서식지에 살 수 있는 대표 정령 미리보기(속성 아이콘 포함)
+      const compat = G.SPECIES_IDS.filter(function (id) {
+        return selHab === 'galaxy' ? G.SPECIES[id].rarity >= 4 : G.SPECIES[id].elems.indexOf(selHab) >= 0;
+      }).slice(0, 4);
+      g.text('서식 가능한 정령 예시:', 84, 656, 17, 0x7c6252, { align: 'left', outline: null });
+      for (let i = 0; i < compat.length; i++) {
+        const spC = G.SPECIES[compat[i]];
+        const knownC = !!G.state.codex[spC.id];
+        const cx = 132 + i * 150, cy = 672;
+        g.stroke(2, P.line);
+        g.rrect(cx - 58, cy, 136, 72, 14, knownC ? 0xfff8ea : 0x382a5c);
+        g.noStroke();
+        art.spirit(spC.id, 1, cx - 26, cy + 58, 42, { t: t, silhouette: !knownC, question: false, shadow: false });
+        g.text(knownC ? spC.name : '???', cx + 30, cy + 24, 16, knownC ? P.line : 0xffe98a, { outline: null, maxW: 74 });
+        drawElemBadges(spC.elems, cx + 30, cy + 50, 20);
+      }
+
+      if (ui.button(96, 764, 528, 96, '🏞️ ' + info.name + '의 땅 개간하기!', {
+        col: info.col, size: 29, sub: E.costText(cost) + ' · 새로운 하늘 영토 개방!', disabled: !E.canPay(cost),
       })) {
         if (G.upgradeHab(selHab)) {
-          sfx('build');
-          if (fx) fx.confetti(55);
-          ui.toast(info.name + ' 서식지가 완성되었어요!');
-          modal = null;
+          triggerLandFx(selHab, h.lvl, true);
+          ui.toast(info.name + '의 땅이 개간되어 새 서식지가 열렸어요!');
         }
       }
-      if (ui.button(220, 820, 280, 82, '닫기', { col: 0x7d6e96, size: 28 })) modal = null;
+      if (ui.button(220, 878, 280, 80, '닫기', { col: 0x7d6e96, size: 27 })) modal = null;
       return;
     }
 
-    const residents = G.spiritsInHab(selHab);
     const maxU = G.habMaxUnits(selHab, h.lvl);
     const cap = G.habCap(selHab, h.lvl);
     const storedInt = Math.floor(h.stored);
 
-    ui.bar(90, 488, 540, 30, h.stored / Math.max(1, cap), info.col, {
+    ui.bar(68, 506, 584, 28, h.stored / Math.max(1, cap), info.col, {
       label: '저장된 별빛 구슬: ' + G.fmt(storedInt) + ' / ' + G.fmt(cap) + '  (생산 +' + G.habRate(selHab) + '/분)',
     });
 
-    if (ui.button(90, 532, 256, 68, '별빛 구슬 수확 (+' + G.fmt(storedInt) + ')', {
-      col: P.blue, size: 21, icon: 'orb', disabled: storedInt < 1,
+    if (ui.button(68, 546, 236, 94, '별빛 구슬 수확', {
+      col: P.blue, size: 22, icon: 'orb',
+      sub: storedInt > 0 ? '+' + G.fmt(storedInt) + ' 즉시 획득' : '생산 중...',
+      disabled: storedInt < 1,
     })) {
-      doHarvestHab(selHab, W / 2, 420);
+      doHarvestHab(selHab, pCx, pCy);
     }
 
     if (h.lvl < 4) {
       const uCost = G.habUpgradeCost(selHab, h.lvl);
-      if (ui.button(364, 532, 266, 68, '서식지 확장 Lv.' + (h.lvl + 1), {
-        col: P.green, size: 21,
-        sub: E.costText(uCost) + ' (수용 ' + (maxU + 1) + '마리)',
+      const nextCap = G.habCap(selHab, h.lvl + 1);
+      if (ui.button(316, 546, 336, 94, '🏞️ 땅 확장하기 (Lv.' + h.lvl + '→' + (h.lvl + 1) + ')', {
+        col: P.green, size: 22,
+        sub: E.costText(uCost) + ' · 수용 ' + maxU + '→' + (maxU + 1) + '마리 · 한도 ' + G.fmt(nextCap),
         disabled: !E.canPay(uCost),
       })) {
         if (G.upgradeHab(selHab)) {
-          sfx('build');
-          if (fx) fx.sparkle(W / 2, 390, P.gold);
-          ui.toast(info.name + ' 서식지가 Lv.' + h.lvl + '(으)로 넓어졌어요!');
+          triggerLandFx(selHab, h.lvl, false);
+          ui.toast(info.name + '의 땅이 Lv.' + h.lvl + '(' + LAND_TIERS[h.lvl] + ')으로 넓어졌어요!');
         }
       }
     } else {
-      g.rrect(364, 536, 266, 60, 16, 0xffeeb5);
-      g.text('👑 최대 레벨 서식지', 497, 566, 20, 0x8c5800, { outline: null });
+      g.stroke(2.5, P.gold);
+      g.rrect(316, 550, 336, 86, 18, 0xffeeb5);
+      g.noStroke();
+      g.text('👑 4단계 대영토 확장 완료!', 484, 580, 21, 0x8c5800, { outline: null });
+      g.text('최대 수용 ' + maxU + '마리 · 저장 한도 ' + G.fmt(cap), 484, 610, 17, 0x7c5a1a, { outline: null });
     }
 
-    g.text('머무는 정령 (' + residents.length + ' / ' + maxU + '마리) — 탭하면 육성실로 이동:', 90, 634, 20, P.line, { align: 'left', outline: null });
-    for (let i = 0; i < maxU; i++) {
-      const bx = 90 + i * 108, by = 662, bw = 100, bh = 132;
+    // 머무는 정령 카드 슬롯 (각 정령의 속성 아이콘 표시 + 미확장 잠금 땅 슬롯 시각화!)
+    g.text('머무는 정령 (' + residents.length + ' / ' + maxU + '마리) — 탭하면 육성·진화실로 이동:', 68, 666, 19, P.line, { align: 'left', outline: null });
+    const showSlots = h.lvl < 4 ? maxU + 1 : maxU;
+    const gap = 8;
+    const bw = Math.min(132, Math.floor((584 - (showSlots - 1) * gap) / showSlots));
+    const totalRowW = showSlots * bw + (showSlots - 1) * gap;
+    const startX = Math.round((W - totalRowW) * 0.5);
+    const by = 688, bh = 154;
+
+    for (let i = 0; i < showSlots; i++) {
+      const bx = startX + i * (bw + gap);
+      const isLockedSlot = i >= maxU;
+      if (isLockedSlot) {
+        g.stroke(2.5, 0x8d7ca8);
+        g.rrect(bx, by, bw, bh, 16, 0x352659);
+        g.noStroke();
+        g.text('🔒 확장 땅', bx + bw / 2, by + 48, 16, 0xffe98a, { outline: null, maxW: bw - 8 });
+        g.text('Lv.' + (h.lvl + 1) + ' 개방\n(+1자리)', bx + bw / 2, by + 98, 15, 0xd8c9ff, { outline: null, maxW: bw - 8 });
+        if (ui.tapped(bx, by, bw, bh)) {
+          const uCost = G.habUpgradeCost(selHab, h.lvl);
+          if (E.canPay(uCost) && G.upgradeHab(selHab)) {
+            triggerLandFx(selHab, h.lvl, false);
+            ui.toast(info.name + '의 땅을 확장해 새 정령 자리를 열었어요!');
+          } else {
+            sfx('tap');
+            ui.toast('위의 [땅 확장하기]로 영토를 넓히면 정령 자리가 늘어나요!');
+          }
+        }
+        continue;
+      }
+
       const rp = residents[i];
       g.stroke(2.5, P.line);
       g.rrect(bx, by, bw, bh, 16, rp ? 0xfff8ea : 0xeadcc4);
       g.noStroke();
       if (rp) {
-        art.spirit(rp.species, G.stageOf(rp.level), bx + 50, by + 92, 58, { t: t + i, shadow: false });
-        g.text('Lv.' + rp.level, bx + 50, by + 114, 17, P.purple, { outline: null });
+        const spR = G.SPECIES[rp.species];
+        drawElemBadges(spR.elems, bx + bw / 2, by + 22, 22);
+        art.spirit(rp.species, G.stageOf(rp.level), bx + bw / 2, by + 96, 52, { t: t + i, shadow: false });
+        g.text(spR.name, bx + bw / 2, by + 116, 16, P.line, { outline: null, maxW: bw - 8 });
+        g.text('Lv.' + rp.level + ' · +' + G.spiritRate(rp), bx + bw / 2, by + 138, 14, P.purple, { outline: null, maxW: bw - 6 });
         if (ui.tapped(bx, by, bw, bh)) {
           sfx('tap');
           careUid = rp.uid;
           modal = 'care';
+          return;
         }
       } else {
-        g.text('빈자리', bx + 50, by + 66, 17, 0x9c8674, { outline: null });
+        art.icon(info.icon, bx + bw / 2, by + 56, 26, { a: 0.4 });
+        g.text('빈자리\n배치 가능', bx + bw / 2, by + 104, 15, 0x8f7a68, { outline: null, maxW: bw - 8 });
       }
     }
 
-    if (ui.button(90, 836, 256, 86, '새 정령 부화/융합', { col: P.purple, size: 23, icon: 'fuse' })) {
+    if (ui.button(84, 864, 264, 82, '새 정령 융합/부화', { col: P.purple, size: 23, icon: 'fuse' })) {
       ensureFuseParents();
       modal = 'fuse';
     }
-    if (ui.button(374, 836, 256, 86, '닫기', { col: 0x7d6e96, size: 28 })) modal = null;
+    if (ui.button(372, 864, 264, 82, '닫기', { col: 0x7d6e96, size: 28 })) modal = null;
   }
 
   // ---- 부화 / 진화 축하 컷신 오버레이 ----
@@ -7873,13 +8376,13 @@ try {
         titleCol: sp.rarity >= 4 ? P.gold : P.purple,
       });
       g.noStroke();
-      g.circle(W / 2, 490, 118, G.col.light(sp.col, 0.55), 0.9);
-      art.spirit(sp.id, 1, W / 2, 566, 155, { t: t, pose: 'cheer' });
+      g.circle(W / 2, 476, 112, G.col.light(sp.col, 0.55), 0.9);
+      art.spirit(sp.id, 1, W / 2, 548, 150, { t: t, pose: 'cheer' });
 
-      let stars = '';
-      for (let i = 0; i < sp.rarity; i++) stars += '★';
-      g.text(stars + '  ' + sp.name, W / 2, 646, 38, sp.rarity >= 4 ? 0xd98a00 : P.line, { outline: null });
-      g.text(G.ELEMS[c.hab].name + ' 서식지에 배치되었어요! (+' + G.spiritRate(c.spirit) + ' 별빛/분)', W / 2, 696, 22, 0x2d7a47, { outline: null });
+      g.text(starsStr(sp.rarity) + '  ' + sp.name, W / 2, 618, 36, sp.rarity >= 4 ? 0xd98a00 : P.line, { outline: null });
+      drawElemBadges(sp.elems, W / 2 - 48, 658, 28);
+      g.text(elemNamesStr(sp.elems) + ' 속성', W / 2 + 28, 658, 20, P.purple, { outline: null });
+      g.text(G.ELEMS[c.hab].name + '의 땅에 배치되었어요! (+' + G.spiritRate(c.spirit) + ' 별빛/분)', W / 2, 698, 21, 0x2d7a47, { outline: null });
       if (c.isNew) {
         g.rrect(120, 728, 480, 54, 16, 0xfff0bd);
         g.text('📖 정령 도감 등록 완료! 도감에서 💎+' + sp.rewardGems + ' 보상을 받으세요!', W / 2, 755, 20, 0x7c4a00, { outline: null });
@@ -7908,7 +8411,7 @@ try {
       art.spirit(sp.id, c.newStage, 494, 562, 138, { t: t, pose: 'cheer' });
       g.text(G.stageName(c.newStage), 494, 602, 23, P.purple, { outline: null });
 
-      g.text(sp.name + '의 모습이 멋지게 진화했어요!', W / 2, 668, 28, P.line, { outline: null });
+      g.text(sp.name + ' (' + elemNamesStr(sp.elems) + ' 속성)의 모습이 진화했어요!', W / 2, 668, 25, P.line, { outline: null, maxW: 520 });
       g.rrect(120, 704, 480, 66, 18, 0xfff0bd);
       g.text('분당 별빛 생산량  +' + c.prevRate + '/분  ➡  +' + c.newRate + '/분 UP!!', W / 2, 737, 24, 0x2d7a47, { outline: null });
 
@@ -7926,6 +8429,7 @@ try {
 
     drawSkyBackdrop(g, t);
     if (anyOverlay) I.block(true);
+    drawSkyBridges(g, t);
     drawHabitatsWorld(g, t);
     drawBottomShrines(g, t);
     drawTopHud(g);
@@ -7956,7 +8460,10 @@ try {
     debug: function () {
       return {
         modal: modal,
+        selHab: selHab,
         celeb: celeb ? celeb.kind : null,
+        landFx: landFx ? landFx.elem : null,
+        landLvl: totalLandLvl(),
         spirits: G.state.spirits.length,
         codex: G.codexCount(),
         rate: G.totalRate(),
