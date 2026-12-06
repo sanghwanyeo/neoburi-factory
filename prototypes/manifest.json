@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-04T04:10:58.021Z",
-  "count": 1,
+  "updatedAt": "2026-12-06T01:47:38.126Z",
+  "count": 2,
   "prototypes": [
     {
       "id": "1bit-signalman",
@@ -12,7 +12,21 @@
       "score": 91,
       "status": "proto_ready",
       "path": "./1bit-signalman/",
-      "updatedAt": "2026-12-04T04:10:47.794Z",
+      "updatedAt": "2026-12-04T15:44:08.806Z",
+      "promotedWorker": null,
+      "hubUrl": null
+    },
+    {
+      "id": "spirit-sanctuary",
+      "title": "정령 성소: 하늘 산맥 대모험",
+      "platform": "웹 / 모바일",
+      "genre": "다중 속성 정령 교배·서식지 SNG × 10종 아케이드 시련",
+      "summary": "8대 속성 28종 정령 교배·부유섬 서식지 마나 경영·3단계 진화·동심의 샘·인연 도감과 10종 아케이드 시련이 결합된 수집형 SNG",
+      "grade": "S",
+      "score": 95,
+      "status": "proto_ready",
+      "path": "./spirit-sanctuary/",
+      "updatedAt": "2026-12-06T01:23:12.308Z",
       "promotedWorker": null,
       "hubUrl": null
     }

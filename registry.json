@@ -271,6 +271,36 @@
       "promotedWorker": null,
       "hubUrl": null,
       "notes": "세부 기획서 초안 작성 완료 (S 등급, 97점)"
+    },
+    {
+      "id": "spirit-sanctuary",
+      "number": 10,
+      "title": "정령 성소: 하늘 산맥 대모험",
+      "platform": "웹 / 모바일",
+      "genre": "다중 속성 정령 교배·서식지 SNG × 10종 아케이드 시련",
+      "summary": "8대 속성 28종 정령 교배·부유섬 서식지 마나 경영·3단계 진화·동심의 샘·인연 도감과 10종 아케이드 시련이 결합된 수집형 SNG",
+      "architecture": "100% 프로시저럴 WebGL2 SDF 단일 HTML + NEOBURI SDK D1 세이브·랭킹 연동 (서버비 0원)",
+      "bm": "순수 광고형 (보상형 모래시계·행운 클로버·부스터) + 스토어 독립 시 별빛 교배소 패키지",
+      "scores": {
+        "originality": 23,
+        "techCost": 25,
+        "monetization": 24,
+        "viral": 23,
+        "total": 95
+      },
+      "grade": "S",
+      "status": "proto_ready",
+      "createdAt": "2026-12-04",
+      "parentIds": [],
+      "ideaPath": "ideas/spirit-sanctuary.md",
+      "reviewPath": null,
+      "specPath": "specs/spirit-sanctuary.md",
+      "protoPath": "prototypes/spirit-sanctuary/index.html",
+      "protoUrl": "https://neoburi.racoon.workers.dev/proto/spirit-sanctuary/",
+      "promotedRepo": null,
+      "promotedWorker": null,
+      "hubUrl": null,
+      "notes": "WebGL2 SDF 프로시저럴 엔진 + 10종 아케이드 시련과 다중 속성 정령 교배·부유섬 서식지 경영 SNG를 결합한 프로토타입"
     }
   ]
 }
