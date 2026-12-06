@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-06T01:47:38.126Z",
-  "count": 2,
+  "updatedAt": "2026-12-06T02:55:07.204Z",
+  "count": 3,
   "prototypes": [
     {
       "id": "1bit-signalman",
@@ -12,7 +12,7 @@
       "score": 91,
       "status": "proto_ready",
       "path": "./1bit-signalman/",
-      "updatedAt": "2026-12-04T15:44:08.806Z",
+      "updatedAt": "2026-12-04T15:50:14.043Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -26,7 +26,21 @@
       "score": 95,
       "status": "proto_ready",
       "path": "./spirit-sanctuary/",
-      "updatedAt": "2026-12-06T01:23:12.308Z",
+      "updatedAt": "2026-12-06T02:55:07.000Z",
+      "promotedWorker": null,
+      "hubUrl": null
+    },
+    {
+      "id": "aether-isle",
+      "title": "에테르 정원: 천공 정령섬",
+      "platform": "웹 / 모바일",
+      "genre": "정령 융합 · 서식지 수확 컬렉션 타이쿤",
+      "summary": "숲·불·물·번개 속성을 융합해 희귀·전설 은하 정령알을 부화시키고, 서식지 별빛 구슬 수확과 3단계 열매 진화로 15종 실루엣 도감을 완성하는 힐링 수집 미니게임",
+      "grade": "S",
+      "score": 92,
+      "status": "proto_ready",
+      "path": "./aether-isle/",
+      "updatedAt": "2026-12-06T01:17:02.512Z",
       "promotedWorker": null,
       "hubUrl": null
     }

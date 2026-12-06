@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04T03:38:00.000Z",
+  "updatedAt": "2026-12-06T02:55:07.099Z",
   "items": [
     {
       "id": "window-cleaner",
@@ -301,6 +301,39 @@
       "promotedWorker": null,
       "hubUrl": null,
       "notes": "WebGL2 SDF 프로시저럴 엔진 + 10종 아케이드 시련과 다중 속성 정령 교배·부유섬 서식지 경영 SNG를 결합한 프로토타입"
+    },
+    {
+      "id": "aether-isle",
+      "number": 11,
+      "title": "에테르 정원: 천공 정령섬",
+      "enTitle": "Aether Garden: Sky Spirit Isle",
+      "platform": "웹 / 모바일",
+      "genre": "정령 융합 · 서식지 수확 컬렉션 타이쿤",
+      "enTag": "Creature Fusion · Sky Garden Tycoon",
+      "summary": "숲·불·물·번개 속성을 융합해 희귀·전설 은하 정령알을 부화시키고, 서식지 별빛 구슬 수확과 3단계 열매 진화로 15종 실루엣 도감을 완성하는 힐링 수집 미니게임",
+      "enSummary": "Fuse Forest, Fire, Water, and Thunder spirits to hatch rare & legendary Galaxy eggs, harvest Starlight Orbs across floating habitats, and evolve creatures through 3 visual stages.",
+      "architecture": "100% 로컬 WebGL2 SDF 단일 HTML + NEOBURI 공용 세이브/랭킹 SDK (서버비 0원)",
+      "bm": "순수 광고형 (보상형 즉시 부화/별빛 구슬 2배/열매 바구니, 정산 전면 광고)",
+      "scores": {
+        "originality": 22,
+        "techCost": 25,
+        "monetization": 23,
+        "viral": 22,
+        "total": 92
+      },
+      "grade": "S",
+      "status": "proto_ready",
+      "createdAt": "2026-12-04",
+      "parentIds": [],
+      "ideaPath": "ideas/aether-isle.md",
+      "reviewPath": "reviews/aether-isle.md",
+      "specPath": "specs/aether-isle.md",
+      "protoPath": "prototypes/aether-isle/index.html",
+      "protoUrl": "https://neoburi.racoon.workers.dev/proto/aether-isle/",
+      "promotedRepo": null,
+      "promotedWorker": null,
+      "hubUrl": null,
+      "notes": "속성 융합·정령알 부화, 서식지 별빛 구슬 수확, 열매 3단계 외형 진화, 15종 실루엣 도감 + 720x1280 코어 엔진 기반 웹 프로토타입"
     }
   ]
 }
