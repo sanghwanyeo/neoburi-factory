@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T13:20:15.703Z",
+  "updatedAt": "2026-12-07T00:15:25.043Z",
   "count": 3,
   "prototypes": [
     {
@@ -40,7 +40,7 @@
       "score": 92,
       "status": "proto_ready",
       "path": "./aether-isle/",
-      "updatedAt": "2026-12-06T07:56:10.140Z",
+      "updatedAt": "2026-12-06T13:52:58.166Z",
       "promotedWorker": null,
       "hubUrl": null
     }
