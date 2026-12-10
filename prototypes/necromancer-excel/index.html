@@ -171,6 +171,18 @@ body.boss .pill,body.boss .kpi,body.boss .formbar,body.boss .sheetwrap,body.boss
 body.boss .logwrap{background:#fff;color:#111;border:1px solid #999}
 body.boss #log .good,body.boss #log .bad,body.boss #log .warn{color:#111}
 body.boss button.primary{background:#333;border-color:#333}
+/* ---- SVG 장식 (헤더/로그/푸터/정산서 — 시트 가독성 영역 밖) ---- */
+.deco{flex:none}
+.deco-mascot{width:46px;height:46px}
+.deco-wisp{width:20px;height:20px;vertical-align:-4px;margin-right:4px}
+.deco-foot{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-top:14px}
+.deco-foot figure{margin:0}
+.deco-foot figcaption{font-size:11px;color:#9fb3c8;margin-top:2px}
+.deco-foot img{display:block}
+.deco-stamp{width:92px;height:92px;margin:6px 0 2px}
+#mutebtn[aria-pressed="true"]{opacity:.75}
+/* 보스 키 위장 모드: 장식 SVG도 평범한 결산표에서 숨긴다 */
+body.boss .deco,body.boss .deco-foot{display:none!important}
 @media(max-width:640px){body{font-size:14px}header h1{font-size:18px}}
 </style>
 <script src="/neoburi-sdk.js"></script>
@@ -205,6 +217,7 @@ body.boss button.primary{background:#333;border-color:#333}
 </div>
 <div class="wrap" id="app">
   <header>
+    <img class="deco deco-mascot" src="./assets/mascot-skull.svg" alt="해골 마스코트" width="46" height="46">
     <h1 id="apptitle">💀 네크로맨서의 엑셀 <small>사후 인사과 · 2026년 1분기 결산 PROTO (단판)</small></h1>
     <div>
       <span class="pill">마나 예산 <b id="budget">1,000</b></span>
@@ -233,6 +246,7 @@ body.boss button.primary{background:#333;border-color:#333}
     <button id="run" class="primary" disabled>▶ 결산 실행 (침공 시뮬레이션)</button>
     <button id="reset">↺ 명부 초기화</button>
     <button id="bosskey" title="Ctrl+Shift+B">🕶️ 보스 키 (위장 모드)</button>
+    <button id="mutebtn" aria-pressed="false" title="효과음·배경음 켜기/끄기">🔊 소리 켜짐</button>
   </div>
 
   <div class="kpis" aria-label="KPI 모니터">
@@ -284,10 +298,14 @@ body.boss button.primary{background:#333;border-color:#333}
   </div>
   <div id="progress" aria-hidden="true"><i></i></div>
 
-  <div class="logwrap"><h2>📜 결산 로그 (Phase 3 실시간 출력)</h2><div id="log" role="log">결산 실행을 누르면 침공 시뮬레이션이 시작됩니다.</div></div>
+  <div class="logwrap"><h2><img class="deco deco-wisp" src="./assets/soul-wisp.svg" alt="" width="20" height="20">📜 결산 로그 (Phase 3 실시간 출력)</h2><div id="log" role="log">결산 실행을 누르면 침공 시뮬레이션이 시작됩니다.</div></div>
 
   <footer>PROTO 범위: 1분기 단판 · 수식 IF/SUMIF 계열 · 침공 3웨이브 · 보스 키 위장 포함.
-  생략: 2~4분기, 3택1 보상, 노조 파업 선택지, 임프 인턴, 매크로 합병, 메신저 이벤트 20종.</footer>
+  생략: 2~4분기, 3택1 보상, 노조 파업 선택지, 임프 인턴, 매크로 합병, 메신저 이벤트 20종.
+  <span class="deco-foot">
+    <figure><img class="deco" src="./assets/lamp.svg" alt="야간 사무실 램프" width="120" height="90"><figcaption>야간 당직 — 램프빛 아래 결산 중</figcaption></figure>
+    <figure><img class="deco" src="./assets/chart-bars.svg" alt="웨이브별 생존 추이 미니 차트" width="160" height="72"><figcaption>분기 생존 추이 (장식)</figcaption></figure>
+  </span></footer>
 </div>
 
 <div class="wisps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -571,6 +589,7 @@ function finish(cleared){
     <small>마왕군 본청 · 인사과 분기 정산서</small>
     <h2>2026년 1분기 결산</h2>
     <div class="grade stamped">${grade}</div>
+    <img class="deco deco-stamp" src="./assets/stamp.svg" alt="결재 완료 스탬프" width="92" height="92">
     <p><b>${score}점</b>${isBest?" · 🏆 최고 기록 경신!":""} (최고 ${best}점)</p>
     <p>${cleared?"침공 3웨이브 전부 격퇴 — 성역 사수 성공.":"성역 함락 — 마왕님의 결재가 반려되었습니다."}</p>
     <table class="result">
@@ -663,6 +682,197 @@ units=freshUnits();
 setPhase(1);
 render();
 log("마왕군 본청 인사과에 부임했습니다. 우측 하단 메신저 브리핑을 확인하세요.");
+</script>
+<script>
+"use strict";
+/* 사운드 엔진 (추가 전용) — 외부 오디오 파일 없이 Web Audio API로만 생성.
+   기존 게임 로직을 건드리지 않는다: 버튼 클릭 리스너 + #log/#shade/body 클래스
+   MutationObserver로만 소리를 붙인다. 첫 사용자 조작 이후에만 AudioContext를
+   만들고, 음소거 토글(#mutebtn)로 끌 수 있다. */
+(function(){
+  var MUTE_KEY="necromancer-excel.muted";
+  var muted=false;
+  try{muted=localStorage.getItem(MUTE_KEY)==="1";}catch(e){}
+  var ctx=null, drone=null, tickTimer=null;
+  var $=function(id){return document.getElementById(id);};
+
+  function ensureCtx(){
+    if(!ctx){
+      try{
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC)return null;
+        ctx=new AC();
+      }catch(e){return null;}
+    }
+    if(ctx&&ctx.state==="suspended")ctx.resume();
+    return ctx;
+  }
+  /* 첫 사용자 조작 때만 오디오를 깨운다 (자동재생 정책 준수). 소리는 내지 않는다. */
+  function unlock(){
+    if(!muted)ensureCtx();
+    document.removeEventListener("pointerdown",unlock);
+    document.removeEventListener("keydown",unlock);
+  }
+  document.addEventListener("pointerdown",unlock);
+  document.addEventListener("keydown",unlock);
+
+  function tone(freq,dur,type,vol,delay,slideTo){
+    if(muted||!ctx)return;
+    try{
+      var t=ctx.currentTime+(delay||0);
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+      if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t+dur);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(vol||0.05,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(t);o.stop(t+dur+0.05);
+    }catch(e){}
+  }
+  function thud(vol){
+    if(muted||!ctx)return;
+    tone(90,0.22,"sine",vol||0.09,0,38);
+    tone(55,0.18,"triangle",0.05,0,30);
+  }
+  /* --- 효과음 --- */
+  function sfxClick(){tone(660,0.05,"square",0.02);}
+  function sfxSelect(){tone(880,0.06,"sine",0.035);tone(1320,0.05,"sine",0.02,0.04);}
+  function sfxType(){tone(1150+Math.random()*500,0.025,"square",0.012);}
+  function sfxZone(){tone(520,0.07,"triangle",0.05);tone(780,0.08,"triangle",0.045,0.06);}
+  function sfxFormulaOk(){tone(523,0.12,"sine",0.05);tone(659,0.12,"sine",0.05,0.09);tone(784,0.2,"sine",0.05,0.18);}
+  function sfxFormulaErr(){tone(220,0.22,"sawtooth",0.04,0,110);}
+  function sfxSettleStart(){thud(0.1);tone(392,0.3,"triangle",0.045,0.1,523);}
+  function sfxWaveClear(){tone(659,0.14,"sine",0.05);tone(880,0.22,"sine",0.05,0.1);}
+  function sfxDeath(){thud(0.08);tone(196,0.3,"sine",0.04,0.05,98);}
+  function sfxStrike(){tone(330,0.16,"sawtooth",0.03,0,233);tone(233,0.2,"sawtooth",0.03,0.12,175);}
+  function sfxWarn(){tone(440,0.1,"square",0.02);tone(440,0.1,"square",0.02,0.14);}
+  function sfxStamp(){thud(0.11);tone(1200,0.06,"square",0.02,0.02);}
+  function sfxWin(){[523,659,784,1047].forEach(function(f,i){tone(f,0.22,"sine",0.05,i*0.11);});}
+  function sfxLose(){[392,330,262,196].forEach(function(f,i){tone(f,0.25,"triangle",0.045,i*0.13);});}
+
+  /* --- 배경음: 결산 중에만 낮은 드론 + 시계 틱톡 --- */
+  function startDrone(){
+    if(muted||!ctx||drone)return;
+    try{
+      var g=ctx.createGain();g.gain.value=0.0001;
+      g.gain.exponentialRampToValueAtTime(0.035,ctx.currentTime+1.2);
+      var f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=240;
+      var o1=ctx.createOscillator(),o2=ctx.createOscillator();
+      o1.type="sine";o1.frequency.value=55;
+      o2.type="triangle";o2.frequency.value=82.41;
+      o1.connect(f);o2.connect(f);f.connect(g);g.connect(ctx.destination);
+      o1.start();o2.start();
+      drone={o1:o1,o2:o2,g:g};
+      tickTimer=setInterval(function(){
+        if(!muted&&ctx)tone(1500,0.03,"square",0.012);
+      },1000);
+    }catch(e){drone=null;}
+  }
+  function stopDrone(){
+    if(tickTimer){clearInterval(tickTimer);tickTimer=null;}
+    if(!drone)return;
+    try{
+      var d=drone;drone=null;
+      d.g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.4);
+      setTimeout(function(){try{d.o1.stop();d.o2.stop();}catch(e){}},600);
+    }catch(e){}
+  }
+
+  /* --- 음소거 토글 --- */
+  var btn=$("mutebtn");
+  function renderMute(){
+    btn.textContent=muted?"🔇 음소거됨":"🔊 소리 켜짐";
+    btn.setAttribute("aria-pressed",muted?"true":"false");
+  }
+  btn.addEventListener("click",function(){
+    muted=!muted;
+    try{localStorage.setItem(MUTE_KEY,muted?"1":"0");}catch(e){}
+    if(muted)stopDrone();else{ensureCtx();if(document.body.classList.contains("settling"))startDrone();}
+    renderMute();
+  });
+  renderMute();
+
+  /* --- 버튼/입력 리스너 (기존 핸들러와 별개로 추가만 함) --- */
+  function on(id,ev,fn){var el=$(id);if(el)el.addEventListener(ev,fn);}
+  on("formula","keydown",function(e){if(e.key!=="Enter"){ensureCtx();sfxType();}});
+  on("applyfx","click",function(){
+    ensureCtx();
+    setTimeout(function(){
+      var m=$("fxmsg");
+      if(!m)return;
+      if(m.className==="ok")sfxFormulaOk();
+      else if(m.className==="err")sfxFormulaErr();
+      else sfxClick();
+    },40);
+  });
+  on("run","click",function(){ensureCtx();sfxSettleStart();});
+  on("reset","click",function(){ensureCtx();sfxClick();});
+  on("bosskey","click",function(){ensureCtx();sfxClick();});
+  on("briefok","click",function(){ensureCtx();sfxSelect();});
+  on("guideclose","click",function(){ensureCtx();sfxSelect();});
+  on("hintclose","click",function(){ensureCtx();sfxClick();});
+  var tb=$("tbody");
+  if(tb)tb.addEventListener("click",function(e){
+    ensureCtx();
+    if(e.target.closest("button[data-i]"))sfxZone();
+    else if(e.target.closest("tr[data-i]"))sfxSelect();
+  });
+  document.querySelectorAll(".zonectl button[data-zone]").forEach(function(b){
+    b.addEventListener("click",function(){ensureCtx();sfxZone();});
+  });
+  document.querySelectorAll(".rules input[type=checkbox]").forEach(function(c){
+    c.addEventListener("change",function(){ensureCtx();sfxClick();});
+  });
+
+  /* --- 결산 로그 감시: 새 줄의 내용으로 효과음 재생 (log()를 건드리지 않음) --- */
+  var logEl=$("log"), seen=0, lastText="";
+  function handleLine(el){
+    if(!el||muted||!ctx)return;
+    var t=el.textContent||"";
+    if(t.indexOf("소멸")!==-1)sfxDeath();
+    else if(t.indexOf("격퇴")!==-1)sfxWaveClear();
+    else if(t.indexOf("태업!")!==-1)sfxStrike();
+    else if(t.indexOf("노조 경고")!==-1||t.indexOf("예산 고갈")!==-1)sfxWarn();
+  }
+  function scanLog(){
+    if(!logEl)return;
+    var divs=logEl.children;
+    if(!divs.length){seen=0;lastText="";return;}
+    if(divs.length<seen){seen=0;} /* 명부 초기화로 로그가 비워짐 */
+    if(seen>=divs.length){
+      /* 80줄 상한에 걸려 길이가 그대로인 경우: 마지막 줄만 확인 */
+      var last=divs[divs.length-1].textContent;
+      if(last!==lastText)handleLine(divs[divs.length-1]);
+    }else{
+      for(var i=seen;i<divs.length;i++)handleLine(divs[i]);
+    }
+    seen=divs.length;
+    lastText=divs[divs.length-1].textContent;
+  }
+  if(logEl)new MutationObserver(scanLog).observe(logEl,{childList:true});
+
+  /* --- 결산 시작/종료 감시: body.settling 클래스로 드론 on/off --- */
+  new MutationObserver(function(){
+    if(document.body.classList.contains("settling")){ensureCtx();startDrone();}
+    else stopDrone();
+  }).observe(document.body,{attributes:true,attributeFilter:["class"]});
+
+  /* --- 정산서 열림 감시: 스탬프 소리 + 등급별 징글 --- */
+  var shade=$("shade");
+  if(shade)new MutationObserver(function(){
+    if(shade.hidden)return;
+    ensureCtx();
+    setTimeout(function(){
+      sfxStamp();
+      var g=document.querySelector("#sheet .grade");
+      var grade=g?g.textContent.trim():"";
+      if(grade==="S"||grade==="A")setTimeout(sfxWin,250);
+      else if(grade==="F"||grade==="D")setTimeout(sfxLose,250);
+      else setTimeout(sfxWaveClear,250);
+    },350);
+  }).observe(shade,{attributes:true,attributeFilter:["hidden"]});
+})();
 </script>
 </body>
 </html>

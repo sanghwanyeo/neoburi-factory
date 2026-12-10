@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120" role="img" aria-label="야간 사무실 램프 — 따뜻한 램프빛이 시트를 비춘다">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd479" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#ffd479" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- light cone -->
+  <path d="M96 34L52 108h96z" fill="url(#beam)"/>
+  <!-- desk line -->
+  <line x1="8" y1="108" x2="152" y2="108" stroke="#1f7a33" stroke-width="3" stroke-linecap="round"/>
+  <!-- lamp arm + base -->
+  <path d="M52 108V58" stroke="#2b2d42" stroke-width="5" stroke-linecap="round"/>
+  <path d="M52 58L96 34" stroke="#2b2d42" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="52" cy="58" r="6" fill="#1f7a33"/>
+  <path d="M40 108h24l-4-8H44z" fill="#1f7a33"/>
+  <!-- shade -->
+  <path d="M84 22l28 14-8 12H80l-8-12z" fill="#137333" stroke="#0c130e" stroke-width="2"/>
+  <!-- bulb glow -->
+  <circle cx="94" cy="44" r="9" fill="#ffd479"/>
+  <circle cx="94" cy="44" r="14" fill="#ffd479" opacity=".3"/>
+  <!-- tiny spreadsheet sheet under the light -->
+  <rect x="58" y="92" width="44" height="16" rx="2" fill="#ffffff" stroke="#1f7a33" stroke-width="1.5"/>
+  <line x1="69" y1="92" x2="69" y2="108" stroke="#c9cdd6" stroke-width="1"/>
+  <line x1="80" y1="92" x2="80" y2="108" stroke="#c9cdd6" stroke-width="1"/>
+  <line x1="91" y1="92" x2="91" y2="108" stroke="#c9cdd6" stroke-width="1"/>
+  <line x1="58" y1="100" x2="102" y2="100" stroke="#c9cdd6" stroke-width="1"/>
+  <rect x="69" y="92" width="11" height="8" fill="#e6f4ea"/>
+</svg>
