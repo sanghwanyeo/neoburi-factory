@@ -159,6 +159,35 @@ const NEW_UNITS={
   curse:{kind:"trap",name:"저주 거울",icon:"🪞",cost:70,dmg:10,curse:true,locked:true,unlockCost:150,desc:"10 피해 + 물약 회복량 절반 저주."}
 };
 const UNITS={...BASE_UNITS,...NEW_UNITS};
+/* ===== 진화합성 (3단계): 기본 몬스터 4종 → 상위 형태. 비용은 보스 영혼 + 영혼, 요구 레벨 3 ===== */
+const EVOLUTIONS={
+  slime:{id:"king-slime",name:"킹 슬라임",icon:"👑",cost:60,hp:270,atk:24,absorb:.3,reqLevel:3,bossSouls:1,souls:100,desc:"슬라임의 왕. 단단하고 끈질기다."},
+  skeleton:{id:"skeleton-knight",name:"스켈레톤 나이트",icon:"🛡️",cost:90,hp:190,atk:40,reqLevel:3,bossSouls:1,souls:100,desc:"죽음의 기사. 빠르고 날카롭다."},
+  imp:{id:"hell-imp",name:"지옥 임프",icon:"👿",cost:100,hp:150,atk:48,fire:true,reqLevel:3,bossSouls:1,souls:100,desc:"지옥불 임프. 화염이 더 뜨겁다."},
+  golem:{id:"ancient-golem",name:"고대 골렘",icon:"🏛️",cost:140,hp:480,atk:42,reqLevel:3,bossSouls:2,souls:150,desc:"고대의 방벽. 움직이는 성벽."}
+};
+const EVOLVED_UNITS={},EVOLVED_FROM={};
+for(const base in EVOLUTIONS){
+  const e=EVOLUTIONS[base];
+  EVOLVED_UNITS[e.id]={kind:"monster",name:e.name,icon:e.icon,cost:e.cost,hp:e.hp,atk:e.atk,desc:e.desc,
+    ...(e.absorb?{absorb:e.absorb}:{}),...(e.fire?{fire:true}:{})};
+  EVOLVED_FROM[e.id]=base;
+}
+function unitDef(id){return UNITS[id]||EVOLVED_UNITS[id]}
+/* ===== 리더 스킬 (3단계): 대표 몬스터 1기 지정 시 팀 전체 버프 (무한 스테이지 전용) ===== */
+const LEADER_INFO={
+  slime:{label:"슬라임 리더",desc:"모든 몬스터 HP +10%"},
+  "king-slime":{label:"킹 슬라임 리더",desc:"모든 몬스터 HP +15%"},
+  skeleton:{label:"스켈레톤 리더",desc:"모든 몬스터 공격력 +10%"},
+  "skeleton-knight":{label:"스켈레톤 나이트 리더",desc:"모든 몬스터 공격력 +15%"},
+  imp:{label:"임프 리더",desc:"화염 피해 +20%"},
+  "hell-imp":{label:"지옥 임프 리더",desc:"화염 피해 +30%"},
+  golem:{label:"골렘 리더",desc:"모든 몬스터 HP +15%"},
+  "ancient-golem":{label:"고대 골렘 리더",desc:"모든 몬스터 HP +20%"},
+  bomb:{label:"폭탄 고블린 리더",desc:"폭발 피해 +30%"},
+  frost:{label:"서리 정령 리더",desc:"빙결 +1턴"},
+  bat:{label:"흡혈 박쥐 리더",desc:"흡혈량 +6"}
+};
 const TRAITS={
   CAUTIOUS:{label:"신중함",cls:"cautious",desc:"함정 피해를 입으면 다음 함정을 1회 무조건 회피"},
   FIRE_RESIST:{label:"화염 저항",cls:"fire",desc:"화염 피해 50% 감소"},
@@ -203,7 +232,7 @@ function makeHero(dateStr){
 }
 
 /* ===== 무한 스테이지 용사 (스테이지 시드 기반, +10%/스테이지) ===== */
-function makeEndlessHero(stage){
+function makeEndlessHero(stage,rankOverride){
   const r=rng(murmur("reverse-labyrinth:endless:"+dateStr+":"+stage));
   const name=HERO_NAMES[Math.floor(r()*HERO_NAMES.length)];
   // HP +6%/스테이지, 공격력 +3%/스테이지 — 공격력이 빨리 오르면 몬스터 반격이 사라져
@@ -228,7 +257,8 @@ function makeEndlessHero(stage){
     if(DEF.includes(t))defCount++;
     traits.push(t);
   }
-  const budget=260+Math.floor(r()*5)*10+Math.min(60,(stage-1)*5); // 260~300 + 스테이지당 5 (최대 +60)
+  const rank=rankOverride!=null?rankOverride:keeperRank();
+  const budget=260+Math.floor(r()*5)*10+rank*10; // 260~300 + 키퍼 랭크 보너스 (최대 +60 → 320~360)
   const h={date:dateStr,name,maxHp,atk,potions,traits,budget,stage,isMiniBoss,isBoss};
   if(isBoss)h.bossTrait="RAGE";
   return h;
@@ -244,15 +274,34 @@ function endlessUnitMap(stage,unlockedIds){
   const map={};
   const ids=unlockedIds||Object.keys(UNITS);
   for(const id of ids){
-    const u=UNITS[id];if(!u)continue;
+    const baseId=EVOLVED_FROM[id]||id;
+    const u=unitDef(id);if(!u)continue;
     const c={...u};
-    if(c.hp!=null)c.hp=Math.round(c.hp*buff);
-    if(c.atk!=null)c.atk=Math.round(c.atk*buff);
-    if(c.dmg)c.dmg=Math.round(c.dmg*buff);
-    if(c.explode)c.explode=Math.round(c.explode*buff);
+    const lvMult=1+0.10*(profile.levels[baseId]||0);
+    if(c.hp!=null)c.hp=Math.round(c.hp*lvMult*buff);
+    if(c.atk!=null)c.atk=Math.round(c.atk*lvMult*buff);
+    if(c.dmg)c.dmg=Math.round(c.dmg*lvMult*buff);
+    if(c.explode)c.explode=Math.round(c.explode*lvMult*buff);
     map[id]=c;
   }
+  applyLeaderBuffs(map);
   return map;
+}
+function applyLeaderBuffs(map){
+  const leader=profile.leader;if(!leader||!LEADER_INFO[leader])return;
+  const monsters=Object.keys(map).filter(id=>unitDef(id).kind==="monster");
+  const fireUnits=Object.keys(map).filter(id=>map[id].fire);
+  if(leader==="slime")monsters.forEach(id=>{map[id].hp=Math.round(map[id].hp*1.10)});
+  else if(leader==="king-slime")monsters.forEach(id=>{map[id].hp=Math.round(map[id].hp*1.15)});
+  else if(leader==="skeleton")monsters.forEach(id=>{map[id].atk=Math.round(map[id].atk*1.10)});
+  else if(leader==="skeleton-knight")monsters.forEach(id=>{map[id].atk=Math.round(map[id].atk*1.15)});
+  else if(leader==="imp")fireUnits.forEach(id=>{if(map[id].atk)map[id].atk=Math.round(map[id].atk*1.2);if(map[id].dmg)map[id].dmg=Math.round(map[id].dmg*1.2)});
+  else if(leader==="hell-imp")fireUnits.forEach(id=>{if(map[id].atk)map[id].atk=Math.round(map[id].atk*1.3);if(map[id].dmg)map[id].dmg=Math.round(map[id].dmg*1.3)});
+  else if(leader==="golem")monsters.forEach(id=>{map[id].hp=Math.round(map[id].hp*1.15)});
+  else if(leader==="ancient-golem")monsters.forEach(id=>{map[id].hp=Math.round(map[id].hp*1.20)});
+  else if(leader==="bomb")Object.keys(map).forEach(id=>{if(map[id].explode)map[id].explode=Math.round(map[id].explode*1.3)});
+  else if(leader==="frost"){if(map.frost)map.frost.freeze=(map.frost.freeze||0)+1}
+  else if(leader==="bat"){if(map.bat)map.bat.lifesteal=(map.bat.lifesteal||0)+6}
 }
 function effectiveUnitMap(){
   if(mode!=="endless")return UNITS;
@@ -498,10 +547,50 @@ function recordDailyAttempt(){
 }
 function deckUnits(){
   if(mode==="daily")return Object.keys(BASE_UNITS);
-  return Object.keys(BASE_UNITS).concat(Object.keys(NEW_UNITS).filter(id=>profile.unlocked[id]));
+  const ids=Object.keys(BASE_UNITS).concat(Object.keys(NEW_UNITS).filter(id=>profile.unlocked[id]));
+  return ids.map(id=>profile.evolved[id]?EVOLUTIONS[id].id:id);
 }
 loadProfile();
 let endlessStage=1,endlessRunSouls=0;
+/* ===== 키퍼 랭크·강화·진화·리더 (3단계) =====
+   키퍼 랭크: 누적 클리어 2회마다 +1, 최대 6랭크. 무한 예산 +10G/랭크 (최대 +60).
+   강화: 영혼으로 유닛 레벨업. 상한 Lv 5, 레벨마다 HP·공격력(함정 피해·폭발 포함) +10%, 비용 점증 (50/100/150/200/250).
+   진화: Lv 3 + 보스 영혼 + 영혼으로 상위 형태. 레벨은 유지, 리더가 진화하면 리더도 진화형으로 교체.
+   리더: 몬스터 1기 지정, 팀 전체 버프. 모두 무한 스테이지 전용 (데일리는 기본 7종·무보정). */
+const RANK_TITLES=["견습 키퍼","수습 키퍼","정식 키퍼","숙련 키퍼","고급 키퍼","명예 키퍼","미궁의 왕"];
+function keeperRank(){return Math.min(6,Math.floor((profile.totalClears||0)/2))}
+function enhanceCost(id){return 50*((profile.levels[id]||0)+1)}
+function enhanceUnit(id){
+  const owned=Object.keys(BASE_UNITS).includes(id)||!!profile.unlocked[id];
+  if(!owned)return false;
+  const lv=profile.levels[id]||0;
+  if(lv>=5)return false;
+  const cost=enhanceCost(id);
+  if(profile.souls<cost){Sound.SFX.error();setStatus(`영혼이 부족해요. 보유 ${profile.souls} / 필요 ${cost}.`,true);return false}
+  profile.souls-=cost;profile.levels[id]=lv+1;
+  saveProfile();renderProfile();Sound.SFX.good();
+  showShop();
+  return true;
+}
+function evolveUnit(id){
+  const ev=EVOLUTIONS[id];
+  if(!ev||profile.evolved[id])return false;
+  if((profile.levels[id]||0)<ev.reqLevel){Sound.SFX.error();setStatus(`${unitDef(id).name}은(는) Lv ${ev.reqLevel} 이상이어야 진화할 수 있어요.`,true);return false}
+  if(profile.bossSouls<ev.bossSouls){Sound.SFX.error();setStatus(`보스 영혼이 부족해요. 보유 ${profile.bossSouls} / 필요 ${ev.bossSouls}.`,true);return false}
+  if(profile.souls<ev.souls){Sound.SFX.error();setStatus(`영혼이 부족해요. 보유 ${profile.souls} / 필요 ${ev.souls}.`,true);return false}
+  profile.bossSouls-=ev.bossSouls;profile.souls-=ev.souls;profile.evolved[id]=true;
+  if(profile.leader===id)profile.leader=ev.id;
+  saveProfile();renderProfile();Sound.SFX.good();
+  showShop();
+  return true;
+}
+function setLeader(id){
+  if(id&&!(deckUnits().includes(id)&&unitDef(id).kind==="monster"))return false;
+  profile.leader=(profile.leader===id)?null:id;
+  saveProfile();Sound.SFX.select();
+  showShop();
+  return true;
+}
 function startDaily(){
   mode="daily";hero=dailyHero;currentFirstAttempt=true;
   $("sheet").hidden=true;
@@ -516,8 +605,8 @@ function startEndless(){
 }
 
 /* ===== 렌더링 ===== */
-function spent(){return Object.values(placement).reduce((a,id)=>a+UNITS[id].cost,0)}
-function counts(){let m=0,t=0;for(const id of Object.values(placement))(UNITS[id].kind==="monster"?m++:t++);return{m,t}}
+function spent(){return Object.values(placement).reduce((a,id)=>a+unitDef(id).cost,0)}
+function counts(){let m=0,t=0;for(const id of Object.values(placement))(unitDef(id).kind==="monster"?m++:t++);return{m,t}}
 function renderHero(hp,potions,state){
   $("heroName").textContent="용사 "+hero.name;
   $("heroSub").textContent=`오늘의 침공자 · ${hero.date}`;
@@ -560,7 +649,7 @@ function updateSelection(){
 function unitBlockReason(id){
   if(phase!=="place")return "지금은 배치할 수 없어요.";
   if(!deckUnits().includes(id))return "데일리 보스판에서는 기본 7종만 사용할 수 있어요.";
-  const u=UNITS[id],c=counts();
+  const u=unitDef(id),c=counts();
   if(u.kind==="monster"&&c.m>=MAX_MONSTER)return "몬스터는 최대 3기까지예요.";
   if(u.kind==="trap"&&c.t>=MAX_TRAP)return "함정은 최대 2개까지예요.";
   if(spent()+u.cost>hero.budget)return `예산 부족: ${u.name}은(는) ${u.cost}G인데 남은 예산은 ${hero.budget-spent()}G예요.`;
@@ -574,7 +663,7 @@ function renderBoard(heroPos){
   for(const n of order){
     const d=document.createElement("button");
     d.className="tile"+(n===10?" treasure":"")+(selectedTile===n?" selected":"")+(heroPos===n?" hero":"")+
-      (placement[n]&&UNITS[placement[n]].kind==="monster"?" monster":"");
+      (placement[n]&&unitDef(placement[n]).kind==="monster"?" monster":"");
     d.setAttribute("role","gridcell");
     d.dataset.tile=n;
     if(n===10){
@@ -595,7 +684,7 @@ function renderDeck(){
   const deck=$("deck");deck.innerHTML="";
   const sp=spent();
   for(const id of deckUnits()){
-    const u=UNITS[id];
+    const u=unitDef(id);
     const placedCount=Object.values(placement).filter(x=>x===id).length;
     // 배치 단계에서는 비활성화하지 않고 탭 시 사유를 안내한다 (무반응 탭이 "배치 실패"로 보이던 원인).
     // 시뮬레이션 중일 때만 완전히 비활성화한다.
@@ -617,16 +706,16 @@ function onUnitTap(id){
   const reason=unitBlockReason(id);
   if(reason){failPlace(reason);return}
   selectedUnit=selectedUnit===id?null:id;Sound.SFX.select();
-  if(selectedUnit){const u=UNITS[id];setStatus(`${u.name}(${u.cost}G) 선택됨 — 빈 칸을 탭하거나 드래그해 배치하세요.`,false)}
+  if(selectedUnit){const u=unitDef(id);setStatus(`${u.name}(${u.cost}G) 선택됨 — 빈 칸을 탭하거나 드래그해 배치하세요.`,false)}
   else setStatus(defaultStatus(),false);
   updateSelection();
 }
 /* 배치 시도 (탭-탭 / 드래그 공용). 성공 시 true */
 function tryPlace(n,unitId){
-  if(placement[n]){failPlace(`${n}번 칸에는 이미 ${UNITS[placement[n]].name}이(가) 있어요 — 탭하면 회수할 수 있어요.`);return false}
+  if(placement[n]){failPlace(`${n}번 칸에는 이미 ${unitDef(placement[n]).name}이(가) 있어요 — 탭하면 회수할 수 있어요.`);return false}
   const reason=unitBlockReason(unitId);
   if(reason){failPlace(reason);return false}
-  const u=UNITS[unitId];
+  const u=unitDef(unitId);
   placement[n]=unitId;
   Sound.SFX.place();
   logLine(`${n}번 칸에 ${u.icon} ${u.name} 배치 (${u.cost}G)`,"good");
@@ -667,7 +756,7 @@ function dragMove(e){
   if(!drag.active){
     if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<10)return;
     drag.active=true;
-    const u=UNITS[drag.id],g=dragGhostEl();
+    const u=unitDef(drag.id),g=dragGhostEl();
     g.innerHTML=`<span class="ico">${u.icon}</span><b>${u.name}</b><span>${u.cost}G</span>`;
     g.hidden=false;
     $("board").classList.add("dragging");
@@ -721,7 +810,7 @@ $("btnLogToggle").onclick=()=>{Sound.SFX.click();setLogOpen($("logWrap").classLi
 function onTile(n){
   if(phase!=="place")return;
   if(placement[n]){ // 회수
-    const u=UNITS[placement[n]];
+    const u=unitDef(placement[n]);
     delete placement[n];selectedTile=null;
     Sound.SFX.refund();
     logLine(`${n}번 칸 ${u.name} 회수 (환불)`,"info");
@@ -923,7 +1012,8 @@ const SHOP_ITEMS=[
 ];
 function showShop(){
   const box=$("sheetBox");
-  const rows=SHOP_ITEMS.map(it=>{
+  const rank=keeperRank();
+  const unlockRows=SHOP_ITEMS.map(it=>{
     const u=UNITS[it.id];
     const owned=!!profile.unlocked[it.id];
     const afford=profile.souls>=it.price;
@@ -934,20 +1024,78 @@ function showShop(){
       <button data-shop="${it.id}" ${owned||!afford?"disabled":""}>${owned?"✓ 보유 중":"해금하기"}</button>
     </div>`;
   }).join("");
+  const ownedIds=Object.keys(BASE_UNITS).concat(Object.keys(NEW_UNITS).filter(id=>profile.unlocked[id]));
+  const enhanceRows=ownedIds.map(baseId=>{
+    const curId=profile.evolved[baseId]?EVOLUTIONS[baseId].id:baseId;
+    const u=unitDef(curId);
+    const lv=profile.levels[baseId]||0;
+    const cost=enhanceCost(baseId);
+    const maxed=lv>=5;
+    const afford=profile.souls>=cost;
+    const stat=u.kind==="monster"?`HP ${u.hp} · 공격력 ${u.atk}`:`피해 ${u.dmg}${u.explode?` · 폭발 ${u.explode}`:""}`;
+    return `<div class="shop-item">
+      <span class="shop-ico">${u.icon}</span>
+      <div class="info"><b>${u.name} <span style="color:var(--gold)">Lv ${lv}</span></b><small>${stat} · 다음 레벨 +10%</small>
+      <small>${maxed?"최대 레벨 도달":`강화 비용 💠 ${cost} 영혼`}</small></div>
+      <button data-enhance="${baseId}" ${maxed||!afford?"disabled":""}>${maxed?"✓ MAX":"강화하기"}</button>
+    </div>`;
+  }).join("");
+  const lockedRows=Object.keys(NEW_UNITS).filter(id=>!profile.unlocked[id]).map(id=>{
+    const u=UNITS[id];
+    return `<div class="shop-item"><span class="shop-ico">${u.icon}</span>
+      <div class="info"><b>${u.name}</b><small>🔒 해금 후 강화할 수 있어요.</small></div>
+      <button disabled>해금 필요</button></div>`;
+  }).join("");
+  const evolveRows=Object.keys(EVOLUTIONS).map(baseId=>{
+    const ev=EVOLUTIONS[baseId];
+    const base=UNITS[baseId];
+    const done=!!profile.evolved[baseId];
+    const lv=profile.levels[baseId]||0;
+    const okLv=lv>=ev.reqLevel,okBoss=profile.bossSouls>=ev.bossSouls,okSoul=profile.souls>=ev.souls;
+    const can=okLv&&okBoss&&okSoul;
+    const need=!okLv?`Lv ${ev.reqLevel} 필요 (현재 Lv ${lv})`:!okBoss?`보스 영혼 ${ev.bossSouls}개 필요 (보유 ${profile.bossSouls})`:!okSoul?`영혼 ${ev.souls} 필요 (보유 ${profile.souls})`:"진화 가능!";
+    return `<div class="shop-item">
+      <span class="shop-ico">${base.icon}→${ev.icon}</span>
+      <div class="info"><b>${base.name} → ${ev.name}</b><small>${ev.desc} · 배치 비용 ${ev.cost}G</small>
+      <small>${done?"✓ 진화 완료 — 무한 스테이지에서 진화형으로 배치돼요":need}</small></div>
+      <button data-evolve="${baseId}" ${done||!can?"disabled":""}>${done?"✓ 완료":"진화하기"}</button>
+    </div>`;
+  }).join("");
+  const leaderRows=ownedIds.filter(id=>unitDef(id).kind==="monster").map(baseId=>{
+    const curId=profile.evolved[baseId]?EVOLUTIONS[baseId].id:baseId;
+    const u=unitDef(curId);
+    const info=LEADER_INFO[curId];
+    const isLeader=profile.leader===curId;
+    return `<div class="shop-item">
+      <span class="shop-ico">${u.icon}</span>
+      <div class="info"><b>${u.name}${isLeader?' <span style="color:var(--gold)">👑 리더</span>':""}</b><small>${info?info.label+" — "+info.desc:""}</small></div>
+      <button data-leader="${curId}">${isLeader?"해제하기":"리더 지정"}</button>
+    </div>`;
+  }).join("");
   box.innerHTML=`
     <small>NEOBURI · SOUL SHOP</small>
     <h2>🛒 영혼 상점</h2>
     <p>보유 영혼 <b style="color:var(--gold)">💠 ${profile.souls}</b> · 보스 영혼 <b>👑 ${profile.bossSouls}</b></p>
-    <p class="mini">데일리 보스 승리 +30 영혼 · 보스 영혼 +1 · 무한 스테이지 클리어 시 영혼 획득(2단계). 해금은 확정 구매 — 뽑기 없음.</p>
-    ${rows}
-    <p class="mini">해금한 유닛은 <b>무한 스테이지</b>에서만 사용할 수 있어요. 데일리 보스판은 전원 동일 조건(기본 7종)입니다.</p>
+    <p>👑 키퍼 랭크 <b>${rank} (${RANK_TITLES[rank]})</b> · 누적 클리어 ${profile.totalClears}회 · 무한 예산 <b>+${rank*10}G</b></p>
+    <p class="mini">데일리 보스 승리 +30 영혼 · 보스 영혼 +1 · 무한 스테이지 클리어 시 영혼 획득. 해금·강화·진화는 확정 구매 — 뽑기 없음. 강화·진화·리더 효과는 <b>무한 스테이지에서만</b> 적용돼요.</p>
+    <p class="big">🔓 새 유닛 해금</p>
+    ${unlockRows}
+    <p class="big">⬆️ 강화합성 (최대 Lv 5)</p>
+    ${enhanceRows}${lockedRows}
+    <p class="big">🔄 진화합성 (Lv 3 + 보스 영혼)</p>
+    ${evolveRows}
+    <p class="big">👑 리더 스킬</p>
+    <p class="mini">대표 몬스터 1기를 지정하면 팀 전체에 버프가 적용돼요. 현재 리더: <b>${profile.leader?unitDef(profile.leader).name+" — "+LEADER_INFO[profile.leader].desc:"없음"}</b></p>
+    ${leaderRows}
     <div class="actions"><button id="btnShopClose" class="primary">✕ 닫기</button></div>`;
   $("sheet").hidden=false;
-  box.querySelectorAll("[data-shop]").forEach(b=>{
-    b.onclick=()=>buyShopItem(b.dataset.shop);
-  });
+  box.querySelectorAll("[data-shop]").forEach(b=>{b.onclick=()=>buyShopItem(b.dataset.shop)});
+  box.querySelectorAll("[data-enhance]").forEach(b=>{b.onclick=()=>enhanceUnit(b.dataset.enhance)});
+  box.querySelectorAll("[data-evolve]").forEach(b=>{b.onclick=()=>evolveUnit(b.dataset.evolve)});
+  box.querySelectorAll("[data-leader]").forEach(b=>{b.onclick=()=>setLeader(b.dataset.leader)});
   $("btnShopClose").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true};
 }
+
 function buyShopItem(id){
   const it=SHOP_ITEMS.find(x=>x.id===id);
   if(!it||profile.unlocked[id])return false;
@@ -974,6 +1122,7 @@ function showTitle(){
     👑 분노(보스): HP 50% 이하에서 공격력 1.3배</p>
     <p>👑 오늘의 보스: <b>${dailyHero.name}</b> · HP ${dailyHero.maxHp} · 공격력 ${dailyHero.atk} · 회복약 ×${dailyHero.potions} · 예산 ${dailyHero.budget}G${dailyHero.isSunday?" · 🌞 일요 강림":""}</p>
     <p>💠 영혼 <b>${profile.souls}</b> · 👑 보스 영혼 <b>${profile.bossSouls}</b> · 🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일) · ♾️ 최고 스테이지 <b>${profile.bestStage}</b></p>
+    <p>👑 키퍼 랭크 <b>${keeperRank()} (${RANK_TITLES[keeperRank()]})</b> · 누적 클리어 ${profile.totalClears}회 · 무한 예산 +${keeperRank()*10}G</p>
     <p class="mini">최고 점수: ${best>0?best+"점":"없음"} · 데일리 첫 시도만 스트릭·랭킹에 기록돼요. 데일리 승리 시 영혼 +30, 보스 영혼 +1!</p>
     <div class="actions">
       <button id="btnPlayDaily" class="primary">👑 데일리 보스</button>
