@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-07T00:15:25.043Z",
-  "count": 3,
+  "updatedAt": "2026-12-10T08:16:53.000Z",
+  "count": 6,
   "prototypes": [
     {
       "id": "1bit-signalman",
@@ -41,6 +41,48 @@
       "status": "proto_ready",
       "path": "./aether-isle/",
       "updatedAt": "2026-12-06T13:52:58.166Z",
+      "promotedWorker": null,
+      "hubUrl": null
+    },
+    {
+      "id": "neon-vigil",
+      "title": "네온 철야 — Neon Vigil",
+      "platform": "웹 / 모바일",
+      "genre": "3D · 서바이벌",
+      "summary": "폐허를 달리며 망령을 쓰러뜨리고 보스를 격파하는 3D 아레나 게임",
+      "grade": "",
+      "score": null,
+      "status": "proto_ready",
+      "path": "./neon-vigil/",
+      "updatedAt": "2026-12-10T08:16:53.000Z",
+      "promotedWorker": null,
+      "hubUrl": null
+    },
+    {
+      "id": "arcanum-bloodless-survivor",
+      "title": "아르카눔 무혈 서바이버",
+      "platform": "웹 / 모바일",
+      "genre": "3D · 서바이벌 · 타이쿤",
+      "summary": "아르카눔에서 살아남고 3D 호텔을 운영하는 서바이벌·호텔 타이쿤 HTML 게임",
+      "grade": "",
+      "score": null,
+      "status": "proto_ready",
+      "path": "./arcanum-bloodless-survivor/",
+      "updatedAt": "2026-12-10T08:16:53.000Z",
+      "promotedWorker": null,
+      "hubUrl": null
+    },
+    {
+      "id": "mini-goin-dol",
+      "title": "고인돌: 돌턱 위의 알",
+      "platform": "웹 / 모바일",
+      "genre": "3D · 플랫폼 · 어드벤처",
+      "summary": "선사시대 풍경을 달리고 점프하며 장애물을 넘고 알을 모으는 3D 플랫폼 어드벤처 게임",
+      "grade": "",
+      "score": null,
+      "status": "proto_ready",
+      "path": "./mini-goin-dol/",
+      "updatedAt": "2026-12-10T08:16:53.000Z",
       "promotedWorker": null,
       "hubUrl": null
     }
