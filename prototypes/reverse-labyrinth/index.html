@@ -108,8 +108,8 @@ body.hub .card{background:rgba(30,18,56,.82)}
 /* 예산 게이지: 트레이 상단에 남은 예산을 바로 보이게 */
 .budget-gauge{height:10px;background:#00000055;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
 .budget-gauge i{display:block;height:100%;background:linear-gradient(90deg,#ffd34d,#ff9a3d);width:0%;transition:width .25s}
-#board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.tile{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;
+#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tile{position:relative;min-width:0;aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;
   /* 돌벽 질감: 어두운 보라 벽돌 결 + 안쪽 그림자 */
   background-image:
     repeating-linear-gradient(0deg,transparent 0 15px,rgba(0,0,0,.28) 15px 16px),
@@ -131,7 +131,7 @@ body.hub .card{background:rgba(30,18,56,.82)}
   animation:flicker 1.8s ease-in-out infinite}
 .tile.treasure .ico{font-size:24px}
 .tile .hp-mini{font-size:14px;color:var(--red);font-weight:700}
-#deckLabel{font-size:14px;color:var(--muted);margin:2px 0 -2px}
+#deckLabel{font-size:14px;color:var(--muted);margin:2px 0 -2px;word-break:keep-all}
 /* 카드 트레이: 4열×2행 가로 스와이프 (TFT식). 7종 기본 덱은 1페이지, 무한 12종은 스와이프로 2페이지 */
 #deck{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);
   grid-auto-columns:calc((100% - 24px)/4);gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;
@@ -146,9 +146,9 @@ body.hub .card{background:rgba(30,18,56,.82)}
 .unit.unavailable{opacity:.55}
 .unit[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--gold)}
 .unit .ico{font-size:26px;line-height:1}
-.unit b{font-size:15px}
+.unit b{font-size:15px;word-break:keep-all}
 .unit small{font-size:14px;color:var(--muted);line-height:1.35}
-.unit .cost{font-size:14px;color:var(--gold);font-weight:700}
+.unit .cost{font-size:14px;color:var(--gold);font-weight:700;word-break:keep-all}
 .unit.trap .cost{color:var(--fire)}
 /* 하단 고정 액션바: 엄지 닿는 곳에 배치·예측·시뮬레이션 개시. 홈 인디케이터에 안 가리게 safe-area 반영 */
 #actionBar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,560px);z-index:6;
@@ -215,7 +215,7 @@ body.sheet-open #actionBar{display:none}
   .sheet-box{border-radius:20px 20px 0 0;max-width:560px;max-height:92dvh;
     padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}}
 .mini{font-size:14px;color:var(--muted)}
-.legend{font-size:14px;color:var(--muted)}
+.legend{font-size:14px;color:var(--muted);word-break:keep-all}
 .legend b{color:var(--ink)}
 /* 배치 방법 안내는 1탭 뒤로 (details 접힘) */
 .legend-details{margin:8px 0 0}
@@ -285,7 +285,7 @@ body.sheet-open #actionBar{display:none}
 .monster-foot{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:4px}
 .monster-foot img{width:110px;height:110px;opacity:.92;filter:drop-shadow(0 0 14px rgba(42,22,80,.9))}
 .monster-foot span{font-size:14px;color:var(--muted);letter-spacing:.08em}
-.tile .chest-img{width:34px;height:34px;filter:drop-shadow(0 0 8px rgba(255,211,77,.45))}
+.tile .chest-img{width:34px;height:34px;max-width:100%;filter:drop-shadow(0 0 8px rgba(255,211,77,.45))}
 /* ===== 허브 화면: 풀스크린 던전 장면 ===== */
 .dungeon-scene{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .dungeon-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
@@ -355,7 +355,7 @@ body.battle .board-card,body.battle .tray-card{border-color:#7a5c1e;
   box-shadow:0 0 0 1px rgba(122,92,30,.55),0 0 20px rgba(255,211,77,.07)}
 .battle-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .battle-mode{font-size:15px;font-weight:800;color:var(--gold);white-space:nowrap}
-.battle-goal{font-size:14px;color:var(--muted)}
+.battle-goal{font-size:14px;color:var(--muted);word-break:keep-all}
 body.placement .boss-banner{border-color:var(--gold);
   box-shadow:0 8px 20px rgba(0,0,0,.55),0 0 0 1px rgba(255,211,77,.35)}
 body.placement .boss-banner .hpbar{height:16px}
