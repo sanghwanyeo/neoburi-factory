@@ -1737,7 +1737,7 @@ function showShop(){
       <button class="shop-tab" role="tab" data-tab="evolve" aria-selected="${shopTab==="evolve"}">🔄 진화 <span>${evolvedCount}/4</span></button>
       <button class="shop-tab" role="tab" data-tab="leader" aria-selected="${shopTab==="leader"}">👑 리더</button>
     </div>
-    ${tabSections[shopTab]}
+    <div class="shop-sec">${tabSections[shopTab]}</div>
     <div class="shop-buybar" aria-live="polite">
       <div class="info"><b>${selInfo?selInfo.name:"카드를 탭해 고르세요"}</b><small>${selInfo?selInfo.cost:"선택한 항목의 비용이 여기에 보여요"}</small></div>
       <button id="btnShopBuy" class="primary" ${selInfo&&selInfo.can?"":"disabled"}>${selInfo?selInfo.label:"구매하기"}</button>
