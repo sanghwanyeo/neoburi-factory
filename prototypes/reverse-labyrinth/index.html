@@ -264,6 +264,9 @@ body.sheet-open #actionBar{display:none}
 .shop-buybar b{font-size:15px;display:block}
 .shop-buybar small{display:block;font-size:14px;color:var(--muted);line-height:1.4}
 .shop-buybar button{flex:none;min-height:52px;font-size:16px;padding:10px 18px}
+/* 한글 단어 중간 줄바꿈 방지(예: 배치 → 배/치) + 마지막 카드가 고정 구매 바에 가려지지 않게 여백 */
+.shop-item b,.shop-item small,.shop-buybar small,.unit small{word-break:keep-all}
+.shop-sec{padding-bottom:12px}
 .hero-fig{width:52px;height:52px;flex:none;border-radius:10px;background:radial-gradient(circle at 50% 38%,#2b0d12,#14092b 78%);border:1px solid var(--line)}
 .hero-top .hero-id{flex:1;min-width:0}
 .rune-divider{height:18px;background:url("./assets/maze-rune.svg") repeat-x center/240px 18px;opacity:.55}
