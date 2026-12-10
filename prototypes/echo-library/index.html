@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a120b">
+<title>메아리 도서관 — 금서 편찬 로그라이크</title>
+<script src="/neoburi-sdk.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#1a120b;--panel:#2a1f14;--panel2:#3a2c1c;--ink:#f3e6c8;
+  --muted:#c9a86a;--line:#6b5233;--accent:#e8b34b;--danger:#e05a4e;--heal:#7ec98a;
+  --shield:#7fb3d5;--subj:#d98a4b;--verb:#c96a5a;--mod:#8fae6b;--seal:#9b7ec9;--conj:#5aa8a0}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
+body{font:15px/1.45 system-ui,-apple-system,sans-serif;display:flex;justify-content:center;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;padding:10px 14px;min-height:48px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.primary{background:var(--accent);color:#241505;font-weight:700;border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+#app{width:min(100%,480px);min-height:100dvh;display:flex;flex-direction:column;padding:10px 12px 16px;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;letter-spacing:.02em}
+header h1 small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.hud{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.chip b{color:var(--accent)}
+.bar{height:12px;background:#120c06;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--danger);transition:width .3s}
+.bar.mine>i{background:var(--heal)}
+.enemy{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.enemy h2{margin:0 0 4px;font-size:16px}
+.enemy .sub{font-size:12px;color:var(--muted)}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cell{aspect-ratio:1;border:2px solid var(--line);border-radius:10px;background:#241a0f;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-size:13px;text-align:center;padding:4px 2px;cursor:pointer;touch-action:manipulation;min-height:64px}
+.cell small{font-size:10px;opacity:.85;line-height:1.2}
+.cell.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.cell.scan{border-color:#fff;box-shadow:0 0 12px #fff;background:#4a3418}
+.cell.fired{border-color:var(--accent);background:#4a3418}
+.cell.empty{color:#7a6748;font-size:20px}
+.cell.k-subj{background:#4a2c14}.cell.k-verb{background:#4a1e16}.cell.k-mod{background:#2c3a1a}
+.cell.k-seal{background:#2e2140}.cell.k-conj{background:#14383a}
+.cell .tag{font-size:10px;padding:0 5px;border-radius:8px;background:rgba(0,0,0,.35)}
+#preview{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;min-height:44px}
+#preview b{color:var(--accent)}
+#tray{display:flex;flex-wrap:wrap;gap:6px}
+.frag{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:48px;
+  background:var(--panel);cursor:pointer;font-size:13px;text-align:left}
+.frag small{display:block;font-size:11px;opacity:.85}
+.frag.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);background:var(--panel2)}
+.frag.k-subj{border-left:4px solid var(--subj)}.frag.k-verb{border-left:4px solid var(--verb)}
+.frag.k-mod{border-left:4px solid var(--mod)}.frag.k-seal{border-left:4px solid var(--seal)}
+.frag.k-conj{border-left:4px solid var(--conj)}
+#log{background:#120c06;border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+  font-size:13px;max-height:150px;overflow:auto}
+#log p{margin:3px 0}
+#log .good{color:var(--heal)}#log .bad{color:var(--danger)}#log .info{color:var(--muted)}
+#log .chant{color:var(--accent);font-weight:700}
+.actions{display:flex;gap:8px}
+.actions button{flex:1}
+#ghostgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
+#ghostgrid .gcell{border:1px solid var(--line);border-radius:6px;background:#1d130a;
+  font-size:11px;text-align:center;padding:5px 2px;min-height:34px}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.sheet h2{margin:0 0 8px;font-size:22px}
+.sheet p{margin:8px 0}
+.classpick{display:grid;gap:8px;margin:10px 0}
+.classpick button{text-align:left}
+.classpick b{display:block;font-size:16px}
+.classpick small{color:var(--muted)}
+.draft{display:grid;gap:8px;margin:10px 0}
+.draft button{text-align:left}
+.mini{font-size:12px;color:var(--muted)}
+.center{text-align:center}
+.big{font-size:26px;font-weight:800}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>메아리 도서관<small>금서 편찬 로그라이크 · PROTO</small></h1>
+    <div class="hud">
+      <span class="chip">구역 <b id="hud-round">1/4</b></span>
+      <span class="chip">잉크 <b id="hud-ink">0</b></span>
+      <span class="chip">점수 <b id="hud-score">0</b></span>
+      <span class="chip">최고 <b id="hud-best">0</b></span>
+    </div>
+  </header>
+
+  <!-- 타이틀 / 저자 선택 -->
+  <section id="screen-title" class="sheet">
+    <h2>📖 메아리 도서관</h2>
+    <p>금서는 스스로를 지킨다. <b>[주어] [동사] [수식어]</b> 문장 조각과 <b>여백 인장</b>을
+    4×4 마도서에 배치하고, 책갈피가 줄을 스캔하며 영창하는 문장으로 수호자를 무찔러라.</p>
+    <p class="mini">· 한 행 = 한 절. 주어+동사가 있어야 영창된다.<br>
+    · 행 끝에 [접속사: 또한]이 있으면 다음 행 위력 +35%.<br>
+    · [수식어: 신성한]과 [수식어: 부패한]을 같은 행에 두면 오탈자 저주!<br>
+    · 3구역을 돌파하면 고스트 <b>시인_42</b>와의 대결이 기다린다.</p>
+    <div class="classpick" id="classpick"></div>
+    <p class="mini center">최고 점수: <span id="title-best">0</span>점</p>
+  </section>
+
+  <!-- 메인 게임 -->
+  <section id="screen-game" hidden>
+    <div class="enemy">
+      <h2 id="enemy-name">소각로 수호자</h2>
+      <div class="sub" id="enemy-sub"></div>
+      <div class="bar"><i id="enemy-hpbar" style="width:100%"></i></div>
+      <div class="mini"><span id="enemy-hp">40/40</span> · 공격력 <span id="enemy-atk">6</span>
+        <span id="enemy-status"></span></div>
+      <div id="ghostgrid" hidden></div>
+    </div>
+
+    <div>
+      <div class="mini" style="margin-bottom:4px">내 체력 <span id="my-hp">60/60</span> · 보호막 <span id="my-shield">0</span></div>
+      <div class="bar mine"><i id="my-hpbar" style="width:100%"></i></div>
+    </div>
+
+    <div id="grid" role="grid" aria-label="4x4 마도서 그리드"></div>
+    <div id="preview">조각을 배치하면 여기에 완성 문장 미리보기가 뜹니다.</div>
+
+    <div>
+      <div class="mini" style="margin-bottom:4px">📦 보관함 — 조각을 탭한 뒤 빈 칸을 탭해 배치 (배치된 칸을 탭하면 회수)</div>
+      <div id="tray"></div>
+    </div>
+
+    <div class="actions">
+      <button id="btn-chant" class="primary">📜 영창 시작</button>
+      <button id="btn-help">규칙</button>
+    </div>
+    <div id="log" aria-live="polite"></div>
+  </section>
+
+  <!-- 보상 드래프트 -->
+  <section id="screen-draft" class="sheet" hidden>
+    <h2>구역 돌파!</h2>
+    <p id="draft-text"></p>
+    <div class="draft" id="draft-choices"></div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="screen-result" class="sheet" hidden>
+    <h2 id="result-title">런 종료</h2>
+    <p id="result-body"></p>
+    <p class="center big" id="result-score"></p>
+    <p class="center mini" id="result-best"></p>
+    <div class="actions">
+      <button id="btn-again" class="primary">다시 편찬하기</button>
+      <button id="btn-title">처음으로</button>
+    </div>
+  </section>
+
+  <!-- 규칙 -->
+  <section id="screen-help" class="sheet" hidden>
+    <h2>편찬 규칙</h2>
+    <p><b>영창:</b> 책갈피가 1행부터 4행까지 순서대로 스캔한다. 한 행에 [주어]와 [동사]가 모두 있어야 절이 완성된다.</p>
+    <p><b>동사:</b> 불꽃/얼음 = 공격, 치유 = 체력 회복, 방패 = 보호막, 저주 = 적 공격력 약화.</p>
+    <p><b>수식어:</b> 복수형 = 같은 절 2회 영창, 강렬한 = 위력 +50%, 신성한/부패한 = 위력 +25% (단, 같은 행에 함께 있으면 오탈자 저주로 자해 8).</p>
+    <p><b>인장:</b> 각주 = 그 행의 절을 턴 종료에 1회 더 영창, 여백의 미 = 그 행의 빈 칸 1개당 보호막 +2.</p>
+    <p><b>접속사:</b> 행 끝에 [또한]이 있으면 다음 행 위력 +35%. 연속으로 완성된 절마다 콤보 +10%.</p>
+    <p><b>패배:</b> 체력이 0이 되면 런 종료. 3구역 돌파 후 고스트 시인_42를 꺾으면 승리.</p>
+    <div class="actions"><button id="btn-help-close" class="primary">돌아가기</button></div>
+  </section>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const rnd=n=>Math.floor(Math.random()*n);
+
+/* ---------- 조각 정의 ---------- */
+const FRAG={
+  sun:    {kind:"subject",name:"태양",desc:"화염의 주어",tag:"주어"},
+  moon:   {kind:"subject",name:"달",desc:"고요한 주어",tag:"주어"},
+  wolf:   {kind:"subject",name:"늑대",desc:"굶주린 주어",tag:"주어"},
+  abyss:  {kind:"subject",name:"심연",desc:"끝없는 주어",tag:"주어"},
+  flame:  {kind:"verb",name:"불꽃",desc:"공격 10",tag:"동사",verb:"flame",power:10},
+  ice:    {kind:"verb",name:"얼음",desc:"공격 8 · 적 약화",tag:"동사",verb:"ice",power:8},
+  heal:   {kind:"verb",name:"치유",desc:"체력 +9 회복",tag:"동사",verb:"heal",power:9},
+  shield: {kind:"verb",name:"방패",desc:"보호막 +9",tag:"동사",verb:"shield",power:9},
+  curse:  {kind:"verb",name:"저주",desc:"공격 5 · 적 공격력 -30%",tag:"동사",verb:"curse",power:5},
+  plural: {kind:"modifier",name:"복수형",desc:"같은 절 2회 영창",tag:"수식어",mod:"plural"},
+  strong: {kind:"modifier",name:"강렬한",desc:"위력 +50%",tag:"수식어",mod:"strong"},
+  holy:   {kind:"modifier",name:"신성한",desc:"위력 +25%",tag:"수식어",mod:"holy"},
+  corrupt:{kind:"modifier",name:"부패한",desc:"위력 +25% · 신성한과 충돌",tag:"수식어",mod:"corrupt"},
+  footnote:{kind:"seal",name:"각주",desc:"턴 종료에 절 1회 추가 영창",tag:"인장",seal:"footnote"},
+  blank:  {kind:"seal",name:"여백의 미",desc:"빈 칸 1개당 보호막 +2",tag:"인장",seal:"blank"},
+  also:   {kind:"conj",name:"또한",desc:"다음 행 위력 +35%",tag:"접속사",conj:"also"},
+};
+const KIND_LABEL={subject:"주어",verb:"동사",modifier:"수식어",seal:"인장",conj:"접속사"};
+const CLASSES={
+  librarian:{name:"사서",desc:"균형 잡힌 어휘. 체력 60 · 시작 잉크 10",hp:60,bonus:""},
+  poet:{name:"시인",desc:"수식어 중첩 시 운율 보너스 +20%. 체력 50",hp:50,bonus:"poet"},
+  heretic:{name:"이단 학자",desc:"오탈자 저주를 공격력으로 전환. 체력 55",hp:55,bonus:"heretic"},
+};
+const ROUNDS=[
+  {name:"소각로 수호자",sub:"1구역 · 금서고 — 종이를 태우는 자",hp:40,atk:6},
+  {name:"활자실 검열관",sub:"2구역 · 소각로 — 문장을 검열하는 자",hp:62,atk:9},
+  {name:"대검열관 알렉시스",sub:"3구역 · 활자실 — 모든 금서의 주인",hp:88,atk:12},
+  {name:"고스트 · 시인_42",sub:"최종 대결 · 지하 서고 — 타인의 금서",hp:90,atk:10,ghost:true},
+];
+const GHOST_GRID=[
+  ["moon","curse","strong",null],
+  ["sun","flame",null,null],
+  [null,"footnote",null,null],
+  ["wolf","ice",null,null],
+];
+const DRAFT_POOL=["flame","ice","heal","shield","curse","plural","strong","holy","corrupt","footnote","blank","also","sun","moon","wolf","abyss"];
+
+/* ---------- 상태 ---------- */
+let G=null;
+function newGame(clsKey){
+  const cls=CLASSES[clsKey];
+  G={cls:clsKey,clsName:cls.name,maxHp:cls.hp,hp:cls.hp,shield:0,ink:clsKey==="librarian"?10:0,
+     score:0,round:0,combo:0,grid:Array(16).fill(null),tray:[],sel:null,busy:false,
+     enemy:null,enemyWeak:0,over:false,turns:0};
+  const start=["sun","flame","plural","moon","heal","shield","footnote","also","wolf","ice","strong","blank"];
+  G.tray=start.map((f,i)=>({uid:"t"+i,fid:f}));
+  startEnemy();
+}
+function startEnemy(){
+  const r=ROUNDS[G.round];
+  G.enemy={...r,hp:r.hp};
+  G.enemyWeak=0;G.shield=0;
+  $("enemy-name").textContent=r.name;
+  $("enemy-sub").textContent=r.sub;
+  $("enemy-atk").textContent=r.atk;
+  $("ghostgrid").hidden=!r.ghost;
+  if(r.ghost){
+    $("ghostgrid").innerHTML=GHOST_GRID.flat().map(f=>{
+      const d=f?FRAG[f]:null;
+      return `<div class="gcell">${d?`[${d.tag}] ${d.name}`:"·"}</div>`;
+    }).join("");
+  }
+  log(`<p class="info">— ${r.name} 등장. ${r.sub} —</p>`);
+  if(r.ghost)log(`<p class="info">고스트의 금서가 펼쳐졌다. 상대의 문장도 매 턴 영창된다!</p>`);
+  sync();
+}
+function uid(){return "u"+Math.random().toString(36).slice(2,9)}
+
+/* ---------- 문장 평가 ---------- */
+function evalRow(cells){
+  const frags=cells.map(c=>c?FRAG[c.fid]:null);
+  const subj=frags.find(f=>f&&f.kind==="subject");
+  const verb=frags.find(f=>f&&f.kind==="verb");
+  const mods=frags.filter(f=>f&&f.kind==="modifier");
+  const seals=frags.filter(f=>f&&f.kind==="seal");
+  const conj=frags.some(f=>f&&f.kind==="conj");
+  const empties=cells.filter(c=>!c).length;
+  if(!subj||!verb)return{valid:false,conj,empties};
+  const hasHoly=mods.some(m=>m.mod==="holy"),hasCorrupt=mods.some(m=>m.mod==="corrupt");
+  let power=verb.power;
+  if(mods.some(m=>m.mod==="strong"))power*=1.5;
+  if(hasHoly||hasCorrupt)power*=1.25;
+  if(G.cls==="poet"&&mods.length>=2)power*=1.2;
+  power=Math.round(power);
+  const hits=mods.some(m=>m.mod==="plural")?2:1;
+  const text=`${subj.name}의 ${verb.name}`+(mods.length?` ${mods.map(m=>m.name).join(" ")}`:"");
+  return{valid:true,subj,verb,mods,seals,conj,empties,power,hits,text,
+    typo:hasHoly&&hasCorrupt,
+    footnote:seals.some(s=>s.seal==="footnote"),
+    blankShield:seals.some(s=>s.seal==="blank")?empties*2:0};
+}
+function rowCells(r){return[0,1,2,3].map(c=>G.grid[r*4+c])}
+
+/* ---------- 렌더 ---------- */
+function sync(){
+  $("hud-round").textContent=(G.round+1)+"/4";
+  $("hud-ink").textContent=G.ink;
+  $("hud-score").textContent=G.score;
+  $("hud-best").textContent=best();
+  $("my-hp").textContent=`${G.hp}/${G.maxHp}`;
+  $("my-shield").textContent=G.shield;
+  $("my-hpbar").style.width=clamp(G.hp/G.maxHp*100,0,100)+"%";
+  const e=G.enemy;
+  if(e){
+    $("enemy-hp").textContent=`${Math.max(0,e.hp)}/${ROUNDS[G.round].hp}`;
+    $("enemy-hpbar").style.width=clamp(e.hp/ROUNDS[G.round].hp*100,0,100)+"%";
+    $("enemy-status").textContent=G.enemyWeak>0?` · 약화 ${G.enemyWeak}턴`:"";
+  }
+  renderGrid();renderTray();renderPreview();
+}
+function renderGrid(){
+  const g=$("grid");g.innerHTML="";
+  G.grid.forEach((cell,i)=>{
+    const d=document.createElement("button");
+    d.className="cell"+(cell?" k-"+FRAG[cell.fid].kind:" empty");
+    if(cell){const f=FRAG[cell.fid];
+      d.innerHTML=`<span class="tag">${f.tag}</span><b>${f.name}</b><small>${f.desc}</small>`;
+    }else d.textContent="·";
+    d.setAttribute("aria-label",`그리드 ${Math.floor(i/4)+1}행 ${i%4+1}열 ${cell?FRAG[cell.fid].name:"빈칸"}`);
+    d.onclick=()=>onCell(i);
+    g.appendChild(d);
+  });
+}
+function renderTray(){
+  const t=$("tray");t.innerHTML="";
+  if(!G.tray.length){t.innerHTML='<span class="mini">보관함이 비었습니다.</span>';return}
+  G.tray.forEach(it=>{
+    const f=FRAG[it.fid];
+    const b=document.createElement("button");
+    b.className="frag k-"+f.kind+(G.sel===it.uid?" sel":"");
+    b.innerHTML=`<b>[${f.tag}] ${f.name}</b><small>${f.desc}</small>`;
+    b.onclick=()=>{G.sel=G.sel===it.uid?null:it.uid;sync()};
+    t.appendChild(b);
+  });
+}
+function renderPreview(){
+  const rows=[];
+  for(let r=0;r<4;r++){
+    const ev=evalRow(rowCells(r));
+    if(ev.valid)rows.push(`${r+1}행 “${ev.text}” → 예상 위력 ${ev.power}${ev.hits>1?" ×2회":""}${ev.typo?" ⚠ 오탈자!":""}${ev.footnote?" +각주":""}`);
+  }
+  $("preview").innerHTML=rows.length?rows.map(x=>`<div>✒ ${x}</div>`).join(""):"완성된 절이 없습니다. 한 행에 [주어]+[동사]를 배치하세요.";
+}
+function log(html){const l=$("log");l.insertAdjacentHTML("beforeend",html);l.scrollTop=l.scrollHeight}
+
+/* ---------- 배치 ---------- */
+function onCell(i){
+  if(G.busy||G.over)return;
+  const cell=G.grid[i];
+  if(G.sel){
+    const idx=G.tray.findIndex(t=>t.uid===G.sel);
+    if(idx<0){G.sel=null;sync();return}
+    const it=G.tray[idx];
+    if(cell){ // 교체: 기존 조각을 보관함으로
+      G.tray.push(cell);
+    }
+    G.grid[i]=it;G.tray.splice(idx,1);G.sel=null;sync();
+  }else if(cell){
+    G.tray.push(cell);G.grid[i]=null;sync(); // 회수
+  }
+}
+
+/* ---------- 전투 ---------- */
+function applyClause(ev,mult,src){
+  const e=G.enemy;
+  if(ev.typo){
+    if(G.cls==="heretic"){
+      const dmg=8;e.hp-=dmg;G.score+=dmg;
+      log(`<p class="chant">“${ev.text}” — 오탈자 역이용! 저주가 적에게 ${dmg} 반사!</p>`);
+    }else{
+      hurtPlayer(8,"오탈자 저주");
+      log(`<p class="bad">⚠ 오탈자! “${ev.text}” — 모순된 문장이 나를 ${8} 찌른다.</p>`);
+    }
+    return;
+  }
+  const v=ev.verb.verb;
+  const power=Math.round(ev.power*mult);
+  if(v==="flame"||v==="ice"||v==="curse"){
+    for(let h=0;h<ev.hits;h++){
+      e.hp-=power;G.score+=power;
+      log(`<p class="chant">“${ev.text}” 영창! ${power} 피해${ev.hits>1?` (${h+1}회째)`:""}</p>`);
+    }
+    if(v==="ice"){G.enemyWeak=Math.max(G.enemyWeak,1);log(`<p class="good">얼음에 적이 얼어붙었다. 다음 공격 약화.</p>`)}
+    if(v==="curse"){G.enemyWeak=Math.max(G.enemyWeak,2);log(`<p class="good">저주가 적의 공격력을 2턴간 -30% 했다.</p>`)}
+  }else if(v==="heal"){
+    const got=Math.min(G.maxHp-G.hp,power*ev.hits);
+    G.hp+=got;log(`<p class="good">“${ev.text}” — 체력 +${got} 회복</p>`);
+  }else if(v==="shield"){
+    const s=power*ev.hits;G.shield+=s;log(`<p class="good">“${ev.text}” — 보호막 +${s}</p>`);
+  }
+  if(ev.blankShield>0){G.shield+=ev.blankShield;log(`<p class="good">여백의 미 — 빈 칸의 고요가 보호막 +${ev.blankShield}</p>`)}
+}
+function hurtPlayer(dmg,src){
+  let left=dmg;
+  if(G.shield>0){const ab=Math.min(G.shield,left);G.shield-=ab;left-=ab;
+    if(ab>0)log(`<p class="info">보호막이 ${ab} 막아냈다.</p>`)}
+  if(left>0){G.hp-=left;log(`<p class="bad">${src}로 ${left} 피해!</p>`)}
+}
+async function chantTurn(){
+  if(G.busy||G.over)return;
+  G.busy=true;$("btn-chant").disabled=true;G.turns++;
+  const cells=[...document.querySelectorAll("#grid .cell")];
+  let carry=1,comboRun=0,anyValid=false;
+  const footnotes=[];
+  for(let r=0;r<4;r++){
+    cells.forEach(c=>c.classList.remove("scan","fired"));
+    const rowCellsEl=cells.slice(r*4,r*4+4);
+    rowCellsEl.forEach(c=>c.classList.add("scan"));
+    await sleep(420);
+    const ev=evalRow(rowCells(r));
+    rowCellsEl.forEach(c=>c.classList.remove("scan"));
+    if(!ev.valid){
+      if(ev.conj){carry=1.35;log(`<p class="info">${r+1}행 — 접속사 “또한”이 다음 행으로 이어진다.</p>`)}
+      else{carry=1;comboRun=0}
+      continue;
+    }
+    anyValid=true;comboRun++;
+    const mult=carry*(1+0.1*(comboRun-1));
+    rowCellsEl.forEach(c=>c.classList.add("fired"));
+    applyClause(ev,mult,"player");
+    if(ev.footnote)footnotes.push(ev);
+    carry=ev.conj?1.35:1;
+    G.score+=comboRun>1?5*(comboRun-1):0;
+    sync();
+    if(G.enemy.hp<=0)break;
+    await sleep(260);
+  }
+  // 각주 추가 영창
+  for(const ev of footnotes){
+    if(G.enemy.hp<=0)break;
+    await sleep(300);
+    log(`<p class="info">📎 각주 — “${ev.text}”가 한 번 더 울린다.</p>`);
+    applyClause({...ev,footnote:false},1,"player");sync();
+  }
+  if(!anyValid)log(`<p class="bad">완성된 절이 하나도 없다. 주어+동사를 배치하세요.</p>`);
+  cells.forEach(c=>c.classList.remove("scan","fired"));
+  // 적 반격
+  if(G.enemy.hp>0){
+    await sleep(350);
+    if(ROUNDS[G.round].ghost)ghostChant();
+    let atk=G.enemy.atk;
+    if(G.enemyWeak>0){atk=Math.round(atk*0.7);G.enemyWeak--}
+    log(`<p class="bad">⚔ ${G.enemy.name}의 반격!</p>`);
+    hurtPlayer(atk,G.enemy.name);
+  }
+  sync();
+  if(G.hp<=0){endRun(false);return}
+  if(G.enemy.hp<=0){roundClear();return}
+  G.busy=false;$("btn-chant").disabled=false;
+}
+function ghostChant(){
+  // 고스트의 금서도 같은 문법으로 영창한다 (로컬 봇)
+  let total=0;
+  for(let r=0;r<4;r++){
+    const row=GHOST_GRID[r].map(f=>f?{uid:"g"+r+f,fid:f}:null);
+    const ev=evalRow(row);
+    if(!ev.valid)continue;
+    if(ev.typo)continue;
+    const v=ev.verb.verb;
+    if(v==="flame"||v==="ice"||v==="curse"){
+      const dmg=ev.power*ev.hits;total+=dmg;
+      log(`<p class="bad">👻 고스트 영창 “${ev.text}” — ${dmg} 피해!</p>`);
+    }
+  }
+  if(total>0)hurtPlayer(total,"고스트 영창");
+}
+function roundClear(){
+  const bonus=100*(G.round+1)+G.hp*2;
+  G.score+=bonus;G.ink+=8+G.round*4;
+  log(`<p class="good">✨ ${G.enemy.name} 처치! 보너스 +${bonus}점, 잉크 +${8+G.round*4}</p>`);
+  sync();
+  if(G.round===3){endRun(true);return}
+  G.busy=false;$("btn-chant").disabled=false;
+  showDraft();
+}
+function showDraft(){
+  $("screen-game").hidden=true;$("screen-draft").hidden=false;
+  $("draft-text").textContent=`${ROUNDS[G.round].name}을(를) 처치했다. 새로운 문장 조각 하나를 편찬하라. (잉크 ${G.ink})`;
+  const pool=[...DRAFT_POOL].sort(()=>Math.random()-.5).slice(0,3);
+  const box=$("draft-choices");box.innerHTML="";
+  pool.forEach(fid=>{
+    const f=FRAG[fid];
+    const b=document.createElement("button");
+    b.innerHTML=`<b>[${f.tag}] ${f.name}</b> — ${f.desc}`;
+    b.onclick=()=>{
+      G.tray.push({uid:uid(),fid});
+      G.round++;
+      $("screen-draft").hidden=true;$("screen-game").hidden=false;
+      startEnemy();G.busy=false;$("btn-chant").disabled=false;
+    };
+    box.appendChild(b);
+  });
+}
+function endRun(win){
+  G.over=true;G.busy=false;
+  const finalScore=G.score+(win?G.hp*5:0);
+  G.score=finalScore;
+  const isBest=finalScore>best();
+  if(isBest)saveBest(finalScore);
+  if(window.Neoburi&&finalScore>0){
+    try{window.Neoburi.submitScore(finalScore,{round:G.round+1,win,cls:G.cls,turns:G.turns})}catch(e){}
+  }
+  $("screen-game").hidden=true;$("screen-draft").hidden=true;
+  $("screen-result").hidden=false;
+  $("result-title").textContent=win?"🏆 금서 완성 — 고스트를 꺾었다!":"📕 런 종료 — 도서관이 침묵했다";
+  $("result-body").innerHTML=win
+    ?`저자 <b>${G.clsName}</b>의 금서가 고스트 시인_42를 압도했다. 4개 구역 돌파 · ${G.turns}턴의 영창.`
+    :`${ROUNDS[G.round].name} 앞에서 체력이 다했다. 도달 구역 ${G.round+1}/4 · ${G.turns}턴의 영창.`;
+  $("result-score").textContent=finalScore+"점";
+  $("result-best").textContent=isBest?"🎉 신기록! 최고 점수 갱신":"최고 점수: "+best()+"점";
+  sync();
+}
+
+/* ---------- 저장 (Neoburi + 로컬 폴백) ---------- */
+const LS_KEY="echo-library.best.v1";
+function best(){
+  try{return Number(localStorage.getItem(LS_KEY))||0}catch(e){return 0}
+}
+function saveBest(v){
+  try{localStorage.setItem(LS_KEY,String(v))}catch(e){}
+  if(window.Neoburi){
+    try{window.Neoburi.save({best:v},"default",{silent:true})}catch(e){}
+  }
+}
+
+/* ---------- 화면 전환 ---------- */
+function showTitle(){
+  $("screen-title").hidden=false;$("screen-game").hidden=true;
+  $("screen-draft").hidden=true;$("screen-result").hidden=true;$("screen-help").hidden=true;
+  $("title-best").textContent=best();
+}
+function startWith(cls){
+  newGame(cls);
+  $("screen-title").hidden=true;$("screen-game").hidden=false;
+  $("screen-draft").hidden=true;$("screen-result").hidden=true;
+  $("log").innerHTML="";
+  log(`<p class="info">저자 <b>${G.clsName}</b>의 편찬 시작. 보관함의 조각을 그리드에 배치하고 영창하라.</p>`);
+  sync();
+}
+$("classpick").innerHTML=Object.entries(CLASSES).map(([k,c])=>
+  `<button data-cls="${k}"><b>${c.name}</b><small>${c.desc}</small></button>`).join("");
+document.querySelectorAll("#classpick button").forEach(b=>b.onclick=()=>startWith(b.dataset.cls));
+$("btn-chant").onclick=chantTurn;
+$("btn-help").onclick=()=>{$("screen-help").hidden=false;$("screen-game").hidden=true};
+$("btn-help-close").onclick=()=>{$("screen-help").hidden=true;$("screen-game").hidden=false};
+$("btn-again").onclick=()=>{showTitle()};
+$("btn-title").onclick=()=>{showTitle()};
+
+/* ---------- Neoburi SDK ---------- */
+if(window.Neoburi){
+  try{
+    const local=window.Neoburi.loadLocal("default","echo-library");
+    if(local&&Number.isFinite(local.best)&&local.best>best())saveBest(local.best);
+  }catch(e){}
+  try{
+    window.Neoburi.init({
+      gameId:"echo-library",
+      position:"top-right",
+      onSaveReset:()=>{try{localStorage.removeItem(LS_KEY)}catch(e){}showTitle();}
+    }).then(()=>window.Neoburi.load("default","echo-library")).then(d=>{
+      if(d&&Number.isFinite(d.best)&&d.best>best()){saveBest(d.best);sync();}
+    }).catch(()=>{});
+  }catch(e){}
+}
+showTitle();
+</script>
+</body>
+</html>
