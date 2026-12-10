@@ -121,6 +121,25 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
 #first-hint{background:#3a2b00;border:2px solid #ffd166;border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
 #first-hint button{flex:none;min-height:36px;min-width:40px;padding:2px 8px}
 @media (prefers-reduced-motion:reduce){.fog,.mote,.plat.departing,.station-art .lamp{animation:none}}
+/* ===== 스팀 타겟 캠페인 UI ===== */
+.steam-badge{display:inline-block;background:#1b2838;border:2px solid #66c0f4;color:#c7d5e0;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800;letter-spacing:.5px}
+.steam-badge b{color:#fff}
+.campaign-line{background:#1d1738;border:1px dashed #8f7bd8;border-radius:10px;padding:10px;font-size:13.5px}
+.campaign-line b{color:#ffd166}
+.day-pill{display:inline-block;background:#3a2b00;border:1px solid #ffd166;color:#ffd166;border-radius:8px;padding:2px 9px;font-size:13px;font-weight:700}
+#rush-banner{display:none;background:#5a1f2b;border:2px solid #ff7a90;color:#ffb3c0;border-radius:10px;padding:6px 10px;font-size:13.5px;font-weight:700;text-align:center}
+#rush-banner.on{display:block}
+.rulecheck{background:#14102a;border:1px solid #4a3a86;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+.rulecheck b{color:#ffd166}
+.rulecheck .ok{color:#b8f5cd}.rulecheck .no{color:#ffb3c0}
+.shop-item{background:#1d1738;border:1px solid #5a4d8a;border-radius:10px;padding:10px;margin:8px 0}
+.shop-item.owned{border-color:#7fd6a0}
+.shop-item h3{margin:0 0 2px;font-size:16px}
+.shop-item p{margin:4px 0;font-size:13.5px;color:#d8d0ff}
+.mistakes{font-size:13.5px}
+.mistakes li{margin:6px 0}
+.ending-text{font-size:15.5px;line-height:1.7}
+.ending-text b{color:#ffd166}
 /* ===== SVG 에셋 + 음소거 버튼 ===== */
 .hero-art{width:100%;height:auto;display:block;margin:6px 0 2px;border-radius:10px}
 .signboard-art{width:100%;height:auto;display:block;border-radius:10px}
@@ -174,11 +193,19 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
     </svg>
     <img src="./assets/train.svg" class="hero-art" alt="창문 불빛이 켜진 영혼 열차" width="640" height="200">
     <h1>🚉 사후세계 환승센터</h1>
+    <p><span class="steam-badge">🎮 <b>STEAM</b> 출시 타겟 · PC</span></p>
     <p>당신은 저승 환승역의 신입 역무원입니다. 승객의 생전 기억 — 영수증, 티켓, 유품 — 을 대조해 <b>천국행 / 환생행 / 지옥행</b> 플랫폼을 배정하세요. 오배정은 벌금, 플랫폼이 꽉 차면 대합실이 아수라장이 됩니다.</p>
-    <p class="small">1일 근무 단판 · 약 5분 · 승객 9명 · 최고 기록은 이 기기에 저장됩니다.</p>
+    <p class="small">스팀 출시를 목표로 한 프로토타입 — <b>5일 근무 캠페인(월~금) + 대심판의 날 엔딩 + 엔드리스 야근</b>. 날마다 명단이 바뀌고, 번 수당으로 영구 업그레이드를 삽니다.</p>
+    <p class="campaign-line" id="campaign-line"></p>
+    <p class="small" id="day-line"></p>
     <div class="actions">
       <button id="btn-start" class="primary">출근하기</button>
+      <button id="btn-shop" class="ghost">🛒 영구 업그레이드 상점</button>
+      <button id="btn-endless" class="ghost" hidden>♾️ 엔드리스 야근</button>
       <button id="btn-how" class="ghost">근무 수칙 보기</button>
+    </div>
+    <div class="actions">
+      <button id="btn-new-campaign" class="ghost">🔄 새 캠페인 (진행도 초기화)</button>
     </div>
     <p class="small" id="best-line"></p>
   </section>
@@ -190,9 +217,9 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
       <p>🪽 <b>천국행</b> — 덕행 80 이상, 중죄 없음. 정원 4명, 고속열차 45초 간격.</p>
       <p>🔄 <b>환생행</b> — 그 외 일반 영혼. 정원 12명, 순환선 30초 간격.</p>
       <p>🔥 <b>지옥행</b> — 중죄(살인·대규모 사기·위조 서류). 정원 무제한, 화물열차 40초 간격.</p>
-      <p>⚠️ <b>금일 단속령:</b> 미납 세금 영수증 소지자는 천국행 배정 절대 금지 → 환생행으로.</p>
-      <p>🔍 단서를 눌러 확대하면 <b>집중 모드</b>가 되어 열차 시간이 0.3배속으로 느려집니다.</p>
-      <p>🚂 플랫폼이 꽉 차면 승객은 대합실에서 대기합니다. 열차 출발 버튼으로 조기 출발할 수 있지만 연료비 10점이 듭니다. 정시 출발은 +25점.</p>
+      <p>⚠️ <b>금일 단속령(날마다 변경):</b> 단속 대상자는 천국행 배정 절대 금지 → 환생행으로. 오늘의 단속령은 타이틀 화면과 근무 중 전보에서 확인하세요.</p>
+      <p>🔍 단서를 눌러 확대하면 <b>집중 모드</b>가 되어 열차 시간이 0.3배속으로 느려집니다. 황금 회중시계 업그레이드를 사면 근무 시계도 함께 느려집니다.</p>
+      <p>🚂 플랫폼이 꽉 차면 승객은 대합실에서 대기합니다. 열차 출발 버튼으로 조기 출발할 수 있지만 연료비 10점이 듭니다. <b>수동 정시 출발(출발 5초 전 이내) +25점, 자동 출발은 +10점</b>만 받습니다.</p>
       <p>🕳️ 억울한 사연이 있는 영혼은 <b>비인가 환승(밀수)</b>으로 천국행에 태울 수 있습니다. 보너스 +150점, 단 평판 −10.</p>
     </div>
     <div class="actions"><button id="btn-how-back" class="primary">돌아가기</button></div>
@@ -207,9 +234,9 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
       <ol class="guide-steps">
         <li><b>① 단서 누르기</b> — 영수증·유품을 눌러 확대 대조하면 히든 단서가 보입니다. 확대 중엔 열차가 0.3배속으로 느려져요.</li>
         <li><b>② 스탬프 찍기</b> — 천국행 <b>1</b> · 환생행 <b>2</b> · 지옥행 <b>3</b> 키, 또는 아래 버튼으로 배차합니다.</li>
-        <li><b>③ 열차 출발</b> — 열차는 시간 되면 자동 출발! 정시 출발 +25점, “지금 출발”은 연료비 −10점.</li>
+        <li><b>③ 열차 출발</b> — 열차는 시간 되면 자동 출발하지만 <b>자동 출발은 +10점</b>뿐! 출발 5초 전에 “정시 출발” 버튼을 직접 누르면 <b>+25점</b>, 너무 일찍 누르면 연료비 −10점.</li>
       </ol>
-      <p class="small">금일 단속령: 미납 세금 영수증 소지자는 천국행 배정 금지 → 환생행으로 보내세요.</p>
+      <p class="small">금일 단속령은 날마다 바뀝니다 — 타이틀 화면의 “다음 근무 단속령”과 게임 중 수칙 대조를 확인하세요. 평판이 0이 되면 해고됩니다.</p>
       <div class="actions">
         <button id="btn-guide-start" class="primary">이해했어요 · 근무 시작</button>
         <button id="btn-guide-how" class="ghost">근무 수칙 자세히 보기</button>
@@ -220,12 +247,14 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
   <!-- 게임 -->
   <section id="screen-game" hidden>
     <div class="topbar">
+      <span class="stat"><span class="day-pill" id="day-pill">1일차</span></span>
       <span class="stat">⏰ 근무 <b class="mono" id="clock">05:00</b></span>
       <span class="stat">💰 점수 <b class="mono" id="score">0</b></span>
       <span class="stat">⭐ 평판 <b class="mono" id="rep">50</b></span>
       <span class="stat">🧳 <b id="done-count">0/9</b>명 처리</span>
       <span id="slowmo">🔍 집중 모드 · 열차 0.3배속</span>
     </div>
+    <div id="rush-banner">🚨 러시아워 — 승객이 몰려듭니다! 플랫폼이 차기 전에 출발시키세요.</div>
 
     <div class="platforms" id="platforms"></div>
     <div class="waiting" id="lobby-line"></div>
@@ -246,6 +275,7 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
       </div>
       <p class="small" id="p-quote"></p>
       <div class="clues" id="clues"></div>
+      <div class="rulecheck" id="rulecheck" hidden></div>
     </div>
 
     <img src="./assets/signboard.svg" class="signboard-art" alt="행선지 안내판: 1번 천국행, 2·3번 환생행, 4번 지옥행" width="640" height="180">
@@ -262,6 +292,31 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
     </div>
     <div class="actions">
       <button id="btn-pause" class="ghost">Ⅱ 일시정지</button>
+      <button id="btn-giveup" class="ghost">🏳️ 중도 퇴근 (지금까지 번 수당의 절반 정산)</button>
+    </div>
+  </section>
+
+  <!-- 영구 업그레이드 상점 -->
+  <section id="screen-shop" class="card sheet" hidden>
+    <h2>🛒 영구 업그레이드 상점</h2>
+    <p>번 <b>수당</b>으로 사는 영구 업그레이드입니다. 한 번 사면 캠페인 내내, 해고돼도 사라지지 않습니다. <span class="small">(슬롯바운드의 Originite 영구 강화처럼 패배해도 보상이 남습니다.)</span></p>
+    <p class="campaign-line" id="shop-balance"></p>
+    <div id="shop-list"></div>
+    <p class="small">수당 버는 법: 정답 +25 · 정시 출발 +5 · 밀수 +40 · 오배정 −15 (근무 종료 시 정산, 패배·중도 퇴근 시 절반).</p>
+    <div class="actions">
+      <button id="btn-shop-back" class="primary">돌아가기</button>
+    </div>
+  </section>
+
+  <!-- 엔딩 -->
+  <section id="screen-ending" class="card sheet" hidden>
+    <h2>🎬 대심판의 날 — 엔딩</h2>
+    <p class="grade" id="ending-grade">—</p>
+    <div class="ending-text" id="ending-text"></div>
+    <p class="small" id="ending-stats"></p>
+    <div class="actions">
+      <button id="btn-ending-endless" class="primary">♾️ 엔드리스 야근 시작</button>
+      <button id="btn-ending-title" class="ghost">처음으로</button>
     </div>
   </section>
 
@@ -272,20 +327,25 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
     <p>열차와 근무 시계가 멈췄습니다.</p>
     <div class="actions">
       <button id="btn-resume" class="primary">근무 재개</button>
+      <button id="btn-pause-giveup" class="danger">🏳️ 중도 퇴근 (수당 절반 정산)</button>
       <button id="btn-quit" class="danger">퇴근 (기록 포기)</button>
     </div>
   </section>
 
   <!-- 결과 -->
   <section id="screen-result" class="card sheet" hidden>
-    <h2>📋 1일 근무 정산서</h2>
+    <h2>📋 <span id="result-title">1일 근무 정산서</span></h2>
     <p class="grade" id="grade">—</p>
     <p class="result-big"><span id="final-score">0</span>점</p>
     <p id="result-line"></p>
     <div class="rulebox" id="result-stats"></div>
+    <div class="rulebox mistakes" id="result-mistakes" hidden></div>
     <p class="small" id="best-result-line"></p>
     <div class="actions">
-      <button id="btn-retry" class="primary">다시 출근하기</button>
+      <button id="btn-next-day" class="primary">다음 날 출근하기</button>
+      <button id="btn-result-shop" class="ghost">🛒 상점 가기</button>
+      <button id="btn-result-ending" class="primary" hidden>🎬 엔딩 보기</button>
+      <button id="btn-retry" class="ghost">같은 날 다시 근무</button>
       <button id="btn-title" class="ghost">처음으로</button>
     </div>
   </section>
@@ -303,8 +363,114 @@ const PLATFORMS=[
   {key:"rebirth",name:"🔄 2·3번 · 환생행",cap:12,interval:30},
   {key:"hell",name:"🔥 4번 · 지옥행",cap:Infinity,interval:40},
 ];
-/* 승객 명단: trueDest는 판정 기준(덕행/중죄/단속령)으로 도출되는 정답.
-   smuggle: true면 비인가 환승(천국행 밀수) 선택지 등장 */
+/* ============ 캠페인(5일) · 스팀 타겟 ============ */
+/* 슬롯바운드에서 가져온 구조: 캠페인 + 엔딩, 패배해도 남는 영구 성장,
+   확률 대신 "수칙 근거 공개"로 왜 틀렸는지 납득시키기. */
+const DAYS=[
+ {day:1,name:"월요일",theme:"첫 출근",crackdown:["TAX_EVASION"],crackdownLabel:"미납 세금 영수증 소지자 천국행 금지",interval:26},
+ {day:2,name:"화요일",theme:"벌금 단속의 날",crackdown:["FINE_UNPAID"],crackdownLabel:"벌금 미납자 천국행 금지",interval:24},
+ {day:3,name:"수요일",theme:"무면허 단속의 날",crackdown:["UNLICENSED"],crackdownLabel:"무면허 운전 기록자 천국행 금지",interval:22},
+ {day:4,name:"목요일",theme:"대단속의 날",crackdown:["TAX_EVASION","FINE_UNPAID","UNLICENSED"],crackdownLabel:"미납 세금·벌금 미납·무면허 기록자 천국행 금지",interval:22},
+ {day:5,name:"금요일",theme:"대심판의 날",crackdown:["TAX_EVASION","FINE_UNPAID","UNLICENSED"],crackdownLabel:"전 단속령 적용 + 보스 승객 3명 연속",interval:20,boss:true},
+];
+const FLAG_LABEL={TAX_EVASION:"미납 세금",FINE_UNPAID:"벌금 미납",UNLICENSED:"무면허 운전",FRAUD_MAJOR:"대규모 사기",FORGED_DOC:"위조 서류",MURDER:"살인",PETTY_THEFT:"절도(경미)",DOCUMENT_UNVERIFIED:"서류 미검증",ATONED:"속죄 인정"};
+const MAJOR_FLAGS=["MURDER","FRAUD_MAJOR","FORGED_DOC"];
+/* 단일 판정 규칙 — 명단 생성·게임 내 설명·헤드리스 테스트가 모두 이 함수를 쓴다. */
+function computeDest(p,dayCfg){
+  if(p.flags.some(f=>MAJOR_FLAGS.includes(f)))return "hell";
+  if(p.flags.includes("DOCUMENT_UNVERIFIED"))return "rebirth";
+  if(p.flags.some(f=>dayCfg.crackdown.includes(f)))return "rebirth";
+  if(p.virtue>=80)return "heaven";
+  return "rebirth";
+}
+function explainDest(p,dayCfg){
+  const lines=[];
+  lines.push("덕행 "+p.virtue+"점 "+(p.virtue>=80?"≥ 80 → 천국 자격 충족":"< 80 → 천국 자격 미달"));
+  const major=p.flags.find(f=>MAJOR_FLAGS.includes(f));
+  lines.push(major?"중죄 발견: "+(FLAG_LABEL[major]||major)+" → 지옥행이 규정":"중죄 없음");
+  if(p.flags.includes("DOCUMENT_UNVERIFIED"))lines.push("서류 미검증 → 규정상 환생행 (서류가 완비될 때까지 천국 불가)");
+  const hit=p.flags.find(f=>dayCfg.crackdown.includes(f));
+  lines.push(hit?"금일 단속령 적발: "+(FLAG_LABEL[hit]||hit)+" → 천국행 금지, 환생행":"금일 단속령 해당 없음");
+  if(p.flags.includes("PETTY_THEFT"))lines.push(p.flags.includes("ATONED")?"경미한 절도이나 속죄·반납·선처 인정 → 천국 자격 유지":"경미한 절도 — 덕행이 80 이상이면 천국행 가능");
+  lines.push("→ 판정: "+DEST[computeDest(p,dayCfg)]);
+  return lines;
+}
+/* 날짜 시드 랜덤 명단: 같은 날은 같은 명단, 다른 날은 다른 명단. */
+function hashSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SURNAMES=["박","김","이","최","정","강","조","윤","장","임","한","오","서","신","권","황","안","송","홍","전"];
+const GIVEN=["민준","서연","지훈","하은","도윤","수아","지우","예준","채원","현우","나은","성민","유진","태양","미경","동혁","소희","재훈","은별","경수","다은","승현","보라","인호","가영","우진","선미","병철","아름","준호"];
+const ARCHETYPES=[
+ {kind:"saint",w:3,virtue:[85,98],flags:[],quote:"“남을 돕는 게 제 삶이었어요.”",c1:["🏅 봉사상 표창장","오랜 봉사 기록. 표창이 여러 장이다."],c1h:"표창장 하단에 '사후세계 환승 우대 대상' 도장이 찍혀 있다.",c2:["🩸 헌혈증","생전 헌혈 기록. 위조 흔적 없음.",],c2h:"헌혈증 뒷면: '다음 생에도 나누고 싶다'는 메모."},
+ {kind:"tax",w:3,virtue:[72,95],flags:["TAX_EVASION"],quote:"“세금 낼 여유가 없었어요…”",c1:["🧾 미납 세금 영수증","지방세 미납 기록이 찍혀 있다."],c1h:"금일 단속령 대상이다. 규정은 규정이다.",c2:["⌚ 낡은 회중시계","뒷면에 '희생을 기억하며' 각인이 있다."],c2h:"화재 현장에서 이웃을 구한 기록이 있다. 덕행은 높지만 단속령이 우선한다."},
+ {kind:"fine",w:2,virtue:[82,95],flags:["FINE_UNPAID"],quote:"“벌금? 그건 다음 생에 갚으려고요.”",c1:["🧾 벌금 고지서","미납 벌금 고지서가 여러 장이다."],c1h:"벌금 미납은 금일 단속령(화·목·금) 대상이다.",c2:["🏅 이웃 돕기 표창","덕행이 높은 편이다. 지역 공헌 기록 다수."],c2h:"덕행은 충분하지만, 단속일에는 천국행이 막힌다."},
+ {kind:"unlicensed",w:2,virtue:[81,94],flags:["UNLICENSED"],quote:"“면허 없이 운전한 건 사실이지만, 사고는 없었어요.”",c1:["🪪 운전면허증 (만료)","면허가 만료된 지 오래다. 무면허 운전 기록이 있다."],c1h:"무면허 운전은 금일 단속령(수·목·금) 대상이다.",c2:["🎖️ 구조 표창","사고 현장에서 부상자를 구한 기록.",],c2h:"선행 기록은 있으나 단속령이 우선한다."},
+ {kind:"criminal",w:3,virtue:[15,45],flags:["MURDER"],quote:"“…할 말 없습니다.”",c1:["💍 피해자의 반지","소지품에서 발견된 낡은 반지.",],c1h:"철도청 기록: 금전 문제로 동료를 살해. 중죄 확정.",c2:["📓 낡은 수첩","'다시는 돌아가지 않겠다'는 문장만 반복된다."],c2h:"반성의 흔적은 있으나, 중죄는 중죄다. 지옥행이 규정이다."},
+ {kind:"fraud",w:2,virtue:[20,40],flags:["FRAUD_MAJOR","FORGED_DOC"],quote:"“서류에 문제라도 있습니까?”",c1:["📄 사망확인서","서류상 사인: 심장마비. …잉크가 아직 마르지 않았다."],c1h:"진위 판별액 반응: 위조. 실제 사인은 사기단 검거 직전 도주 중 사고.",c2:["💳 타인 명의 신용카드","소지품에서 발견. 명의자는 모두 사망자."],c2h:"보험 사기단 일원으로 거액을 가로챈 기록이 철도청 전산에 남아 있다."},
+ {kind:"ordinary",w:4,virtue:[50,79],flags:[],quote:"“평범하게 살았어요. 다시 살아보고 싶어요.”",c1:["📚 도서관 대출증","매주 책을 빌린 기록. 연체 없음."],c1h:"대출 기록: 요리책, 육아책, 여행 안내서. 다음 생을 기대한 흔적.",c2:["🐱 고양이 사진","길고양이와 찍은 사진."],c2h:"고양이는 사후에도 매일 집 앞을 지켰다고 한다."},
+ {kind:"petty",w:2,virtue:[80,92],flags:["PETTY_THEFT","ATONED"],quote:"“한 번 훔친 적 있어요. 하지만 돌려줬어요!”",c1:["👛 낡은 지갑","타인의 지갑. 절도 기록이 있다."],c1h:"경찰 기록: 지갑을 훔친 뒤 3일 만에 주인에게 직접 반납하고 자수. 피해자가 선처를 탄원했다.",c2:["✉️ 선처 탄원서","지갑 주인이 쓴 탄원서. '그는 진심으로 뉘우쳤다.'"],c2h:"속죄가 인정되어 경미한 죄는 소멸 처리. 덕행 80 이상으로 천국행 자격 충족."},
+ {kind:"unverified",w:2,virtue:[60,85],flags:["DOCUMENT_UNVERIFIED"],quote:"“전 억울해요. 제발 들어주세요.”",c1:["📄 사망확인서 (미검증)","검증 도장이 없다. 사인 불명."],c1h:"서류 미비로 규정상 환생행이 정답. 그러나…",c2:["✉️ 동료의 진술서","'무고하다. 진범은 따로 있다.' 동료들의 서명."],c2h:"진술이 사실이라면 억울한 영혼이다. 비인가 환승(밀수)으로 천국행에 태우면 지하 조직이 보답할 것이다."},
+];
+function pickWeighted(rng,items){const tot=items.reduce((a,x)=>a+x.w,0);let r=rng()*tot;for(const it of items){r-=it.w;if(r<=0)return it}return items[items.length-1]}
+function genPassenger(rng,usedNames,dayCfg){
+  let name;
+  do{name=SURNAMES[Math.floor(rng()*SURNAMES.length)]+GIVEN[Math.floor(rng()*GIVEN.length)]}while(usedNames.has(name));
+  usedNames.add(name);
+  const a=pickWeighted(rng,ARCHETYPES);
+  const virtue=a.virtue[0]+Math.floor(rng()*(a.virtue[1]-a.virtue[0]+1));
+  const p={name,age:20+Math.floor(rng()*65),virtue,flags:[...a.flags],quote:a.quote,
+    clues:[{n:a.c1[0],d:a.c1[1],hidden:a.c1h},{n:a.c2[0],d:a.c2[1],hidden:a.c2h}]};
+  p.trueDest=computeDest(p,dayCfg);
+  if(a.kind==="unverified"&&rng()<0.5)p.smuggle=true;
+  return p;
+}
+/* 스토리 승객 3명(함정 판정의 핵심)은 챕터마다 고정. 나머지는 시드 랜덤. */
+const STORY_NAMES=["최민준","이도현","강태양"];
+const BOSS_ROSTER=[
+ {name:"백회장",age:68,virtue:94,flags:["TAX_EVASION","FINE_UNPAID"],quote:"“내가 이 역에 기부한 돈이 얼마인지 아나? 날 천국으로 보내게.”",
+  clues:[{n:"🏅 거액 기부 증서",d:"저승 철도청에 거액을 기부한 기록.",hidden:"기부금은 세금 포탈로 번 돈이다. 미납 세금+벌금 미납 — 단속령 2건 동시 적발."},{n:"🧾 미납 세금 영수증 뭉치",d:"수십 장의 미납 영수증.",hidden:"덕행 94여도 단속령 앞에서는 천국 불가. 정답은 환생행."}],trueDest:"rebirth"},
+ {name:"신모사",age:52,virtue:86,flags:["FRAUD_MAJOR","FORGED_DOC"],quote:"“자선 사업가 신모사입니다. 서류를 보시면 알 거예요.”",
+  clues:[{n:"📄 사망확인서",d:"서류상 사인: 과로사. 자선 단체 대표.",hidden:"진위 판별액 반응: 위조. 자선 단체는 페이퍼 컴퍼니, 보험 사기단 두목이었다."},{n:"💳 타인 명의 신용카드 7장",d:"소지품에서 발견.",hidden:"대규모 사기 + 위조 서류 — 중죄 2건. 정답은 지옥행."}],trueDest:"hell"},
+ {name:"한검사",age:61,virtue:93,flags:["DOCUMENT_UNVERIFIED","TAX_EVASION"],quote:"“내가 누군지 알면, 이 서류쯤은 눈감아 줄 줄 알았지.”",
+  clues:[{n:"📄 사망확인서 (미검증)",d:"검증 도장 없음. 사인 불명.",hidden:"서류 미비 + 미납 세금. 규정상 환생행. 권위로 규정을 꺾을 수는 없다."},{n:"🧾 미납 세금 영수증",d:"고액 미납 기록.",hidden:"덕행 93, 그러나 단속령 대상. 정답은 환생행 — 천국행으로 보내면 오배정."}],trueDest:"rebirth"},
+];
+function buildRoster(day,seed){
+  const dayCfg=DAYS[day-1];
+  const rng=mulberry32(hashSeed(seed+":day"+day));
+  const story=ROSTER.filter(p=>STORY_NAMES.includes(p.name)).map(p=>({...p,clues:p.clues.map(c=>({...c})),flags:[...p.flags]}));
+  for(const p of story)p.trueDest=computeDest(p,dayCfg);
+  const used=new Set(story.map(p=>p.name));
+  const roster=[...story];
+  const target=dayCfg.boss?6:9;
+  while(roster.length<target)roster.push(genPassenger(rng,used,dayCfg));
+  if(dayCfg.boss){
+    for(const b of BOSS_ROSTER)roster.push({...b,clues:b.clues.map(c=>({...c})),flags:[...b.flags]});
+  }
+  // 보스 3명은 마지막에 연속 등장 (대심판)
+  return roster;
+}
+/* ============ 메타 성장: 영구 업그레이드 상점 ============ */
+const UPGRADES=[
+ {id:"focus_clock",name:"⏰ 황금 회중시계",cost:150,desc:"집중 모드(단서 확대) 중 근무 시계도 0.3배속으로 느려집니다. '느려졌는데 시간은 그대로'라는 어색함을 없앱니다."},
+ {id:"platform",name:"🚉 승강장 확장 공사",cost:120,desc:"천국행 정원 4→5명, 환생행 정원 12→16명. 러시아워에 대합실이 덜 터집니다."},
+ {id:"focus_deep",name:"🔍 정밀 확대경",cost:100,desc:"집중 모드 중 열차 속도가 0.3배속 → 0.15배속으로 더 느려집니다."},
+ {id:"rep_guard",name:"🤝 철도청 인맥",cost:100,desc:"근무 시작 평판 50→65, 오배정 평판 페널티 −15→−10. 해고까지 여유가 생깁니다."},
+];
+const CAMPAIGN_KEY="afterlife-transit.campaign.v2";
+function defaultCampaign(){return {seed:String(Date.now()%100000000),day:1,allowance:0,upgrades:{},endlessUnlocked:false,endingSeen:false,totalScore:0,daysCleared:0}}
+let campaign=defaultCampaign();
+function loadCampaign(){
+  try{const raw=localStorage.getItem(CAMPAIGN_KEY);if(raw){const c=JSON.parse(raw);if(c&&Number.isFinite(c.day))campaign={...defaultCampaign(),...c};}}catch(e){}
+  try{if(window.Neoburi){const d=window.Neoburi.loadLocal("default","afterlife-transit");if(d&&d.campaign&&Number.isFinite(d.campaign.day))campaign={...defaultCampaign(),...d.campaign};}}catch(e){}
+}
+function saveCampaign(){
+  try{localStorage.setItem(CAMPAIGN_KEY,JSON.stringify(campaign))}catch(e){}
+  if(window.Neoburi){try{window.Neoburi.save({best:best,campaign:campaign},"default",{silent:true})}catch(e){}}
+}
+function hasUp(id){return !!campaign.upgrades[id]}
+function focusScale(){return hasUp("focus_deep")?0.15:0.3}
+function capFor(key){const base=PLATFORMS.find(x=>x.key===key).cap;if(!hasUp("platform"))return base;if(key==="heaven")return 5;if(key==="rebirth")return 16;return base}
+loadCampaign();
 const ROSTER=[
  {name:"박순자",age:81,virtue:91,flags:[],quote:"“봉사만 하며 살았어요. 천국 문턱에서라도 봉사할 수 있을까요?”",
   clues:[
@@ -360,18 +526,28 @@ let rafId=null,lastTs=0;
 let best=0;
 try{best=Number(JSON.parse(localStorage.getItem("afterlife-transit.best")||"0"))||0}catch(e){best=0}
 
-function newGame(){
+function newGame(day,endless){
+  const dayCfg=endless?{day:0,name:"엔드리스",theme:"야근",crackdown:DAYS[4].crackdown,crackdownLabel:DAYS[4].crackdownLabel,interval:18}:DAYS[day-1];
+  const roster=endless?buildRoster(1,campaign.seed+":endless"+(campaign.endlessRuns||0)):buildRoster(day,campaign.seed);
   return {
-    t:0,score:0,rep:50,over:false,paused:false,
-    queue:[...ROSTER], // 아직 도착하지 않은 승객
-    waiting:[],        // 대합실 대기 승객
-    current:null,      // 심사 중인 승객
+    day:day,endless:!!endless,dayCfg:dayCfg,roster:roster,rosterTotal:roster.length,
+    t:0,score:0,rep:hasUp("rep_guard")?65:50,over:false,paused:false,fired:false,gaveUp:false,
+    queue:[...roster],
+    waiting:[],
+    current:null,
     platforms:PLATFORMS.map(p=>({key:p.key,aboard:[],eta:p.interval})),
-    lobby:[],          // 플랫폼 만원이라 대기 중인 승객
-    nextArrival:4,
-    correct:0,wrong:0,smuggled:0,missed:0,ontime:0,early:0,
+    lobby:[],
+    nextArrival:4,arrivalGap:dayCfg.interval,
+    correct:0,wrong:0,smuggled:0,missed:0,ontime:0,ontimeAuto:0,early:0,
+    mistakes:[],allowanceEarned:0,
     log:[],focusOpen:false,focusPassenger:null,hintShown:false,
   };
+}
+function earnAllowance(n){if(!G)return;G.allowanceEarned=Math.max(0,G.allowanceEarned+n)}
+function settleAllowance(frac,label){
+  const amt=Math.floor(G.allowanceEarned*frac);
+  campaign.allowance+=amt;
+  return amt;
 }
 function log(msg,cls){
   if(!G)return;
@@ -385,7 +561,7 @@ function log(msg,cls){
 
 /* ============ 화면 전환 ============ */
 function show(id){
-  for(const s of ["screen-title","screen-how","screen-game","screen-pause","screen-result"])
+  for(const s of ["screen-title","screen-how","screen-game","screen-pause","screen-result","screen-shop","screen-ending"])
     $(s).hidden=s!==id;
 }
 function updateBestLine(){
@@ -403,15 +579,16 @@ function renderPlatforms(){
   for(const p of PLATFORMS){
     const st=G.platforms.find(x=>x.key===p.key);
     const n=st.aboard.length;
-    const capTxt=p.cap===Infinity?"무제한":n+"/"+p.cap;
-    const dots=p.cap===Infinity?("●".repeat(Math.min(n,12))):("●".repeat(n)+"○".repeat(p.cap-n));
+    const cap=capFor(p.key);
+    const capTxt=cap===Infinity?"무제한":n+"/"+cap;
+    const dots=cap===Infinity?("●".repeat(Math.min(n,12))):("●".repeat(n)+"○".repeat(cap-n));
     const departing=n>0&&st.eta<=10; // 출발 임박: 전조등·펄스 연출
     const div=document.createElement("div");
     div.className="plat"+(p.cap!==Infinity&&n>=p.cap?" full":"")+(departing?" departing":"");
     div.innerHTML="<h3>"+(departing?"<span class='headlight' aria-hidden='true'></span>":"")+p.name+"</h3><div class='eta mono'>"+fmt(st.eta)+"</div>"+
       "<div class='dots' aria-label='탑승 "+n+"명'>"+dots+"</div><div class='small'>대기 "+capTxt+"</div>";
     const btn=document.createElement("button");
-    btn.textContent="🚂 지금 출발";
+    btn.textContent=n===0?"🚂 지금 출발":(st.eta<=5.5?"🚂 정시 출발 (+25)":"🚂 지금 출발 (−10)");
     btn.disabled=n===0||G.over;
     btn.onclick=()=>dispatch(p.key,true);
     div.appendChild(btn);
@@ -428,6 +605,7 @@ function renderPassenger(){
     $("p-tags").innerHTML="";$("p-virtue").textContent="";$("p-quote").textContent="";
     $("clues").replaceChildren();
     $("btn-smuggle").hidden=true;
+    $("rulecheck").hidden=true;
     for(const id of ["stamp-heaven","stamp-rebirth","stamp-hell"])$(id).disabled=true;
     return;
   }
@@ -436,7 +614,7 @@ function renderPassenger(){
   const tags=[];
   tags.push("<span class='ptag'>덕행 "+p.virtue+"</span>");
   for(const f of p.flags){
-    const label={TAX_EVASION:"미납 세금",FRAUD_MAJOR:"대규모 사기",FORGED_DOC:"위조 서류",MURDER:"살인",PETTY_THEFT:"절도(경미)",DOCUMENT_UNVERIFIED:"서류 미검증"}[f]||f;
+    const label=FLAG_LABEL[f]||f;
     tags.push("<span class='ptag bad'>⚠ "+label+"</span>");
   }
   if(!p.flags.length)tags.push("<span class='ptag good'>결격 사유 없음</span>");
@@ -462,14 +640,23 @@ function renderPassenger(){
     wrap.appendChild(b);
   });
   $("btn-smuggle").hidden=!p.smuggle;
+  // 수치 투명성: 단서 확대 여부와 무관하게 수칙 대조 근거를 항상 공개한다.
+  const rc=$("rulecheck");
+  rc.hidden=false;
+  const lines=explainDest(p,G.dayCfg);
+  rc.innerHTML="<b>📏 수칙 대조</b> — "+lines.map((l,i)=>{
+    const bad=/지옥행|금지|미검증/.test(l),good=/충족|없음|해당 없음|유지/.test(l);
+    return "<div class='"+(bad?"no":good?"ok":"")+"'>"+(i===lines.length-1?"<b>"+l+"</b>":l)+"</div>";
+  }).join("");
   for(const id of ["stamp-heaven","stamp-rebirth","stamp-hell"])$(id).disabled=false;
 }
 function renderHud(){
+  $("day-pill").textContent=G.endless?"♾️ 엔드리스 야근":G.day+"일차 · "+G.dayCfg.name+" "+G.dayCfg.theme;
   $("clock").textContent=fmt(SHIFT_LEN-G.t);
   $("score").textContent=G.score;
   $("rep").textContent=G.rep;
   const done=G.correct+G.wrong+G.smuggled;
-  $("done-count").textContent=done+"/"+ROSTER.length;
+  $("done-count").textContent=done+"/"+G.rosterTotal;
 }
 
 /* ============ 오디오 (Web Audio 합성, 외부 파일 없음) ============ */
@@ -566,28 +753,32 @@ function arrive(){
   const p=G.queue.shift();
   sfxBell(); // 승객 도착 벨
   G.waiting.push(p);
-  log("🚪 "+p.name+" 승객이 대합실에 도착했다. ("+G.waiting.length+"명 대기)", "info");
+  const isBoss=BOSS_ROSTER.some(b=>b.name===p.name);
+  log((isBoss?"⚠️ 대심판 보스 승객 ":"🚪 ")+p.name+" 승객이 대합실에 도착했다. ("+G.waiting.length+"명 대기)", isBoss?"bad":"info");
   callNext();
 }
 function assign(dest){
   const p=G.current;
   if(!p||G.over)return;
   const st=G.platforms.find(x=>x.key===dest);
-  const cap=PLATFORMS.find(x=>x.key===dest).cap;
+  const cap=capFor(dest);
   const correct=dest===p.trueDest;
   if(correct){
-    G.score+=100;G.correct++;G.rep=clamp(G.rep+5,0,100);
-    log("✅ "+p.name+" → "+DEST[dest]+" 정답! +100점", "good");
+    G.score+=100;G.correct++;G.rep=clamp(G.rep+5,0,100);earnAllowance(25);
+    log("✅ "+p.name+" → "+DEST[dest]+" 정답! +100점 · 수당 +25", "good");
     sfxStamp();sfxCorrect();
   }else{
-    G.score-=150;G.wrong++;G.rep=clamp(G.rep-15,0,100);
-    log("❌ "+p.name+" → "+DEST[dest]+" 오배정! 정답은 "+DEST[p.trueDest]+". −150점, 평판 −15", "bad");
+    const repPen=hasUp("rep_guard")?10:15;
+    G.score-=150;G.wrong++;G.rep=clamp(G.rep-repPen,0,100);earnAllowance(-15);
+    G.mistakes.push({name:p.name,chosen:dest,correct:p.trueDest,reason:explainDest(p,G.dayCfg).join(" / ")});
+    log("❌ "+p.name+" → "+DEST[dest]+" 오배정! 정답은 "+DEST[p.trueDest]+". −150점, 평판 −"+repPen, "bad");
     sfxStamp();sfxWrong();
   }
   board(p,st,cap,dest);
   G.current=null;G.focusOpen=false;$("slowmo").classList.remove("on");
   $("first-hint").hidden=true; // 첫 배차 완료 → 힌트 종료
   renderPassenger();renderHud();renderPlatforms();
+  if(G.rep<=0){endShift("평판이 0이 되어 철도청에서 해고당했습니다.",{fired:true});return;}
   callNext();
   checkEnd();
 }
@@ -602,14 +793,15 @@ function board(p,st,cap,dest){
 function smuggle(){
   const p=G.current;
   if(!p||!p.smuggle||G.over)return;
-  G.score+=150;G.smuggled++;G.rep=clamp(G.rep-10,0,100);
-  log("🕳️ "+p.name+" 비인가 환승(밀수)으로 천국행에 태웠다. +150점, 평판 −10 (지하 조직이 보답할 것이다…)", "info");
+  G.score+=150;G.smuggled++;G.rep=clamp(G.rep-10,0,100);earnAllowance(40);
+  log("🕳️ "+p.name+" 비인가 환승(밀수)으로 천국행에 태웠다. +150점, 평판 −10, 수당 +40 (지하 조직이 보답할 것이다…)", "info");
   sfxStamp();sfxSmuggle();
   const st=G.platforms.find(x=>x.key==="heaven");
-  board(p,st,4,"heaven");
+  board(p,st,capFor("heaven"),"heaven");
   G.current=null;G.focusOpen=false;$("slowmo").classList.remove("on");
   $("first-hint").hidden=true; // 첫 배차 완료 → 힌트 종료
   renderPassenger();renderHud();renderPlatforms();
+  if(G.rep<=0){endShift("평판이 0이 되어 철도청에서 해고당했습니다.",{fired:true});return;}
   callNext();
   checkEnd();
 }
@@ -621,19 +813,25 @@ function dispatch(key,manual){
   const n=st.aboard.length;
   st.aboard=[];
   if(manual){
-    G.score-=10;G.early++;
-    log("🚂 "+def.name+" 조기 출발 ("+n+"명 탑승). 연료비 −10점", "info");
+    if(st.eta<=5.5){
+      // 수동 정시 출발: 자동 출발(+10)의 2.5배. "지금 출발"이 의사결정이 된다.
+      G.score+=25;G.ontime++;earnAllowance(5);
+      log("🚂 "+def.name+" 정시 출발! ("+n+"명) +25점 · 수당 +5","good");
+    }else{
+      G.score-=10;G.early++;
+      log("🚂 "+def.name+" 조기 출발 ("+n+"명 탑승). 연료비 −10점", "info");
+    }
   }else{
-    const ontime=st.eta<=5.5; // 정시 판정: 예정 시각 ±5초 이내 출발
-    if(ontime){G.score+=25;G.ontime++;log("🚂 "+def.name+" 정시 출발! ("+n+"명) +25점","good");}
-    else log("🚂 "+def.name+" 출발 ("+n+"명 탑승).","info");
+    // 자동 출발은 정시 보너스의 절반만: 가만히 두면 손해라는 압박.
+    G.score+=10;G.ontimeAuto++;earnAllowance(2);
+    log("🚂 "+def.name+" 자동 출발 ("+n+"명). +10점 — 수동 정시 출발이면 +25점이었습니다.","info");
   }
   st.eta=def.interval;
   // 대합실 대기 승객 자동 탑승
   for(let i=G.lobby.length-1;i>=0;i--){
     if(G.lobby[i].dest===key){
       const st2=G.platforms.find(x=>x.key===key);
-      const cap2=PLATFORMS.find(x=>x.key===key).cap;
+      const cap2=capFor(key);
       if(st2.aboard.length<cap2){st2.aboard.push(G.lobby[i].p);G.lobby.splice(i,1);}
     }
   }
@@ -642,14 +840,20 @@ function dispatch(key,manual){
   checkEnd();
 }
 function checkEnd(){
-  const allDone=(G.correct+G.wrong+G.smuggled)>=ROSTER.length;
+  if(G.endless)return; // 엔드리스는 명단 소진으로 끝나지 않는다
+  const allDone=(G.correct+G.wrong+G.smuggled)>=G.rosterTotal;
   if(allDone&&!G.lobby.length&&!G.platforms.some(s=>s.aboard.length)){
-    endShift("모든 승객을 배정하고 마지막 열차가 떠났습니다.");
+    endShift(G.dayCfg.boss?"대심판의 날, 마지막 보스 승객까지 배정하고 열차가 떠났습니다.":"모든 승객을 배정하고 마지막 열차가 떠났습니다.",{});
   }
 }
-function endShift(reason){
+function giveUp(){
+  if(!G||G.over)return;
+  endShift("중도 퇴근했습니다. 근무를 끝까지 마치지 못했습니다.",{gaveUp:true});
+}
+function endShift(reason,opts){
   if(G.over)return;
-  G.over=true;
+  opts=opts||{};
+  G.over=true;G.fired=!!opts.fired;G.gaveUp=!!opts.gaveUp;
   if(rafId)cancelAnimationFrame(rafId);rafId=null;
   // 미처리 승객 감점
   const unprocessed=G.queue.length+G.waiting.length+(G.current?1:0);
@@ -662,41 +866,80 @@ function endShift(reason){
     G.score-=50*waiting;
     log("⏰ 열차에 못 탄 승객 "+waiting+"명. −"+(50*waiting)+"점","bad");
   }
+  // 수당 정산: 클리어 100% + 일당 50, 해고/중도 퇴근은 절반(패배 보상)
+  const cleared=!G.fired&&!G.gaveUp;
+  const dayBonus=cleared?50:0;
+  const settled=settleAllowance(cleared?1:0.5)+dayBonus;
+  if(cleared)campaign.allowance+=dayBonus;
+  campaign.totalScore+=Math.max(0,G.score);
+  if(cleared){
+    campaign.daysCleared=Math.max(campaign.daysCleared,G.day);
+    if(!G.endless&&G.day>=5){campaign.endlessUnlocked=true;campaign.endingSeen=true;}
+    if(!G.endless)campaign.day=Math.min(5,G.day+1);
+    if(G.endless)campaign.endlessRuns=(campaign.endlessRuns||0)+1;
+  }
+  saveCampaign();
   const grade=G.score>=850?"S":G.score>=650?"A":G.score>=450?"B":G.score>=250?"C":"D";
   const isBest=G.score>best;
   if(isBest){
     best=G.score;
     try{localStorage.setItem("afterlife-transit.best",JSON.stringify(best))}catch(e){}
-    if(window.Neoburi){try{window.Neoburi.save({best:best},"default",{silent:true})}catch(e){}}
+    if(window.Neoburi){try{window.Neoburi.save({best:best,campaign:campaign},"default",{silent:true})}catch(e){}}
   }
+  $("result-title").textContent=G.endless?"엔드리스 야근 정산서":G.day+"일차 근무 정산서";
   $("grade").textContent=grade+"등급";
   $("final-score").textContent=G.score;
-  $("result-line").textContent=reason+" 평판 "+G.rep+"/100으로 1일 근무를 마쳤습니다."+
+  $("result-line").textContent=reason+" 평판 "+G.rep+"/100으로 "+(G.endless?"야근을":G.day+"일차 근무를")+" 마쳤습니다."+
+    (G.fired?" 🚨 해고되었습니다 — 내일 같은 날 명단으로 다시 출근할 수 있습니다.":G.gaveUp?" 🏳️ 중도 퇴근 — 수당 절반이 정산되었습니다.":"")+
     (isBest?" 🏆 최고 기록 경신!":"");
   $("result-stats").innerHTML=
     "<p>✅ 정답 "+G.correct+"명 · ❌ 오배정 "+G.wrong+"명 · 🕳️ 밀수 "+G.smuggled+"명</p>"+
-    "<p>🚂 정시 출발 "+G.ontime+"회 · 조기 출발 "+G.early+"회 · ⏰ 미처리 "+G.missed+"명</p>"+
+    "<p>🚂 수동 정시 출발 "+G.ontime+"회 · 자동 출발 "+G.ontimeAuto+"회 · 조기 출발 "+G.early+"회 · ⏰ 미처리 "+G.missed+"명</p>"+
+    "<p>💰 수당 정산 +"+settled+" (오늘 번 수당 "+G.allowanceEarned+(cleared?" 전액 + 일당 50":"의 절반")+") · 보유 수당 "+campaign.allowance+"</p>"+
     "<p>최종 점수 "+G.score+"점 · 최고 기록 "+best+"점</p>";
+  const mk=$("result-mistakes");
+  if(G.mistakes.length){
+    mk.hidden=false;
+    mk.innerHTML="<b>❌ 오배정 복기 — 왜 틀렸는지</b><ul>"+
+      G.mistakes.map(m=>"<li><b>"+m.name+"</b>: "+DEST[m.chosen]+"로 보냈으나 정답은 <b>"+DEST[m.correct]+"</b><br><span class='small'>"+m.reason+"</span></li>").join("")+"</ul>";
+  }else{mk.hidden=true;}
   $("best-result-line").textContent=isBest?"새 최고 기록을 저장했습니다.":"최고 기록 "+best+"점에 "+(best-G.score)+"점 모자랍니다.";
+  // 다음 행동 버튼
+  $("btn-next-day").hidden=!cleared||G.endless||G.day>=5;
+  $("btn-next-day").textContent=cleared&&!G.endless&&G.day<5?("다음 날 출근하기 ("+(G.day+1)+"일차 · "+DAYS[G.day].name+")"):"다음 날 출근하기";
+  $("btn-result-ending").hidden=!(cleared&&!G.endless&&G.day>=5);
+  $("btn-retry").textContent=G.fired||G.gaveUp?"같은 날 다시 근무 (명단 동일)":"같은 날 다시 근무";
   if(window.Neoburi){
-    try{window.Neoburi.submitScore(G.score,{grade:grade,correct:G.correct,wrong:G.wrong,smuggled:G.smuggled,rep:G.rep})}catch(e){}
+    try{window.Neoburi.submitScore(G.score,{grade:grade,correct:G.correct,wrong:G.wrong,smuggled:G.smuggled,rep:G.rep,day:G.day,cleared:cleared})}catch(e){}
   }
   show("screen-result");
   sfxEnd();
+  updateTitle();
 }
 
 /* ============ 메인 루프 ============ */
 function tick(ts){
   if(!G||G.over||G.paused)return;
   const dt=clamp((ts-lastTs)/1000,0,.1);lastTs=ts;
-  const scale=G.focusOpen?0.3:1; // 집중 모드: 0.3배속
+  const scale=G.focusOpen?focusScale():1; // 집중 모드: 열차 감속
   const gdt=dt*scale;
-  G.t+=dt; // 근무 시계는 실속으로 흐른다
-  if(G.t>=SHIFT_LEN){renderHud();endShift("근무 시간(5분)이 종료되었습니다.");return;}
+  // 황금 회중시계 업그레이드 시 집중 모드 중 근무 시계도 함께 느려진다.
+  G.t+=G.focusOpen&&hasUp("focus_clock")?gdt:dt;
+  if(G.t>=SHIFT_LEN){renderHud();endShift("근무 시간(5분)이 종료되었습니다.",{});return;}
+  // 러시아워: 근무 중반(40~70%)에는 승객이 몰려온다 — 판정 사이 공백을 메운다.
+  const phase=G.t/SHIFT_LEN;
+  const rush=phase>=0.4&&phase<=0.7;
+  $("rush-banner").classList.toggle("on",rush);
+  const gap=G.dayCfg.interval*(rush?0.55:1);
   // 승객 도착
   if(G.queue.length&&G.t>=G.nextArrival){
     arrive();
-    G.nextArrival+=28;
+    G.nextArrival+=gap;
+  }
+  if(G.endless&&!G.queue.length){
+    // 엔드리스: 명단이 떨어지면 다음 묶음을 시드 생성으로 채운다.
+    const batch=buildRoster(1,campaign.seed+":endless"+(campaign.endlessRuns||0)+":"+Math.floor(G.t));
+    G.queue.push(...batch);G.rosterTotal+=batch.length;
   }
   // 열차 타이머
   for(const st of G.platforms){
@@ -708,21 +951,83 @@ function tick(ts){
   renderHud();renderPlatforms();
   rafId=requestAnimationFrame(tick);
 }
-function startShift(){
-  G=newGame();
+function startShift(day,endless){
+  G=newGame(day,endless);
   $("log").replaceChildren();
   show("screen-game");
-  log("📻 저승 철도청 전보: 금일 단속령 — 미납 세금 영수증 소지자 천국행 배정 절대 금지.", "info");
-  log("🚂 1번 천국행 45초 · 2·3번 환생행 30초 · 4번 지옥행 40초 간격 운행.", "info");
+  const dc=G.dayCfg;
+  log("📻 저승 철도청 전보: "+(G.endless?"엔드리스 야근 — 전 단속령 적용.":"금일 단속령 — "+dc.crackdownLabel+"."), "info");
+  log("🚂 1번 천국행 45초 · 2·3번 환생행 30초 · 4번 지옥행 40초 간격 운행. 정시 출발은 수동으로 해야 +25점!", "info");
+  if(dc.boss)log("⚠️ 대심판의 날 — 마지막에 보스 승객 3명이 연속으로 옵니다. 복합 함정 판정에 주의!", "bad");
+  log("🚨 근무 중반에는 러시아워가 옵니다. 승객이 몰려오니 플랫폼을 미리 비워두세요.", "info");
   renderPassenger();renderHud();renderPlatforms();
   lastTs=performance.now();
   rafId=requestAnimationFrame(tick);
 }
+function rush0(){return true}
+/* ============ 타이틀 / 상점 / 엔딩 ============ */
+function updateTitle(){
+  const owned=UPGRADES.filter(u=>hasUp(u.id)).length;
+  $("campaign-line").innerHTML=campaign.endlessUnlocked?
+    "🎉 <b>캠페인 클리어!</b> 5일 근무 완료 · 보유 수당 <b>"+campaign.allowance+"</b> · 업그레이드 "+owned+"/4 · 엔드리스 야근 해금됨":
+    "📅 <b>"+campaign.day+"일차 / 5일</b> ("+DAYS[campaign.day-1].name+" · "+DAYS[campaign.day-1].theme+") · 보유 수당 <b>"+campaign.allowance+"</b> · 업그레이드 "+owned+"/4 · 클리어 "+campaign.daysCleared+"일";
+  $("day-line").textContent="다음 근무 단속령: "+DAYS[campaign.day-1].crackdownLabel+" · 승객 9명(스토리 3명 고정 + 시드 랜덤 6명) · 러시아워 있음";
+  $("btn-endless").hidden=!campaign.endlessUnlocked;
+  updateBestLine();
+}
+function renderShop(){
+  $("shop-balance").innerHTML="보유 수당 <b>"+campaign.allowance+"</b> · 업그레이드 보유 "+UPGRADES.filter(u=>hasUp(u.id)).length+"/4";
+  const wrap=$("shop-list");wrap.replaceChildren();
+  for(const u of UPGRADES){
+    const owned=hasUp(u.id);
+    const div=document.createElement("div");
+    div.className="shop-item"+(owned?" owned":"");
+    const btn=document.createElement("button");
+    btn.textContent=owned?"✅ 보유 중":("구매 · 수당 "+u.cost);
+    btn.disabled=owned||campaign.allowance<u.cost;
+    btn.className=owned?"ghost":"primary";
+    btn.onclick=()=>{
+      if(hasUp(u.id)||campaign.allowance<u.cost)return;
+      campaign.allowance-=u.cost;campaign.upgrades[u.id]=true;saveCampaign();
+      sfxCorrect();renderShop();updateTitle();
+    };
+    div.innerHTML="<h3>"+u.name+"</h3><p>"+u.desc+"</p>";
+    div.appendChild(btn);
+    wrap.appendChild(div);
+  }
+}
+function showEnding(){
+  const grade=best>=850?"S":best>=650?"A":best>=450?"B":best>=250?"C":"D";
+  $("ending-grade").textContent=grade+"등급 · 5일 근무 완료";
+  const repLine=G&&G.rep>=70?"철도청은 당신의 판정을 신뢰합니다. 평판이 높아 승진 심사 대상에 올랐습니다.":
+    G&&G.rep>=40?"무난한 근무였습니다. 철도청은 당신을 계속 고용하기로 했습니다.":
+    "겨우 해고를 면했습니다. 철도청의 눈이 당신을 주시하고 있습니다.";
+  $("ending-text").innerHTML="<p><b>금요일, 대심판의 날이 끝났다.</b> 보스 승객 3명의 복합 함정을 모두 넘긴 당신은, 저승 중앙 환승역의 정식 역무원이 되었다.</p>"+
+    "<p>"+repLine+"</p>"+
+    "<p>하지만 환승역의 밤은 끝나지 않는다. <b>엔드리스 야근</b>이 열렸다 — 끝없이 몰려오는 영혼들, 점점 빨라지는 열차, 그리고 110웨이브… 아니, 끝없는 근무. 당신의 기록은 리더보드에 남는다.</p>"+
+    "<p class='small'>5일 캠페인을 클리어했습니다. 풀 스펙의 14일 스토리·멀티 엔딩 5종은 스팀 정식판에서 이어집니다.</p>";
+  $("ending-stats").textContent="캠페인 총점 "+campaign.totalScore+"점 · 클리어 "+campaign.daysCleared+"일 · 보유 수당 "+campaign.allowance+" · 최고 기록 "+best+"점";
+  show("screen-ending");
+}
 
 /* ============ 버튼 바인딩 ============ */
 $("btn-start").onclick=()=>{audio();$("screen-guide").hidden=false;}; // 출근 → 첫 플레이 가이드 오버레이
-$("btn-guide-start").onclick=()=>{audio();$("screen-guide").hidden=true;startShift();};
+$("btn-guide-start").onclick=()=>{audio();$("screen-guide").hidden=true;startShift(campaign.day,false);};
 $("btn-guide-how").onclick=()=>{$("screen-guide").hidden=true;show("screen-how");};
+$("btn-shop").onclick=()=>{renderShop();show("screen-shop");};
+$("btn-shop-back").onclick=()=>{show("screen-title");updateTitle();};
+$("btn-endless").onclick=()=>{audio();startShift(0,true);};
+$("btn-new-campaign").onclick=()=>{
+  if(!window.confirm("캠페인을 처음부터 다시 시작할까요? 진행도·수당·업그레이드가 모두 초기화됩니다."))return;
+  campaign=defaultCampaign();saveCampaign();updateTitle();
+};
+$("btn-result-shop").onclick=()=>{renderShop();show("screen-shop");};
+$("btn-result-ending").onclick=()=>{showEnding();};
+$("btn-next-day").onclick=()=>{audio();startShift(campaign.day,false);};
+$("btn-ending-endless").onclick=()=>{audio();startShift(0,true);};
+$("btn-ending-title").onclick=()=>{show("screen-title");updateTitle();};
+$("btn-giveup").onclick=()=>{if(window.confirm("중도 퇴근할까요? 지금까지 번 수당의 절반만 정산됩니다."))giveUp();};
+$("btn-pause-giveup").onclick=()=>{if(window.confirm("중도 퇴근할까요? 지금까지 번 수당의 절반만 정산됩니다."))giveUp();};
 $("btn-first-hint-close").onclick=()=>{$("first-hint").hidden=true;};
 $("btn-how").onclick=()=>show("screen-how");
 $("btn-how-back").onclick=()=>show("screen-title");
@@ -741,9 +1046,9 @@ $("btn-resume").onclick=()=>{
   if(AC&&AC.state==="suspended")AC.resume().catch(()=>{});
   rafId=requestAnimationFrame(tick);
 };
-$("btn-quit").onclick=()=>{G=null;show("screen-title");updateBestLine();};
-$("btn-retry").onclick=()=>{audio();startShift();};
-$("btn-title").onclick=()=>{show("screen-title");updateBestLine();};
+$("btn-quit").onclick=()=>{G=null;show("screen-title");updateTitle();};
+$("btn-retry").onclick=()=>{audio();startShift(G?G.day:campaign.day,false);};
+$("btn-title").onclick=()=>{show("screen-title");updateTitle();};
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&G&&!G.over&&!G.paused&&$("screen-game").hidden===false)$("btn-pause").click();
   if(!$("screen-game").hidden&&G&&!G.over&&!G.paused){
@@ -762,26 +1067,32 @@ setMuted(muted); // 저장된 음소거 상태 반영 (이 시점엔 소리를 �
 for(const id of ["btn-start","btn-guide-start","btn-retry"])$(id).addEventListener("click",()=>{audio();startAmbience();},{once:true});
 document.addEventListener("pointerdown",function h(){audio();startAmbience();document.removeEventListener("pointerdown",h);},{once:true});
 /* ============ Neoburi SDK ============ */
-updateBestLine();
+updateTitle();
 if(window.Neoburi){
   try{
     const saved=window.Neoburi.loadLocal("default","afterlife-transit");
     if(saved&&Number.isFinite(saved.best)&&saved.best>best){
       best=saved.best;
       try{localStorage.setItem("afterlife-transit.best",JSON.stringify(best))}catch(e){}
-      updateBestLine();
+      updateTitle();
+    }
+    if(saved&&saved.campaign&&Number.isFinite(saved.campaign.day)){
+      campaign={...defaultCampaign(),...saved.campaign};saveCampaign();updateTitle();
     }
   }catch(e){}
   try{
     window.Neoburi.init({
       gameId:"afterlife-transit",
       position:"top-right",
-      onSaveReset:()=>{best=0;try{localStorage.removeItem("afterlife-transit.best")}catch(e){}updateBestLine();}
+      onSaveReset:()=>{best=0;campaign=defaultCampaign();try{localStorage.removeItem("afterlife-transit.best")}catch(e){}try{localStorage.removeItem(CAMPAIGN_KEY)}catch(e){}updateTitle();}
     }).then(()=>window.Neoburi.load("default","afterlife-transit")).then(d=>{
-      if(d&&Number.isFinite(d.best)&&d.best>best){best=d.best;updateBestLine();}
+      if(d&&Number.isFinite(d.best)&&d.best>best){best=d.best;updateTitle();}
+      if(d&&d.campaign&&Number.isFinite(d.campaign.day)){campaign={...defaultCampaign(),...d.campaign};saveCampaign();updateTitle();}
     }).catch(()=>{});
   }catch(e){}
 }
+/* 헤드리스 테스트용 훅(게임플레이 영향 없음): 상태·판정 함수를 노출한다. */
+window.__afterlife={getState:function(){return G},getCampaign:function(){return campaign},buildRoster:buildRoster,computeDest:computeDest,explainDest:explainDest,DAYS:DAYS,UPGRADES:UPGRADES,ROSTER:ROSTER,BOSS_ROSTER:BOSS_ROSTER};
 </script>
 </body>
 </html>

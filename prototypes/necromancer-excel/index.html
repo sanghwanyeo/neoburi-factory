@@ -183,6 +183,23 @@ body.boss button.primary{background:#333;border-color:#333}
 #mutebtn[aria-pressed="true"]{opacity:.75}
 /* 보스 키 위장 모드: 장식 SVG도 평범한 결산표에서 숨긴다 */
 body.boss .deco,body.boss .deco-foot{display:none!important}
+.steam{border-color:#1f7a33;background:#e6f4ea;color:#137333;font-weight:700}
+.campaign{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.campaign button{min-height:40px;padding:6px 10px;font-size:13px}
+.campaign button.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.chapterinfo{font-size:13px;color:#5b6470;margin:2px 0 8px}
+.shop{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0}
+.shop h2{font-size:15px;margin:2px 0 4px}
+.shopcur{font-size:13px;color:#5b6470}
+.shopnote{font-size:13px;color:#5b6470;margin:4px 0 8px}
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.shopitem{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;background:#fbfdfb}
+.shopitem b{font-size:14px}
+.shopitem .lv{font:12px ui-monospace,monospace;color:#137333}
+.shopitem .desc{font-size:12px;color:#5b6470;flex:1}
+.shopitem button{min-height:40px}
+.forecast{background:#eef6f0;border:1px solid #bfe8cc;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:13px}
+.ending-note{background:#fef7e0;border:1px solid #e0c93f;border-radius:8px;padding:10px 12px;margin:8px 0}
 @media(max-width:640px){body{font-size:14px}header h1{font-size:18px}}
 </style>
 <script src="/neoburi-sdk.js"></script>
@@ -193,7 +210,7 @@ body.boss .deco,body.boss .deco-foot{display:none!important}
   <section class="guide-sheet">
     <div class="guide-tab">신입_팀장_매뉴얼.xlsx — [사후 인사과]</div>
     <h2>사후 인사과 · 첫 출근 안내</h2>
-    <p class="guide-goal"><b>목표</b> — 엑셀 수식과 매크로로 언데드 부대원을 배치해 성기사 침공 3웨이브를 막고, <b>생존율 60%↑ · 마나 잔액 200↑ · 손실 3명↓</b> KPI 3개를 달성하세요.</p>
+    <p class="guide-goal"><b>목표</b> — 엑셀 수식과 매크로로 언데드 부대원을 배치해 <b>5개 챕터(총 15웨이브) 캠페인</b>을 완결하세요. 챕터마다 보스가 있고, 마지막 감찰 총괄을 쓰러뜨리면 엔딩 + 엔드리스가 열립니다. <b>생존율 60%↑ · 마나 잔액 200↑ · 손실 3명↓</b> KPI 3개를 달성하세요. <b>🎯 스팀 타겟</b> — 패배해도 마나 결정을 받고 상점에서 영구 업그레이드를 삽니다.</p>
     <ol class="guide-steps">
       <li><b>배치하기</b> — 명부 행을 눌러 사원을 고르고, 구역 버튼으로 <b>1층 로비 / 2층 함정실 / 휴게실</b>에 배치하세요.</li>
       <li><b>수식 쓰기</b> — fx 입력창에 <code>=IF(피로도&gt;=80,"휴게실","1층 로비")</code> 를 쓰고 <b>[수식 적용]</b>을 누르면, 피로도 높은 사원이 자동으로 휴게실로 교대합니다.</li>
@@ -211,17 +228,20 @@ body.boss .deco,body.boss .deco-foot{display:none!important}
       <rect x="4" y="42" width="212" height="24" rx="4" fill="#fef7e0" stroke="#c9cdd6"/>
       <text x="110" y="58" text-anchor="middle" font-size="11" font-family="monospace" fill="#5b6470">피로도 90↑ 태업 · 휴게실에서 회복</text>
     </svg>
-    <p class="guide-tip">팁: 피로도 90이 넘으면 태업합니다. 전투 전에 지친 사원은 미리 휴게실로 보내세요.</p>
+    <p class="guide-tip">팁: 피로도 90이 넘으면 태업합니다. 웨이브 사이 정비 타임에 지친 사원은 휴게실로 교대하세요 — 휴게실 인원은 HP +30%·피로도 -30 회복합니다. 로비는 신성저항 높은 사원, 함정실은 공격력 높은 사원(정원 4명)이 유리합니다. 다음 웨이브 예측을 보고 배치하세요.</p>
     <div class="actions"><button id="guideclose" class="primary">출근하기 — 편성 시작</button></div>
   </section>
 </div>
 <div class="wrap" id="app">
   <header>
     <img class="deco deco-mascot" src="./assets/mascot-skull.svg" alt="해골 마스코트" width="46" height="46">
-    <h1 id="apptitle">💀 네크로맨서의 엑셀 <small>사후 인사과 · 2026년 1분기 결산 PROTO (단판)</small></h1>
+    <h1 id="apptitle">💀 네크로맨서의 엑셀 <small>사후 인사과 · 캠페인 5챕터 (15웨이브) · 🎯 스팀 타겟 PROTO</small></h1>
     <div>
+      <span class="pill steam">🎯 스팀 타겟 · PC</span>
       <span class="pill">마나 예산 <b id="budget">1,000</b></span>
       <span class="pill">생존 <b id="surv">10/10</b></span>
+      <span class="pill">💎 마나 결정 <b id="crystals">0</b></span>
+      <span class="pill">🔬 연구 <b id="research">0</b></span>
       <span class="pill">최고점 <b id="best">0</b></span>
     </div>
   </header>
@@ -232,6 +252,9 @@ body.boss .deco,body.boss .deco-foot{display:none!important}
     <div class="phase" data-ph="3">Phase 3 · 침공 결산</div>
     <div class="phase" data-ph="4">Phase 4 · 분기 정산</div>
   </div>
+
+  <div class="campaign" id="campaign" aria-label="챕터 선택"></div>
+  <p class="chapterinfo" id="chapterinfo"></p>
 
   <div class="messenger" id="brief">
     <b>📨 사내 메신저 — 리치 팀장 (인사팀)</b><br>
@@ -244,6 +267,8 @@ body.boss .deco,body.boss .deco-foot{display:none!important}
 
   <div class="toolbar">
     <button id="run" class="primary" disabled>▶ 결산 실행 (침공 시뮬레이션)</button>
+    <button id="nextwave" hidden>▶ 다음 웨이브 (정비 완료)</button>
+    <button id="giveup" disabled>🏳️ 포기하고 정산하기</button>
     <button id="reset">↺ 명부 초기화</button>
     <button id="bosskey" title="Ctrl+Shift+B">🕶️ 보스 키 (위장 모드)</button>
     <button id="mutebtn" aria-pressed="false" title="효과음·배경음 켜기/끄기">🔊 소리 켜짐</button>
@@ -264,11 +289,17 @@ body.boss .deco,body.boss .deco-foot{display:none!important}
     </div>
     <div class="rules" role="group" aria-label="자동 규칙">
       <label><input type="checkbox" id="ruleRest" checked> 자동 교대 <code>=IF(피로도&gt;=80,"휴게실","1층 로비")</code></label>
-      <label><input type="checkbox" id="ruleTank"> 탱커 전방 배치 <code>=SORTBY(신성저항,-1) 상위 4명 → 1층 로비</code></label>
+      <label><input type="checkbox" id="ruleTank"> 탱커 전방 배치 <code>=SORTBY(신성저항,-1) 상위 4명(주력 딜러 제외) → 1층 로비</code></label>
       <label><input type="checkbox" id="ruleLowhp" checked> 저체력 보호 <code>=IF(HP&lt;30%,"휴게실")</code></label>
     </div>
     <p id="fxmsg" role="status">수식 규칙은 결산 실행 직전에 한 번 적용됩니다. proto는 IF / SUMIF 계열만 지원합니다.</p>
   </div>
+
+  <section class="shop" id="shop" aria-label="영구 업그레이드 상점">
+    <h2>🛒 인사과 복지 상점 — 영구 업그레이드 <span class="shopcur">보유 💎 <b id="shopcrystals">0</b> · 🔬 <b id="shopresearch">0</b></span></h2>
+    <p class="shopnote">마나 결정은 웨이브 격퇴(15개)·챕터 클리어(보너스 50)·패배 보상(격퇴 웨이브 × 15)으로 얻습니다. 구매한 업그레이드는 모든 챕터와 다음 런에 영구 적용됩니다. 상한이 있어 갈리는 느낌을 줄였습니다.</p>
+    <div class="shopgrid" id="shopitems"></div>
+  </section>
 
   <!-- 첫 턴 맥락 힌트: 브리핑 확인 후 첫 편성 때만 뜬다 -->
   <div class="hint" id="hint" hidden>
@@ -296,12 +327,13 @@ body.boss .deco,body.boss .deco-foot{display:none!important}
     <b id="waveinfo">침공 대기 중 — 성기사 3개 소대 (총 3웨이브)</b>
     <span id="enemyinfo"></span>
   </div>
+  <div class="forecast" id="forecast" role="status">📊 다음 웨이브 예측을 불러오는 중…</div>
   <div id="progress" aria-hidden="true"><i></i></div>
 
   <div class="logwrap"><h2><img class="deco deco-wisp" src="./assets/soul-wisp.svg" alt="" width="20" height="20">📜 결산 로그 (Phase 3 실시간 출력)</h2><div id="log" role="log">결산 실행을 누르면 침공 시뮬레이션이 시작됩니다.</div></div>
 
-  <footer>PROTO 범위: 1분기 단판 · 수식 IF/SUMIF 계열 · 침공 3웨이브 · 보스 키 위장 포함.
-  생략: 2~4분기, 3택1 보상, 노조 파업 선택지, 임프 인턴, 매크로 합병, 메신저 이벤트 20종.
+  <footer>PROTO 범위: 🎯 스팀 타겟 · 캠페인 5챕터 × 3웨이브(총 15웨이브) + 엔딩 + 엔드리스 · 영구 업그레이드 상점 · 패배 보상/포기 정산 · 웨이브 예측 + 수식 미리보기 · 웨이브 사이 정비 교대 · 수식 IF/SUMIF 계열 · 보스 키 위장 포함.
+  생략: 3택1 보상, 노조 파업 선택지, 임프 인턴, 매크로 합병, 메신저 이벤트 20종.
   <span class="deco-foot">
     <figure><img class="deco" src="./assets/lamp.svg" alt="야간 사무실 램프" width="120" height="90"><figcaption>야간 당직 — 램프빛 아래 결산 중</figcaption></figure>
     <figure><img class="deco" src="./assets/chart-bars.svg" alt="웨이브별 생존 추이 미니 차트" width="160" height="72"><figcaption>분기 생존 추이 (장식)</figcaption></figure>
@@ -315,7 +347,9 @@ body.boss .deco,body.boss .deco-foot{display:none!important}
 
 <script>
 "use strict";
-/* 네크로맨서의 엑셀 proto — 1분기 단판 시뮬레이션 */
+/* 네크로맨서의 엑셀 proto — 캠페인 5챕터 × 3웨이브 + 엔딩 + 메타 상점 (스팀 타겟 v2)
+   슬롯바운드 체크리스트 적용: 캠페인+엔딩, 패배 보상, 메타 성장, 수치 투명성(예측/미리보기),
+   꽝 없는 런(연구 포인트), 전략 변별력(전방 압박 분산·함정 정원·웨이브 사이 교대 정비). */
 const $=id=>document.getElementById(id);
 const ZONES=["1층 로비","2층 함정실","휴게실"];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -332,29 +366,102 @@ const BASE=[
  ["UDD-0009","골렘 계약직","계약직",900,70,30,0,45,"1층 로비"],
  ["UDD-0010","스켈레톤 대리","대리",340,48,50,55,14,"1층 로비"]
 ];
-const WAVES=[
- {name:"1웨이브 · 성기사 소대",hp:4500,dps:45},
- {name:"2웨이브 · 성기사 2소대 + 사제",hp:7000,dps:80},
- {name:"3웨이브 · 성기사 대대 (보스급)",hp:10000,dps:130}
+const RECRUIT_UNIT=["UDD-0011","골렘 신입 · 골렘","계약직",850,65,35,0,40,"2층 함정실"];
+/* 챕터 기본 웨이브 (1챕터 기준). 챕터마다 HP ×1.12 / DPS ×1.06씩 누적 상승. */
+const BASE_WAVES=[
+ {name:"1웨이브 · 성기사 소대",hp:4500,dps:50},
+ {name:"2웨이브 · 성기사 2소대 + 사제",hp:7000,dps:90},
+ {name:"3웨이브 · 성기사 대대",hp:10000,dps:145}
 ];
-const BUDGET_START=1000, TICK_MS=350;
+const CHAPTERS=[
+ {dept:"인사과",desc:"성기사 소대가 1층 로비로 쳐들어온다.",boss:"성기사 대대장"},
+ {dept:"총무과",desc:"사제단이 가세한 성기사 연합군이 몰려온다.",boss:"고위 사제단장"},
+ {dept:"법무과",desc:"대천사 감사관이 장부를 들여다보며 진군한다.",boss:"대천사 감사관"},
+ {dept:"감사실",desc:"심판관 세라핌이 '부정 결산'을 지적하며 강림한다.",boss:"심판관 세라핌"},
+ {dept:"마왕 직속 감찰실",desc:"마왕 직속 감찰 총괄이 직접 내려온다. 이기면 사후 인사과 완결.",boss:"감찰 총괄 아자젤"}
+];
+const CHAPTER_HP=[1,1.12,1.24,1.36,1.40];
+const CHAPTER_DPS=[1,1.04,1.08,1.12,1.16]; /* DPS는 HP보다 완만하게 올려야 누적 피해가 폭증하지 않는다 (시뮬레이션 검증) */
+const LOBBY_DIV=4.5; /* 전방 압박: 로비원 1인당 적 DPS/4.5를 맞는다. 인원수로 나누면 로비에 몰아넣는 게 항상 정답이 돼 버려서, '누구를 로비에 세우느냐'가 전략이 되도록 고정 분모를 쓴다. */
+const TRAP_CAP=4; /* 함정실 정원 4명. 초과분은 붐벼서 공격 배율 0.7배. */
+const TICK_MS=350;
+/* 영구 업그레이드 상점 (마나 결정으로 구매, 연구 포인트는 저항 필터 해금용) */
+const UPGRADES=[
+ {id:"mana",name:"마나 예산 증액",desc:"초기 마나 +250 /레벨",costs:[40,80,140]},
+ {id:"rest",name:"휴게실 개선",desc:"휴게실 피로 회복 +4 /tick",costs:[30,60,100]},
+ {id:"trap",name:"함정실 강화",desc:"함정실 공격 배율 +0.2 /레벨",costs:[40,80,120]},
+ {id:"resist",name:"신성 저항 훈련",desc:"전원 신성저항 +3% /레벨",costs:[50,100]},
+ {id:"recruit",name:"골렘 계약직 추가 채용",desc:"명부에 골렘 신입 1명 추가",costs:[100]},
+ {id:"formula",name:"저항 필터 함수 해금",desc:"=IF(신성저항>=…) 사용 가능",costs:[0],researchCost:20}
+];
+const META_KEY="necromancer-excel.meta.v2";
+let meta={crystals:0,research:0,upgrades:{mana:0,rest:0,trap:0,resist:0,recruit:0,formula:0},
+  campaign:{unlocked:1,cleared:[false,false,false,false,false],endless:false}};
+function loadMetaLocal(){
+  try{
+    const raw=localStorage.getItem(META_KEY);
+    if(!raw)return;
+    const m=JSON.parse(raw);
+    if(m&&typeof m==="object"){
+      if(Number.isFinite(m.crystals))meta.crystals=m.crystals;
+      if(Number.isFinite(m.research))meta.research=m.research;
+      if(m.upgrades)for(const k of Object.keys(meta.upgrades))if(Number.isFinite(m.upgrades[k]))meta.upgrades[k]=m.upgrades[k];
+      if(m.campaign){
+        if(Number.isFinite(m.campaign.unlocked))meta.campaign.unlocked=clamp(m.campaign.unlocked,1,5);
+        if(Array.isArray(m.campaign.cleared))m.campaign.cleared.forEach((v,i)=>{if(i<5&&v)meta.campaign.cleared[i]=true;});
+        if(m.campaign.endless)meta.campaign.endless=true;
+      }
+    }
+  }catch(e){}
+}
+function saveMeta(){
+  try{localStorage.setItem(META_KEY,JSON.stringify(meta));}catch(e){}
+  if(window.Neoburi){
+    try{window.Neoburi.save({best,meta},"default",{silent:true});}catch(e){}
+  }
+}
+loadMetaLocal();
+const upg=id=>meta.upgrades[id]||0;
+const budgetStart=()=>1000+250*upg("mana");
+const trapMult=()=>1.5+0.2*upg("trap");
+const restFat=()=>8+4*upg("rest");
+const resistBonus=()=>3*upg("resist");
+function chapterWaves(ci){
+  return BASE_WAVES.map((w,i)=>({
+    name:i===2?`3웨이브 · ${CHAPTERS[ci].boss} (보스)`:w.name,
+    hp:Math.round(w.hp*CHAPTER_HP[ci]),
+    dps:Math.round(w.dps*CHAPTER_DPS[ci])
+  }));
+}
 
-let units=[], budget=BUDGET_START, phase=1, running=false, selected=null;
+let units=[], budget=budgetStart(), phase=1, running=false, pausedBetween=false, selected=null;
 let waveIdx=0, enemy=null, timer=null, logLines=[], tickCount=0, strikeWarned=false;
-let hintShown=false; /* 첫 턴 맥락 힌트 1회 표시용 (연출 전용 플래그) */
+let hintShown=false;
 let best=0;
+let currentChapter=0, endless=false, endlessLoop=0, wavesClearedThisRun=0, researchThisRun=0;
 try{best=Number(JSON.parse(localStorage.getItem("necromancer-excel.best")||"0"))||0}catch(e){best=0}
 if(window.Neoburi){
   try{
     const cloud=window.Neoburi.loadLocal("default","necromancer-excel");
     if(cloud&&Number.isFinite(cloud.best))best=Math.max(best,cloud.best);
+    if(cloud&&cloud.meta){
+      if(Number.isFinite(cloud.meta.crystals))meta.crystals=Math.max(meta.crystals,cloud.meta.crystals);
+      if(Number.isFinite(cloud.meta.research))meta.research=Math.max(meta.research,cloud.meta.research);
+      if(cloud.meta.upgrades)for(const k of Object.keys(meta.upgrades))if(Number.isFinite(cloud.meta.upgrades[k]))meta.upgrades[k]=Math.max(meta.upgrades[k],cloud.meta.upgrades[k]);
+      if(cloud.meta.campaign){
+        if(Number.isFinite(cloud.meta.campaign.unlocked))meta.campaign.unlocked=Math.max(meta.campaign.unlocked,clamp(cloud.meta.campaign.unlocked,1,5));
+        if(Array.isArray(cloud.meta.campaign.cleared))cloud.meta.campaign.cleared.forEach((v,i)=>{if(i<5&&v)meta.campaign.cleared[i]=true;});
+        if(cloud.meta.campaign.endless)meta.campaign.endless=true;
+      }
+    }
   }catch(e){}
 }
 $("best").textContent=best;
 
 function freshUnits(){
-  return BASE.map(r=>({id:r[0],name:r[1],rank:r[2],hp:r[3],maxHp:r[3],atk:r[4],
-    resist:r[5],fat:r[6],wage:r[7],zone:r[8],status:"정상",dead:false}));
+  const rows=upg("recruit")>0?BASE.concat([RECRUIT_UNIT]):BASE;
+  return rows.map(r=>({id:r[0],name:r[1],rank:r[2],hp:r[3],maxHp:r[3],atk:r[4],
+    resist:r[5]+resistBonus(),fat:r[6],wage:r[7],zone:r[8],status:"정상",dead:false}));
 }
 function setPhase(n){
   phase=n;
@@ -390,16 +497,19 @@ function render(){
   $("budget").textContent=Math.max(0,Math.round(budget));
   const alive=units.filter(u=>!u.dead).length;
   $("surv").textContent=alive+"/"+units.length;
+  $("crystals").textContent=meta.crystals;
+  $("research").textContent=meta.research;
   $("kLobby").textContent=sumIf("1층 로비");
   $("kTrap").textContent=sumIf("2층 함정실");
   const act=units.filter(u=>!u.dead);
   $("kFat").textContent=act.length?Math.round(act.reduce((s,u)=>s+u.fat,0)/act.length):0;
   $("kAtk").textContent=units.filter(u=>!u.dead&&u.zone!=="휴게실"&&u.status!=="태업")
-    .reduce((s,u)=>s+u.atk*(u.zone==="2층 함정실"?1.5:1),0);
+    .reduce((s,u)=>s+u.atk*(u.zone==="2층 함정실"?trapMult():1),0);
   const si=selected!=null?units[selected]:null;
   $("selinfo").textContent=si?`${si.id} ${si.name} (${si.rank}) — ${si.zone} · HP ${si.hp} · 피로도 ${si.fat}`:"없음 — 행을 눌러 선택";
+  updateForecast();
 }
-function flashRow(i){ /* 배치 변경 시 행 하이라이트 (연출 전용) */
+function flashRow(i){
   const tr=document.querySelector(`#tbody tr[data-i="${i}"]`);
   if(!tr)return;
   tr.classList.add("flash");
@@ -419,6 +529,8 @@ function setZone(i,z){
   u.zone=z;log(`[편성] ${u.id} ${u.name} → ${z}`);render();
   flashRow(i);
 }
+/* 자동 규칙 — 탱커 규칙은 '교대'다: 신성저항 상위 4명을 로비로 세우고,
+   로비에 있던 저저항 사원은 함정실/휴게실로 내보낸다 (그냥 추가만 하면 로비가 붐벼 전원 다친다). */
 function applyRules(fromFx){
   const notes=[];
   if($("ruleRest").checked){
@@ -428,62 +540,157 @@ function applyRules(fromFx){
     units.forEach(u=>{if(!u.dead&&u.hp/u.maxHp<0.3&&u.zone!=="휴게실"){u.zone="휴게실";notes.push(`${u.id} HP ${Math.round(100*u.hp/u.maxHp)}%<30% → 휴게실`);}});
   }
   if($("ruleTank").checked){
-    const alive=units.filter(u=>!u.dead).slice().sort((a,b)=>b.resist-a.resist);
-    alive.slice(0,4).forEach(u=>{if(u.zone!=="1층 로비"){u.zone="1층 로비";notes.push(`${u.id} 신성저항 ${u.resist}% 상위 → 1층 로비`);}});
+    /* 탱커 교대는 DPS를 고려한다: 공격력 60 이상 주력 딜러(리치 팀장 등)는
+       함정실 1.5~2.1배 딜을 포기하고 로비에 세우는 게 손해라, 로비 후보에서 제외한다.
+       로비는 신성저항 상위 4명 중 딜러가 아닌 사원으로 채운다. */
+    const alive=units.filter(u=>!u.dead);
+    const tanks=new Set(alive.filter(u=>u.atk<60).slice().sort((a,b)=>b.resist-a.resist).slice(0,4));
+    alive.forEach(u=>{
+      if(tanks.has(u)){
+        if(u.zone!=="1층 로비"){u.zone="1층 로비";notes.push(`${u.id} 신성저항 ${u.resist}% 상위 → 1층 로비`);}
+      }else if(u.zone==="1층 로비"&&u.resist<20){
+        const trapCount=units.filter(x=>!x.dead&&x.zone==="2층 함정실").length;
+        u.zone=trapCount<TRAP_CAP?"2층 함정실":"휴게실";
+        notes.push(`${u.id} 신성저항 ${u.resist}% 저조 → ${u.zone}로 교대`);
+      }
+    });
   }
   if(fromFx&&notes.length)log("[수식] 적용: "+notes.join(" · "),"good");
   else if(fromFx)log("[수식] 적용할 대상이 없습니다. (조건에 맞는 사원 없음)");
   return notes;
 }
-/* 수식 입력 파서 — proto는 IF(피로도/HP 조건) + SUMIF만 인식 */
+/* 수식 입력 파서 — IF(피로도/HP 조건) + SUMIF. 신성저항 조건은 상점 해금 후 사용 가능. */
+function parseFormula(raw){
+  const m=raw.match(/^=IF\(\s*(피로도|HP|신성저항)\s*(>=|<=|<|>)\s*(\d+)\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\)$/i);
+  if(m)return {kind:"IF",field:m[1],op:m[2],val:Number(m[3]),a:m[4],b:m[5]};
+  const s=raw.match(/^=SUMIF\(\s*구역\s*,\s*"([^"]+)"\s*,\s*시급\s*\)$/i);
+  if(s)return {kind:"SUMIF",zone:s[1]};
+  return null;
+}
+function evalFormulaTargets(p){
+  let n=0;
+  units.forEach(u=>{
+    if(u.dead)return;
+    const v=p.field==="피로도"?u.fat:p.field==="HP"?Math.round(100*u.hp/u.maxHp):u.resist;
+    const hit=p.op===">="?v>=p.val:p.op==="<="?v<=p.val:p.op==="<"?v<p.val:v>p.val;
+    if(u.zone!==(hit?p.a:p.b))n++;
+  });
+  return n;
+}
+function previewFormula(){
+  const raw=$("formula").value.trim();
+  const msg=$("fxmsg");
+  if(!raw){msg.textContent="수식 규칙은 결산 실행 직전에 한 번 적용됩니다.";msg.className="";return;}
+  const p=parseFormula(raw);
+  if(!p)return; /* 입력 중에는 기존 메시지를 유지 (적용 시 오류 안내) */
+  if(p.kind==="IF"){
+    if(p.field==="신성저항"&&upg("formula")===0){
+      msg.textContent="⚠️ 미리보기 불가: 신성저항 조건은 상점에서 '저항 필터 함수 해금'(연구 20)이 필요합니다.";
+      msg.className="err";return;
+    }
+    if(!ZONES.includes(p.a)||!ZONES.includes(p.b)){
+      msg.textContent="❌ 수식 오류: 구역은 1층 로비 / 2층 함정실 / 휴게실 중 하나여야 합니다.";
+      msg.className="err";return;
+    }
+    const n=evalFormulaTargets(p);
+    msg.textContent=`🔍 미리보기: ${p.field} ${p.op} ${p.val} 조건으로 ${n}명 이동 예상 (아직 적용 안 됨 — [수식 적용]을 눌러 확정)`;
+    msg.className="ok";
+  }else if(p.kind==="SUMIF"){
+    if(!ZONES.includes(p.zone))return;
+    msg.textContent=`🔍 미리보기: "${p.zone}" 시급 합계 = ${sumIf(p.zone)} 마나/tick (모니터 셀에 표시됨)`;
+    msg.className="ok";
+  }
+}
 function applyFormula(){
   const raw=$("formula").value.trim();
   const msg=$("fxmsg");
-  const m=raw.match(/^=IF\(\s*(피로도|HP)\s*(>=|<=|<|>)\s*(\d+)\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\)$/i);
-  if(m){
-    const field=m[1],op=m[2],val=Number(m[3]),a=m[4],b=m[5];
-    if(!ZONES.includes(a)||!ZONES.includes(b)){msg.textContent="❌ 수식 오류: 구역은 1층 로비 / 2층 함정실 / 휴게실 중 하나여야 합니다.";msg.className="err";return;}
+  const p=parseFormula(raw);
+  if(!p){
+    msg.textContent="❌ 지원하지 않는 수식입니다. proto는 =IF(피로도>=80,\"휴게실\",\"1층 로비\") 또는 =SUMIF(구역,\"1층 로비\",시급) 형태만 지원합니다.";
+    msg.className="err";return;
+  }
+  if(p.kind==="IF"){
+    if(p.field==="신성저항"&&upg("formula")===0){
+      msg.textContent="❌ 신성저항 조건은 아직 해금되지 않았습니다. 상점에서 '저항 필터 함수 해금'(연구 20)을 사세요.";
+      msg.className="err";return;
+    }
+    if(!ZONES.includes(p.a)||!ZONES.includes(p.b)){msg.textContent="❌ 수식 오류: 구역은 1층 로비 / 2층 함정실 / 휴게실 중 하나여야 합니다.";msg.className="err";return;}
     let n=0;
     units.forEach(u=>{
       if(u.dead)return;
-      const v=field==="피로도"?u.fat:Math.round(100*u.hp/u.maxHp);
-      const hit=op===">="?v>=val:op==="<="?v<=val:op==="<"?v<val:v>val;
-      const z=hit?a:b;
+      const v=p.field==="피로도"?u.fat:p.field==="HP"?Math.round(100*u.hp/u.maxHp):u.resist;
+      const hit=p.op===">="?v>=p.val:p.op==="<="?v<=p.val:p.op==="<"?v<p.val:v>p.val;
+      const z=hit?p.a:p.b;
       if(u.zone!==z){u.zone=z;n++;}
     });
-    msg.textContent=`✅ 수식 적용: ${field} ${op} ${val} 조건으로 ${n}명 재배치 (IF 문 인식됨)`;
-    msg.className="ok";log(`[수식] ${raw} → ${n}명 재배치`,"good");render();return;
+    msg.textContent=`✅ 수식 적용: ${p.field} ${p.op} ${p.val} 조건으로 ${n}명 재배치 (IF 문 인식됨)`;
+    msg.className="ok";log(`[수식] ${raw} → ${n}명 재배치`,"good");
+    if(n>0&&researchThisRun<10){meta.research+=2;researchThisRun+=2;log("[연구] 수식 실전 적용 +2 연구 포인트 (이번 런 누적 +"+researchThisRun+")","good");saveMeta();}
+    render();return;
   }
-  const s=raw.match(/^=SUMIF\(\s*구역\s*,\s*"([^"]+)"\s*,\s*시급\s*\)$/i);
-  if(s){
-    const z=s[1];
-    if(!ZONES.includes(z)){msg.textContent="❌ 수식 오류: 구역명이 올바르지 않습니다.";msg.className="err";return;}
-    msg.textContent=`✅ =SUMIF 결과: "${z}" 시급 합계 = ${sumIf(z)} 마나/tick (모니터 셀에 표시됨)`;
+  if(p.kind==="SUMIF"){
+    if(!ZONES.includes(p.zone)){msg.textContent="❌ 수식 오류: 구역명이 올바르지 않습니다.";msg.className="err";return;}
+    msg.textContent=`✅ =SUMIF 결과: "${p.zone}" 시급 합계 = ${sumIf(p.zone)} 마나/tick (모니터 셀에 표시됨)`;
     msg.className="ok";return;
   }
-  msg.textContent="❌ 지원하지 않는 수식입니다. proto는 =IF(피로도>=80,\"휴게실\",\"1층 로비\") 또는 =SUMIF(구역,\"1층 로비\",시급) 형태만 지원합니다.";
-  msg.className="err";
+}
+/* 수치 투명성: 다음 웨이브 예측 — 적 스탯·예상 처치 틱·로비원 1인당 예상 피해를 미리 보여준다. */
+function currentWaveDef(){
+  if(endless&&waveIdx>=3){
+    const base=BASE_WAVES[2];
+    const loop=endlessLoop+1;
+    return {name:`엔드리스 ${waveIdx+1}웨이브 · ${CHAPTERS[4].boss}의 잔당`,hp:Math.round(base.hp*CHAPTER_HP[4]*Math.pow(1.12,loop)),dps:Math.round(base.dps*CHAPTER_DPS[4]*Math.pow(1.06,loop))};
+  }
+  return chapterWaves(currentChapter)[Math.min(waveIdx,2)];
+}
+function fighterAtk(){
+  const trapSorted=units.filter(u=>!u.dead&&u.zone==="2층 함정실"&&u.status!=="태업").slice().sort((a,b)=>b.atk-a.atk);
+  const trapTop=new Set(trapSorted.slice(0,TRAP_CAP));
+  let dmg=0;
+  for(const u of units){
+    if(u.dead||u.zone==="휴게실"||u.status==="태업")continue;
+    let a=u.atk;
+    if(u.zone==="2층 함정실")a*=trapTop.has(u)?trapMult():0.7;
+    if(u.fat>=70)a*=0.7;
+    dmg+=a;
+  }
+  if(budget<=0)dmg*=0.75;
+  return dmg;
+}
+function updateForecast(){
+  const el=$("forecast");
+  if(!el)return;
+  const w=currentWaveDef();
+  const atk=fighterAtk();
+  const lobby=units.filter(u=>!u.dead&&u.zone==="1층 로비");
+  const ticks=atk>0?Math.ceil(w.hp/atk):99;
+  const avgResist=lobby.length?lobby.reduce((s,u)=>s+u.resist,0)/lobby.length:0;
+  const perUnit=Math.round(ticks*w.dps/LOBBY_DIV*(1-avgResist/100));
+  const avgHp=lobby.length?Math.round(lobby.reduce((s,u)=>s+u.hp,0)/lobby.length):0;
+  const verdict=lobby.length===0?"⚠️ 로비가 비었다 — 성역 함락 확정!":perUnit>avgHp*0.8?"🔴 위험 — 로비원이 웨이브를 못 버틸 수 있다":perUnit>avgHp*0.5?"🟡 주의 — 교대 정비로 버텨야 한다":"🟢 승산 높음";
+  el.textContent=`📊 다음 웨이브 예측 — ${w.name} · 적 HP ${w.hp.toLocaleString()} · DPS ${w.dps} · 아군 공격 ${Math.round(atk)}/tick → 예상 처치 ${ticks}틱 · 로비원 1인당 예상 피해 ~${perUnit} (평균 HP ${avgHp}) · ${verdict} · 함정실 정원 ${TRAP_CAP}명 (초과 시 0.7배)`;
 }
 function startSettlement(){
-  if(running)return;
+  if(running||pausedBetween)return;
   applyRules(false);
-  const avgFat=units.filter(u=>!u.dead).reduce((s,u)=>s+u.fat,0)/units.length;
+  const avgFat=units.filter(u=>!u.dead).reduce((s,u)=>s+u.fat,0)/Math.max(1,units.length);
   if(avgFat>=85)log("[⚠️ 노조 경고] 평균 피로도 85 이상 — 해골 노조 파업 조짐! 태업자가 속출할 수 있습니다.","warn");
-  setPhase(3);running=true;waveIdx=0;tickCount=0;strikeWarned=false;
-  document.body.classList.add("settling"); /* 영혼 입사 효과 시작 (연출 전용) */
-  $("run").disabled=true;$("reset").disabled=true;$("applyfx").disabled=true;
-  log("▶ 결산 실행 — 침공 시뮬레이션 시작","good");
+  setPhase(3);running=true;pausedBetween=false;waveIdx=0;tickCount=0;strikeWarned=false;
+  document.body.classList.add("settling");
+  $("run").disabled=true;$("reset").disabled=true;$("applyfx").disabled=true;$("giveup").disabled=false;$("nextwave").hidden=true;
+  log(`▶ 결산 실행 — ${CHAPTERS[currentChapter].dept} 침공 시뮬레이션 시작${endless?" (엔드리스)":""}`,"good");
   log(`[KPI] 목표: 생존율 60%↑ · 마나 잔액 200↑ · 손실 3명↓ (예산 ${Math.round(budget)})`);
   nextWave();
   timer=setInterval(tick,TICK_MS);
 }
 function nextWave(){
-  if(waveIdx>=WAVES.length){finish(true);return;}
-  const w=WAVES[waveIdx];
+  const waves=chapterWaves(currentChapter);
+  if(!endless&&waveIdx>=waves.length){finish(true);return;}
+  const w=currentWaveDef();
   enemy={name:w.name,hp:w.hp,maxHp:w.hp,dps:w.dps};
-  $("waveinfo").textContent=`${w.name} — 적 HP ${w.hp} · DPS ${w.dps} (신성)`;
-  log(`— ${w.name} 침공 개시 (적 HP ${w.hp}) —`,"warn");
-  updateEnemyBar();
+  $("waveinfo").textContent=`${endless?"∞ 엔드리스":CHAPTERS[currentChapter].dept+" "+(currentChapter+1)+"챕터"} — ${w.name} · 적 HP ${w.hp.toLocaleString()} · DPS ${w.dps} (신성)`;
+  log(`— ${w.name} 침공 개시 (적 HP ${w.hp.toLocaleString()}) —`,"warn");
+  updateEnemyBar();updateForecast();
 }
 function updateEnemyBar(){
   $("enemyinfo").textContent=enemy?`적 잔존 HP ${Math.max(0,Math.round(enemy.hp))} / ${enemy.maxHp}`:"";
@@ -496,25 +703,20 @@ function tick(){
   const trap=units.filter(u=>!u.dead&&u.zone==="2층 함정실");
   const rest=units.filter(u=>!u.dead&&u.zone==="휴게실");
   const fighters=[...lobby,...trap];
-  /* 아군 공격: 함정실 1.5배, 태업자는 공격 불가 */
-  let dmg=0;
-  for(const u of fighters){
-    if(u.status==="태업")continue;
-    dmg+=u.atk*(u.zone==="2층 함정실"?1.5:1);
-  }
-  if(budget<=0)dmg=Math.floor(dmg/2); /* 예산 고갈 시 사기 저하 */
+  let dmg=fighterAtk();
   enemy.hp-=dmg;
-  /* 적 공격: 로비에 집중, 함정실은 30%만, 신성저항으로 경감 */
-  const perLobby=lobby.length?enemy.dps/lobby.length:0;
+  /* 적 공격: 로비원은 1인당 DPS/4.5 (신성저항 경감). 함정실은 30%만 맞지만,
+     로비가 2명 미만이면 측면이 뚫려 함정실도 전량을 맞는다. */
   for(const u of lobby){
-    const hit=Math.round(perLobby*(1-u.resist/100));
+    const hit=Math.round(enemy.dps/LOBBY_DIV*(1-u.resist/100));
     u.hp=Math.max(0,u.hp-hit);
     u.fat=clamp(u.fat+1,0,100);
     if(u.status!=="태업")u.status="교전";
     if(u.hp<=0){u.dead=true;u.status="소멸";log(`💀 ${u.id} ${u.name} 소멸 (HP 0)`,"bad");}
   }
+  const flanked=lobby.length<2;
   for(const u of trap){
-    const hit=Math.round(enemy.dps*0.3/trap.length*(1-u.resist/100));
+    const hit=Math.round(enemy.dps*(flanked?1.0:0.3)/Math.max(1,trap.length)*(1-u.resist/100));
     u.hp=Math.max(0,u.hp-hit);
     u.fat=clamp(u.fat+1,0,100);
     if(u.status!=="태업")u.status="교전";
@@ -522,10 +724,9 @@ function tick(){
   }
   for(const u of rest){
     u.hp=Math.min(u.maxHp,u.hp+20);
-    u.fat=clamp(u.fat-8,0,100);
+    u.fat=clamp(u.fat-restFat(),0,100);
     if(u.status!=="태업")u.status="정상";
   }
-  /* 피로도 태업 판정 */
   for(const u of fighters){
     if(!u.dead&&u.fat>=90&&u.status!=="태업"){
       u.status="태업";log(`😤 ${u.id} ${u.name} 태업! 피로도 ${u.fat} — 공격 중단 (휴게실로 보내세요)`,"warn");
@@ -536,21 +737,41 @@ function tick(){
   const strikers=units.filter(u=>u.status==="태업").length;
   if(strikers>=3&&!strikeWarned){
     strikeWarned=true;
-    log("⚠️ 해골 노조 파업 조짐: 태업자 3명 이상 — 다음 분기(풀 게임)에서는 파업 이벤트 발생","warn");
+    log("⚠️ 해골 노조 파업 조짐: 태업자 3명 이상 — 다음 챕터(풀 게임)에서는 파업 이벤트 발생","warn");
   }
-  /* 마나 인건비 차감 (배치 중인 전투원 기준) */
   const cost=fighters.reduce((s,u)=>s+u.wage,0)/20;
   budget=Math.max(0,budget-cost);
-  if(budget<=0&&tickCount%10===1)log("⚠️ 마나 예산 고갈 — 사기 저하로 공격력 50%","warn");
+  if(budget<=0&&tickCount%10===1)log("⚠️ 마나 예산 고갈 — 사기 저하로 공격력 25% 감소","warn");
   if(tickCount%3===0){
     log(`t${tickCount} · 적 HP ${Math.max(0,Math.round(enemy.hp))} · 아군 공격 ${Math.round(dmg)} · 로비 ${lobby.length}명 · 함정 ${trap.length}명 · 휴게 ${rest.length}명 · 예산 ${Math.round(budget)}`);
   }
   updateEnemyBar();render();
   if(enemy.hp<=0){
     log(`✅ ${enemy.name} 격퇴!`,"good");
+    wavesClearedThisRun++;
+    meta.research+=1;log(`[연구] 웨이브 격퇴 +1 연구 포인트 (총 ${meta.research})`,"good");
     waveIdx++;enemy=null;
-    if(waveIdx<WAVES.length){log("… 다음 웨이브 접근 중 …");setTimeout(()=>{if(running)nextWave();},900);}
-    else finish(true);
+    if(endless){
+      if(waveIdx>=3)endlessLoop++;
+      log("… 다음 엔드리스 웨이브 접근 중 …");
+      setTimeout(()=>{if(running)nextWave();},900);
+      return;
+    }
+    if(waveIdx<chapterWaves(currentChapter).length){
+      /* 웨이브 사이 정비 타임: 타이머 정지, 구역 변경 허용, 휴게실 대폭 회복 */
+      clearInterval(timer);timer=null;running=false;pausedBetween=true;
+      document.body.classList.remove("settling");
+      units.forEach(u=>{
+        if(u.dead)return;
+        if(u.zone==="휴게실"){u.hp=Math.min(u.maxHp,u.hp+Math.round(0.30*u.maxHp));u.fat=clamp(u.fat-30,0,100);}
+        else{u.hp=Math.min(u.maxHp,u.hp+Math.round(0.05*u.maxHp));u.fat=clamp(u.fat-5,0,100);}
+      });
+      log("🛠️ 정비 타임 — 휴게실 인원은 HP +30%·피로도 -30 회복. 지친 사원을 휴게실로 보내고 새 인원을 전선에 세우세요. [다음 웨이브 ▶]를 누르면 계속됩니다.","good");
+      $("nextwave").hidden=false;$("nextwave").focus();
+      render();
+      return;
+    }
+    finish(true);
     return;
   }
   if(fighters.length===0){
@@ -558,11 +779,20 @@ function tick(){
     finish(false);
   }
 }
-function finish(cleared){
-  clearInterval(timer);timer=null;running=false;enemy=null;
-  document.body.classList.remove("settling"); /* 영혼 입사 효과 종료 (연출 전용) */
+function gradeOf(cleared,survRate,kpiCount,lost){
+  if(cleared&&kpiCount===3&&survRate>=80)return "S";
+  if(cleared&&kpiCount>=2&&survRate>=70)return "A";
+  if(cleared&&survRate>=60)return "B";
+  if(cleared&&survRate>=40)return "C";
+  if(cleared)return "D";
+  if(lost>=7||survRate<40)return "F";
+  return "D";
+}
+function finish(cleared,gaveUp){
+  clearInterval(timer);timer=null;running=false;pausedBetween=false;enemy=null;
+  document.body.classList.remove("settling");
   setPhase(4);
-  $("run").disabled=false;$("reset").disabled=false;$("applyfx").disabled=false;
+  $("run").disabled=false;$("reset").disabled=false;$("applyfx").disabled=false;$("giveup").disabled=true;$("nextwave").hidden=true;
   const alive=units.filter(u=>!u.dead).length;
   const lost=units.length-alive;
   const survRate=Math.round(100*alive/units.length);
@@ -570,28 +800,45 @@ function finish(cleared){
   const kpiCount=(kpiSurv?1:0)+(kpiBudget?1:0)+(kpiLoss?1:0);
   let score=survRate*5+Math.round(budget)/2+(cleared?300:0)+kpiCount*100;
   score=Math.max(0,Math.round(score));
-  const grade=cleared&&kpiCount===3?"S":cleared&&kpiCount===2?"A":cleared?"B":lost>=7?"F":survRate>=40?"C":"D";
-  log(`■ 분기 정산 완료 — 생존 ${alive}/${units.length} (${survRate}%) · 손실 ${lost}명 · 잔액 ${Math.round(budget)} · KPI ${kpiCount}/3 · 등급 ${grade} · 점수 ${score}`,"good");
+  const grade=gradeOf(cleared,survRate,kpiCount,lost);
+  /* 패배 보상: 격퇴한 웨이브 수에 비례해 마나 결정 지급. 포기해도 지금까지 번 만큼 정산. */
+  const crystalsEarned=wavesClearedThisRun*15+(cleared?50:0);
+  meta.crystals+=crystalsEarned;
+  let ending=false;
+  if(cleared&&!endless){
+    meta.campaign.cleared[currentChapter]=true;
+    meta.campaign.unlocked=Math.min(5,Math.max(meta.campaign.unlocked,currentChapter+2));
+    if(currentChapter===4){ending=true;meta.campaign.endless=true;}
+  }
+  saveMeta();renderCampaign();renderShop();
+  log(`■ ${endless?"엔드리스":"분기"} 정산 완료 — 생존 ${alive}/${units.length} (${survRate}%) · 손실 ${lost}명 · 잔액 ${Math.round(budget)} · KPI ${kpiCount}/3 · 등급 ${grade} · 점수 ${score} · 마나 결정 +${crystalsEarned}`,"good");
   const isBest=score>best;
   if(isBest){
     best=score;
     try{localStorage.setItem("necromancer-excel.best",JSON.stringify(best))}catch(e){}
-    if(window.Neoburi){
-      try{window.Neoburi.save({best},"default",{silent:true})}catch(e){}
-    }
+    saveMeta();
   }
   $("best").textContent=best;
   if(window.Neoburi&&score>0){
-    try{window.Neoburi.submitScore(score,{grade,cleared,survival:survRate,budget:Math.round(budget),kpi:kpiCount})}catch(e){}
+    try{window.Neoburi.submitScore(score,{grade,cleared,chapter:currentChapter+1,endless,survival:survRate,budget:Math.round(budget),kpi:kpiCount,crystals:crystalsEarned})}catch(e){}
   }
   const kpiRow=(ok,label)=>`<tr><td>${ok?"✅":"❌"} ${label}</td><td>${ok?"달성":"미달성"}</td></tr>`;
+  const rewardLine=cleared
+    ?`격퇴 웨이브 ${wavesClearedThisRun}개 × 15 + 챕터 클리어 보너스 50 = <b>마나 결정 +${crystalsEarned}</b> (상점에서 영구 업그레이드 구매 가능)`
+    :`패배했지만 격퇴한 웨이브 ${wavesClearedThisRun}개 × 15 = <b>마나 결정 +${crystalsEarned}</b> 지급 — 실패한 런도 헛되지 않습니다. 상점에서 업그레이드하고 다시 도전하세요.`;
+  const endingHtml=ending?`
+    <h2>🏆 사후 인사과 완결</h2>
+    <p><b>감찰 총괄 아자젤을 격퇴했다.</b> 마왕님의 결재 도장이 다섯 개 챕터 전부 찍혔다.
+    “신입 팀장, 5개 부서 전부 결산 완료. 이제 자네는 정식 팀장이다. — 마왕”</p>
+    <p>캠페인 완결! 이제 <b>엔드리스 결산</b>에서 웨이브 기록에 도전하거나, 다른 챕터에서 S등급을 노려보세요.</p>`:"";
   $("sheet").innerHTML=`
-    <small>마왕군 본청 · 인사과 분기 정산서</small>
-    <h2>2026년 1분기 결산</h2>
+    <small>마왕군 본청 · 인사과 ${endless?"엔드리스":"분기"} 정산서</small>
+    ${endingHtml}
+    <h2>${endless?`엔드리스 결산 — ${wavesClearedThisRun}웨이브 격퇴`:`2026년 ${currentChapter+1}챕터 결산 · ${CHAPTERS[currentChapter].dept}`}</h2>
     <div class="grade stamped">${grade}</div>
     <img class="deco deco-stamp" src="./assets/stamp.svg" alt="결재 완료 스탬프" width="92" height="92">
     <p><b>${score}점</b>${isBest?" · 🏆 최고 기록 경신!":""} (최고 ${best}점)</p>
-    <p>${cleared?"침공 3웨이브 전부 격퇴 — 성역 사수 성공.":"성역 함락 — 마왕님의 결재가 반려되었습니다."}</p>
+    <p>${cleared?(endless?"엔드리스 기록 달성.":"침공 3웨이브 전부 격퇴 — 성역 사수 성공."):(gaveUp?"중도 포기 — 지금까지 번 마나 결정을 정산했습니다.":"성역 함락 — 마왕님의 결재가 반려되었습니다.")}</p>
     <table class="result">
       <tr><td>생존율</td><td>${alive}/${units.length} (${survRate}%)</td></tr>
       <tr><td>손실 사원</td><td>${lost}명</td></tr>
@@ -600,33 +847,108 @@ function finish(cleared){
       ${kpiRow(kpiBudget,"KPI 2 · 마나 잔액 200 이상")}
       ${kpiRow(kpiLoss,"KPI 3 · 손실 3명 이하")}
     </table>
-    <p style="font-size:13px;color:#5b6470">풀 게임에서는 여기서 3택1 보상(신규 함수/사원/복지)을 고르고 2분기로 넘어갑니다. proto는 단판입니다.</p>
+    <p style="font-size:13px">💎 ${rewardLine}<br>🔬 연구 포인트 ${meta.research} (수식 적용·웨이브 격퇴로 획득, 저항 필터 해금 및 결정 교환에 사용)</p>
     <div class="actions">
+      ${cleared&&!endless&&currentChapter<4?`<button id="nextch" class="primary">다음 챕터 ▶ ${CHAPTERS[currentChapter+1].dept}</button>`:""}
+      ${ending?`<button id="goendless" class="primary">∞ 엔드리스 결산 도전</button>`:""}
       <button id="again" class="primary">↺ 다시 결산하기 (재도전)</button>
       <button id="close">명부로 돌아가기</button>
     </div>`;
   $("shade").hidden=false;
   $("again").onclick=()=>{$("shade").hidden=true;resetGame();};
   $("close").onclick=()=>{$("shade").hidden=true;};
+  const nc=$("nextch");
+  if(nc)nc.onclick=()=>{$("shade").hidden=true;selectChapter(currentChapter+1);};
+  const ge=$("goendless");
+  if(ge)ge.onclick=()=>{$("shade").hidden=true;startEndless();};
   $("again").focus();
 }
 function resetGame(){
-  units=freshUnits();budget=BUDGET_START;running=false;waveIdx=0;enemy=null;
-  tickCount=0;strikeWarned=false;logLines=[];
+  units=freshUnits();budget=budgetStart();running=false;pausedBetween=false;waveIdx=0;enemy=null;
+  tickCount=0;strikeWarned=false;logLines=[];wavesClearedThisRun=0;researchThisRun=0;endlessLoop=0;
   if(timer){clearInterval(timer);timer=null;}
+  document.body.classList.remove("settling");
   setPhase(2);
-  $("run").disabled=false;$("reset").disabled=false;$("applyfx").disabled=false;
-  $("waveinfo").textContent="침공 대기 중 — 성기사 3개 소대 (총 3웨이브)";
+  $("run").disabled=false;$("reset").disabled=false;$("applyfx").disabled=false;$("giveup").disabled=true;$("nextwave").hidden=true;
+  $("waveinfo").textContent=endless?`∞ 엔드리스 — 5챕터 난이도부터 무한 웨이브`:`${CHAPTERS[currentChapter].dept} ${(currentChapter+1)}챕터 — ${CHAPTERS[currentChapter].desc} (총 3웨이브, 보스: ${CHAPTERS[currentChapter].boss})`;
   $("enemyinfo").textContent="";$("progress").firstElementChild.style.width="0%";
-  log("명부 초기화 완료. 배치를 정하고 결산 실행을 누르세요.");
-  render();
+  log(`명부 초기화 완료 — ${CHAPTERS[currentChapter].dept} ${(currentChapter+1)}챕터. 배치를 정하고 결산 실행을 누르세요.`);
+  render();renderCampaign();renderShop();
+}
+function selectChapter(i){
+  if(i<0||i>4)return;
+  if(i>=meta.campaign.unlocked){log(`🔒 ${i+1}챕터는 아직 잠겨 있습니다. ${i}챕터를 클리어하면 열립니다.`,"warn");return;}
+  currentChapter=i;endless=false;resetGame();
+  log(`📂 ${i+1}챕터 · ${CHAPTERS[i].dept} 선택 — ${CHAPTERS[i].desc} 보스: ${CHAPTERS[i].boss}`,"good");
+}
+function startEndless(){
+  if(!meta.campaign.endless){log("🔒 엔드리스는 5챕터 클리어 후 열립니다.","warn");return;}
+  endless=true;currentChapter=4;resetGame();
+  log("∞ 엔드리스 결산 개방 — 웨이브가 끝없이 이어집니다. 메달은 격퇴 웨이브 수로 매겨집니다.","good");
+}
+function renderCampaign(){
+  const el=$("campaign");
+  if(!el)return;
+  el.innerHTML=CHAPTERS.map((c,i)=>{
+    const cleared=meta.campaign.cleared[i];
+    const locked=i>=meta.campaign.unlocked;
+    const label=`${i+1}챕터 · ${c.dept}${cleared?" ✓":locked?" 🔒":""}`;
+    return `<button data-ch="${i}" class="${i===currentChapter&&!endless?"on":""}" ${locked?"disabled":""} title="${c.desc} 보스: ${c.boss}">${label}</button>`;
+  }).join("")+
+  `<button id="endlessbtn" class="${endless?"on":""}" ${meta.campaign.endless?"":"disabled"} title="5챕터 클리어 후 개방">∞ 엔드리스${meta.campaign.endless?"":" 🔒"}</button>`;
+  el.querySelectorAll("button[data-ch]").forEach(b=>b.addEventListener("click",()=>selectChapter(Number(b.dataset.ch))));
+  const eb=$("endlessbtn");
+  if(eb)eb.addEventListener("click",startEndless);
+  const info=$("chapterinfo");
+  if(info)info.textContent=`${currentChapter+1}챕터 · ${CHAPTERS[currentChapter].dept} — ${CHAPTERS[currentChapter].desc} 보스: ${CHAPTERS[currentChapter].boss} · 진행: ${meta.campaign.cleared.filter(Boolean).length}/5 챕터 클리어${meta.campaign.endless?" · 엔드리스 개방됨":""}`;
+}
+function renderShop(){
+  const el=$("shopitems");
+  if(!el)return;
+  el.innerHTML=UPGRADES.map(u=>{
+    const lv=upg(u.id), max=u.costs.length, done=lv>=max;
+    const cost=done?null:u.costs[lv];
+    const isResearch=u.researchCost!=null;
+    const afford=done?false:isResearch?meta.research>=u.researchCost:meta.crystals>=cost;
+    const costLabel=done?"MAX":isResearch?`연구 ${u.researchCost}`:`💎 ${cost}`;
+    return `<div class="shopitem"><b>${u.name}</b><span class="lv">Lv ${lv}/${max}</span><span class="desc">${u.desc}</span>
+      <button data-upg="${u.id}" ${done||!afford?"disabled":""}>${done?"구매 완료":`구매 — ${costLabel}`}</button></div>`;
+  }).join("")+
+  `<div class="shopitem"><b>연구 포인트 교환</b><span class="lv">보유 연구 ${meta.research}</span><span class="desc">연구 10 → 마나 결정 15로 교환 (수식·격퇴로 모은 연구를 결정으로)</span>
+    <button id="exchange" ${meta.research>=10?"":"disabled"}>교환 — 연구 10 → 💎 15</button></div>`;
+  el.querySelectorAll("button[data-upg]").forEach(b=>b.addEventListener("click",()=>buyUpgrade(b.dataset.upg)));
+  const ex=$("exchange");
+  if(ex)ex.addEventListener("click",()=>{
+    if(meta.research<10)return;
+    meta.research-=10;meta.crystals+=15;saveMeta();renderShop();render();
+    log("[상점] 연구 10 → 마나 결정 15 교환 완료","good");
+  });
+  $("shopcrystals").textContent=meta.crystals;
+  $("shopresearch").textContent=meta.research;
+}
+function buyUpgrade(id){
+  const u=UPGRADES.find(x=>x.id===id);
+  if(!u)return;
+  const lv=upg(id);
+  if(lv>=u.costs.length)return;
+  if(u.researchCost!=null){
+    if(meta.research<u.researchCost){log(`[상점] 연구 포인트 부족 (필요 ${u.researchCost}, 보유 ${meta.research})`,"warn");return;}
+    meta.research-=u.researchCost;
+  }else{
+    const cost=u.costs[lv];
+    if(meta.crystals<cost){log(`[상점] 마나 결정 부족 (필요 ${cost}, 보유 ${meta.crystals})`,"warn");return;}
+    meta.crystals-=cost;
+  }
+  meta.upgrades[id]=lv+1;
+  saveMeta();renderShop();render();
+  log(`[상점] ${u.name} Lv ${lv+1} 구매 완료 — 다음 런부터 적용됩니다.`,"good");
 }
 /* 보스 키 위장 모드 */
 function toggleBoss(){
   const on=document.body.classList.toggle("boss");
   $("apptitle").innerHTML=on
-    ?`2026년도 자산관리 결산표 <small>자산관리팀 · 1분기 결산 (내부용)</small>`
-    :`💀 네크로맨서의 엑셀 <small>사후 인사과 · 2026년 1분기 결산 PROTO (단판)</small>`;
+    ?`2026년도 자산관리 결산표 <small>자산관리팀 · 분기 결산 (내부용)</small>`
+    :`💀 네크로맨서의 엑셀 <small>사후 인사과 · 캠페인 5챕터 (15웨이브) · 🎯 스팀 타겟 PROTO</small>`;
   $("bosskey").textContent=on?"🕶️ 위장 해제":"🕶️ 보스 키 (위장 모드)";
   log(on?"[보스 키] 위장 모드 ON — 2026년도 자산관리 결산표로 전환":"[보스 키] 위장 모드 OFF");
 }
@@ -643,17 +965,30 @@ document.querySelectorAll(".zonectl button[data-zone]").forEach(b=>{
   });
 });
 $("applyfx").onclick=applyFormula;
+$("formula").addEventListener("input",previewFormula);
 $("formula").addEventListener("keydown",e=>{if(e.key==="Enter")applyFormula();});
 $("run").onclick=startSettlement;
 $("reset").onclick=resetGame;
 $("bosskey").onclick=toggleBoss;
+$("giveup").onclick=()=>{
+  if(!running||pausedBetween)return;
+  log("🏳️ 중도 포기 — 지금까지 격퇴한 웨이브만큼 마나 결정을 정산합니다.","warn");
+  finish(false,true);
+};
+$("nextwave").onclick=()=>{
+  if(!pausedBetween)return;
+  pausedBetween=false;$("nextwave").hidden=true;
+  document.body.classList.add("settling");
+  running=true;nextWave();
+  timer=setInterval(tick,TICK_MS);
+};
 document.addEventListener("keydown",e=>{
   if(e.ctrlKey&&e.shiftKey&&(e.key==="B"||e.key==="b")){e.preventDefault();toggleBoss();}
 });
 $("briefok").onclick=()=>{
   $("brief").hidden=true;setPhase(2);$("run").disabled=false;
   log("📨 브리핑 확인. 편성 페이즈 시작 — 구역 셀을 눌러 배치하고 수식 규칙을 켜세요.");
-  if(!hintShown){ /* 첫 턴 맥락 힌트 1회 표시 (연출 전용) */
+  if(!hintShown){
     hintShown=true;$("hint").hidden=false;$("formula").classList.add("fx-glow");
   }
   $("run").focus();
@@ -673,16 +1008,29 @@ if(window.Neoburi){
   window.Neoburi.init({
     gameId:"necromancer-excel",
     position:"top-right",
-    onSaveReset:()=>{best=0;try{localStorage.removeItem("necromancer-excel.best")}catch(e){}$("best").textContent=0;}
+    onSaveReset:()=>{best=0;meta={crystals:0,research:0,upgrades:{mana:0,rest:0,trap:0,resist:0,recruit:0,formula:0},campaign:{unlocked:1,cleared:[false,false,false,false,false],endless:false}};try{localStorage.removeItem("necromancer-excel.best");localStorage.removeItem(META_KEY);}catch(e){}$("best").textContent=0;renderCampaign();renderShop();}
   }).then(()=>window.Neoburi.load("default","necromancer-excel")).then(d=>{
     if(d&&Number.isFinite(d.best)){best=Math.max(best,d.best);$("best").textContent=best;}
+    if(d&&d.meta){
+      if(Number.isFinite(d.meta.crystals))meta.crystals=Math.max(meta.crystals,d.meta.crystals);
+      if(Number.isFinite(d.meta.research))meta.research=Math.max(meta.research,d.meta.research);
+      if(d.meta.upgrades)for(const k of Object.keys(meta.upgrades))if(Number.isFinite(d.meta.upgrades[k]))meta.upgrades[k]=Math.max(meta.upgrades[k],d.meta.upgrades[k]);
+      if(d.meta.campaign){
+        if(Number.isFinite(d.meta.campaign.unlocked))meta.campaign.unlocked=Math.max(meta.campaign.unlocked,clamp(d.meta.campaign.unlocked,1,5));
+        if(Array.isArray(d.meta.campaign.cleared))d.meta.campaign.cleared.forEach((v,i)=>{if(i<5&&v)meta.campaign.cleared[i]=true;});
+        if(d.meta.campaign.endless)meta.campaign.endless=true;
+      }
+      renderCampaign();renderShop();render();
+    }
   }).catch(()=>{});
 }
 units=freshUnits();
 setPhase(1);
-render();
+render();renderCampaign();renderShop();
+$("waveinfo").textContent=`${CHAPTERS[0].dept} 1챕터 — ${CHAPTERS[0].desc} (총 3웨이브, 보스: ${CHAPTERS[0].boss})`;
 log("마왕군 본청 인사과에 부임했습니다. 우측 하단 메신저 브리핑을 확인하세요.");
 </script>
+
 <script>
 "use strict";
 /* 사운드 엔진 (추가 전용) — 외부 오디오 파일 없이 Web Audio API로만 생성.

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T12:23:50.815Z",
+  "updatedAt": "2026-12-10T12:32:21.256Z",
   "count": 13,
   "prototypes": [
     {
@@ -30,7 +30,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./necromancer-excel/",
-      "updatedAt": "2026-12-10T11:16:01.167Z",
+      "updatedAt": "2026-12-10T12:30:57.937Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -206,7 +206,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./afterlife-transit/",
-      "updatedAt": "2026-12-10T12:22:02.911Z",
+      "updatedAt": "2026-12-10T12:26:36.192Z",
       "promotedWorker": null,
       "hubUrl": null
     }
