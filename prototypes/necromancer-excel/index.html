@@ -9,7 +9,10 @@
 :root{--green:#1f7a33;--ink:#2b2d42;--line:#c9cdd6;--head:#eef1f4;--rest:#fef7e0;
   --combat:#e6f4ea;--dead:#fce8e6;--strike:#fef7e0;--accent:#1f7a33}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#f4f6f8;color:var(--ink)}
+html,body{margin:0;min-height:100%;color:var(--ink)}
+/* 야간 사무실: 밝은 시트만 켜진 책상 위 램프빛. 시트 UI 정체성은 그대로 두고,
+   어두운 주변 + 은은한 광원 풀로 깊이를 낸다 (장식용 그라데이션 아님). */
+body{background:#0c130e;background-image:radial-gradient(920px 420px at 50% -70px,rgba(74,175,109,.17),rgba(74,175,109,0) 70%)}
 body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;min-height:44px;padding:8px 14px;border:1px solid #9aa0ab;border-radius:6px;
   background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation}
@@ -19,7 +22,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 [hidden]{display:none!important}
 .wrap{max-width:1060px;margin:0 auto;padding:10px 12px 28px}
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-header h1{font-size:20px;margin:4px 0}
+header h1{font-size:20px;margin:4px 0;text-shadow:0 0 18px rgba(90,220,130,.28)}
 header h1 small{display:block;font-size:12px;color:#5b6470;font-weight:400}
 .pill{border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff;font-size:13px}
 .pill b{font-family:ui-monospace,monospace}
@@ -30,7 +33,8 @@ header h1 small{display:block;font-size:12px;color:#5b6470;font-weight:400}
 .phase.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
 .phase.done{background:#d9eadd;border-color:var(--green);color:var(--green)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+  box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .kpi small{display:block;color:#6a7280;font-size:12px}
 .kpi b{font:700 18px/1.2 ui-monospace,monospace}
 .kpi .fx{font:11px ui-monospace,monospace;color:#5b6470;word-break:break-all}
@@ -47,7 +51,8 @@ header h1 small{display:block;font-size:12px;color:#5b6470;font-weight:400}
 #fxmsg.err{color:#c5221f}
 #fxmsg.ok{color:#137333}
 .sheetwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff;
-  -webkit-overflow-scrolling:touch}
+  -webkit-overflow-scrolling:touch;
+  box-shadow:0 16px 36px rgba(0,0,0,.55),0 0 0 1px rgba(140,220,160,.14),0 0 42px rgba(31,122,51,.22)}
 table{border-collapse:collapse;width:100%;min-width:860px;font-size:13px}
 caption{text-align:left;font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--head)}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
@@ -55,7 +60,10 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td
 th:nth-child(9),td:nth-child(9),th:nth-child(10),td:nth-child(10){text-align:left}
 thead th{background:var(--head);font-size:12px}
 tbody tr{cursor:pointer}
-tbody tr.sel{outline:2px solid var(--green);outline-offset:-2px}
+tbody tr.sel{outline:2px solid var(--green);outline-offset:-2px;animation:selpulse 1.6s ease-in-out infinite}
+@keyframes selpulse{0%,100%{outline-color:#1f7a33}50%{outline-color:#5ecf86}}
+tbody tr.flash td{animation:rowflash .7s ease-out}
+@keyframes rowflash{0%{background:#bfe8cc}100%{background:transparent}}
 tbody tr.combat td{background:var(--combat);color:#137333}
 tbody tr.dead td{background:var(--dead);color:#c5221f;text-decoration:line-through}
 tbody tr.strike td{background:var(--strike);color:#b06000}
@@ -67,7 +75,10 @@ td.zone button{min-height:36px;padding:4px 10px;font-size:13px;width:100%}
 .zonectl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
 .zonectl span{font-size:13px;color:#5b6470}
 #selinfo{font-size:13px}
-.logwrap{background:#1e2126;color:#d7dce2;border-radius:8px;padding:10px 12px;margin:10px 0;min-height:120px}
+.logwrap{background:#1e2126;color:#d7dce2;border-radius:8px;padding:10px 12px;margin:10px 0;min-height:120px;
+  box-shadow:0 0 28px rgba(31,122,51,.28),inset 0 0 26px rgba(0,0,0,.45);
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(255,255,255,.014) 2px 4px)}
+#log .good{text-shadow:0 0 8px rgba(125,219,154,.45)}
 .logwrap h2{font-size:13px;margin:0 0 6px;color:#9fb3c8}
 #log{font:12.5px/1.6 ui-monospace,monospace;max-height:220px;overflow:auto;white-space:pre-wrap}
 #log .good{color:#7ddb9a}#log .bad{color:#ff9a92}#log .warn{color:#ffd479}
@@ -88,6 +99,71 @@ table.result{width:100%;min-width:0}
 table.result td{text-align:left}
 table.result td:last-child{text-align:right;font-family:ui-monospace,monospace}
 footer{font-size:12px;color:#6a7280;margin-top:16px}
+/* ---- 첫 플레이 가이드 (엑셀 시트 스타일) ---- */
+.guide{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+  padding:14px;background:rgba(8,12,9,.72)}
+.guide-sheet{background:#fff;background-image:linear-gradient(#e6eaee 1px,transparent 1px),
+  linear-gradient(90deg,#e6eaee 1px,transparent 1px);background-size:22px 22px;
+  border-radius:10px;max-width:600px;width:100%;max-height:92dvh;overflow:auto;padding:0 0 18px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px rgba(140,220,160,.2);
+  animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.guide-tab{background:var(--green);color:#fff;font:700 13px ui-monospace,monospace;
+  padding:8px 14px;border-radius:10px 10px 0 0;letter-spacing:.02em}
+.guide-sheet h2{font-size:21px;margin:14px 18px 6px}
+.guide-sheet p,.guide-sheet ol{margin:8px 18px}
+.guide-goal{background:#eef6f0;border-left:4px solid var(--green);border-radius:0 8px 8px 0;padding:10px 12px}
+.guide-steps{list-style:none;padding:0;counter-reset:step}
+.guide-steps li{counter-increment:step;position:relative;padding:8px 8px 8px 52px;margin:8px 0;
+  background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.guide-steps li::before{content:"A" counter(step);position:absolute;left:8px;top:8px;
+  font:700 12px ui-monospace,monospace;color:var(--green);background:#e6f4ea;
+  border:1px solid var(--green);border-radius:4px;padding:3px 6px}
+.guide-steps code{font:12px ui-monospace,monospace;background:#eef1f4;padding:1px 5px;border-radius:4px;word-break:break-all}
+.guide-tip{font-size:13px;color:#5b6470}
+.guide-diagram{display:block;margin:4px auto}
+.guide-sheet .actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 18px 0}
+/* ---- 첫 턴 맥락 힌트 (엑셀 코멘트 스타일) ---- */
+.hint{position:relative;background:#fff8c5;border:1px solid #e0c93f;border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.hint::before{content:"";position:absolute;top:-1px;right:-1px;border-style:solid;
+  border-width:0 18px 18px 0;border-color:transparent #c5221f transparent transparent;border-radius:0 8px 0 0}
+.hint button{margin-left:8px;min-height:36px;padding:4px 12px;font-size:13px}
+#formula.fx-glow{animation:fxglow 1.4s ease-in-out infinite}
+@keyframes fxglow{0%,100%{box-shadow:0 0 0 2px rgba(31,122,51,.55)}50%{box-shadow:0 0 0 2px rgba(31,122,51,.95),0 0 16px rgba(90,220,130,.7)}}
+/* ---- 영혼 입사 효과: 결산 중에만 떠오르는 빛 알갱이 (CSS 전용) ---- */
+.wisps{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:1060px;
+  height:190px;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s}
+body.settling .wisps{opacity:1}
+.wisps i{position:absolute;bottom:0;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle,#c9ffdc 0%,#4caf6d 45%,rgba(76,175,109,0) 70%);
+  filter:blur(1px);animation:wispRise 3.4s ease-in infinite}
+.wisps i:nth-child(1){left:12%;animation-delay:0s}
+.wisps i:nth-child(2){left:30%;animation-delay:.9s;width:7px;height:7px}
+.wisps i:nth-child(3){left:52%;animation-delay:1.7s;width:12px;height:12px}
+.wisps i:nth-child(4){left:71%;animation-delay:.5s;width:8px;height:8px}
+.wisps i:nth-child(5){left:88%;animation-delay:2.2s}
+@keyframes wispRise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}
+  100%{transform:translateY(-180px) translateX(16px) scale(1.15);opacity:0}}
+/* ---- 결산 스탬프: 정산서 등급 도장 ---- */
+.grade.stamped{display:inline-block;border:3px double #c5221f;color:#c5221f;
+  padding:6px 16px;border-radius:8px;transform:rotate(-8deg);position:relative;
+  animation:stampIn .45s cubic-bezier(.2,1.4,.4,1) both}
+.grade.stamped::after{content:"결재 완료";position:absolute;right:-14px;bottom:-14px;
+  font:700 11px ui-monospace,monospace;color:#c5221f;background:rgba(255,255,255,.9);
+  border:2px solid #c5221f;border-radius:4px;padding:2px 6px;transform:rotate(-4deg)}
+@keyframes stampIn{0%{transform:scale(2.2) rotate(-14deg);opacity:0}
+  60%{transform:scale(.94) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+/* 보스 키 위장 모드: 신규 연출도 평범한 결산표로 가린다 */
+body.boss .guide-sheet{background:#fff;background-image:none;color:#111;border:1px solid #111;box-shadow:none}
+body.boss .guide-tab{background:#333}
+body.boss .guide-goal{background:#fff;border-left-color:#111}
+body.boss .guide-steps li::before{background:#eee;color:#111;border-color:#111}
+body.boss .wisps,body.boss .hint{display:none!important}
+body.boss header h1{text-shadow:none}
+body.boss .sheetwrap,body.boss .kpi,body.boss .logwrap{box-shadow:none}
+body.boss .grade.stamped{border-color:#111;color:#111;animation:none;transform:none}
+body.boss .grade.stamped::after{border-color:#111;color:#111}
 /* 보스 키 위장 모드: 흑백 무미건조 결산표 */
 body.boss{--green:#333;--ink:#111;background:#fff;font-family:ui-monospace,monospace}
 body.boss header h1,body.boss .sheet h1,body.boss .sheet h2{font-family:ui-monospace,monospace}
@@ -100,6 +176,33 @@ body.boss button.primary{background:#333;border-color:#333}
 <script src="/neoburi-sdk.js"></script>
 </head>
 <body>
+<!-- 첫 플레이 가이드: 엑셀 시트 스타일 안내서. 닫으면 편성이 시작된다. -->
+<div class="guide" id="guide" role="dialog" aria-modal="true" aria-label="신입 팀장 안내">
+  <section class="guide-sheet">
+    <div class="guide-tab">신입_팀장_매뉴얼.xlsx — [사후 인사과]</div>
+    <h2>사후 인사과 · 첫 출근 안내</h2>
+    <p class="guide-goal"><b>목표</b> — 엑셀 수식과 매크로로 언데드 부대원을 배치해 성기사 침공 3웨이브를 막고, <b>생존율 60%↑ · 마나 잔액 200↑ · 손실 3명↓</b> KPI 3개를 달성하세요.</p>
+    <ol class="guide-steps">
+      <li><b>배치하기</b> — 명부 행을 눌러 사원을 고르고, 구역 버튼으로 <b>1층 로비 / 2층 함정실 / 휴게실</b>에 배치하세요.</li>
+      <li><b>수식 쓰기</b> — fx 입력창에 <code>=IF(피로도&gt;=80,"휴게실","1층 로비")</code> 를 쓰고 <b>[수식 적용]</b>을 누르면, 피로도 높은 사원이 자동으로 휴게실로 교대합니다.</li>
+      <li><b>결산 실행</b> — <b>[▶ 결산 실행]</b>을 눌러 침공 시뮬레이션을 돌리고, 정산서에서 등급을 확인하세요.</li>
+    </ol>
+    <svg class="guide-diagram" width="220" height="72" viewBox="0 0 220 72" role="img" aria-label="수식 입력, 배치, 결산 실행 순서도">
+      <rect x="4" y="6" width="58" height="26" rx="4" fill="#fff" stroke="#1f7a33" stroke-width="1.5"/>
+      <text x="33" y="23" text-anchor="middle" font-size="11" font-family="monospace" fill="#1f7a33">fx 수식</text>
+      <rect x="81" y="6" width="58" height="26" rx="4" fill="#e6f4ea" stroke="#1f7a33" stroke-width="1.5"/>
+      <text x="110" y="23" text-anchor="middle" font-size="11" font-family="monospace" fill="#1f7a33">배치</text>
+      <rect x="158" y="6" width="58" height="26" rx="4" fill="#1f7a33" stroke="#1f7a33" stroke-width="1.5"/>
+      <text x="187" y="23" text-anchor="middle" font-size="11" font-family="monospace" fill="#fff">▶ 결산</text>
+      <path d="M62 19h15M139 19h15" stroke="#1f7a33" stroke-width="2" fill="none" marker-end="url(#garrow)"/>
+      <defs><marker id="garrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#1f7a33"/></marker></defs>
+      <rect x="4" y="42" width="212" height="24" rx="4" fill="#fef7e0" stroke="#c9cdd6"/>
+      <text x="110" y="58" text-anchor="middle" font-size="11" font-family="monospace" fill="#5b6470">피로도 90↑ 태업 · 휴게실에서 회복</text>
+    </svg>
+    <p class="guide-tip">팁: 피로도 90이 넘으면 태업합니다. 전투 전에 지친 사원은 미리 휴게실로 보내세요.</p>
+    <div class="actions"><button id="guideclose" class="primary">출근하기 — 편성 시작</button></div>
+  </section>
+</div>
 <div class="wrap" id="app">
   <header>
     <h1 id="apptitle">💀 네크로맨서의 엑셀 <small>사후 인사과 · 2026년 1분기 결산 PROTO (단판)</small></h1>
@@ -153,6 +256,12 @@ body.boss button.primary{background:#333;border-color:#333}
     <p id="fxmsg" role="status">수식 규칙은 결산 실행 직전에 한 번 적용됩니다. proto는 IF / SUMIF 계열만 지원합니다.</p>
   </div>
 
+  <!-- 첫 턴 맥락 힌트: 브리핑 확인 후 첫 편성 때만 뜬다 -->
+  <div class="hint" id="hint" hidden>
+    <b>첫 수식 실습</b> — fx 입력창에 예시가 이미 들어있어요. <b>[수식 적용]</b>을 눌러보세요. 피로도 80 이상인 사원이 휴게실로 자동 이동합니다. 그 다음 <b>[▶ 결산 실행]</b>!
+    <button id="hintclose">알겠어요</button>
+  </div>
+
   <div class="sheetwrap">
     <table id="roster" aria-label="부대원 명부">
       <caption>📋 [부대원_명부] — 행을 눌러 선택, 구역 셀을 눌러 배치 변경 (가로 스크롤 가능)</caption>
@@ -181,6 +290,7 @@ body.boss button.primary{background:#333;border-color:#333}
   생략: 2~4분기, 3택1 보상, 노조 파업 선택지, 임프 인턴, 매크로 합병, 메신저 이벤트 20종.</footer>
 </div>
 
+<div class="wisps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <div class="shade" id="shade" hidden>
   <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="분기 정산 결과"></section>
 </div>
@@ -213,6 +323,7 @@ const BUDGET_START=1000, TICK_MS=350;
 
 let units=[], budget=BUDGET_START, phase=1, running=false, selected=null;
 let waveIdx=0, enemy=null, timer=null, logLines=[], tickCount=0, strikeWarned=false;
+let hintShown=false; /* 첫 턴 맥락 힌트 1회 표시용 (연출 전용 플래그) */
 let best=0;
 try{best=Number(JSON.parse(localStorage.getItem("necromancer-excel.best")||"0"))||0}catch(e){best=0}
 if(window.Neoburi){
@@ -270,17 +381,25 @@ function render(){
   const si=selected!=null?units[selected]:null;
   $("selinfo").textContent=si?`${si.id} ${si.name} (${si.rank}) — ${si.zone} · HP ${si.hp} · 피로도 ${si.fat}`:"없음 — 행을 눌러 선택";
 }
+function flashRow(i){ /* 배치 변경 시 행 하이라이트 (연출 전용) */
+  const tr=document.querySelector(`#tbody tr[data-i="${i}"]`);
+  if(!tr)return;
+  tr.classList.add("flash");
+  setTimeout(()=>tr.classList.remove("flash"),700);
+}
 function cycleZone(i){
   const u=units[i];
   if(!u||u.dead||running)return;
   u.zone=ZONES[(ZONES.indexOf(u.zone)+1)%ZONES.length];
   log(`[편성] ${u.id} ${u.name} → ${u.zone}`);
   render();
+  flashRow(i);
 }
 function setZone(i,z){
   const u=units[i];
   if(!u||u.dead||running)return;
   u.zone=z;log(`[편성] ${u.id} ${u.name} → ${z}`);render();
+  flashRow(i);
 }
 function applyRules(fromFx){
   const notes=[];
@@ -333,6 +452,7 @@ function startSettlement(){
   const avgFat=units.filter(u=>!u.dead).reduce((s,u)=>s+u.fat,0)/units.length;
   if(avgFat>=85)log("[⚠️ 노조 경고] 평균 피로도 85 이상 — 해골 노조 파업 조짐! 태업자가 속출할 수 있습니다.","warn");
   setPhase(3);running=true;waveIdx=0;tickCount=0;strikeWarned=false;
+  document.body.classList.add("settling"); /* 영혼 입사 효과 시작 (연출 전용) */
   $("run").disabled=true;$("reset").disabled=true;$("applyfx").disabled=true;
   log("▶ 결산 실행 — 침공 시뮬레이션 시작","good");
   log(`[KPI] 목표: 생존율 60%↑ · 마나 잔액 200↑ · 손실 3명↓ (예산 ${Math.round(budget)})`);
@@ -422,6 +542,7 @@ function tick(){
 }
 function finish(cleared){
   clearInterval(timer);timer=null;running=false;enemy=null;
+  document.body.classList.remove("settling"); /* 영혼 입사 효과 종료 (연출 전용) */
   setPhase(4);
   $("run").disabled=false;$("reset").disabled=false;$("applyfx").disabled=false;
   const alive=units.filter(u=>!u.dead).length;
@@ -449,7 +570,7 @@ function finish(cleared){
   $("sheet").innerHTML=`
     <small>마왕군 본청 · 인사과 분기 정산서</small>
     <h2>2026년 1분기 결산</h2>
-    <div class="grade">${grade}</div>
+    <div class="grade stamped">${grade}</div>
     <p><b>${score}점</b>${isBest?" · 🏆 최고 기록 경신!":""} (최고 ${best}점)</p>
     <p>${cleared?"침공 3웨이브 전부 격퇴 — 성역 사수 성공.":"성역 함락 — 마왕님의 결재가 반려되었습니다."}</p>
     <table class="result">
@@ -513,7 +634,20 @@ document.addEventListener("keydown",e=>{
 $("briefok").onclick=()=>{
   $("brief").hidden=true;setPhase(2);$("run").disabled=false;
   log("📨 브리핑 확인. 편성 페이즈 시작 — 구역 셀을 눌러 배치하고 수식 규칙을 켜세요.");
+  if(!hintShown){ /* 첫 턴 맥락 힌트 1회 표시 (연출 전용) */
+    hintShown=true;$("hint").hidden=false;$("formula").classList.add("fx-glow");
+  }
   $("run").focus();
+};
+/* 첫 플레이 가이드 닫기 → 편성 시작 */
+$("guideclose").onclick=()=>{
+  $("guide").hidden=true;
+  $("briefok").focus();
+};
+/* 첫 턴 맥락 힌트 닫기 */
+$("hintclose").onclick=()=>{
+  $("hint").hidden=true;
+  $("formula").classList.remove("fx-glow");
 };
 /* SDK */
 if(window.Neoburi){
