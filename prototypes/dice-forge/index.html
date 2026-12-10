@@ -141,6 +141,8 @@ button.primary{box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 14px rgba(255,179,71,.25)}
 .anvil-ic{vertical-align:-4px}
 .die-ic{display:block;margin:0 auto 2px}
 .die-ic.rolling{animation:shake .12s infinite}
+/* 음소거 토글 (헤더 칩 크기) */
+.mutebtn{min-height:0;padding:5px 10px;font-size:13px;line-height:1.4}
 
 </style>
 <script src="/neoburi-sdk.js"></script>
@@ -171,6 +173,7 @@ button.primary{box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 14px rgba(255,179,71,.25)}
       <span class="chip">♥ <b id="hudLives">♥♥♥</b></span>
       <span class="chip">골드 <b id="hudGold">8G</b></span>
       <span class="chip">점수 <b id="hudScore">0</b></span>
+      <button id="btnMute" class="chip mutebtn" aria-pressed="false" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
     </div>
   </header>
 
@@ -321,6 +324,123 @@ function saveBest(){
 }
 function syncBest(){ $("bestLine").textContent=best>0?best+"점":"—"; }
 
+/* ===== 사운드 (Web Audio API만 사용, 외부 오디오 파일 없음) =====
+   - AudioContext는 첫 사용자 조작(pointerdown/keydown) 이후에만 생성·재개
+     (자동재생 정책 준수). 그 전에는 어떤 소리도 나지 않는다.
+   - 음소거 상태는 localStorage(dice-forge.muted)에 저장된다.
+   - 배경음: 화로 불꽃 드론(디튠 소우 55Hz + 서브 사인) + 불씨 크래클. */
+const Sound=(()=>{
+  let ctx=null, master=null, bgm=null, bgmTimer=null;
+  let muted=store.get("muted",false);
+  function ensure(){
+    if(muted) return null;
+    try{
+      if(!ctx){
+        const AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC) return null;
+        ctx=new AC();
+        master=ctx.createGain(); master.gain.value=0.9; master.connect(ctx.destination);
+      }
+      if(ctx.state==="suspended") void ctx.resume();
+      return ctx;
+    }catch(e){ return null; }
+  }
+  /* 첫 조작에서 오디오 잠금 해제 + 배경음 시작 */
+  function unlock(){ if(ensure()) startBgm(); }
+  window.addEventListener("pointerdown",unlock);
+  window.addEventListener("keydown",unlock);
+  function tone(o){
+    const c=ensure(); if(!c) return;
+    const t=c.currentTime+(o.at||0);
+    const osc=c.createOscillator(), g=c.createGain();
+    osc.type=o.type||"sine";
+    osc.frequency.setValueAtTime(o.f,t);
+    if(o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(1,o.f2),t+o.dur);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(o.vol||0.2,t+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+o.dur);
+    osc.connect(g); g.connect(master);
+    osc.start(t); osc.stop(t+o.dur+0.05);
+  }
+  function noise(o){
+    const c=ensure(); if(!c) return;
+    const t=c.currentTime+(o.at||0);
+    const len=Math.max(1,Math.floor(c.sampleRate*o.dur));
+    const buf=c.createBuffer(1,len,c.sampleRate);
+    const d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=c.createBufferSource(); src.buffer=buf;
+    const flt=c.createBiquadFilter();
+    flt.type=o.type||"lowpass"; flt.frequency.value=o.fc||1200; flt.Q.value=o.q||1;
+    const g=c.createGain(); g.gain.value=o.vol||0.25;
+    src.connect(flt); flt.connect(g); g.connect(master);
+    src.start(t);
+  }
+  /* 대장간 배경음: 화로 드론 + 가끔 튀는 불씨 소리 */
+  function startBgm(){
+    const c=ensure(); if(!c||bgm) return;
+    const g=c.createGain(); g.gain.value=0; g.connect(master);
+    const flt=c.createBiquadFilter(); flt.type="lowpass"; flt.frequency.value=320; flt.connect(g);
+    const mk=(type,f)=>{const o=c.createOscillator();o.type=type;o.frequency.value=f;o.connect(flt);o.start();return o;};
+    const o1=mk("sawtooth",55), o2=mk("sawtooth",55.7), o3=mk("sine",110.3);
+    const lfo=c.createOscillator(); lfo.frequency.value=0.08;   /* 풀무질 같은 느린 호흡 */
+    const lfoG=c.createGain(); lfoG.gain.value=0.015;
+    lfo.connect(lfoG); lfoG.connect(g.gain); lfo.start();
+    g.gain.linearRampToValueAtTime(0.045,c.currentTime+2);
+    bgm={nodes:[o1,o2,o3,lfo],gain:g};
+    bgmTimer=setInterval(()=>{
+      if(!muted&&ctx&&ctx.state==="running"&&Math.random()<0.6)
+        noise({dur:0.03,vol:0.05,fc:3500+Math.random()*2000,type:"highpass"});
+    },900);
+  }
+  const SFX={
+    click(){ tone({f:700,dur:0.06,vol:0.08}); },
+    coin(){ tone({f:988,dur:0.08,vol:0.18}); tone({f:1319,dur:0.12,vol:0.18,at:0.07}); },
+    /* 망치 두드림: 금속성 배음 + 타격 노이즈 + 낮은 쿵 */
+    hammer(){
+      tone({f:587,dur:0.18,type:"triangle",vol:0.22});
+      tone({f:932,dur:0.14,type:"triangle",vol:0.14});
+      tone({f:1420,dur:0.09,type:"triangle",vol:0.08});
+      tone({f:180,f2:90,dur:0.12,vol:0.25});
+      noise({dur:0.05,vol:0.15,fc:3200,type:"highpass"});
+    },
+    /* 주사위 굴림: 탁탁 튀는 소리 5번 + 마지막 착지 */
+    dice(){
+      for(let i=0;i<5;i++) noise({dur:0.03,vol:0.12,fc:2400+i*300,type:"bandpass",at:i*0.07});
+      tone({f:140,f2:70,dur:0.12,vol:0.22,at:0.36});
+    },
+    /* 연쇄 폭발: 저역 붐 + 노이즈 폭발 */
+    chain(){
+      noise({dur:0.4,vol:0.35,fc:900});
+      tone({f:90,f2:40,dur:0.4,vol:0.4});
+      tone({f:220,dur:0.1,vol:0.15});
+    },
+    hit(){ tone({f:200,f2:60,dur:0.18,vol:0.3}); noise({dur:0.12,vol:0.18,fc:800}); },
+    shield(){ tone({f:1180,dur:0.12,type:"triangle",vol:0.12}); tone({f:1760,dur:0.1,type:"triangle",vol:0.08,at:0.05}); },
+    poison(){ tone({f:320,f2:160,dur:0.25,type:"sawtooth",vol:0.1}); },
+    crit(){ tone({f:1568,dur:0.12,vol:0.2}); tone({f:2093,dur:0.14,vol:0.16,at:0.06}); },
+    win(){ [523,659,784,1047].forEach((f,i)=>tone({f,dur:0.18,vol:0.2,at:i*0.09})); },
+    lose(){ [392,330,262,196].forEach((f,i)=>tone({f,dur:0.25,type:"triangle",vol:0.18,at:i*0.13})); },
+    round(){ tone({f:440,dur:0.12,vol:0.18}); tone({f:660,dur:0.18,vol:0.18,at:0.1}); },
+    battle(){ tone({f:196,dur:0.2,type:"sawtooth",vol:0.14}); tone({f:294,dur:0.28,type:"sawtooth",vol:0.14,at:0.12}); },
+    reroll(){ noise({dur:0.22,vol:0.15,fc:2000,type:"bandpass"}); tone({f:500,f2:900,dur:0.15,vol:0.08}); },
+  };
+  function sfx(name){ if(SFX[name]) SFX[name](); }
+  function syncBtn(){
+    const b=$("btnMute"); if(!b) return;
+    b.textContent=muted?"🔇":"🔊";
+    b.setAttribute("aria-pressed",String(muted));
+    b.title=muted?"소리 켜기":"소리 끄기";
+  }
+  function setMuted(m){
+    muted=!!m; store.put("muted",muted);
+    if(master) master.gain.value=muted?0:0.9;
+    syncBtn();
+    if(!muted){ if(ensure()) startBgm(); }
+  }
+  return {sfx, setMuted, isMuted:()=>muted, syncBtn, ensure, startBgm};
+})();
+
 /* ===== 상태 ===== */
 let G=null;
 function newGame(){
@@ -446,6 +566,7 @@ function onFaceTap(f){
     die.faces[f]=p.id; die.tiers[f]=p.tier;
     G.inv.splice(G.selInv,1); G.selInv=-1; G.selFace=f;
     $("faceInfo").textContent=PARTS[p.id].name+" 장착 완료!";
+    Sound.sfx("hammer");
     const netEl=$("net"); netEl.classList.remove("struck"); void netEl.offsetWidth;
     netEl.classList.add("struck"); setTimeout(()=>netEl.classList.remove("struck"),300);
     renderShop(); return;
@@ -457,6 +578,7 @@ function buyPart(i){
   const p=G.shop[i];
   if(G.gold<p.price) return;
   G.gold-=p.price;
+  Sound.sfx("coin");
   G.shop.splice(i,1);
   /* 동일 부품 3개 합성: 보유 중인 1성 2개 + 이번 구매분 = 2성 1개 (장착된 면은 합성 대상에서 제외) */
   if(p.tier===1){
@@ -465,6 +587,7 @@ function buyPart(i){
     if(idxs.length>=2){
       idxs.slice(0,2).sort((a,b)=>b-a).forEach(i=>G.inv.splice(i,1));
       G.inv.push({id:p.id,tier:2});
+      Sound.sfx("hammer");
       $("faceInfo").textContent="✨ 합성! "+PARTS[p.id].name+" 2성 완성!";
     }else{
       G.inv.push({id:p.id,tier:1});
@@ -492,6 +615,7 @@ function makeBot(round){
     shield:0, poison:0, dice:[mk(),mk()]};
 }
 function startBattle(){
+  Sound.sfx("battle");
   B={turn:0,myHp:60,myMax:60,myShield:0,myPoison:0,
      bot:makeBot(G.round),over:false,log:[]};
   $("enemyName").textContent=B.bot.name;
@@ -576,11 +700,14 @@ function burstChain(){
 function doTurn(){
   if(!B||B.over) return;
   B.turn++;
+  Sound.sfx("dice");
   $("btnNextTurn").disabled=true;
   $("battleStatus").textContent="턴 "+B.turn+" 굴리는 중…";
   /* 독 틱 */
-  if(B.bot.poison>0){const t=applyDamage("bot",B.bot.poison,"독");log("dmg","☠️ 봇이 독으로 "+B.bot.poison+" 피해 (남은 체력 "+B.bot.hp+")");B.bot.poison=Math.max(0,B.bot.poison-1);}
-  if(B.myPoison>0){applyDamage("me",B.myPoison,"독");log("dmg","☠️ 내가 독으로 "+B.myPoison+" 피해 (남은 체력 "+B.myHp+")");B.myPoison=Math.max(0,B.myPoison-1);}
+  let ticked=false;
+  if(B.bot.poison>0){const t=applyDamage("bot",B.bot.poison,"독");log("dmg","☠️ 봇이 독으로 "+B.bot.poison+" 피해 (남은 체력 "+B.bot.hp+")");B.bot.poison=Math.max(0,B.bot.poison-1);ticked=true;}
+  if(B.myPoison>0){applyDamage("me",B.myPoison,"독");log("dmg","☠️ 내가 독으로 "+B.myPoison+" 피해 (남은 체력 "+B.myHp+")");B.myPoison=Math.max(0,B.myPoison-1);ticked=true;}
+  if(ticked) Sound.sfx("poison");
   renderBattle();
   const delay=420/G.speed;
   const myRolls=G.dice.map(()=>Math.floor(Math.random()*6));
@@ -595,7 +722,11 @@ function doTurn(){
       if(!die.faces[myRolls[i]]){log("sys","🎲 주사위 "+(i+1)+": 빈 면 — 효과 없음");return;}
       log("sys","🎲 주사위 "+(i+1)+": ["+FACE_NAMES[r.face]+"] "+PARTS[die.faces[r.face]].name);
       for(const l of r.lines) log(l.includes("연쇄")||l.startsWith("↳")?"chain":"sys","&nbsp;&nbsp;"+l);
-      if(r.lines.some(l=>l.includes("연쇄"))) burstChain();
+      if(r.lines.some(l=>l.includes("연쇄"))) {burstChain(); Sound.sfx("chain");}
+      if(r.lines.some(l=>l.includes("치명타"))) Sound.sfx("crit");
+      if(r.shd>0) Sound.sfx("shield");
+      if(r.poi>0) Sound.sfx("poison");
+      if(r.dmg>0) Sound.sfx("hit");
       if(r.shd>0){B.myShield+=r.shd;log("heal","🛡️ 방어막 +"+r.shd+" (총 "+B.myShield+")");}
       if(r.poi>0){B.bot.poison+=r.poi;log("dmg","☠️ 봇 독 +"+r.poi+"스택 (총 "+B.bot.poison+")");}
       if(r.dmg>0){const dealt=applyDamage("bot",r.dmg);log("dmg","⚔️ 봇에게 "+dealt+" 데미지! (봇 체력 "+B.bot.hp+"/"+B.bot.maxHp+")");}
@@ -607,7 +738,11 @@ function doTurn(){
       if(!die.faces[botRolls[i]]){log("sys","🤖 봇 주사위 "+(i+1)+": 빈 면");return;}
       log("sys","🤖 봇 주사위 "+(i+1)+": ["+FACE_NAMES[r.face]+"] "+PARTS[die.faces[r.face]].name);
       for(const l of r.lines) log(l.includes("연쇄")||l.startsWith("↳")?"chain":"sys","&nbsp;&nbsp;"+l);
-      if(r.lines.some(l=>l.includes("연쇄"))) burstChain();
+      if(r.lines.some(l=>l.includes("연쇄"))) {burstChain(); Sound.sfx("chain");}
+      if(r.lines.some(l=>l.includes("치명타"))) Sound.sfx("crit");
+      if(r.shd>0) Sound.sfx("shield");
+      if(r.poi>0) Sound.sfx("poison");
+      if(r.dmg>0) Sound.sfx("hit");
       if(r.shd>0){B.bot.shield+=r.shd;log("heal","🤖 봇 방어막 +"+r.shd);}
       if(r.poi>0){B.myPoison+=r.poi;log("dmg","☠️ 내 독 +"+r.poi+"스택 (총 "+B.myPoison+")");}
       if(r.dmg>0){const dealt=applyDamage("me",r.dmg);log("dmg","💥 내가 "+dealt+" 데미지! (내 체력 "+B.myHp+"/"+B.myMax+")");}
@@ -642,6 +777,7 @@ function checkEnd(){
 }
 function endBattle(won,reason){
   B.over=true;
+  Sound.sfx(won?"win":"lose");
   $("btnNextTurn").disabled=true;
   $("battleStatus").textContent=(won?"🏆 승리! ":"💀 패배… ")+reason;
   log(won?"heal":"dmg",won?"🏆 승리!":"💀 패배… "+reason);
@@ -679,30 +815,33 @@ function finishRun(){
 }
 
 /* ===== 이벤트 ===== */
-$("btnStart").onclick=()=>{newGame();renderShop();show("screen-shop");};
+$("btnMute").onclick=()=>{Sound.setMuted(!Sound.isMuted()); if(!Sound.isMuted()) Sound.sfx("click");};
+$("btnStart").onclick=()=>{Sound.sfx("round");newGame();renderShop();show("screen-shop");};
 /* 첫 플레이 가이드: 닫기(✕ 포함) = 게임 시작 */
-function startFromGuide(){$("guideOverlay").hidden=true;newGame();renderShop();show("screen-shop");}
+function startFromGuide(){Sound.sfx("round");$("guideOverlay").hidden=true;newGame();renderShop();show("screen-shop");}
 $("guideStart").onclick=startFromGuide;
 $("guideClose").onclick=startFromGuide;
-$("hintClose").onclick=()=>{G.hintDone=true;$("firstHint").hidden=true;};
-$("btnHow").onclick=()=>{$("howBox").hidden=!$("howBox").hidden;};
-$("tabDie0").onclick=()=>{G.selDie=0;G.selFace=-1;renderShop();};
-$("tabDie1").onclick=()=>{G.selDie=1;G.selFace=-1;renderShop();};
-$("btnReroll").onclick=()=>{if(G.gold<2)return;G.gold-=2;rollShop();renderShop();};
+$("hintClose").onclick=()=>{Sound.sfx("click");G.hintDone=true;$("firstHint").hidden=true;};
+$("btnHow").onclick=()=>{Sound.sfx("click");$("howBox").hidden=!$("howBox").hidden;};
+$("tabDie0").onclick=()=>{Sound.sfx("click");G.selDie=0;G.selFace=-1;renderShop();};
+$("tabDie1").onclick=()=>{Sound.sfx("click");G.selDie=1;G.selFace=-1;renderShop();};
+$("btnReroll").onclick=()=>{if(G.gold<2)return;Sound.sfx("reroll");G.gold-=2;rollShop();renderShop();};
 $("btnBattle").onclick=startBattle;
 $("btnSpeed").onclick=()=>{
   G.speed=G.speed===1?2:G.speed===2?4:1;
   $("btnSpeed").textContent="배속: "+G.speed+"x";
 };
 $("btnNextTurn").onclick=doTurn;
-$("btnNextRound").onclick=()=>{G.round++;G.gold+=2;rollShop();renderShop();show("screen-shop");};
-$("btnRetry").onclick=()=>{newGame();renderShop();show("screen-shop");};
-$("btnTitle").onclick=()=>{syncBest();show("screen-title");};
+$("btnNextRound").onclick=()=>{Sound.sfx("round");G.round++;G.gold+=2;rollShop();renderShop();show("screen-shop");};
+$("btnRetry").onclick=()=>{Sound.sfx("round");newGame();renderShop();show("screen-shop");};
+$("btnTitle").onclick=()=>{Sound.sfx("click");syncBest();show("screen-title");};
 
+Sound.syncBtn();
 syncBest();
 show("screen-title");
 window.DiceForgeQA=Object.freeze({
   newGame, state:()=>G, battle:()=>B, buyPart, onFaceTap, startBattle, doTurn, renderShop,
+  sound:()=>Sound,
   setGold:n=>{G.gold=n;}, setRound:n=>{G.round=n;}
 });
 </script>
