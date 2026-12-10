@@ -1584,6 +1584,8 @@ function resetRound(){
   /* 스티키 보스 바: sync()는 시트 hidden 변화에만 반응하므로, 허브에서 바로 배틀로 들어올 때는
      여기서 직접 켠다 (시트가 열리면 sync가 끄고, 닫히면 다시 켠다). */
   document.body.classList.add("placement");
+  /* F1: 라운드 진입 시 용사 상태를 "대기 중"으로 초기화 (직전 시뮬레이션의 "처치됨"·"보물 도달" 잔상 제거) */
+  $("heroState").textContent="대기 중";
   placement={};selectedUnit=null;selectedTile=null;phase="place";predictUsed=false;
   $("board").classList.remove("glow");
   $("btnStart").disabled=false;$("btnPredict").disabled=false;$("btnReset").disabled=false;
@@ -1797,6 +1799,9 @@ function showHub(view){
   if(hubView==="deck")renderDeckView();
   if(hubView==="records")renderRecordsView();
   renderAll();
+  /* F1: 연습전투 승리 후 허브에 남던 "처치됨"·"🎲 연습 퍼즐" 잔상 제거 — 항상 오늘의 데일리 보스 상태로 되돌림 */
+  $("heroState").textContent="대기 중";
+  $("dateChip").textContent="👑 "+dateStr+" BOSS";
 }
 /* 기존 호출부(결과 시트 "처음으로" 등) 유지용 별칭 */
 function showTitle(){showHub("home")}
