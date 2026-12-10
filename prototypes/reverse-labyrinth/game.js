@@ -1611,7 +1611,16 @@ function showTitle(){
 (function(){
   const sheet=$("sheet"),bar=$("actionBar");
   if(!sheet||!bar)return;
-  const sync=()=>document.body.classList.toggle("sheet-open",!sheet.hidden);
+  const sync=()=>{
+    const open=!sheet.hidden;
+    document.body.classList.toggle("sheet-open",open);
+    /* 허브 SDK 리더보드 엣지 탭(🏆)은 시트와 무관하게 화면 오른쪽에 떠 있어,
+       시트가 열리면 시트 가장자리에 반 잘린 트로피처럼 보인다.
+       SDK는 섀도우 DOM이라 게임에서 위치를 못 바꾸므로, 시트가 열려 있는 동안만
+       SDK 루트를 숨기고 닫히면 되돌린다. (랭킹 모달·결과 배너는 시트와 무관) */
+    const sdkRoot=document.getElementById("neoburi-sdk-root");
+    if(sdkRoot)sdkRoot.style.display=open?"none":"";
+  };
   new MutationObserver(sync).observe(sheet,{attributes:true,attributeFilter:["hidden"]});
   sync();
 })();
