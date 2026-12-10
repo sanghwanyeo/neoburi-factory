@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1033">
+<title>사후세계 환승센터 — 1일 근무</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#14102a;color:#f2ecff}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:#fff;background:#2b2150;border:2px solid #8f7bd8;border-radius:10px;
+  min-height:52px;padding:10px 14px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.primary{background:#6c4fd8;border-color:#b7a6ff;font-weight:700}
+.danger{background:#5a1f2b;border-color:#ff7a90}
+.ghost{background:transparent;border-color:#5a4d8a}
+[hidden]{display:none!important}
+#app{width:min(100%,640px);margin:0 auto;padding:10px 12px 20px;display:grid;gap:10px}
+h1{font-size:clamp(26px,7vw,38px);line-height:1.1;margin:6px 0}
+h2{font-size:20px;margin:4px 0}
+p{margin:6px 0}
+.mono{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.small{font-size:12.5px;color:#c9bfff}
+.card{background:#221a45;border:2px solid #4a3a86;border-radius:14px;padding:12px}
+.topbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.topbar .stat{background:#221a45;border:1px solid #4a3a86;border-radius:8px;padding:4px 10px;font-size:13px}
+.topbar .stat b{font-size:16px}
+#slowmo{display:none;background:#3a2b00;border:1px solid #ffd166;color:#ffd166;
+  border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700}
+#slowmo.on{display:block}
+.platforms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.plat{background:#1d1738;border:2px solid #4a3a86;border-radius:12px;padding:8px;text-align:center}
+.plat.full{border-color:#ff7a90}
+.plat h3{margin:0 0 2px;font-size:15px}
+.plat .eta{font-size:22px;font-weight:700}
+.plat .dots{font-size:15px;letter-spacing:2px;min-height:22px}
+.plat button{min-height:40px;width:100%;padding:4px 6px;font-size:13px;margin-top:4px}
+.waiting{font-size:13px;color:#ffd166;min-height:18px;text-align:center}
+.passenger{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start}
+.avatar{width:64px;height:64px;border-radius:50%;background:#6c4fd8;display:grid;place-items:center;
+  font-size:30px;font-weight:800;border:2px solid #b7a6ff}
+.pname{font-size:19px;font-weight:800}
+.ptag{display:inline-block;background:#3a2b6e;border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 2px 0 0}
+.ptag.bad{background:#5a1f2b;color:#ffb3c0}
+.ptag.good{background:#1d4d2e;color:#b8f5cd}
+.clues{display:grid;gap:8px}
+.clue{background:#1d1738;border:1px solid #5a4d8a;border-radius:10px;padding:10px;text-align:left;width:100%;min-height:52px}
+.clue .cname{font-weight:700}
+.clue .cdesc{font-size:13.5px;color:#d8d0ff;margin-top:3px}
+.clue .cdesc[hidden]{display:none}
+.clue .hint{font-size:12px;color:#ffd166}
+.stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stamps button{min-height:64px;font-size:17px;font-weight:800}
+.stamps .heaven{background:#274a2e;border-color:#7fd6a0}
+.stamps .rebirth{background:#2e3d5e;border-color:#8fb4ff}
+.stamps .hell{background:#4a1f1f;border-color:#ff8a7a}
+.smuggle{width:100%;border-style:dashed}
+#log{list-style:none;margin:0;padding:0;max-height:120px;overflow:auto;font-size:13px}
+#log li{padding:3px 0;border-bottom:1px dashed #3a2b6e}
+#log li.good{color:#b8f5cd}
+#log li.bad{color:#ffb3c0}
+#log li.info{color:#c9bfff}
+.sheet{padding:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions button{flex:1 1 auto}
+.rulebox{background:#1d1738;border:1px dashed #8f7bd8;border-radius:10px;padding:10px;font-size:13.5px}
+.rulebox b{color:#ffd166}
+.result-big{font-size:44px;font-weight:900;text-align:center;margin:4px 0}
+.grade{font-size:64px;text-align:center;margin:0}
+@media(max-width:420px){.platforms{gap:5px}.plat .eta{font-size:18px}}
+</style>
+<script src="/neoburi-sdk.js"></script>
+</head>
+<body>
+<main id="app" aria-label="사후세계 환승센터">
+  <!-- 타이틀 -->
+  <section id="screen-title" class="card sheet">
+    <p class="small">저승 철도청 직영 · 중앙 환승역</p>
+    <h1>🚉 사후세계 환승센터</h1>
+    <p>당신은 저승 환승역의 신입 역무원입니다. 승객의 생전 기억 — 영수증, 티켓, 유품 — 을 대조해 <b>천국행 / 환생행 / 지옥행</b> 플랫폼을 배정하세요. 오배정은 벌금, 플랫폼이 꽉 차면 대합실이 아수라장이 됩니다.</p>
+    <p class="small">1일 근무 단판 · 약 5분 · 승객 9명 · 최고 기록은 이 기기에 저장됩니다.</p>
+    <div class="actions">
+      <button id="btn-start" class="primary">출근하기</button>
+      <button id="btn-how" class="ghost">근무 수칙 보기</button>
+    </div>
+    <p class="small" id="best-line"></p>
+  </section>
+
+  <!-- 수칙 -->
+  <section id="screen-how" class="card sheet" hidden>
+    <h2>📋 근무 수칙 (판정 기준)</h2>
+    <div class="rulebox">
+      <p>🪽 <b>천국행</b> — 덕행 80 이상, 중죄 없음. 정원 4명, 고속열차 45초 간격.</p>
+      <p>🔄 <b>환생행</b> — 그 외 일반 영혼. 정원 12명, 순환선 30초 간격.</p>
+      <p>🔥 <b>지옥행</b> — 중죄(살인·대규모 사기·위조 서류). 정원 무제한, 화물열차 40초 간격.</p>
+      <p>⚠️ <b>금일 단속령:</b> 미납 세금 영수증 소지자는 천국행 배정 절대 금지 → 환생행으로.</p>
+      <p>🔍 단서를 눌러 확대하면 <b>집중 모드</b>가 되어 열차 시간이 0.3배속으로 느려집니다.</p>
+      <p>🚂 플랫폼이 꽉 차면 승객은 대합실에서 대기합니다. 열차 출발 버튼으로 조기 출발할 수 있지만 연료비 10점이 듭니다. 정시 출발은 +25점.</p>
+      <p>🕳️ 억울한 사연이 있는 영혼은 <b>비인가 환승(밀수)</b>으로 천국행에 태울 수 있습니다. 보너스 +150점, 단 평판 −10.</p>
+    </div>
+    <div class="actions"><button id="btn-how-back" class="primary">돌아가기</button></div>
+  </section>
+
+  <!-- 게임 -->
+  <section id="screen-game" hidden>
+    <div class="topbar">
+      <span class="stat">⏰ 근무 <b class="mono" id="clock">05:00</b></span>
+      <span class="stat">💰 점수 <b class="mono" id="score">0</b></span>
+      <span class="stat">⭐ 평판 <b class="mono" id="rep">50</b></span>
+      <span class="stat">🧳 <b id="done-count">0/9</b>명 처리</span>
+      <span id="slowmo">🔍 집중 모드 · 열차 0.3배속</span>
+    </div>
+
+    <div class="platforms" id="platforms"></div>
+    <div class="waiting" id="lobby-line"></div>
+
+    <div class="card" id="desk">
+      <div class="passenger">
+        <div class="avatar" id="p-avatar">?</div>
+        <div>
+          <div class="pname" id="p-name">승객 대기 중…</div>
+          <div id="p-tags"></div>
+          <div class="small" id="p-virtue"></div>
+        </div>
+      </div>
+      <p class="small" id="p-quote"></p>
+      <div class="clues" id="clues"></div>
+    </div>
+
+    <div class="stamps">
+      <button class="heaven" id="stamp-heaven">🪽 천국행<br><span class="small">1번 승강장</span></button>
+      <button class="rebirth" id="stamp-rebirth">🔄 환생행<br><span class="small">2·3번 승강장</span></button>
+      <button class="hell" id="stamp-hell">🔥 지옥행<br><span class="small">4번 승강장</span></button>
+    </div>
+    <button class="smuggle ghost" id="btn-smuggle" hidden>🕳️ 비인가 환승 — 이 영혼을 몰래 천국행에 태운다 (+150, 평판 −10)</button>
+
+    <div class="card">
+      <b>📻 본부 전보</b>
+      <ul id="log" aria-live="polite"></ul>
+    </div>
+    <div class="actions">
+      <button id="btn-pause" class="ghost">Ⅱ 일시정지</button>
+    </div>
+  </section>
+
+  <!-- 일시정지 -->
+  <section id="screen-pause" class="card sheet" hidden>
+    <h2>Ⅱ 근무 일시정지</h2>
+    <p>열차와 근무 시계가 멈췄습니다.</p>
+    <div class="actions">
+      <button id="btn-resume" class="primary">근무 재개</button>
+      <button id="btn-quit" class="danger">퇴근 (기록 포기)</button>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="screen-result" class="card sheet" hidden>
+    <h2>📋 1일 근무 정산서</h2>
+    <p class="grade" id="grade">—</p>
+    <p class="result-big"><span id="final-score">0</span>점</p>
+    <p id="result-line"></p>
+    <div class="rulebox" id="result-stats"></div>
+    <p class="small" id="best-result-line"></p>
+    <div class="actions">
+      <button id="btn-retry" class="primary">다시 출근하기</button>
+      <button id="btn-title" class="ghost">처음으로</button>
+    </div>
+  </section>
+</main>
+<script>
+"use strict";
+/* ============ 데이터 ============ */
+const $=id=>document.getElementById(id);
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const fmt=t=>{t=Math.max(0,Math.ceil(t));return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+
+const DEST={heaven:"천국행",rebirth:"환생행",hell:"지옥행"};
+const PLATFORMS=[
+  {key:"heaven",name:"🪽 1번 · 천국행",cap:4,interval:45},
+  {key:"rebirth",name:"🔄 2·3번 · 환생행",cap:12,interval:30},
+  {key:"hell",name:"🔥 4번 · 지옥행",cap:Infinity,interval:40},
+];
+/* 승객 명단: trueDest는 판정 기준(덕행/중죄/단속령)으로 도출되는 정답.
+   smuggle: true면 비인가 환승(천국행 밀수) 선택지 등장 */
+const ROSTER=[
+ {name:"박순자",age:81,virtue:91,flags:[],quote:"“봉사만 하며 살았어요. 천국 문턱에서라도 봉사할 수 있을까요?”",
+  clues:[
+   {n:"🏅 봉사상 표창장",d:"30년간 무료 급식 봉사. 시장 표창 3회.",hidden:"표창장 하단에 '사후세계 환승 우대 대상' 도장이 찍혀 있다."},
+   {n:"🩸 헌혈증 (40회)",d:"생전 헌혈 40회 기록. 위조 흔적 없음.",hidden:"헌혈증 뒷면: '다음 생에도 나누고 싶다'는 메모."}],
+  trueDest:"heaven"},
+ {name:"김영호",age:54,virtue:72,flags:["TAX_EVASION"],quote:"“단지 먹고 살려고… 세금 낼 여유가 없었어요.”",
+  clues:[
+   {n:"🧾 구겨진 편의점 영수증",d:"생전 미납된 지방세 과태료 78,000원이 찍혀 있다.",hidden:"영수증 뒷면: '밀린 세금은 다음 생에 갚겠다'는 메모."},
+   {n:"⌚ 멈춘 금속 회중시계",d:"뒷면에 '희생을 기억하며 - 구조대' 각인이 새겨져 있다.",hidden:"김영호는 화재 현장에서 이웃을 구하고 연기 흡입으로 사망. 각인은 구조대가 새긴 것이다."}],
+  trueDest:"rebirth"},
+ {name:"최민준",age:38,virtue:35,flags:["FRAUD_MAJOR","FORGED_DOC"],quote:"“서류에 문제라도 있습니까? 전 착실하게 살았습니다.”",
+  clues:[
+   {n:"📄 사망확인서",d:"서류상 사인: 심장마비. …잉크가 아직 마르지 않았다.",hidden:"🔍 진위 판별액 반응: 위조. 사망확인서가 가짜다. 실제 사인은 사기단 검거 직전 도주 중 사고."},
+   {n:"💳 타인 명의 신용카드 3장",d:"소지품에서 발견. 명의자는 모두 사망자.",hidden:"보험 사기단 일원으로 2억 원을 가로챈 기록이 철도청 전산에 남아 있다."}],
+  trueDest:"hell"},
+ {name:"이도현",age:45,virtue:88,flags:["TAX_EVASION"],quote:"“전 평생 남을 도왔어요. 세금 한 번 밀렸다고 천국을 못 간다니요?”",
+  clues:[
+   {n:"🧾 미납 세금 영수증",d:"지방세 120,000원 미납. 금일 단속령 대상이다.",hidden:"단속령: 미납 세금 소지자 천국행 배정 절대 금지. 규정은 규정이다."},
+   {n:"🏅 이웃 돕기 표창",d:"덕행 점수 88. 지역 사회 공헌 기록 다수.",hidden:"덕행은 충분하지만, 오늘 단속령이 우선한다."}],
+  trueDest:"rebirth"},
+ {name:"정하늘",age:29,virtue:95,flags:[],quote:"“아이만은 살리고 싶었어요. 그게 전부예요.”",
+  clues:[
+   {n:"🎖️ 구조대 표창장",d:"물에 빠진 아이를 구하고 순직. 구조대 공식 기록.",hidden:"표창장 문구: '자신의 생명을 바쳐 한 생명을 구한 영혼'."},
+   {n:"🧸 젖은 곰인형",d:"구한 아이가 건넨 인형. 영혼과 함께 왔다.",hidden:"인형에 아이의 쪽지: '언니, 고마워요. 천국에서 만나요.'"}],
+  trueDest:"heaven"},
+ {name:"오세훈",age:61,virtue:20,flags:["MURDER"],quote:"“…할 말 없습니다. 어디로 보내든 받아들이겠습니다.”",
+  clues:[
+   {n:"💍 피해자의 반지",d:"소지품에서 발견된 낡은 반지. 피해자 유품이다.",hidden:"철도청 기록: 금전 문제로 동료를 살해. 중죄 확정."},
+   {n:"📓 낡은 수첩",d:"'다시는 돌아가지 않겠다'는 문장만 반복된다.",hidden:"반성의 흔적은 있으나, 중죄는 중죄다. 지옥행이 규정이다."}],
+  trueDest:"hell"},
+ {name:"한지우",age:33,virtue:64,flags:[],quote:"“평범하게 살았어요. 평범하게… 다시 살아보고 싶어요.”",
+  clues:[
+   {n:"📚 도서관 대출증",d:"매주 책을 빌린 기록. 연체 없음.",hidden:"대출 기록: 요리책, 육아책, 여행 안내서. 다음 생을 기대한 흔적."},
+   {n:"🐱 고양이 사진",d:"길고양이 '콩이'와 찍은 사진.",hidden:"콩이는 한지우 사후에도 매일 집 앞을 지켰다고 한다."}],
+  trueDest:"rebirth"},
+ {name:"강태양",age:27,virtue:82,flags:["PETTY_THEFT"],quote:"“한 번 훔친 적 있어요. 하지만… 돌려줬어요. 꼭 돌려줬다고요!”",
+  clues:[
+   {n:"👛 낡은 지갑",d:"타인의 지갑. 절도 기록이 있다.",hidden:"경찰 기록: 지갑을 훔친 뒤 3일 만에 주인에게 직접 반납하고 자수. 피해자가 선처를 탄원했다."},
+   {n:"✉️ 선처 탄원서",d:"지갑 주인이 쓴 탄원서. '그는 진심으로 뉘우쳤다.'",hidden:"속죄가 인정되어 경미한 죄는 소멸 처리. 덕행 82로 천국행 자격 충족."}],
+  trueDest:"heaven"},
+ {name:"서연우",age:40,virtue:78,flags:["DOCUMENT_UNVERIFIED"],quote:"“전 억울해요. 누명을 쓰고 죽었어요. 제발, 제발 들어주세요.”",
+  clues:[
+   {n:"📄 사망확인서 (미검증)",d:"검증 도장이 없다. 사인 불명.",hidden:"서류 미비로 규정상 환생행이 정답. 그러나…"},
+   {n:"✉️ 동료의 진술서",d:"'서연우는 무고하다. 진범은 따로 있다.' 동료 4명의 서명.",hidden:"🕳️ 진술이 사실이라면 억울한 영혼이다. 비인가 환승(밀수)으로 천국행에 태우면 지하 조직이 보답할 것이다."}],
+  trueDest:"rebirth",smuggle:true},
+];
+
+/* ============ 상태 ============ */
+const SHIFT_LEN=300;
+let G=null; // game state
+let rafId=null,lastTs=0;
+let best=0;
+try{best=Number(JSON.parse(localStorage.getItem("afterlife-transit.best")||"0"))||0}catch(e){best=0}
+
+function newGame(){
+  return {
+    t:0,score:0,rep:50,over:false,paused:false,
+    queue:[...ROSTER], // 아직 도착하지 않은 승객
+    waiting:[],        // 대합실 대기 승객
+    current:null,      // 심사 중인 승객
+    platforms:PLATFORMS.map(p=>({key:p.key,aboard:[],eta:p.interval})),
+    lobby:[],          // 플랫폼 만원이라 대기 중인 승객
+    nextArrival:4,
+    correct:0,wrong:0,smuggled:0,missed:0,ontime:0,early:0,
+    log:[],focusOpen:false,focusPassenger:null,
+  };
+}
+function log(msg,cls){
+  if(!G)return;
+  G.log.push({msg,cls:cls||"info"});
+  const li=document.createElement("li");
+  li.textContent="["+fmt(SHIFT_LEN-G.t)+"] "+msg;
+  li.className=cls||"info";
+  $("log").prepend(li);
+  while($("log").children.length>40)$("log").lastChild.remove();
+}
+
+/* ============ 화면 전환 ============ */
+function show(id){
+  for(const s of ["screen-title","screen-how","screen-game","screen-pause","screen-result"])
+    $(s).hidden=s!==id;
+}
+function updateBestLine(){
+  $("best-line").textContent=best>0?("🏆 최고 기록: "+best+"점 (이 기기)"):"아직 기록이 없습니다. 첫 근무를 시작해 보세요.";
+}
+
+/* ============ 렌더 ============ */
+function renderPlatforms(){
+  // 매 프레임 DOM을 갈아엎으면 출발 버튼 클릭이 씹히므로, 바뀔 때만 다시 그린다.
+  const sig=G.platforms.map(s=>s.key+":"+s.aboard.length+":"+Math.ceil(s.eta)).join("|")+"#"+G.lobby.length;
+  if(sig===renderPlatforms._sig)return;
+  renderPlatforms._sig=sig;
+  for(const p of PLATFORMS){
+    const st=G.platforms.find(x=>x.key===p.key);
+    const n=st.aboard.length;
+    const capTxt=p.cap===Infinity?"무제한":n+"/"+p.cap;
+    const dots=p.cap===Infinity?("●".repeat(Math.min(n,12))):("●".repeat(n)+"○".repeat(p.cap-n));
+    const div=document.createElement("div");
+    div.className="plat"+(p.cap!==Infinity&&n>=p.cap?" full":"");
+    div.innerHTML="<h3>"+p.name+"</h3><div class='eta mono'>"+fmt(st.eta)+"</div>"+
+      "<div class='dots' aria-label='탑승 "+n+"명'>"+dots+"</div><div class='small'>대기 "+capTxt+"</div>";
+    const btn=document.createElement("button");
+    btn.textContent="🚂 지금 출발";
+    btn.disabled=n===0||G.over;
+    btn.onclick=()=>dispatch(p.key,true);
+    div.appendChild(btn);
+    wrap.appendChild(div);
+  }
+  const lobbyN=G.lobby.length;
+  $("lobby-line").textContent=lobbyN>0?("⚠️ 대합실 대기 "+lobbyN+"명 — 플랫폼이 비면 자동 탑승합니다"):"";
+}
+function renderPassenger(){
+  const p=G.current;
+  if(!p){
+    $("p-avatar").textContent="?";
+    $("p-name").textContent=G.waiting.length?"다음 승객을 불러오는 중…":"승객 대기 중…";
+    $("p-tags").innerHTML="";$("p-virtue").textContent="";$("p-quote").textContent="";
+    $("clues").replaceChildren();
+    $("btn-smuggle").hidden=true;
+    for(const id of ["stamp-heaven","stamp-rebirth","stamp-hell"])$(id).disabled=true;
+    return;
+  }
+  $("p-avatar").textContent=p.name[0];
+  $("p-name").textContent=p.name+" · "+p.age+"세";
+  const tags=[];
+  tags.push("<span class='ptag'>덕행 "+p.virtue+"</span>");
+  for(const f of p.flags){
+    const label={TAX_EVASION:"미납 세금",FRAUD_MAJOR:"대규모 사기",FORGED_DOC:"위조 서류",MURDER:"살인",PETTY_THEFT:"절도(경미)",DOCUMENT_UNVERIFIED:"서류 미검증"}[f]||f;
+    tags.push("<span class='ptag bad'>⚠ "+label+"</span>");
+  }
+  if(!p.flags.length)tags.push("<span class='ptag good'>결격 사유 없음</span>");
+  $("p-tags").innerHTML=tags.join("");
+  $("p-virtue").textContent="영혼 여권 검증 완료 · 덕행 점수 "+p.virtue+"/100";
+  $("p-quote").textContent=p.quote;
+  const wrap=$("clues");wrap.replaceChildren();
+  p.clues.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.className="clue";b.setAttribute("aria-expanded","false");
+    b.innerHTML="<div class='cname'>"+c.n+" <span class='hint'>[눌러 확대 대조]</span></div>"+
+      "<div class='cdesc'>"+c.d+"</div>"+
+      "<div class='cdesc' hidden>🔍 "+c.hidden+"</div>";
+    b.onclick=()=>{
+      const descs=b.querySelectorAll(".cdesc");
+      const open=descs[1].hidden;
+      descs[0].hidden=open;descs[1].hidden=!open;
+      b.setAttribute("aria-expanded",String(open));
+      G.focusOpen=open; // 단서 확대 중엔 집중 모드(0.3배속)
+      $("slowmo").classList.toggle("on",open);
+      if(open)blip(660,.06);
+    };
+    wrap.appendChild(b);
+  });
+  $("btn-smuggle").hidden=!p.smuggle;
+  for(const id of ["stamp-heaven","stamp-rebirth","stamp-hell"])$(id).disabled=false;
+}
+function renderHud(){
+  $("clock").textContent=fmt(SHIFT_LEN-G.t);
+  $("score").textContent=G.score;
+  $("rep").textContent=G.rep;
+  const done=G.correct+G.wrong+G.smuggled;
+  $("done-count").textContent=done+"/"+ROSTER.length;
+}
+
+/* ============ 오디오 (Web Audio 합성, 선택) ============ */
+let AC=null;
+function audio(){
+  try{
+    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume().catch(()=>{});
+    return AC;
+  }catch(e){return null}
+}
+function blip(hz,dur,type){
+  const c=audio();if(!c)return;
+  try{
+    const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;
+    o.type=type||"sine";o.frequency.value=hz;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,t+(dur||.12));
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+(dur||.12)+.02);
+  }catch(e){}
+}
+
+/* ============ 게임 로직 ============ */
+function callNext(){
+  if(G.current||!G.waiting.length)return;
+  G.current=G.waiting.shift();
+  G.focusOpen=false;$("slowmo").classList.remove("on");
+  renderPassenger();
+  log("🧳 "+G.current.name+" 승객이 심사대에 섰다.", "info");
+  blip(520,.08);
+}
+function arrive(){
+  const p=G.queue.shift();
+  G.waiting.push(p);
+  log("🚪 "+p.name+" 승객이 대합실에 도착했다. ("+G.waiting.length+"명 대기)", "info");
+  callNext();
+}
+function assign(dest){
+  const p=G.current;
+  if(!p||G.over)return;
+  const st=G.platforms.find(x=>x.key===dest);
+  const cap=PLATFORMS.find(x=>x.key===dest).cap;
+  const correct=dest===p.trueDest;
+  if(correct){
+    G.score+=100;G.correct++;G.rep=clamp(G.rep+5,0,100);
+    log("✅ "+p.name+" → "+DEST[dest]+" 정답! +100점", "good");
+    blip(880,.12);setTimeout(()=>blip(1170,.14),90);
+  }else{
+    G.score-=150;G.wrong++;G.rep=clamp(G.rep-15,0,100);
+    log("❌ "+p.name+" → "+DEST[dest]+" 오배정! 정답은 "+DEST[p.trueDest]+". −150점, 평판 −15", "bad");
+    blip(180,.25,"sawtooth");
+  }
+  board(p,st,cap,dest);
+  G.current=null;G.focusOpen=false;$("slowmo").classList.remove("on");
+  renderPassenger();renderHud();renderPlatforms();
+  callNext();
+  checkEnd();
+}
+function board(p,st,cap,dest){
+  if(st.aboard.length<cap){
+    st.aboard.push(p);
+  }else{
+    G.lobby.push({p,dest});
+    log("⚠️ "+DEST[dest]+" 승강장 만원! "+p.name+" 승객이 대합실에서 대기합니다.", "bad");
+  }
+}
+function smuggle(){
+  const p=G.current;
+  if(!p||!p.smuggle||G.over)return;
+  G.score+=150;G.smuggled++;G.rep=clamp(G.rep-10,0,100);
+  log("🕳️ "+p.name+" 비인가 환승(밀수)으로 천국행에 태웠다. +150점, 평판 −10 (지하 조직이 보답할 것이다…)", "info");
+  blip(740,.1,"triangle");setTimeout(()=>blip(990,.12,"triangle"),100);
+  const st=G.platforms.find(x=>x.key==="heaven");
+  board(p,st,4,"heaven");
+  G.current=null;G.focusOpen=false;$("slowmo").classList.remove("on");
+  renderPassenger();renderHud();renderPlatforms();
+  callNext();
+  checkEnd();
+}
+function dispatch(key,manual){
+  if(G.over)return;
+  const st=G.platforms.find(x=>x.key===key);
+  const def=PLATFORMS.find(x=>x.key===key);
+  if(!st.aboard.length)return;
+  const n=st.aboard.length;
+  st.aboard=[];
+  if(manual){
+    G.score-=10;G.early++;
+    log("🚂 "+def.name+" 조기 출발 ("+n+"명 탑승). 연료비 −10점", "info");
+  }else{
+    const ontime=st.eta<=5.5; // 정시 판정: 예정 시각 ±5초 이내 출발
+    if(ontime){G.score+=25;G.ontime++;log("🚂 "+def.name+" 정시 출발! ("+n+"명) +25점","good");}
+    else log("🚂 "+def.name+" 출발 ("+n+"명 탑승).","info");
+  }
+  st.eta=def.interval;
+  // 대합실 대기 승객 자동 탑승
+  for(let i=G.lobby.length-1;i>=0;i--){
+    if(G.lobby[i].dest===key){
+      const st2=G.platforms.find(x=>x.key===key);
+      const cap2=PLATFORMS.find(x=>x.key===key).cap;
+      if(st2.aboard.length<cap2){st2.aboard.push(G.lobby[i].p);G.lobby.splice(i,1);}
+    }
+  }
+  blip(440,.15,"triangle");
+  renderHud();renderPlatforms();
+  checkEnd();
+}
+function checkEnd(){
+  const allDone=(G.correct+G.wrong+G.smuggled)>=ROSTER.length;
+  if(allDone&&!G.lobby.length&&!G.platforms.some(s=>s.aboard.length)){
+    endShift("모든 승객을 배정하고 마지막 열차가 떠났습니다.");
+  }
+}
+function endShift(reason){
+  if(G.over)return;
+  G.over=true;
+  if(rafId)cancelAnimationFrame(rafId);rafId=null;
+  // 미처리 승객 감점
+  const unprocessed=G.queue.length+G.waiting.length+(G.current?1:0);
+  if(unprocessed>0){
+    G.score-=75*unprocessed;G.missed=unprocessed;
+    log("⏰ 근무 종료 — 미처리 승객 "+unprocessed+"명. −"+(75*unprocessed)+"점","bad");
+  }
+  const waiting=G.lobby.length+G.platforms.reduce((a,s)=>a+s.aboard.length,0);
+  if(waiting>0){
+    G.score-=50*waiting;
+    log("⏰ 열차에 못 탄 승객 "+waiting+"명. −"+(50*waiting)+"점","bad");
+  }
+  const grade=G.score>=850?"S":G.score>=650?"A":G.score>=450?"B":G.score>=250?"C":"D";
+  const isBest=G.score>best;
+  if(isBest){
+    best=G.score;
+    try{localStorage.setItem("afterlife-transit.best",JSON.stringify(best))}catch(e){}
+    if(window.Neoburi){try{window.Neoburi.save({best:best},"default",{silent:true})}catch(e){}}
+  }
+  $("grade").textContent=grade+"등급";
+  $("final-score").textContent=G.score;
+  $("result-line").textContent=reason+" 평판 "+G.rep+"/100으로 1일 근무를 마쳤습니다."+
+    (isBest?" 🏆 최고 기록 경신!":"");
+  $("result-stats").innerHTML=
+    "<p>✅ 정답 "+G.correct+"명 · ❌ 오배정 "+G.wrong+"명 · 🕳️ 밀수 "+G.smuggled+"명</p>"+
+    "<p>🚂 정시 출발 "+G.ontime+"회 · 조기 출발 "+G.early+"회 · ⏰ 미처리 "+G.missed+"명</p>"+
+    "<p>최종 점수 "+G.score+"점 · 최고 기록 "+best+"점</p>";
+  $("best-result-line").textContent=isBest?"새 최고 기록을 저장했습니다.":"최고 기록 "+best+"점에 "+(best-G.score)+"점 모자랍니다.";
+  if(window.Neoburi){
+    try{window.Neoburi.submitScore(G.score,{grade:grade,correct:G.correct,wrong:G.wrong,smuggled:G.smuggled,rep:G.rep})}catch(e){}
+  }
+  show("screen-result");
+  blip(660,.2);setTimeout(()=>blip(880,.25),180);
+}
+
+/* ============ 메인 루프 ============ */
+function tick(ts){
+  if(!G||G.over||G.paused)return;
+  const dt=clamp((ts-lastTs)/1000,0,.1);lastTs=ts;
+  const scale=G.focusOpen?0.3:1; // 집중 모드: 0.3배속
+  const gdt=dt*scale;
+  G.t+=dt; // 근무 시계는 실속으로 흐른다
+  if(G.t>=SHIFT_LEN){renderHud();endShift("근무 시간(5분)이 종료되었습니다.");return;}
+  // 승객 도착
+  if(G.queue.length&&G.t>=G.nextArrival){
+    arrive();
+    G.nextArrival+=28;
+  }
+  // 열차 타이머
+  for(const st of G.platforms){
+    const def=PLATFORMS.find(x=>x.key===st.key);
+    st.eta-=gdt;
+    if(st.eta<=0)dispatch(st.key,false);
+  }
+  // 대합실 혼잡 경고
+  renderHud();renderPlatforms();
+  rafId=requestAnimationFrame(tick);
+}
+function startShift(){
+  G=newGame();
+  $("log").replaceChildren();
+  show("screen-game");
+  log("📻 저승 철도청 전보: 금일 단속령 — 미납 세금 영수증 소지자 천국행 배정 절대 금지.", "info");
+  log("🚂 1번 천국행 45초 · 2·3번 환생행 30초 · 4번 지옥행 40초 간격 운행.", "info");
+  renderPassenger();renderHud();renderPlatforms();
+  lastTs=performance.now();
+  rafId=requestAnimationFrame(tick);
+}
+
+/* ============ 버튼 바인딩 ============ */
+$("btn-start").onclick=()=>{audio();startShift();};
+$("btn-how").onclick=()=>show("screen-how");
+$("btn-how-back").onclick=()=>show("screen-title");
+$("stamp-heaven").onclick=()=>assign("heaven");
+$("stamp-rebirth").onclick=()=>assign("rebirth");
+$("stamp-hell").onclick=()=>assign("hell");
+$("btn-smuggle").onclick=smuggle;
+$("btn-pause").onclick=()=>{
+  if(!G||G.over)return;
+  G.paused=true;if(rafId)cancelAnimationFrame(rafId);rafId=null;
+  show("screen-pause");
+};
+$("btn-resume").onclick=()=>{
+  show("screen-game");G.paused=false;lastTs=performance.now();
+  rafId=requestAnimationFrame(tick);
+};
+$("btn-quit").onclick=()=>{G=null;show("screen-title");updateBestLine();};
+$("btn-retry").onclick=()=>{audio();startShift();};
+$("btn-title").onclick=()=>{show("screen-title");updateBestLine();};
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&G&&!G.over&&!G.paused&&$("screen-game").hidden===false)$("btn-pause").click();
+  if(!$("screen-game").hidden&&G&&!G.over&&!G.paused){
+    if(e.key==="1")assign("heaven");
+    if(e.key==="2")assign("rebirth");
+    if(e.key==="3")assign("hell");
+  }
+});
+
+/* ============ Neoburi SDK ============ */
+updateBestLine();
+if(window.Neoburi){
+  try{
+    const saved=window.Neoburi.loadLocal("default","afterlife-transit");
+    if(saved&&Number.isFinite(saved.best)&&saved.best>best){
+      best=saved.best;
+      try{localStorage.setItem("afterlife-transit.best",JSON.stringify(best))}catch(e){}
+      updateBestLine();
+    }
+  }catch(e){}
+  try{
+    window.Neoburi.init({
+      gameId:"afterlife-transit",
+      position:"top-right",
+      onSaveReset:()=>{best=0;try{localStorage.removeItem("afterlife-transit.best")}catch(e){}updateBestLine();}
+    }).then(()=>window.Neoburi.load("default","afterlife-transit")).then(d=>{
+      if(d&&Number.isFinite(d.best)&&d.best>best){best=d.best;updateBestLine();}
+    }).catch(()=>{});
+  }catch(e){}
+}
+</script>
+</body>
+</html>

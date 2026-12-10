@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f7a33">
+<title>네크로맨서의 엑셀 — 사후 인사과 (Proto)</title>
+<style>
+:root{--green:#1f7a33;--ink:#2b2d42;--line:#c9cdd6;--head:#eef1f4;--rest:#fef7e0;
+  --combat:#e6f4ea;--dead:#fce8e6;--strike:#fef7e0;--accent:#1f7a33}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#f4f6f8;color:var(--ink)}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;min-height:44px;padding:8px 14px;border:1px solid #9aa0ab;border-radius:6px;
+  background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1f7a33;outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1060px;margin:0 auto;padding:10px 12px 28px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+header h1{font-size:20px;margin:4px 0}
+header h1 small{display:block;font-size:12px;color:#5b6470;font-weight:400}
+.pill{border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff;font-size:13px}
+.pill b{font-family:ui-monospace,monospace}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.phasebar{display:flex;gap:4px;margin:6px 0 10px;flex-wrap:wrap}
+.phase{flex:1;min-width:110px;text-align:center;font-size:12px;padding:6px 4px;border:1px solid var(--line);
+  border-radius:6px;background:#fff;color:#6a7280}
+.phase.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.phase.done{background:#d9eadd;border-color:var(--green);color:var(--green)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kpi small{display:block;color:#6a7280;font-size:12px}
+.kpi b{font:700 18px/1.2 ui-monospace,monospace}
+.kpi .fx{font:11px ui-monospace,monospace;color:#5b6470;word-break:break-all}
+.formbar{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0}
+.formbar .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.formbar label{font-weight:700;font-size:13px}
+#formula{flex:1;min-width:200px;min-height:44px;font:14px ui-monospace,monospace;padding:8px 10px;
+  border:1px solid #9aa0ab;border-radius:6px}
+.rules{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+.rules label{display:flex;gap:6px;align-items:center;font-weight:400;font-size:13px;min-height:44px}
+.rules input{width:20px;height:20px}
+.rules code{font:12px ui-monospace,monospace;background:#eef1f4;padding:1px 5px;border-radius:4px}
+#fxmsg{font-size:13px;margin:6px 0 0;min-height:1.2em}
+#fxmsg.err{color:#c5221f}
+#fxmsg.ok{color:#137333}
+.sheetwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff;
+  -webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:13px}
+caption{text-align:left;font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--head)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),
+th:nth-child(9),td:nth-child(9),th:nth-child(10),td:nth-child(10){text-align:left}
+thead th{background:var(--head);font-size:12px}
+tbody tr{cursor:pointer}
+tbody tr.sel{outline:2px solid var(--green);outline-offset:-2px}
+tbody tr.combat td{background:var(--combat);color:#137333}
+tbody tr.dead td{background:var(--dead);color:#c5221f;text-decoration:line-through}
+tbody tr.strike td{background:var(--strike);color:#b06000}
+tbody tr.resting td:nth-child(9){background:#fff7d6}
+td.zone button{min-height:36px;padding:4px 10px;font-size:13px;width:100%}
+.hpbar{display:inline-block;width:56px;height:8px;background:#e3e6ea;border-radius:4px;vertical-align:middle;margin-right:6px}
+.hpbar i{display:block;height:100%;background:#1f7a33;border-radius:4px}
+.hpbar i.low{background:#c5221f}
+.zonectl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.zonectl span{font-size:13px;color:#5b6470}
+#selinfo{font-size:13px}
+.logwrap{background:#1e2126;color:#d7dce2;border-radius:8px;padding:10px 12px;margin:10px 0;min-height:120px}
+.logwrap h2{font-size:13px;margin:0 0 6px;color:#9fb3c8}
+#log{font:12.5px/1.6 ui-monospace,monospace;max-height:220px;overflow:auto;white-space:pre-wrap}
+#log .good{color:#7ddb9a}#log .bad{color:#ff9a92}#log .warn{color:#ffd479}
+#progress{height:10px;background:#e3e6ea;border-radius:5px;overflow:hidden;margin:8px 0}
+#progress i{display:block;height:100%;background:#c5221f;width:0%}
+.wavebar{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap}
+.shade{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+  padding:14px;background:rgba(20,24,30,.55)}
+.sheet{background:#fff;border-radius:10px;max-width:560px;width:100%;max-height:92dvh;overflow:auto;padding:18px}
+.sheet h1{font-size:24px;margin:6px 0 10px}
+.sheet h2{font-size:20px;margin:6px 0 8px}
+.sheet p{margin:8px 0}
+.sheet .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.grade{font:700 44px/1 ui-monospace,monospace}
+.messenger{border-left:4px solid var(--green);background:#f2f7f3;padding:10px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.messenger b{color:var(--green)}
+table.result{width:100%;min-width:0}
+table.result td{text-align:left}
+table.result td:last-child{text-align:right;font-family:ui-monospace,monospace}
+footer{font-size:12px;color:#6a7280;margin-top:16px}
+/* 보스 키 위장 모드: 흑백 무미건조 결산표 */
+body.boss{--green:#333;--ink:#111;background:#fff;font-family:ui-monospace,monospace}
+body.boss header h1,body.boss .sheet h1,body.boss .sheet h2{font-family:ui-monospace,monospace}
+body.boss .pill,body.boss .kpi,body.boss .formbar,body.boss .sheetwrap,body.boss .sheet{background:#fff}
+body.boss .logwrap{background:#fff;color:#111;border:1px solid #999}
+body.boss #log .good,body.boss #log .bad,body.boss #log .warn{color:#111}
+body.boss button.primary{background:#333;border-color:#333}
+@media(max-width:640px){body{font-size:14px}header h1{font-size:18px}}
+</style>
+<script src="/neoburi-sdk.js"></script>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <h1 id="apptitle">💀 네크로맨서의 엑셀 <small>사후 인사과 · 2026년 1분기 결산 PROTO (단판)</small></h1>
+    <div>
+      <span class="pill">마나 예산 <b id="budget">1,000</b></span>
+      <span class="pill">생존 <b id="surv">10/10</b></span>
+      <span class="pill">최고점 <b id="best">0</b></span>
+    </div>
+  </header>
+
+  <div class="phasebar" id="phases" aria-label="분기 페이즈">
+    <div class="phase on" data-ph="1">Phase 1 · 브리핑</div>
+    <div class="phase" data-ph="2">Phase 2 · 시트 정비</div>
+    <div class="phase" data-ph="3">Phase 3 · 침공 결산</div>
+    <div class="phase" data-ph="4">Phase 4 · 분기 정산</div>
+  </div>
+
+  <div class="messenger" id="brief">
+    <b>📨 사내 메신저 — 리치 팀장 (인사팀)</b><br>
+    "신입 팀장님, 출근 축하. 오늘 <b>성기사 3개 소대</b>가 신성 속성 중심으로 쳐들어온대.
+    분기 KPI는 <b>생존율 60% 이상 · 마나 잔액 200 이상 · 손실 3명 이하</b>.
+    명부 시트에서 배치 구역을 정하고, 수식 규칙을 켠 뒤 <b>결산 실행(▶)</b>을 눌러.
+    피로도 90 넘으면 태업하니까 휴게실 교대는 필수야. — 결재는 마왕님이 직접 하셔."
+    <div style="margin-top:8px"><button id="briefok" class="primary">브리핑 확인하고 편성 시작</button></div>
+  </div>
+
+  <div class="toolbar">
+    <button id="run" class="primary" disabled>▶ 결산 실행 (침공 시뮬레이션)</button>
+    <button id="reset">↺ 명부 초기화</button>
+    <button id="bosskey" title="Ctrl+Shift+B">🕶️ 보스 키 (위장 모드)</button>
+  </div>
+
+  <div class="kpis" aria-label="KPI 모니터">
+    <div class="kpi"><small>=SUMIF(구역,"1층 로비",시급)</small><b id="kLobby">0</b><span class="fx">로비 인건비 /tick</span></div>
+    <div class="kpi"><small>=SUMIF(구역,"2층 함정실",시급)</small><b id="kTrap">0</b><span class="fx">함정실 인건비 /tick</span></div>
+    <div class="kpi"><small>=AVERAGE(피로도)</small><b id="kFat">0</b><span class="fx">평균 피로도 (85↑ 파업 위험)</span></div>
+    <div class="kpi"><small>=SUM(공격력·배치중)</small><b id="kAtk">0</b><span class="fx">전투 배치 총 공격력</span></div>
+  </div>
+
+  <div class="formbar">
+    <div class="row">
+      <label for="formula">fx 수식 입력</label>
+      <input id="formula" type="text" value='=IF(피로도>=80,"휴게실","1층 로비")' aria-label="수식 입력">
+      <button id="applyfx">수식 적용</button>
+    </div>
+    <div class="rules" role="group" aria-label="자동 규칙">
+      <label><input type="checkbox" id="ruleRest" checked> 자동 교대 <code>=IF(피로도&gt;=80,"휴게실","1층 로비")</code></label>
+      <label><input type="checkbox" id="ruleTank"> 탱커 전방 배치 <code>=SORTBY(신성저항,-1) 상위 4명 → 1층 로비</code></label>
+      <label><input type="checkbox" id="ruleLowhp" checked> 저체력 보호 <code>=IF(HP&lt;30%,"휴게실")</code></label>
+    </div>
+    <p id="fxmsg" role="status">수식 규칙은 결산 실행 직전에 한 번 적용됩니다. proto는 IF / SUMIF 계열만 지원합니다.</p>
+  </div>
+
+  <div class="sheetwrap">
+    <table id="roster" aria-label="부대원 명부">
+      <caption>📋 [부대원_명부] — 행을 눌러 선택, 구역 셀을 눌러 배치 변경 (가로 스크롤 가능)</caption>
+      <thead><tr><th>A · ID</th><th>B · 성명/종족</th><th>C · 직급</th><th>D · HP</th><th>E · 공격력</th>
+      <th>F · 신성저항</th><th>G · 피로도</th><th>H · 시급(마나)</th><th>I · 배치 구역</th><th>J · 상태</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="zonectl">
+    <span>선택한 사원:</span><b id="selinfo">없음 — 행을 눌러 선택</b>
+    <button data-zone="1층 로비">→ 1층 로비 (전방)</button>
+    <button data-zone="2층 함정실">→ 2층 함정실 (중거리)</button>
+    <button data-zone="휴게실">→ 휴게실 (회복)</button>
+  </div>
+
+  <div class="wavebar">
+    <b id="waveinfo">침공 대기 중 — 성기사 3개 소대 (총 3웨이브)</b>
+    <span id="enemyinfo"></span>
+  </div>
+  <div id="progress" aria-hidden="true"><i></i></div>
+
+  <div class="logwrap"><h2>📜 결산 로그 (Phase 3 실시간 출력)</h2><div id="log" role="log">결산 실행을 누르면 침공 시뮬레이션이 시작됩니다.</div></div>
+
+  <footer>PROTO 범위: 1분기 단판 · 수식 IF/SUMIF 계열 · 침공 3웨이브 · 보스 키 위장 포함.
+  생략: 2~4분기, 3택1 보상, 노조 파업 선택지, 임프 인턴, 매크로 합병, 메신저 이벤트 20종.</footer>
+</div>
+
+<div class="shade" id="shade" hidden>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="분기 정산 결과"></section>
+</div>
+
+<script>
+"use strict";
+/* 네크로맨서의 엑셀 proto — 1분기 단판 시뮬레이션 */
+const $=id=>document.getElementById(id);
+const ZONES=["1층 로비","2층 함정실","휴게실"];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+
+const BASE=[
+ ["UDD-0001","골머리 · 스켈레톤","사원",320,45,60,10,12,"1층 로비"],
+ ["UDD-0002","썩은콩 · 좀비","대리",520,30,-10,20,18,"1층 로비"],
+ ["UDD-0003","구울 과장","과장",420,55,20,15,25,"2층 함정실"],
+ ["UDD-0004","뼈신입 · 스켈레톤","인턴",180,25,40,5,6,"2층 함정실"],
+ ["UDD-0005","리치 팀장","과장",600,90,70,30,60,"2층 함정실"],
+ ["UDD-0006","척추요정 · 스켈레톤","사원",300,40,55,25,11,"1층 로비"],
+ ["UDD-0007","좀비 사원","사원",480,28,0,35,15,"1층 로비"],
+ ["UDD-0008","구울 사원","사원",380,50,15,40,22,"2층 함정실"],
+ ["UDD-0009","골렘 계약직","계약직",900,70,30,0,45,"1층 로비"],
+ ["UDD-0010","스켈레톤 대리","대리",340,48,50,55,14,"1층 로비"]
+];
+const WAVES=[
+ {name:"1웨이브 · 성기사 소대",hp:4500,dps:45},
+ {name:"2웨이브 · 성기사 2소대 + 사제",hp:7000,dps:80},
+ {name:"3웨이브 · 성기사 대대 (보스급)",hp:10000,dps:130}
+];
+const BUDGET_START=1000, TICK_MS=350;
+
+let units=[], budget=BUDGET_START, phase=1, running=false, selected=null;
+let waveIdx=0, enemy=null, timer=null, logLines=[], tickCount=0, strikeWarned=false;
+let best=0;
+try{best=Number(JSON.parse(localStorage.getItem("necromancer-excel.best")||"0"))||0}catch(e){best=0}
+if(window.Neoburi){
+  try{
+    const cloud=window.Neoburi.loadLocal("default","necromancer-excel");
+    if(cloud&&Number.isFinite(cloud.best))best=Math.max(best,cloud.best);
+  }catch(e){}
+}
+$("best").textContent=best;
+
+function freshUnits(){
+  return BASE.map(r=>({id:r[0],name:r[1],rank:r[2],hp:r[3],maxHp:r[3],atk:r[4],
+    resist:r[5],fat:r[6],wage:r[7],zone:r[8],status:"정상",dead:false}));
+}
+function setPhase(n){
+  phase=n;
+  document.querySelectorAll("#phases .phase").forEach(el=>{
+    const p=Number(el.dataset.ph);
+    el.classList.toggle("on",p===n);
+    el.classList.toggle("done",p<n);
+  });
+}
+function log(msg,cls){
+  logLines.push({msg,cls:cls||""});
+  const el=$("log");
+  el.innerHTML=logLines.slice(-80).map(l=>`<div class="${l.cls}">${l.msg}</div>`).join("");
+  el.scrollTop=el.scrollHeight;
+}
+function sumIf(zone){return units.filter(u=>!u.dead&&u.zone===zone)
+  .reduce((s,u)=>s+u.wage,0)}
+function render(){
+  const tb=$("tbody");
+  tb.innerHTML=units.map((u,i)=>{
+    const pct=Math.round(100*u.hp/u.maxHp);
+    const cls=u.dead?"dead":u.status==="태업"?"strike":(u.zone!=="휴게실"&&running)?"combat":(u.zone==="휴게실"?"resting":"");
+    const fatWarn=u.fat>=80?" ⚠️":"";
+    return `<tr data-i="${i}" class="${cls}${selected===i?" sel":""}">
+      <td>${u.id}</td><td>${u.name}</td><td>${u.rank}</td>
+      <td><span class="hpbar"><i class="${pct<30?"low":""}" style="width:${pct}%"></i></span>${u.hp} / ${u.maxHp}</td>
+      <td>${u.dead?0:u.status==="태업"?0:u.atk}</td>
+      <td>${u.resist>0?"+":""}${u.resist}%</td>
+      <td>${u.fat}${fatWarn}</td><td>${u.wage}</td>
+      <td class="zone"><button data-i="${i}" ${running||u.dead?"disabled":""} aria-label="${u.id} 배치 구역 변경, 현재 ${u.zone}">${u.zone} ▾</button></td>
+      <td>${u.status}</td></tr>`;
+  }).join("");
+  $("budget").textContent=Math.max(0,Math.round(budget));
+  const alive=units.filter(u=>!u.dead).length;
+  $("surv").textContent=alive+"/"+units.length;
+  $("kLobby").textContent=sumIf("1층 로비");
+  $("kTrap").textContent=sumIf("2층 함정실");
+  const act=units.filter(u=>!u.dead);
+  $("kFat").textContent=act.length?Math.round(act.reduce((s,u)=>s+u.fat,0)/act.length):0;
+  $("kAtk").textContent=units.filter(u=>!u.dead&&u.zone!=="휴게실"&&u.status!=="태업")
+    .reduce((s,u)=>s+u.atk*(u.zone==="2층 함정실"?1.5:1),0);
+  const si=selected!=null?units[selected]:null;
+  $("selinfo").textContent=si?`${si.id} ${si.name} (${si.rank}) — ${si.zone} · HP ${si.hp} · 피로도 ${si.fat}`:"없음 — 행을 눌러 선택";
+}
+function cycleZone(i){
+  const u=units[i];
+  if(!u||u.dead||running)return;
+  u.zone=ZONES[(ZONES.indexOf(u.zone)+1)%ZONES.length];
+  log(`[편성] ${u.id} ${u.name} → ${u.zone}`);
+  render();
+}
+function setZone(i,z){
+  const u=units[i];
+  if(!u||u.dead||running)return;
+  u.zone=z;log(`[편성] ${u.id} ${u.name} → ${z}`);render();
+}
+function applyRules(fromFx){
+  const notes=[];
+  if($("ruleRest").checked){
+    units.forEach(u=>{if(!u.dead&&u.fat>=80&&u.zone!=="휴게실"){u.zone="휴게실";notes.push(`${u.id} 피로도 ${u.fat}≥80 → 휴게실`);}});
+  }
+  if($("ruleLowhp").checked){
+    units.forEach(u=>{if(!u.dead&&u.hp/u.maxHp<0.3&&u.zone!=="휴게실"){u.zone="휴게실";notes.push(`${u.id} HP ${Math.round(100*u.hp/u.maxHp)}%<30% → 휴게실`);}});
+  }
+  if($("ruleTank").checked){
+    const alive=units.filter(u=>!u.dead).slice().sort((a,b)=>b.resist-a.resist);
+    alive.slice(0,4).forEach(u=>{if(u.zone!=="1층 로비"){u.zone="1층 로비";notes.push(`${u.id} 신성저항 ${u.resist}% 상위 → 1층 로비`);}});
+  }
+  if(fromFx&&notes.length)log("[수식] 적용: "+notes.join(" · "),"good");
+  else if(fromFx)log("[수식] 적용할 대상이 없습니다. (조건에 맞는 사원 없음)");
+  return notes;
+}
+/* 수식 입력 파서 — proto는 IF(피로도/HP 조건) + SUMIF만 인식 */
+function applyFormula(){
+  const raw=$("formula").value.trim();
+  const msg=$("fxmsg");
+  const m=raw.match(/^=IF\(\s*(피로도|HP)\s*(>=|<=|<|>)\s*(\d+)\s*,\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\)$/i);
+  if(m){
+    const field=m[1],op=m[2],val=Number(m[3]),a=m[4],b=m[5];
+    if(!ZONES.includes(a)||!ZONES.includes(b)){msg.textContent="❌ 수식 오류: 구역은 1층 로비 / 2층 함정실 / 휴게실 중 하나여야 합니다.";msg.className="err";return;}
+    let n=0;
+    units.forEach(u=>{
+      if(u.dead)return;
+      const v=field==="피로도"?u.fat:Math.round(100*u.hp/u.maxHp);
+      const hit=op===">="?v>=val:op==="<="?v<=val:op==="<"?v<val:v>val;
+      const z=hit?a:b;
+      if(u.zone!==z){u.zone=z;n++;}
+    });
+    msg.textContent=`✅ 수식 적용: ${field} ${op} ${val} 조건으로 ${n}명 재배치 (IF 문 인식됨)`;
+    msg.className="ok";log(`[수식] ${raw} → ${n}명 재배치`,"good");render();return;
+  }
+  const s=raw.match(/^=SUMIF\(\s*구역\s*,\s*"([^"]+)"\s*,\s*시급\s*\)$/i);
+  if(s){
+    const z=s[1];
+    if(!ZONES.includes(z)){msg.textContent="❌ 수식 오류: 구역명이 올바르지 않습니다.";msg.className="err";return;}
+    msg.textContent=`✅ =SUMIF 결과: "${z}" 시급 합계 = ${sumIf(z)} 마나/tick (모니터 셀에 표시됨)`;
+    msg.className="ok";return;
+  }
+  msg.textContent="❌ 지원하지 않는 수식입니다. proto는 =IF(피로도>=80,\"휴게실\",\"1층 로비\") 또는 =SUMIF(구역,\"1층 로비\",시급) 형태만 지원합니다.";
+  msg.className="err";
+}
+function startSettlement(){
+  if(running)return;
+  applyRules(false);
+  const avgFat=units.filter(u=>!u.dead).reduce((s,u)=>s+u.fat,0)/units.length;
+  if(avgFat>=85)log("[⚠️ 노조 경고] 평균 피로도 85 이상 — 해골 노조 파업 조짐! 태업자가 속출할 수 있습니다.","warn");
+  setPhase(3);running=true;waveIdx=0;tickCount=0;strikeWarned=false;
+  $("run").disabled=true;$("reset").disabled=true;$("applyfx").disabled=true;
+  log("▶ 결산 실행 — 침공 시뮬레이션 시작","good");
+  log(`[KPI] 목표: 생존율 60%↑ · 마나 잔액 200↑ · 손실 3명↓ (예산 ${Math.round(budget)})`);
+  nextWave();
+  timer=setInterval(tick,TICK_MS);
+}
+function nextWave(){
+  if(waveIdx>=WAVES.length){finish(true);return;}
+  const w=WAVES[waveIdx];
+  enemy={name:w.name,hp:w.hp,maxHp:w.hp,dps:w.dps};
+  $("waveinfo").textContent=`${w.name} — 적 HP ${w.hp} · DPS ${w.dps} (신성)`;
+  log(`— ${w.name} 침공 개시 (적 HP ${w.hp}) —`,"warn");
+  updateEnemyBar();
+}
+function updateEnemyBar(){
+  $("enemyinfo").textContent=enemy?`적 잔존 HP ${Math.max(0,Math.round(enemy.hp))} / ${enemy.maxHp}`:"";
+  $("progress").firstElementChild.style.width=enemy?((100*enemy.hp/enemy.maxHp).toFixed(1)+"%"):"0%";
+}
+function tick(){
+  tickCount++;
+  if(!enemy)return;
+  const lobby=units.filter(u=>!u.dead&&u.zone==="1층 로비");
+  const trap=units.filter(u=>!u.dead&&u.zone==="2층 함정실");
+  const rest=units.filter(u=>!u.dead&&u.zone==="휴게실");
+  const fighters=[...lobby,...trap];
+  /* 아군 공격: 함정실 1.5배, 태업자는 공격 불가 */
+  let dmg=0;
+  for(const u of fighters){
+    if(u.status==="태업")continue;
+    dmg+=u.atk*(u.zone==="2층 함정실"?1.5:1);
+  }
+  if(budget<=0)dmg=Math.floor(dmg/2); /* 예산 고갈 시 사기 저하 */
+  enemy.hp-=dmg;
+  /* 적 공격: 로비에 집중, 함정실은 30%만, 신성저항으로 경감 */
+  const perLobby=lobby.length?enemy.dps/lobby.length:0;
+  for(const u of lobby){
+    const hit=Math.round(perLobby*(1-u.resist/100));
+    u.hp=Math.max(0,u.hp-hit);
+    u.fat=clamp(u.fat+1,0,100);
+    if(u.status!=="태업")u.status="교전";
+    if(u.hp<=0){u.dead=true;u.status="소멸";log(`💀 ${u.id} ${u.name} 소멸 (HP 0)`,"bad");}
+  }
+  for(const u of trap){
+    const hit=Math.round(enemy.dps*0.3/trap.length*(1-u.resist/100));
+    u.hp=Math.max(0,u.hp-hit);
+    u.fat=clamp(u.fat+1,0,100);
+    if(u.status!=="태업")u.status="교전";
+    if(u.hp<=0){u.dead=true;u.status="소멸";log(`💀 ${u.id} ${u.name} 소멸 (HP 0)`,"bad");}
+  }
+  for(const u of rest){
+    u.hp=Math.min(u.maxHp,u.hp+20);
+    u.fat=clamp(u.fat-8,0,100);
+    if(u.status!=="태업")u.status="정상";
+  }
+  /* 피로도 태업 판정 */
+  for(const u of fighters){
+    if(!u.dead&&u.fat>=90&&u.status!=="태업"){
+      u.status="태업";log(`😤 ${u.id} ${u.name} 태업! 피로도 ${u.fat} — 공격 중단 (휴게실로 보내세요)`,"warn");
+    }else if(!u.dead&&u.status==="태업"&&u.fat<70){
+      u.status="교전";log(`↩️ ${u.id} ${u.name} 태업 해제 (피로도 ${u.fat})`);
+    }
+  }
+  const strikers=units.filter(u=>u.status==="태업").length;
+  if(strikers>=3&&!strikeWarned){
+    strikeWarned=true;
+    log("⚠️ 해골 노조 파업 조짐: 태업자 3명 이상 — 다음 분기(풀 게임)에서는 파업 이벤트 발생","warn");
+  }
+  /* 마나 인건비 차감 (배치 중인 전투원 기준) */
+  const cost=fighters.reduce((s,u)=>s+u.wage,0)/20;
+  budget=Math.max(0,budget-cost);
+  if(budget<=0&&tickCount%10===1)log("⚠️ 마나 예산 고갈 — 사기 저하로 공격력 50%","warn");
+  if(tickCount%3===0){
+    log(`t${tickCount} · 적 HP ${Math.max(0,Math.round(enemy.hp))} · 아군 공격 ${Math.round(dmg)} · 로비 ${lobby.length}명 · 함정 ${trap.length}명 · 휴게 ${rest.length}명 · 예산 ${Math.round(budget)}`);
+  }
+  updateEnemyBar();render();
+  if(enemy.hp<=0){
+    log(`✅ ${enemy.name} 격퇴!`,"good");
+    waveIdx++;enemy=null;
+    if(waveIdx<WAVES.length){log("… 다음 웨이브 접근 중 …");setTimeout(()=>{if(running)nextWave();},900);}
+    else finish(true);
+    return;
+  }
+  if(fighters.length===0){
+    log("💥 전방이 무너졌다 — 성역 함락","bad");
+    finish(false);
+  }
+}
+function finish(cleared){
+  clearInterval(timer);timer=null;running=false;enemy=null;
+  setPhase(4);
+  $("run").disabled=false;$("reset").disabled=false;$("applyfx").disabled=false;
+  const alive=units.filter(u=>!u.dead).length;
+  const lost=units.length-alive;
+  const survRate=Math.round(100*alive/units.length);
+  const kpiSurv=survRate>=60, kpiBudget=Math.round(budget)>=200, kpiLoss=lost<=3;
+  const kpiCount=(kpiSurv?1:0)+(kpiBudget?1:0)+(kpiLoss?1:0);
+  let score=survRate*5+Math.round(budget)/2+(cleared?300:0)+kpiCount*100;
+  score=Math.max(0,Math.round(score));
+  const grade=cleared&&kpiCount===3?"S":cleared&&kpiCount===2?"A":cleared?"B":lost>=7?"F":survRate>=40?"C":"D";
+  log(`■ 분기 정산 완료 — 생존 ${alive}/${units.length} (${survRate}%) · 손실 ${lost}명 · 잔액 ${Math.round(budget)} · KPI ${kpiCount}/3 · 등급 ${grade} · 점수 ${score}`,"good");
+  const isBest=score>best;
+  if(isBest){
+    best=score;
+    try{localStorage.setItem("necromancer-excel.best",JSON.stringify(best))}catch(e){}
+    if(window.Neoburi){
+      try{window.Neoburi.save({best},"default",{silent:true})}catch(e){}
+    }
+  }
+  $("best").textContent=best;
+  if(window.Neoburi&&score>0){
+    try{window.Neoburi.submitScore(score,{grade,cleared,survival:survRate,budget:Math.round(budget),kpi:kpiCount})}catch(e){}
+  }
+  const kpiRow=(ok,label)=>`<tr><td>${ok?"✅":"❌"} ${label}</td><td>${ok?"달성":"미달성"}</td></tr>`;
+  $("sheet").innerHTML=`
+    <small>마왕군 본청 · 인사과 분기 정산서</small>
+    <h2>2026년 1분기 결산</h2>
+    <div class="grade">${grade}</div>
+    <p><b>${score}점</b>${isBest?" · 🏆 최고 기록 경신!":""} (최고 ${best}점)</p>
+    <p>${cleared?"침공 3웨이브 전부 격퇴 — 성역 사수 성공.":"성역 함락 — 마왕님의 결재가 반려되었습니다."}</p>
+    <table class="result">
+      <tr><td>생존율</td><td>${alive}/${units.length} (${survRate}%)</td></tr>
+      <tr><td>손실 사원</td><td>${lost}명</td></tr>
+      <tr><td>마나 잔액</td><td>${Math.round(budget)}</td></tr>
+      ${kpiRow(kpiSurv,"KPI 1 · 생존율 60% 이상")}
+      ${kpiRow(kpiBudget,"KPI 2 · 마나 잔액 200 이상")}
+      ${kpiRow(kpiLoss,"KPI 3 · 손실 3명 이하")}
+    </table>
+    <p style="font-size:13px;color:#5b6470">풀 게임에서는 여기서 3택1 보상(신규 함수/사원/복지)을 고르고 2분기로 넘어갑니다. proto는 단판입니다.</p>
+    <div class="actions">
+      <button id="again" class="primary">↺ 다시 결산하기 (재도전)</button>
+      <button id="close">명부로 돌아가기</button>
+    </div>`;
+  $("shade").hidden=false;
+  $("again").onclick=()=>{$("shade").hidden=true;resetGame();};
+  $("close").onclick=()=>{$("shade").hidden=true;};
+  $("again").focus();
+}
+function resetGame(){
+  units=freshUnits();budget=BUDGET_START;running=false;waveIdx=0;enemy=null;
+  tickCount=0;strikeWarned=false;logLines=[];
+  if(timer){clearInterval(timer);timer=null;}
+  setPhase(2);
+  $("run").disabled=false;$("reset").disabled=false;$("applyfx").disabled=false;
+  $("waveinfo").textContent="침공 대기 중 — 성기사 3개 소대 (총 3웨이브)";
+  $("enemyinfo").textContent="";$("progress").firstElementChild.style.width="0%";
+  log("명부 초기화 완료. 배치를 정하고 결산 실행을 누르세요.");
+  render();
+}
+/* 보스 키 위장 모드 */
+function toggleBoss(){
+  const on=document.body.classList.toggle("boss");
+  $("apptitle").innerHTML=on
+    ?`2026년도 자산관리 결산표 <small>자산관리팀 · 1분기 결산 (내부용)</small>`
+    :`💀 네크로맨서의 엑셀 <small>사후 인사과 · 2026년 1분기 결산 PROTO (단판)</small>`;
+  $("bosskey").textContent=on?"🕶️ 위장 해제":"🕶️ 보스 키 (위장 모드)";
+  log(on?"[보스 키] 위장 모드 ON — 2026년도 자산관리 결산표로 전환":"[보스 키] 위장 모드 OFF");
+}
+$("tbody").addEventListener("click",e=>{
+  const zb=e.target.closest("button[data-i]");
+  if(zb){cycleZone(Number(zb.dataset.i));return;}
+  const tr=e.target.closest("tr[data-i]");
+  if(tr){selected=Number(tr.dataset.i);render();}
+});
+document.querySelectorAll(".zonectl button[data-zone]").forEach(b=>{
+  b.addEventListener("click",()=>{
+    if(selected==null){$("selinfo").textContent="먼저 명부에서 행을 선택하세요.";return;}
+    setZone(selected,b.dataset.zone);
+  });
+});
+$("applyfx").onclick=applyFormula;
+$("formula").addEventListener("keydown",e=>{if(e.key==="Enter")applyFormula();});
+$("run").onclick=startSettlement;
+$("reset").onclick=resetGame;
+$("bosskey").onclick=toggleBoss;
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey&&e.shiftKey&&(e.key==="B"||e.key==="b")){e.preventDefault();toggleBoss();}
+});
+$("briefok").onclick=()=>{
+  $("brief").hidden=true;setPhase(2);$("run").disabled=false;
+  log("📨 브리핑 확인. 편성 페이즈 시작 — 구역 셀을 눌러 배치하고 수식 규칙을 켜세요.");
+  $("run").focus();
+};
+/* SDK */
+if(window.Neoburi){
+  window.Neoburi.init({
+    gameId:"necromancer-excel",
+    position:"top-right",
+    onSaveReset:()=>{best=0;try{localStorage.removeItem("necromancer-excel.best")}catch(e){}$("best").textContent=0;}
+  }).then(()=>window.Neoburi.load("default","necromancer-excel")).then(d=>{
+    if(d&&Number.isFinite(d.best)){best=Math.max(best,d.best);$("best").textContent=best;}
+  }).catch(()=>{});
+}
+units=freshUnits();
+setPhase(1);
+render();
+log("마왕군 본청 인사과에 부임했습니다. 우측 하단 메신저 브리핑을 확인하세요.");
+</script>
+</body>
+</html>
