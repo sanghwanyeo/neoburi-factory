@@ -78,12 +78,71 @@ header h1 small{display:block;font-size:11px;color:var(--muted);font-weight:400}
 .mini{font-size:12px;color:var(--muted)}
 .center{text-align:center}
 .big{font-size:26px;font-weight:800}
+/* ---------- 분위기 연출: 어두운 도서관 · 촛불 · 잉크 (기존 팔레트·색감 유지) ---------- */
+/* 촛불 광원: 화면 상단의 은은한 따뜻한 빛, 깜빡임 */
+.candle-glow{position:fixed;top:-60px;left:50%;width:min(480px,120vw);height:260px;
+  transform:translateX(-50%);pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 50% 30%,rgba(255,196,110,.18),rgba(255,150,50,.06) 55%,transparent 75%);
+  animation:flicker 3.4s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:.85}14%{opacity:1}30%{opacity:.68}46%{opacity:.95}64%{opacity:.72}82%{opacity:1}}
+/* 가장자리 비네트: 깊이감 있는 어둠 (콘텐츠 위에 얹혀 가장자리만 어둡게) */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(ellipse 115% 95% at 50% 45%,transparent 58%,rgba(0,0,0,.5) 100%)}
+#app{position:relative;z-index:1}
+/* 종이 결: 패널에 인라인 SVG 노이즈 질감 */
+.sheet,.enemy,#preview,#log,.guide-card{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.045 0'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
+/* 패널 깊이: 그림자 + 위쪽 빛 반사 */
+.sheet,.enemy,#preview,#log{box-shadow:0 3px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(243,230,200,.07)}
+/* 촛불 SVG (헤더·타이틀) */
+.candle{display:inline-block;width:14px;height:24px;vertical-align:-5px;margin-right:3px}
+.candle .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flame 1.6s ease-in-out infinite}
+@keyframes flame{0%,100%{transform:scaleY(1) skewX(0deg)}30%{transform:scaleY(1.18) skewX(-4deg)}60%{transform:scaleY(.88) skewX(4deg)}}
+/* 책장 실루엣 (타이틀 하단) */
+.shelf{display:block;width:100%;height:auto;margin:14px 0 0;border-top:2px solid #4a3418}
+/* 화면 전환: 페이지 넘김처럼 스르륵 */
+.sheet,#screen-game{animation:pagein .35s ease-out}
+@keyframes pagein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 스캔: 촛불빛이 스치는 듯한 맥동 */
+.cell.scan{animation:scanpulse .42s ease-in-out infinite alternate}
+@keyframes scanpulse{from{box-shadow:0 0 6px rgba(255,220,150,.45)}to{box-shadow:0 0 18px rgba(255,220,150,.95)}}
+/* 영창 발화: 잉크 번짐 */
+.cell.fired{position:relative;overflow:hidden}
+.cell.fired::after{content:"";position:absolute;inset:-25%;pointer-events:none;
+  background:radial-gradient(circle,rgba(12,6,2,.6),transparent 65%);
+  animation:inkbleed .8s ease-out}
+@keyframes inkbleed{from{opacity:0;transform:scale(.45)}35%{opacity:1}to{opacity:0;transform:scale(1.2)}}
+/* 고스트: 희미하게 떠다니는 자취 */
+#ghostgrid .gcell{animation:wisp 3.2s ease-in-out infinite}
+#ghostgrid .gcell:nth-child(odd){animation-delay:1.1s}
+#ghostgrid .gcell:nth-child(3n){animation-delay:2s}
+@keyframes wisp{0%,100%{transform:translateY(0);opacity:.8}50%{transform:translateY(-2px);opacity:1}}
+/* 첫 플레이 가이드 오버레이 */
+#guide-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+  padding:16px;background:rgba(8,4,2,.86)}
+.guide-card{position:relative;width:min(100%,440px);max-height:92dvh;overflow:auto;
+  background:#2a1f14;border:1px solid var(--line);border-radius:14px;padding:20px 18px 16px;
+  box-shadow:0 12px 40px rgba(0,0,0,.7),inset 0 1px 0 rgba(243,230,200,.08)}
+.guide-card h2{margin:0 0 8px;font-size:21px}
+.guide-goal{margin:6px 0 12px;font-size:15px}
+.guide-steps{margin:0 0 10px;padding-left:22px;display:grid;gap:8px;font-size:14px}
+.guide-steps b{color:var(--accent)}
+#guide-classpick button.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);background:var(--panel2)}
+#guide-close{position:absolute;top:10px;right:10px;min-height:40px;padding:6px 12px;font-size:15px}
+#guide-start{width:100%;margin-top:12px}
+/* 첫 턴 맥락 힌트 */
+#first-hint{display:flex;gap:8px;align-items:flex-start;background:#3a2c1c;border:1px solid var(--accent);
+  border-radius:10px;padding:9px 10px;font-size:13px;box-shadow:0 0 14px rgba(232,179,75,.25);
+  animation:hintin .4s ease-out}
+@keyframes hintin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#first-hint b{color:var(--accent)}
+#first-hint-close{flex:none;min-height:32px;padding:4px 9px;font-size:13px}
 </style>
 </head>
 <body>
+<div class="candle-glow" aria-hidden="true"></div>
 <div id="app">
   <header>
-    <h1>메아리 도서관<small>금서 편찬 로그라이크 · PROTO</small></h1>
+    <h1><svg class="candle" viewBox="0 0 24 40" aria-hidden="true"><rect x="9" y="16" width="6" height="22" rx="2" fill="#f3e6c8"/><rect x="8" y="36" width="8" height="2" rx="1" fill="#6b5233"/><path class="flame" d="M12 2C14.5 6 15.5 8 15.5 11a3.5 3.5 0 1 1-7 0C8.5 8 9.5 6 12 2Z" fill="#ffb347"/><path d="M12 9.5c.8 1.2 1.2 1.9 1.2 2.7a1.2 1.2 0 1 1-2.4 0c0-.8.4-1.5 1.2-2.7Z" fill="#ffe9a8"/></svg>메아리 도서관<small>금서 편찬 로그라이크 · PROTO</small></h1>
     <div class="hud">
       <span class="chip">구역 <b id="hud-round">1/4</b></span>
       <span class="chip">잉크 <b id="hud-ink">0</b></span>
@@ -94,7 +153,7 @@ header h1 small{display:block;font-size:11px;color:var(--muted);font-weight:400}
 
   <!-- 타이틀 / 저자 선택 -->
   <section id="screen-title" class="sheet">
-    <h2>📖 메아리 도서관</h2>
+    <h2><svg class="candle" viewBox="0 0 24 40" aria-hidden="true"><rect x="9" y="16" width="6" height="22" rx="2" fill="#f3e6c8"/><rect x="8" y="36" width="8" height="2" rx="1" fill="#6b5233"/><path class="flame" d="M12 2C14.5 6 15.5 8 15.5 11a3.5 3.5 0 1 1-7 0C8.5 8 9.5 6 12 2Z" fill="#ffb347"/><path d="M12 9.5c.8 1.2 1.2 1.9 1.2 2.7a1.2 1.2 0 1 1-2.4 0c0-.8.4-1.5 1.2-2.7Z" fill="#ffe9a8"/></svg>메아리 도서관</h2>
     <p>금서는 스스로를 지킨다. <b>[주어] [동사] [수식어]</b> 문장 조각과 <b>여백 인장</b>을
     4×4 마도서에 배치하고, 책갈피가 줄을 스캔하며 영창하는 문장으로 수호자를 무찔러라.</p>
     <p class="mini">· 한 행 = 한 절. 주어+동사가 있어야 영창된다.<br>
@@ -103,6 +162,20 @@ header h1 small{display:block;font-size:11px;color:var(--muted);font-weight:400}
     · 3구역을 돌파하면 고스트 <b>시인_42</b>와의 대결이 기다린다.</p>
     <div class="classpick" id="classpick"></div>
     <p class="mini center">최고 점수: <span id="title-best">0</span>점</p>
+    <svg class="shelf" viewBox="0 0 480 86" aria-hidden="true">
+      <rect x="0" y="80" width="480" height="6" fill="#4a3418"/>
+      <rect x="10" y="30" width="16" height="50" fill="#3a2c1c"/><rect x="28" y="24" width="14" height="56" fill="#2e2140"/>
+      <rect x="44" y="34" width="18" height="46" fill="#241a0f"/><rect x="64" y="28" width="12" height="52" fill="#4a2c14"/>
+      <rect x="78" y="36" width="20" height="44" fill="#14383a"/><rect x="100" y="26" width="14" height="54" fill="#2a1f14"/>
+      <rect x="116" y="32" width="16" height="48" fill="#3a2c1c"/>
+      <rect x="134" y="30" width="14" height="50" fill="#4a2c14" transform="rotate(12 141 80)"/>
+      <rect x="170" y="28" width="18" height="52" fill="#2e2140"/><rect x="190" y="34" width="12" height="46" fill="#241a0f"/>
+      <rect x="204" y="26" width="16" height="54" fill="#14383a"/><rect x="222" y="30" width="14" height="50" fill="#3a2c1c"/>
+      <rect x="300" y="64" width="90" height="8" fill="#4a2c14"/><rect x="306" y="56" width="78" height="8" fill="#2e2140"/>
+      <rect x="312" y="48" width="66" height="8" fill="#3a2c1c"/>
+      <rect x="410" y="28" width="14" height="52" fill="#241a0f"/><rect x="426" y="34" width="18" height="46" fill="#2a1f14"/>
+      <rect x="446" y="26" width="14" height="54" fill="#4a2c14"/><rect x="462" y="32" width="14" height="48" fill="#14383a"/>
+    </svg>
   </section>
 
   <!-- 메인 게임 -->
@@ -123,6 +196,10 @@ header h1 small{display:block;font-size:11px;color:var(--muted);font-weight:400}
 
     <div id="grid" role="grid" aria-label="4x4 마도서 그리드"></div>
     <div id="preview">조각을 배치하면 여기에 완성 문장 미리보기가 뜹니다.</div>
+    <div id="first-hint" hidden>
+      <span>💡 <b>첫 영창 안내</b> — 보관함의 [태양]·[불꽃]·[복수형]을 1행에 나란히 배치하면 “태양의 불꽃” 20피해 ×2회! 배치한 뒤 <b>영창 시작</b>을 누르세요.</span>
+      <button id="first-hint-close" aria-label="힌트 닫기">✕</button>
+    </div>
 
     <div>
       <div class="mini" style="margin-bottom:4px">📦 보관함 — 조각을 탭한 뒤 빈 칸을 탭해 배치 (배치된 칸을 탭하면 회수)</div>
@@ -166,6 +243,23 @@ header h1 small{display:block;font-size:11px;color:var(--muted);font-weight:400}
     <p><b>패배:</b> 체력이 0이 되면 런 종료. 3구역 돌파 후 고스트 시인_42를 꺾으면 승리.</p>
     <div class="actions"><button id="btn-help-close" class="primary">돌아가기</button></div>
   </section>
+</div>
+
+<!-- 첫 플레이 가이드 오버레이 -->
+<div id="guide-overlay" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+  <div class="guide-card">
+    <button id="guide-close" aria-label="닫고 편찬 시작">✕</button>
+    <h2 id="guide-title">메아리 도서관 사용법</h2>
+    <p class="guide-goal">문장 조각으로 영창을 엮어 <b>4구역의 수호자</b>와 <b>고스트 시인_42</b>를 물리치세요.</p>
+    <ol class="guide-steps">
+      <li><b>조각 탭 → 빈 칸 탭</b> — 보관함 조각을 4×4 마도서에 배치해요. 배치된 칸을 다시 탭하면 회수됩니다.</li>
+      <li><b>한 행에 [주어]+[동사]</b> — 모이면 절이 완성되고, 미리보기에 예상 위력이 뜹니다.</li>
+      <li><b>영창 시작</b> — 책갈피가 1~4행을 스캔하며 완성된 문장이 적을 공격합니다.</li>
+    </ol>
+    <p class="mini">저자를 고르면 바로 편찬이 시작됩니다.</p>
+    <div class="classpick" id="guide-classpick"></div>
+    <button id="guide-start" class="primary">편찬 시작하기</button>
+  </div>
 </div>
 
 <script>
@@ -378,6 +472,7 @@ function hurtPlayer(dmg,src){
 async function chantTurn(){
   if(G.busy||G.over)return;
   G.busy=true;$("btn-chant").disabled=true;G.turns++;
+  $("first-hint").hidden=true; // 영창 시작 시 첫 턴 힌트 닫기
   const cells=[...document.querySelectorAll("#grid .cell")];
   let carry=1,comboRun=0,anyValid=false;
   const footnotes=[];
@@ -514,11 +609,25 @@ function startWith(cls){
   $("screen-draft").hidden=true;$("screen-result").hidden=true;
   $("log").innerHTML="";
   log(`<p class="info">저자 <b>${G.clsName}</b>의 편찬 시작. 보관함의 조각을 그리드에 배치하고 영창하라.</p>`);
+  $("first-hint").hidden=false; // 첫 턴 맥락 힌트
   sync();
 }
 $("classpick").innerHTML=Object.entries(CLASSES).map(([k,c])=>
   `<button data-cls="${k}"><b>${c.name}</b><small>${c.desc}</small></button>`).join("");
 document.querySelectorAll("#classpick button").forEach(b=>b.onclick=()=>startWith(b.dataset.cls));
+
+/* ---------- 첫 플레이 가이드 ---------- */
+let guideCls="librarian";
+$("guide-classpick").innerHTML=Object.entries(CLASSES).map(([k,c])=>
+  `<button data-cls="${k}" class="${k==="librarian"?"sel":""}"><b>${c.name}</b><small>${c.desc}</small></button>`).join("");
+document.querySelectorAll("#guide-classpick button").forEach(b=>b.onclick=()=>{
+  guideCls=b.dataset.cls;
+  document.querySelectorAll("#guide-classpick button").forEach(x=>x.classList.toggle("sel",x===b));
+});
+function closeGuideAndStart(){$("guide-overlay").hidden=true;startWith(guideCls)}
+$("guide-start").onclick=closeGuideAndStart;
+$("guide-close").onclick=closeGuideAndStart;
+$("first-hint-close").onclick=()=>{$("first-hint").hidden=true};
 $("btn-chant").onclick=chantTurn;
 $("btn-help").onclick=()=>{$("screen-help").hidden=false;$("screen-game").hidden=true};
 $("btn-help-close").onclick=()=>{$("screen-help").hidden=true;$("screen-game").hidden=false};
