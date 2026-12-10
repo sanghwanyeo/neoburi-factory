@@ -11,7 +11,29 @@
   --muted:#b9a8e0;--line:#5b4391;--gold:#ffd34d;--red:#ff5d6c;--green:#57e389;
   --blue:#6db3ff;--fire:#ff9a3d;--poison:#b6ff4d}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
+html,body{margin:0;min-height:100%;color:var(--ink)}
+/* 미궁의 어둠: 보라 심연 + 횃불빛(위) + 독기(좌하) + 핏빛 잔광(우하) — 기존 팔레트 안에서만 광원 추가 */
+body{background:
+  radial-gradient(120% 55% at 50% -8%, #2a1650 0%, transparent 60%),
+  radial-gradient(55% 38% at 6% 102%, #0e2b16 0%, transparent 55%),
+  radial-gradient(48% 32% at 96% 92%, #2b0d12 0%, transparent 55%),
+  var(--bg)}
+/* 비네트: 가장자리를 어둡게 눌러 미궁 깊이감 */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(115% 90% at 50% 42%, transparent 55%, rgba(0,0,0,.55) 100%)}
+@keyframes flicker{0%,100%{box-shadow:0 0 14px 2px rgba(255,190,80,.45),0 0 34px 8px rgba(255,140,40,.18)}
+  45%{box-shadow:0 0 20px 4px rgba(255,200,90,.6),0 0 44px 12px rgba(255,140,40,.26)}
+  70%{box-shadow:0 0 10px 1px rgba(255,180,70,.35),0 0 26px 6px rgba(255,140,40,.14)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes heropulse{0%,100%{box-shadow:0 0 0 0 rgba(255,93,108,.55),inset 0 0 0 0 rgba(255,93,108,.25)}
+  50%{box-shadow:0 0 0 6px rgba(255,93,108,0),inset 0 0 12px 2px rgba(255,93,108,.45)}}
+@keyframes blink{0%,88%,100%{transform:scaleY(1)}92%,96%{transform:scaleY(.08)}}
+@keyframes look{0%,100%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
+@keyframes emberUp{0%{transform:translateY(0) translateX(0);opacity:0}
+  12%{opacity:.9}100%{transform:translateY(-92vh) translateX(14px);opacity:0}}
+@keyframes shudder{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-2px,1px) rotate(-.4deg)}
+  45%{transform:translate(2px,-1px) rotate(.4deg)}70%{transform:translate(-1px,0) rotate(-.2deg)}}
+@keyframes boardGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,211,77,0)}50%{box-shadow:0 0 22px 2px rgba(255,211,77,.18)}}
 body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);
@@ -22,7 +44,26 @@ button.primary{background:var(--gold);color:#241300;border-color:var(--gold);fon
 button.danger{border-color:var(--red);color:#ffb3ba}
 button[aria-pressed="true"]{outline:3px solid var(--gold);outline-offset:1px}
 [hidden]{display:none!important}
-#app{width:min(100%,560px);padding:10px 12px 24px;display:flex;flex-direction:column;gap:10px}
+#app{width:min(100%,560px);padding:10px 12px 24px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:1}
+/* 떠다니는 불씨 — 미궁의 횃불 재 */
+.embers{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.embers i{position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;
+  background:radial-gradient(circle,#ffd34d 0%,#ff9a3d 55%,transparent 75%);
+  box-shadow:0 0 8px 2px rgba(255,154,61,.5);animation:emberUp linear infinite;opacity:0}
+.embers i:nth-child(1){left:12%;animation-duration:11s;animation-delay:0s}
+.embers i:nth-child(2){left:26%;animation-duration:14s;animation-delay:3s;width:3px;height:3px}
+.embers i:nth-child(3){left:41%;animation-duration:10s;animation-delay:6s}
+.embers i:nth-child(4){left:55%;animation-duration:13s;animation-delay:1.5s;width:5px;height:5px}
+.embers i:nth-child(5){left:68%;animation-duration:12s;animation-delay:5s;width:3px;height:3px}
+.embers i:nth-child(6){left:80%;animation-duration:15s;animation-delay:2.5s}
+.embers i:nth-child(7){left:92%;animation-duration:11s;animation-delay:7s;width:3px;height:3px}
+.embers i:nth-child(8){left:34%;animation-duration:16s;animation-delay:8s;width:2px;height:2px}
+/* 괴물의 눈빛 — 어둠 속에서 플레이어(미궁 주인)를 응시 */
+.gaze{display:flex;justify-content:center;gap:34px;padding:2px 0 0;animation:look 9s ease-in-out infinite}
+.gaze .eye{width:26px;height:11px;border-radius:50%;animation:blink 5.5s ease-in-out infinite;
+  background:radial-gradient(ellipse at 50% 42%,#fff3c4 0%,#ffb13d 45%,#8a2b00 100%);
+  box-shadow:0 0 12px 3px rgba(255,154,61,.55),0 0 30px 8px rgba(255,120,40,.22)}
+.gaze .eye:nth-child(2){animation-delay:.12s}
 header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 h1{font-size:21px;margin:0;letter-spacing:-.02em}
 h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400;letter-spacing:.06em}
@@ -45,14 +86,25 @@ h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400;letter-
 .budget .slots{font-size:12px;color:var(--muted)}
 #board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tile{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;
-  background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  /* 돌벽 질감: 어두운 보라 벽돌 결 + 안쪽 그림자 */
+  background-image:
+    repeating-linear-gradient(0deg,transparent 0 15px,rgba(0,0,0,.28) 15px 16px),
+    repeating-linear-gradient(90deg,transparent 0 22px,rgba(0,0,0,.20) 22px 23px),
+    linear-gradient(180deg,#261748,#1a0e33);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.06),inset 0 -8px 14px rgba(0,0,0,.5);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:0;padding:2px;min-height:56px;cursor:pointer}
+.tile.monster .ico{animation:bob 2.4s ease-in-out infinite}
+.tile.hero{animation:heropulse 1.1s ease-in-out infinite}
+#board.shudder{animation:shudder .55s ease}
+#board.glow{animation:boardGlow 2.6s ease-in-out infinite}
 .tile .num{position:absolute;top:3px;left:6px;font-size:11px;color:var(--muted)}
 .tile .ico{font-size:26px;line-height:1}
 .tile .nm{font-size:10px;line-height:1.1;text-align:center;color:var(--muted)}
 .tile.selected{outline:3px solid var(--gold);outline-offset:0}
 .tile.hero::after{content:"⚔️";position:absolute;right:2px;bottom:2px;font-size:18px}
-.tile.treasure{background:linear-gradient(160deg,#3a2a05,#1e1238);border-color:var(--gold)}
+.tile.treasure{background:linear-gradient(160deg,#3a2a05,#1e1238);border-color:var(--gold);
+  animation:flicker 1.8s ease-in-out infinite}
 .tile.treasure .ico{font-size:24px}
 .tile .hp-mini{font-size:10px;color:var(--red);font-weight:700}
 #deckLabel{font-size:13px;color:var(--muted);margin:2px 0 -2px}
@@ -84,15 +136,23 @@ h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400;letter-
 .mini{font-size:12px;color:var(--muted)}
 .legend{font-size:12px;color:var(--muted)}
 .legend b{color:var(--ink)}
+/* 첫 턴 맥락 힌트 — 횃불빛 테두리로 눈에 띄게, 닫으면 다시 안 뜸 */
+#firstHint{display:flex;gap:8px;align-items:flex-start;background:#2a1c05;border:1px solid var(--gold);
+  border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;
+  box-shadow:0 0 18px 2px rgba(255,211,77,.15)}
+#firstHint b{color:var(--gold)}
+#firstHint button{flex:none;min-height:36px;padding:6px 10px;font-size:12px}
 @media(max-width:400px){#deck{grid-template-columns:repeat(4,1fr)} .tile .ico{font-size:22px}}
 </style>
 </head>
 <body>
+<div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <main id="app" aria-label="거꾸로 미궁">
   <header>
     <h1>🏰 거꾸로 미궁<small>REVERSE LABYRINTH · 괴물 시점</small></h1>
     <span id="dateChip">—</span>
   </header>
+  <div class="gaze" aria-hidden="true"><span class="eye"></span><span class="eye"></span></div>
 
   <section class="card" aria-label="오늘의 용사">
     <div class="hero-top">
@@ -104,6 +164,11 @@ h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400;letter-
     <div class="hptext"><span id="heroHpText">—</span><span id="heroState">대기 중</span></div>
     <div class="traits" id="heroTraits"></div>
   </section>
+
+  <div id="firstHint" hidden>
+    <span>💡 <b>첫 수 추천:</b> 1번 칸을 탭한 뒤 덱에서 <b>맹독 가시(30G)</b>를 골라보세요. 용사가 밟으면 중독돼 3칸 동안 계속 피해를 입어요.</span>
+    <button id="btnHintClose" type="button">알겠어요</button>
+  </div>
 
   <section class="card">
     <div class="budget"><span>💰 예산 <b id="goldText">—</b></span>
@@ -295,6 +360,14 @@ let predictUsed=false;
 let speed=1,simTimer=null,simEvents=[],simIdx=0,simResult=null;
 let best=0;
 try{best=Number(JSON.parse(localStorage.getItem("reverse-labyrinth.best")||"0"))||0}catch(e){best=0}
+/* 첫 턴 맥락 힌트: 한 번만 노출, 닫거나 첫 배치 시 다시 안 뜸 */
+let hintSeen=false;
+try{hintSeen=localStorage.getItem("reverse-labyrinth.hintSeen")==="1"}catch(e){hintSeen=false}
+function showFirstHint(){if(!hintSeen&&!Object.keys(placement).length)$("firstHint").hidden=false}
+function hideFirstHint(markSeen){
+  $("firstHint").hidden=true;
+  if(markSeen){hintSeen=true;try{localStorage.setItem("reverse-labyrinth.hintSeen","1")}catch(e){}}
+}
 
 /* ===== 렌더링 ===== */
 function spent(){return Object.values(placement).reduce((a,id)=>a+UNITS[id].cost,0)}
@@ -321,7 +394,8 @@ function renderBoard(heroPos){
   const order=[1,2,3,4,5,10,9,8,7,6];
   for(const n of order){
     const d=document.createElement("button");
-    d.className="tile"+(n===10?" treasure":"")+(selectedTile===n?" selected":"")+(heroPos===n?" hero":"");
+    d.className="tile"+(n===10?" treasure":"")+(selectedTile===n?" selected":"")+(heroPos===n?" hero":"")+
+      (placement[n]&&UNITS[placement[n]].kind==="monster"?" monster":"");
     d.setAttribute("role","gridcell");
     if(n===10){
       d.innerHTML=`<span class="num">10</span><span class="ico">💎</span><span class="nm">보물상자</span>`;
@@ -381,6 +455,7 @@ function onTile(n){
     if(spent()+u.cost>hero.budget){logLine("예산 부족!","bad");return}
     placement[n]=selectedUnit;
     logLine(`${n}번 칸에 ${u.icon} ${u.name} 배치 (${u.cost}G)`,"good");
+    hideFirstHint(true); // 첫 배치 완료 → 맥락 힌트 종료
     selectedUnit=null;selectedTile=null;renderAll();return;
   }
   selectedTile=selectedTile===n?null:n;renderAll();
@@ -411,6 +486,8 @@ $("btnStart").onclick=()=>{
   phase="sim";simResult=simulate(hero,placement);
   simEvents=simResult.events;simIdx=0;
   logClear();logLine("▶ 시뮬레이션 개시!","info");
+  $("board").classList.add("shudder","glow");
+  setTimeout(()=>$("board").classList.remove("shudder"),600);
   $("btnStart").disabled=true;$("btnPredict").disabled=true;$("btnReset").disabled=true;
   $("speedRow").hidden=false;
   renderAll();
@@ -432,6 +509,7 @@ document.querySelectorAll("#speedRow button").forEach(b=>{
 
 function finishSim(){
   clearTimeout(simTimer);phase="result";
+  $("board").classList.remove("glow");
   const r=simResult;
   const score=calcScore(hero,placement,r);
   const isBest=score>best;
@@ -462,30 +540,36 @@ function finishSim(){
 }
 function resetRound(){
   placement={};selectedUnit=null;selectedTile=null;phase="place";predictUsed=false;
+  $("board").classList.remove("glow");
   $("btnStart").disabled=false;$("btnPredict").disabled=false;$("btnReset").disabled=false;
   $("speedRow").hidden=true;logClear();
   logLine(`오늘의 용사: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})`,"info");
   logLine("특성: "+hero.traits.map(t=>TRAITS[t].label+" — "+TRAITS[t].desc).join(" / "),"info");
   logLine(`예산 ${hero.budget}G · 몬스터 최대 3기, 함정 최대 2개. 싸게 막을수록 고득점!`,"info");
   renderAll();
+  showFirstHint();
 }
 function showTitle(){
   const box=$("sheetBox");
   box.innerHTML=`
     <small>NEOBURI · REVERSE DEFENSE</small>
     <h2>🏰 거꾸로 미궁<br>괴물 시점</h2>
-    <p>매일 자정, 새로운 용사가 미로를 침공합니다.<br>
-    당신은 미궁의 주인. <b>제한된 예산</b>으로 몬스터(최대 3기)와 함정(최대 2개)을 배치해
-    용사의 회복약을 고갈시키고 <b>보물상자(10번 칸) 도달 전에</b> 쓰러뜨리세요.</p>
-    <p class="mini">· 신중함: 함정 피해 후 다음 함정 회피<br>
-    · 화염 저항: 화염 피해 50% 감소<br>
-    · 물약 낭비: HP 60% 이하에서 즉시 회복<br>
-    · 광전사: HP 30% 미만에서 공격력 2배</p>
+    <p class="big">당신은 미궁의 주인! 용사가 <b>10번 칸 보물상자</b>에 닿기 전에 쓰러뜨리세요.</p>
+    <p><b>이렇게 플레이해요</b></p>
+    <p>① <b>타일 탭 → 덱에서 유닛 배치</b> — 몬스터 최대 3기 · 함정 최대 2개, 예산 안에서<br>
+    ② <b>▶ 시뮬레이션 개시</b> — 용사가 미로를 전진하는 걸 관전<br>
+    ③ <b>🔮 예측(1회)</b> — 배치 결과를 실행 전에 미리 확인</p>
+    <p class="mini">용사 특성 — 신중함: 함정 피해 후 다음 함정 회피 · 화염 저항: 화염 피해 50% 감소<br>
+    물약 낭비: HP 60% 이하에서 즉시 회복 · 광전사: HP 30% 미만에서 공격력 2배</p>
     <p>오늘의 용사: <b>${hero.name}</b> · HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions} · 예산 ${hero.budget}G</p>
-    <p class="mini">최고 점수: ${best>0?best+"점":"없음"} · 1판 1~2분</p>
-    <div class="actions"><button id="btnPlay" class="primary">▶ 방어 시작</button></div>`;
+    <p class="mini">최고 점수: ${best>0?best+"점":"없음"} · 1판 1~2분 · 싸게 막을수록 고득점!</p>
+    <div class="actions">
+      <button id="btnPlay" class="primary">▶ 방어 시작</button>
+      <button id="btnCloseTitle">✕ 닫기</button>
+    </div>`;
   $("sheet").hidden=false;
   $("btnPlay").onclick=()=>{$("sheet").hidden=true;resetRound()};
+  $("btnCloseTitle").onclick=()=>{$("sheet").hidden=true;resetRound()};
 }
 
 /* ===== SDK 연동 (가드 포함) ===== */
@@ -507,6 +591,7 @@ if(window.Neoburi){
 
 /* ===== 시작 ===== */
 $("dateChip").textContent="📅 "+dateStr+" DAILY";
+$("btnHintClose").onclick=()=>hideFirstHint(true);
 renderAll();
 showTitle();
 </script>
