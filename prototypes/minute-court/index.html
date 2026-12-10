@@ -95,6 +95,17 @@ small,.mut{color:var(--mut)}
 .gavel-knock{animation:gavelKnock .7s ease;transform-origin:80% 20%}
 .timer.low{animation:blink 1s steps(2) infinite}
 .glow{animation:glowPulse 2.4s ease-in-out infinite}
+/* --- SVG 에셋 / 사운드 UI (assets/ 상대 경로 참조) --- */
+.mute-btn{position:fixed;right:14px;bottom:14px;z-index:60;width:52px;height:52px;min-height:52px;
+  border-radius:50%;padding:0;font-size:22px;line-height:1;background:var(--panel2);
+  border:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.asset-row{display:flex;justify-content:center;gap:18px;margin:10px 0 2px}
+.asset-row img{width:56px;height:56px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+.jury-head{display:flex;align-items:center;gap:8px;margin:12px 0 2px;color:var(--mut);font-size:13px;font-weight:700}
+.jury-head img{width:72px;height:54px}
+.case-icon{float:left;width:52px;height:52px;margin:0 10px 4px 0}
+.guide-book{width:56px;height:56px;display:block;margin:0 auto 4px}
+.result-scales{width:84px;height:84px;margin:0 auto}
 /* 첫 플레이 가이드 오버레이 */
 .overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;
   background:rgba(10,6,24,.8)}
@@ -112,6 +123,157 @@ small,.mut{color:var(--mut)}
 </head>
 <body>
 <main id="app" aria-label="1분 법정"></main>
+<button id="muteBtn" class="mute-btn" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
+<script>
+"use strict";
+/* 법정 사운드 — Web Audio API만 사용 (외부 오디오 파일 없음).
+   자동재생 정책: 첫 사용자 조작 이후에만 AudioContext를 만들고 소리를 낸다. */
+window.CourtAudio = (function(){
+  var ctx = null, master = null, ambientNodes = null, started = false;
+  var muted = false;
+  try { muted = localStorage.getItem("minute-court.muted") === "1"; } catch(e){}
+  function ensure(){
+    if (!ctx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = muted ? 0 : 0.9;
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return true;
+  }
+  function now(){ return ctx.currentTime; }
+  function tone(freq, t0, dur, type, vol, slideTo){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(master);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  function noise(t0, dur, vol, filterFreq, type){
+    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var f = ctx.createBiquadFilter(); f.type = type || "lowpass"; f.frequency.value = filterFreq || 800;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t0); src.stop(t0 + dur + 0.05);
+  }
+  function ready(){ return started && !muted && ensure(); }
+  var api = {
+    /* 첫 조작 시 호출: 컨텍스트 생성 + 배경음 시작 */
+    unlock: function(){
+      if (!ensure()) return;
+      started = true;
+      api.startAmbient();
+      api.syncBtn();
+    },
+    isMuted: function(){ return muted; },
+    setMuted: function(m){
+      muted = !!m;
+      try { localStorage.setItem("minute-court.muted", muted ? "1" : "0"); } catch(e){}
+      if (master) master.gain.value = muted ? 0 : 0.9;
+      if (!muted && started) api.startAmbient();
+      api.syncBtn();
+    },
+    toggleMute: function(){ api.setMuted(!muted); },
+    syncBtn: function(){
+      var b = document.getElementById("muteBtn");
+      if (b) b.textContent = muted ? "🔇" : "🔊";
+    },
+    blip: function(){ if (!ready()) return; tone(660, now(), 0.08, "sine", 0.12); },
+    flip: function(){ /* 카드 뒤집기: 짧은 노이즈 스윽 */
+      if (!ready()) return; var t = now();
+      noise(t, 0.12, 0.18, 2400, "bandpass"); tone(520, t, 0.1, "triangle", 0.06, 760);
+    },
+    gavel: function(){ /* 의사봉 두드림: 저음 쿵 + 목재 탁 */
+      if (!ready()) return; var t = now();
+      tone(150, t, 0.16, "sine", 0.5, 70);
+      noise(t, 0.06, 0.35, 900);
+      tone(120, t + 0.22, 0.16, "sine", 0.4, 60);
+      noise(t + 0.22, 0.06, 0.28, 900);
+    },
+    tick: function(){ if (!ready()) return; tone(980, now(), 0.05, "square", 0.05); },
+    chimePos: function(){ /* 배심원 긍정: 밝은 두 음 */
+      if (!ready()) return; var t = now();
+      tone(523.25, t, 0.18, "triangle", 0.14); tone(783.99, t + 0.09, 0.22, "triangle", 0.14);
+    },
+    chimeNeg: function(){ /* 배심원 부정: 낮은 하강음 */
+      if (!ready()) return; var t = now();
+      tone(220, t, 0.2, "sawtooth", 0.07, 165); tone(165, t + 0.12, 0.22, "sawtooth", 0.06, 130);
+    },
+    murmur: function(){ /* 배심원 웅성거림: 짧은 필터 노이즈 */
+      if (!ready()) return; noise(now(), 0.35, 0.05, 500, "bandpass");
+    },
+    transition: function(){ /* 화면 전환: 부드른 상승 글리산도 */
+      if (!ready()) return; var t = now();
+      tone(330, t, 0.25, "sine", 0.1, 660); noise(t, 0.2, 0.04, 1800, "highpass");
+    },
+    win: function(){ /* 무죄(승소): 장조 아르페지오 + 팡파레 */
+      if (!ready()) return; var t = now();
+      [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){ tone(f, t + i * 0.12, 0.3, "triangle", 0.16); });
+      tone(1318.5, t + 0.5, 0.5, "triangle", 0.14);
+      noise(t, 0.1, 0.1, 3000, "highpass");
+    },
+    lose: function(){ /* 유죄(패소): 단조 하강 */
+      if (!ready()) return; var t = now();
+      [392, 349.23, 311.13, 261.63].forEach(function(f, i){ tone(f, t + i * 0.14, 0.3, "triangle", 0.14); });
+    },
+    startAmbient: function(){ /* 배경음: 낮은 현악 드론 + 법정 웅성거림 톤 (아주 작게) */
+      if (!ctx || ambientNodes || muted) return;
+      var g = ctx.createGain(); g.gain.value = 0.0;
+      g.gain.linearRampToValueAtTime(0.045, now() + 2);
+      var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 320;
+      var o1 = ctx.createOscillator(); o1.type = "sine"; o1.frequency.value = 55;
+      var o2 = ctx.createOscillator(); o2.type = "sine"; o2.frequency.value = 82.41;
+      var o3 = ctx.createOscillator(); o3.type = "triangle"; o3.frequency.value = 110.2;
+      var g3 = ctx.createGain(); g3.gain.value = 0.25;
+      o1.connect(lp); o2.connect(lp); o3.connect(g3); g3.connect(lp);
+      lp.connect(g); g.connect(master);
+      var lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
+      var lfoG = ctx.createGain(); lfoG.gain.value = 0.015;
+      lfo.connect(lfoG); lfoG.connect(g.gain);
+      var len = ctx.sampleRate * 2;
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      var mur = ctx.createBufferSource(); mur.buffer = buf; mur.loop = true;
+      var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 420; bp.Q.value = 0.6;
+      var mg = ctx.createGain(); mg.gain.value = 0.012;
+      var mlfo = ctx.createOscillator(); mlfo.frequency.value = 0.11;
+      var mlfoG = ctx.createGain(); mlfoG.gain.value = 0.008;
+      mlfo.connect(mlfoG); mlfoG.connect(mg.gain);
+      mur.connect(bp); bp.connect(mg); mg.connect(master);
+      o1.start(); o2.start(); o3.start(); lfo.start(); mur.start(); mlfo.start();
+      ambientNodes = {gain: g, oscs: [o1, o2, o3, lfo, mur, mlfo]};
+    }
+  };
+  document.addEventListener("pointerdown", function once(){
+    document.removeEventListener("pointerdown", once);
+    api.unlock();
+  });
+  document.addEventListener("keydown", function onceK(){
+    document.removeEventListener("keydown", onceK);
+    api.unlock();
+  });
+  return api;
+})();
+document.getElementById("muteBtn").addEventListener("click", function(){
+  window.CourtAudio.unlock();
+  window.CourtAudio.toggleMute();
+});
+window.CourtAudio.syncBtn();
+</script>
 <script>
 "use strict";
 /* 1분 법정 proto — 규칙 기반 배심원 (LLM 없음). 결정론적 태그/순서 판정. */
@@ -243,6 +405,7 @@ function guideHtml(){
   return `<div class="overlay" id="guideOverlay" role="dialog" aria-modal="true" aria-label="게임 방법">
     <div class="guide">
       <button class="x" id="guideClose" aria-label="닫기">✕</button>
+      <img class="guide-book" src="assets/gavel.svg" alt="의사봉">
       <h2>1분 법정 — 게임 방법</h2>
       <p class="goal">목표: 배심원 5명 중 3명 이상을 설득해 무죄를 받아내세요!</p>
       <ol class="steps">
@@ -262,8 +425,8 @@ function openGuide(autoStart){
     if (o) o.remove();
     if (start){ caseIdx = 0; totalScore = 0; wins = 0; results = []; showCase(); }
   };
-  document.getElementById("guideStart").onclick = () => close(true);
-  document.getElementById("guideClose").onclick = () => close(autoStart);
+  document.getElementById("guideStart").onclick = () => { window.CourtAudio.unlock(); window.CourtAudio.transition(); close(true); };
+  document.getElementById("guideClose").onclick = () => { window.CourtAudio.blip(); close(autoStart); };
 }
 
 /* --- 화면 --- */
@@ -298,6 +461,11 @@ function showTitle(){
           <rect x="386" y="55" width="26" height="6" rx="3" fill="#6b4423"/>
         </g>
       </svg>
+      <div class="asset-row">
+        <img src="assets/scales.svg" alt="저울">
+        <img src="assets/law-book.svg" alt="법전">
+        <img src="assets/witness-stand.svg" alt="증인대">
+      </div>
       <h1>1분 법정</h1>
       <p class="big"><b>AI 배심원 설득하기</b></p>
       <p>황당한 판타지 사건, 3장의 증거 카드.<br>가치관이 다른 배심원 5명 중 <b>3명 이상</b>을 설득하면 무죄!</p>
@@ -309,13 +477,13 @@ function showTitle(){
     </div>
     <div class="actions"><button class="primary" id="startBtn">재판 시작</button><button id="howBtn">방법 보기</button></div>
     <p class="center"><small>LLM 없이 동작하는 결정론적 배심원 엔진 · proto</small></p>`;
-  document.getElementById("startBtn").onclick = () => { caseIdx = 0; totalScore = 0; wins = 0; results = []; showCase(); };
-  document.getElementById("howBtn").onclick = () => openGuide(false);
+  document.getElementById("startBtn").onclick = () => { window.CourtAudio.unlock(); window.CourtAudio.transition(); caseIdx = 0; totalScore = 0; wins = 0; results = []; showCase(); };
+  document.getElementById("howBtn").onclick = () => { window.CourtAudio.blip(); openGuide(false); };
   openGuide(true);
 }
 
 function jurorHtml(favorsNow, persuadedNow, bubbleIdx){
-  return `<div class="jury-box"><div class="jurors">` + JURORS.map((j, i) => {
+  return `<div class="jury-box"><div class="jury-head"><img src="assets/jury-box.svg" alt="배심원석"><span>배심원단 — 눌러서 성향 확인</span></div><div class="jurors">` + JURORS.map((j, i) => {
     const f = favorsNow ? favorsNow[i] : 0;
     const pct = Math.max(0, Math.min(100, ((f + 2) / 10) * 100));
     const cls = persuadedNow ? (persuadedNow[i] ? "won" : "lost") : "";
@@ -337,6 +505,7 @@ function showCase(){
     timeLeft--;
     const t = document.getElementById("timer");
     if (t){ t.textContent = timeLeft + "초"; if (timeLeft <= 10) t.classList.add("low"); }
+    if (timeLeft <= 10 && timeLeft > 0) window.CourtAudio.tick();
     if (timeLeft <= 0){ stopTimer(); autoFillAndArgue(c); }
   }, 1000);
 }
@@ -349,7 +518,7 @@ function renderPlay(c, bubble){
       <div><small>사건 #${c.no} · ${caseIdx + 1} / ${CASES.length}</small><h2 style="margin:0">${esc(c.title)}</h2></div>
       <div class="timer" id="timer">${timeLeft}초</div>
     </div>
-    <div class="card" style="margin-top:8px"><p style="margin:0">${esc(c.summary)}</p></div>
+    <div class="card" style="margin-top:8px"><img class="case-icon" src="assets/scales.svg" alt="저울"><p style="margin:0">${esc(c.summary)}</p></div>
     ${jurorHtml(null, null)}
     <div class="bubble" id="bubble">${bubble || "배심원을 눌러 성향을 확인하세요. 증거를 3장 골라 슬롯에 배치하세요."}</div>
     ${caseIdx === 0 && !firstHintDismissed ? `<div class="hintbox first-hint" id="firstHint"><button class="x" id="firstHintX" aria-label="힌트 닫기">✕</button><b>💡 첫 변론 힌트 — 콤보를 노려보세요!</b><br>도입 슬롯에 <b>공식기록</b> 태그 카드 → 핵심 슬롯에 <b>의문점/반전</b> 태그 카드 → 마무리 슬롯에 <b>사연</b> 태그 카드를 놓으면 <b>극적 반전 변론 콤보(전원 호감도 +3)</b>가 터집니다. 배심원을 눌러 좋아하는 태그를 먼저 확인하세요.</div>` : ""}
@@ -368,6 +537,7 @@ function renderPlay(c, bubble){
     <p class="center"><small>점수 ${totalScore}점 · 승소 ${wins}건 · 최고 ${best}점</small></p>`;
   app.querySelectorAll("[data-j]").forEach(el => {
     const show = () => {
+      window.CourtAudio.blip();
       const j = JURORS[+el.dataset.j];
       const b = document.getElementById("bubble");
       if (b) b.innerHTML = `<b>${esc(j.name)} · ${esc(j.trait)}</b> — 좋아함: ${j.like.map(esc).join(", ")} / 싫어함: ${j.dislike.map(esc).join(", ")}${j.bonusSlot !== null ? ` / ${["도입","핵심","마무리"][j.bonusSlot]} 슬롯 1.5배` : " / 반전 보너스 있음"}`;
@@ -380,15 +550,16 @@ function renderPlay(c, bubble){
       const empty = slots.findIndex(s => !s);
       if (empty === -1) return;
       slots[empty] = card;
+      window.CourtAudio.flip();
       renderPlay(c, `「${esc(card.t)}」을(를) ${["도입","핵심","마무리"][empty]} 슬롯에 배치했습니다.`);
     };
   });
   app.querySelectorAll("[data-unslot]").forEach(el => {
-    el.onclick = e => { e.stopPropagation(); slots[+el.dataset.unslot] = null; renderPlay(c, "슬롯을 비웠습니다. 다른 카드를 배치하세요."); };
+    el.onclick = e => { e.stopPropagation(); slots[+el.dataset.unslot] = null; window.CourtAudio.flip(); renderPlay(c, "슬롯을 비웠습니다. 다른 카드를 배치하세요."); };
   });
-  document.getElementById("argueBtn").onclick = () => argue(c);
+  document.getElementById("argueBtn").onclick = () => { window.CourtAudio.gavel(); argue(c); };
   const hx = document.getElementById("firstHintX");
-  if (hx) hx.onclick = () => { firstHintDismissed = true; const h = document.getElementById("firstHint"); if (h) h.remove(); };
+  if (hx) hx.onclick = () => { window.CourtAudio.blip(); firstHintDismissed = true; const h = document.getElementById("firstHint"); if (h) h.remove(); };
 }
 
 function autoFillAndArgue(c){
@@ -448,7 +619,7 @@ function argue(c, timedOut){
         <span class="t">${i < step ? esc(s.t) : "?"}</span>
         <span class="mut">${i < step ? s.tags.map(esc).join(" · ") : "공개 대기"}</span></div>`).join("")}</div>
       ${step === 3 ? `
-        <div class="center"><svg class="gavel-knock" width="72" height="56" viewBox="0 0 80 60" aria-hidden="true"><rect x="6" y="14" width="34" height="14" rx="4" fill="#8a5a2b"/><rect x="2" y="12" width="7" height="18" rx="2" fill="#a06a35"/><rect x="37" y="12" width="7" height="18" rx="2" fill="#a06a35"/><rect x="40" y="21" width="32" height="6" rx="3" fill="#6b4423" transform="rotate(-18 40 24)"/><ellipse cx="38" cy="52" rx="26" ry="4" fill="#4a2f18"/></svg></div>
+        <div class="center"><img class="gavel-knock" src="assets/gavel.svg" width="72" height="56" alt="의사봉"></div>
         <div class="verdict ${won ? "win" : "lose"}">${won ? "🎉 무죄! 승소" : "😖 유죄… 패소"}</div>
         <p class="center">설득한 배심원 <b>${persuadedCount} / 5</b> · 이번 사건 <b>+${caseScore}점</b> · 총점 <b>${totalScore}점</b></p>
         <div class="actions"><button class="primary" id="nextBtn">${caseIdx + 1 < CASES.length ? "다음 사건으로" : "최종 결과 보기"}</button></div>`
@@ -462,6 +633,7 @@ function argue(c, timedOut){
     }
     if (step === 3){
       document.getElementById("nextBtn").onclick = () => {
+        window.CourtAudio.transition();
         if (caseIdx + 1 < CASES.length){ caseIdx++; showCase(); } else showResult();
       };
     }
@@ -470,7 +642,17 @@ function argue(c, timedOut){
   const iv = setInterval(() => {
     step++;
     renderStep();
-    if (step >= 3) clearInterval(iv);
+    if (step >= 3){
+      clearInterval(iv);
+      window.CourtAudio.gavel();
+      if (won) window.CourtAudio.win(); else window.CourtAudio.lose();
+    } else if (step > 0){
+      window.CourtAudio.flip();
+      const net = result.log.filter(l => l.slot === step - 1).reduce((a, l) => a + l.delta, 0);
+      if (net > 0) window.CourtAudio.chimePos();
+      else if (net < 0) window.CourtAudio.chimeNeg();
+      else window.CourtAudio.murmur();
+    }
   }, 1100);
 }
 
@@ -485,6 +667,7 @@ function showResult(){
   }
   app.innerHTML = `
     <div class="center" style="margin-top:20px">
+      <img class="result-scales" src="assets/scales.svg" alt="저울">
       <div style="font-size:52px">${wonAll ? "🏆" : wins >= 2 ? "⚖️" : "📜"}</div>
       <h1>${wonAll ? "전승 변호사!" : wins >= 2 ? "유능한 변호사" : "수습 변호사"}</h1>
       <p class="big">3개 사건 중 <b>${wins}건 승소</b></p>
@@ -501,10 +684,11 @@ function showResult(){
     </div>
     <p class="center"><small>proto: 데일리/아카이브/광고/서버 통계는 미구현</small></p>`;
   document.getElementById("copyBtn").onclick = async () => {
+    window.CourtAudio.blip();
     try { await navigator.clipboard.writeText(shareText); document.getElementById("copyBtn").textContent = "복사됨!"; }
     catch(e){ document.getElementById("copyBtn").textContent = "복사 실패 — 직접 복사하세요"; }
   };
-  document.getElementById("againBtn").onclick = () => { caseIdx = 0; totalScore = 0; wins = 0; results = []; showCase(); };
+  document.getElementById("againBtn").onclick = () => { window.CourtAudio.transition(); caseIdx = 0; totalScore = 0; wins = 0; results = []; showCase(); };
 }
 
 /* --- Neoburi SDK --- */
