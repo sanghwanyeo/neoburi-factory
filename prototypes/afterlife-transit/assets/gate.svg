@@ -7,7 +7,7 @@
   </defs>
   <!-- 아치 간판 -->
   <rect x="70" y="8" width="180" height="34" rx="8" fill="#2b2150" stroke="#8f7bd8" stroke-width="2.5"/>
-  <text x="160" y="31" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffd166">개찰구</text>
+  <path d="M132 26 C132 16 140 10 152 9 C149 14 149 16 150 19 C153 14 157 12 160 12 C157 17 157 19 158 21 C155 20 154 21 154 23 C150 24 138 25 132 26 Z" fill="#7FD6A0"/><circle cx="172" cy="25" r="4" fill="#7FD6A0"/><circle cx="182" cy="25" r="4" fill="#8FB4FF"/><circle cx="192" cy="25" r="4" fill="#FF8A7A"/>
   <!-- 개찰기 기둥 2개 -->
   <rect x="52" y="52" width="42" height="118" rx="8" fill="#221a45" stroke="#8f7bd8" stroke-width="2.5"/>
   <rect x="226" y="52" width="42" height="118" rx="8" fill="#221a45" stroke="#8f7bd8" stroke-width="2.5"/>

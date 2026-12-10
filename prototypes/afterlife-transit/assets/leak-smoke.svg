@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120" width="200" height="120" role="img" aria-label="악령 누출 연기">
+<style>.drift{animation:leakdrift 6s ease-in-out infinite alternate}@keyframes leakdrift{from{transform:translateY(0)}to{transform:translateY(-6px)}}</style>
+<g class="drift" fill="none" stroke="#B03A5B" stroke-width="5" stroke-linecap="round" opacity=".55">
+<path d="M30 110 C20 90 44 82 34 62 C26 46 40 34 36 18"/>
+<path d="M80 112 C72 92 96 84 86 64 C78 48 92 36 88 20" opacity=".7"/>
+<path d="M130 110 C122 90 146 82 136 62 C128 46 142 34 138 18" opacity=".6"/>
+<path d="M170 112 C164 94 184 86 176 68 C170 54 182 42 178 26" opacity=".5"/>
+</g>
+<g class="drift" fill="none" stroke="#FF8A7A" stroke-width="2.5" stroke-linecap="round" opacity=".4" style="animation-delay:-3s">
+<path d="M55 112 C48 94 68 86 60 68 C54 54 66 42 62 26"/>
+<path d="M150 112 C144 94 162 86 155 68 C149 54 160 42 156 28"/>
+</g>
+<circle cx="36" cy="14" r="4" fill="#FF8A7A" opacity=".5"/><circle cx="88" cy="16" r="3" fill="#B03A5B" opacity=".6"/><circle cx="138" cy="14" r="4" fill="#FF8A7A" opacity=".45"/>
+</svg>
