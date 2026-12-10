@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T15:52:27.000Z",
+  "updatedAt": "2026-12-11T01:05:00.000Z",
   "count": 11,
   "prototypes": [
     {
@@ -56,13 +56,13 @@
       "platform": "웹 / 모바일",
       "genre": "3D · 서바이벌",
       "summary": "폐허를 달리며 망령을 쓰러뜨리고 보스를 격파하는 3D 아레나 게임",
-      "grade": "",
-      "score": null,
+      "grade": "B",
+      "score": 79,
       "steamTarget": false,
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./neon-vigil/",
-      "updatedAt": "2026-12-10T09:05:53.509Z",
+      "updatedAt": "2026-12-11T01:05:00.000Z",
       "promotedWorker": null,
       "hubUrl": null
     },
