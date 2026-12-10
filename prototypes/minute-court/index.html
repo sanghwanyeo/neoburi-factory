@@ -65,6 +65,49 @@ small,.mut{color:var(--mut)}
 .score{font:700 26px/1.2 ui-monospace,monospace;color:var(--gold)}
 .share{font:13px/1.6 ui-monospace,monospace;background:#120b26;border-radius:10px;padding:10px;white-space:pre-wrap;word-break:break-all}
 .hintbox{font-size:13px;background:#120b26;border:1px dashed #6b57a8;border-radius:10px;padding:10px}
+
+/* --- 법정 연출 (기존 다크 퍼플·골드 플랫 방향 유지: 광원·질감·애니메이션으로 깊이 추가) --- */
+.light-pool{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 42% at 50% 0%,rgba(255,211,77,.09),transparent 70%)}
+#app{position:relative;z-index:1}
+.card{box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.juror,.slot,.ev{box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.court-scene{width:100%;max-width:520px;display:block;margin:2px auto 0}
+.jury-box{position:relative}
+.jury-box::after{content:"";display:block;height:10px;margin:2px 4px 0;border-radius:5px;background:#6b4423;
+  box-shadow:inset 0 2px 0 #8a5a2b,0 2px 4px rgba(0,0,0,.4)}
+.ev{position:relative;overflow:hidden}
+.ev::after{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 14px 14px 0;
+  border-color:transparent rgba(18,11,38,.6) transparent transparent}
+@keyframes jurorNod{0%{transform:translateY(0)}30%{transform:translateY(-4px) rotate(-2deg)}60%{transform:translateY(1px)}100%{transform:translateY(0)}}
+@keyframes jurorShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px) rotate(-2deg)}75%{transform:translateX(3px) rotate(2deg)}}
+@keyframes slotPop{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes cardFlip{from{transform:perspective(400px) rotateY(70deg);opacity:0}to{transform:perspective(400px) rotateY(0);opacity:1}}
+@keyframes gavelKnock{0%{transform:rotate(-18deg)}35%{transform:rotate(8deg)}55%{transform:rotate(-4deg)}75%{transform:rotate(2deg)}100%{transform:rotate(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{50%{opacity:.45}}
+@keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 2px rgba(255,211,77,.35))}50%{filter:drop-shadow(0 0 10px rgba(255,211,77,.65))}}
+.juror.react-pos{animation:jurorNod .55s ease}
+.juror.react-neg{animation:jurorShake .45s ease}
+.juror.won{animation:jurorNod .6s ease}
+.slot.filled{animation:slotPop .3s ease}
+.slot.reveal{animation:cardFlip .5s ease}
+.gavel-knock{animation:gavelKnock .7s ease;transform-origin:80% 20%}
+.timer.low{animation:blink 1s steps(2) infinite}
+.glow{animation:glowPulse 2.4s ease-in-out infinite}
+/* 첫 플레이 가이드 오버레이 */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(10,6,24,.8)}
+.guide{background:var(--panel);border:2px solid var(--gold);border-radius:16px;max-width:480px;width:100%;
+  padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:fadeUp .3s ease}
+.guide h2{margin:0 0 4px;font-size:22px}
+.guide .goal{font-size:16px;font-weight:700;color:var(--gold);margin:8px 0}
+.guide ol{margin:10px 0;padding-left:22px}
+.guide li{margin:8px 0}
+.guide li b{color:var(--gold)}
+.guide .x{background:none;border:none;min-height:0;padding:2px 8px;font-size:18px;cursor:pointer;float:right;color:var(--mut)}
+.first-hint{border:2px solid var(--gold);background:#33245e;animation:fadeUp .3s ease}
+.first-hint .x{float:right;background:none;border:none;min-height:0;padding:2px 6px;font-size:14px;cursor:pointer;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -179,6 +222,7 @@ let screen = "title";
 let caseIdx = 0, slots = [null, null, null], favors = JURORS.map(() => 0);
 let totalScore = 0, wins = 0, timerId = null, timeLeft = 60;
 let results = []; // {won, persuaded, score}
+let firstHintDismissed = false;
 let best = 0;
 try { best = Number(JSON.parse(localStorage.getItem("minute-court.best") || "0")) || 0; } catch(e){ best = 0; }
 function saveBest(){
@@ -194,12 +238,66 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 
 function stopTimer(){ if (timerId){ clearInterval(timerId); timerId = null; } }
 
+/* --- 첫 플레이 가이드 오버레이 --- */
+function guideHtml(){
+  return `<div class="overlay" id="guideOverlay" role="dialog" aria-modal="true" aria-label="게임 방법">
+    <div class="guide">
+      <button class="x" id="guideClose" aria-label="닫기">✕</button>
+      <h2>1분 법정 — 게임 방법</h2>
+      <p class="goal">목표: 배심원 5명 중 3명 이상을 설득해 무죄를 받아내세요!</p>
+      <ol class="steps">
+        <li><b>배심원을 눌러</b> 좋아하는 태그와 싫어하는 태그를 확인하세요.</li>
+        <li><b>증거 카드 3장</b>을 골라 <b>도입 → 핵심 → 마무리</b> 슬롯에 순서대로 배치하세요.</li>
+        <li><b>변론 시작</b>을 누르면 배심원이 한 장씩 반응합니다. 60초 안에 끝내세요!</li>
+      </ol>
+      <p><small>💡 좋아하는 태그 +2, 싫어하는 태그 −2. 잘 맞는 슬롯이면 1.5배! 태그가 이어지면 콤보가 터집니다.</small></p>
+      <div class="actions"><button class="primary" id="guideStart">재판 시작하기</button></div>
+    </div></div>`;
+}
+function openGuide(autoStart){
+  if (document.getElementById("guideOverlay")) return;
+  app.insertAdjacentHTML("afterbegin", guideHtml());
+  const close = start => {
+    const o = document.getElementById("guideOverlay");
+    if (o) o.remove();
+    if (start){ caseIdx = 0; totalScore = 0; wins = 0; results = []; showCase(); }
+  };
+  document.getElementById("guideStart").onclick = () => close(true);
+  document.getElementById("guideClose").onclick = () => close(autoStart);
+}
+
 /* --- 화면 --- */
 function showTitle(){
   screen = "title"; stopTimer();
   app.innerHTML = `
     <div class="center" style="margin-top:24px">
-      <div style="font-size:52px">⚖️</div>
+      <svg class="court-scene glow" viewBox="0 0 520 150" aria-hidden="true">
+        <ellipse cx="260" cy="146" rx="230" ry="8" fill="#000" opacity=".35"/>
+        <rect x="18" y="12" width="16" height="118" rx="3" fill="#2e2160"/>
+        <rect x="14" y="8" width="24" height="8" rx="2" fill="#ffd34d"/>
+        <rect x="486" y="12" width="16" height="118" rx="3" fill="#2e2160"/>
+        <rect x="482" y="8" width="24" height="8" rx="2" fill="#ffd34d"/>
+        <g stroke="#ffd34d" stroke-width="3" fill="none" stroke-linecap="round">
+          <line x1="260" y1="18" x2="260" y2="58"/>
+          <line x1="228" y1="30" x2="292" y2="30"/>
+          <line x1="228" y1="30" x2="220" y2="48"/><line x1="228" y1="30" x2="236" y2="48"/>
+          <line x1="292" y1="30" x2="284" y2="48"/><line x1="292" y1="30" x2="300" y2="48"/>
+        </g>
+        <path d="M212 48 a12 8 0 0 0 24 0 z" fill="#ffd34d"/>
+        <path d="M284 48 a12 8 0 0 0 24 0 z" fill="#ffd34d"/>
+        <circle cx="260" cy="16" r="4" fill="#ffd34d"/>
+        <rect x="80" y="62" width="360" height="14" rx="6" fill="#8a5a2b"/>
+        <rect x="92" y="76" width="336" height="58" rx="8" fill="#6b4423"/>
+        <line x1="100" y1="92" x2="420" y2="92" stroke="#4a2f18" stroke-width="2" opacity=".6"/>
+        <line x1="100" y1="108" x2="420" y2="108" stroke="#4a2f18" stroke-width="2" opacity=".45"/>
+        <g transform="rotate(-6 140 62)"><rect x="118" y="52" width="46" height="14" rx="2" fill="#f5eeda"/><line x1="124" y1="57" x2="158" y2="57" stroke="#8a8a7a" stroke-width="1.5"/><line x1="124" y1="61" x2="150" y2="61" stroke="#8a8a7a" stroke-width="1.5"/></g>
+        <g transform="rotate(-14 380 62)">
+          <rect x="352" y="52" width="34" height="11" rx="4" fill="#8a5a2b"/>
+          <rect x="346" y="50" width="7" height="15" rx="2" fill="#a06a35"/>
+          <rect x="386" y="50" width="7" height="15" rx="2" fill="#a06a35"/>
+          <rect x="386" y="55" width="26" height="6" rx="3" fill="#6b4423"/>
+        </g>
+      </svg>
       <h1>1분 법정</h1>
       <p class="big"><b>AI 배심원 설득하기</b></p>
       <p>황당한 판타지 사건, 3장의 증거 카드.<br>가치관이 다른 배심원 5명 중 <b>3명 이상</b>을 설득하면 무죄!</p>
@@ -209,13 +307,15 @@ function showTitle(){
       <p>🧠 배심원은 규칙 기반 성향으로 반응합니다.<br>좋아하는 태그 <span class="tag like">+2</span>, 싫어하는 태그 <span class="tag dislike">−2</span>,<br>잘 맞는 슬롯에 내면 1.5배!</p>
       <p>🏆 총 3개 사건 연속 재판. 최고 기록: <b>${best}점</b></p>
     </div>
-    <div class="actions"><button class="primary" id="startBtn">재판 시작</button></div>
+    <div class="actions"><button class="primary" id="startBtn">재판 시작</button><button id="howBtn">방법 보기</button></div>
     <p class="center"><small>LLM 없이 동작하는 결정론적 배심원 엔진 · proto</small></p>`;
   document.getElementById("startBtn").onclick = () => { caseIdx = 0; totalScore = 0; wins = 0; results = []; showCase(); };
+  document.getElementById("howBtn").onclick = () => openGuide(false);
+  openGuide(true);
 }
 
 function jurorHtml(favorsNow, persuadedNow, bubbleIdx){
-  return `<div class="jurors">` + JURORS.map((j, i) => {
+  return `<div class="jury-box"><div class="jurors">` + JURORS.map((j, i) => {
     const f = favorsNow ? favorsNow[i] : 0;
     const pct = Math.max(0, Math.min(100, ((f + 2) / 10) * 100));
     const cls = persuadedNow ? (persuadedNow[i] ? "won" : "lost") : "";
@@ -224,7 +324,7 @@ function jurorHtml(favorsNow, persuadedNow, bubbleIdx){
       <div class="face">${face}</div><div class="nm">${esc(j.name)}</div><div class="tr">${esc(j.trait)}</div>
       <div class="bar"><div class="fill ${f < 0 ? "neg" : ""}" style="width:${pct}%"></div></div>
       <div class="fv">호감 ${f}</div></div>`;
-  }).join("") + `</div>`;
+  }).join("") + `</div></div>`;
 }
 
 function showCase(){
@@ -252,6 +352,7 @@ function renderPlay(c, bubble){
     <div class="card" style="margin-top:8px"><p style="margin:0">${esc(c.summary)}</p></div>
     ${jurorHtml(null, null)}
     <div class="bubble" id="bubble">${bubble || "배심원을 눌러 성향을 확인하세요. 증거를 3장 골라 슬롯에 배치하세요."}</div>
+    ${caseIdx === 0 && !firstHintDismissed ? `<div class="hintbox first-hint" id="firstHint"><button class="x" id="firstHintX" aria-label="힌트 닫기">✕</button><b>💡 첫 변론 힌트 — 콤보를 노려보세요!</b><br>도입 슬롯에 <b>공식기록</b> 태그 카드 → 핵심 슬롯에 <b>의문점/반전</b> 태그 카드 → 마무리 슬롯에 <b>사연</b> 태그 카드를 놓으면 <b>극적 반전 변론 콤보(전원 호감도 +3)</b>가 터집니다. 배심원을 눌러 좋아하는 태그를 먼저 확인하세요.</div>` : ""}
     <div class="slots">${slots.map((s, i) => s ? `
       <div class="slot filled"><span class="lab">${slotNames[i]}</span><span class="t">${esc(s.t)}</span>
       <button class="x" data-unslot="${i}">✕ 빼기</button></div>`
@@ -286,6 +387,8 @@ function renderPlay(c, bubble){
     el.onclick = e => { e.stopPropagation(); slots[+el.dataset.unslot] = null; renderPlay(c, "슬롯을 비웠습니다. 다른 카드를 배치하세요."); };
   });
   document.getElementById("argueBtn").onclick = () => argue(c);
+  const hx = document.getElementById("firstHintX");
+  if (hx) hx.onclick = () => { firstHintDismissed = true; const h = document.getElementById("firstHint"); if (h) h.remove(); };
 }
 
 function autoFillAndArgue(c){
@@ -341,14 +444,22 @@ function argue(c, timedOut){
       ${jurorHtml(shownFavors, step === 3 ? result.persuaded : null)}
       <div class="bubble">${bubble}</div>
       <div class="slots">${slots.map((s, i) => `
-        <div class="slot ${i < step ? "filled" : ""}"><span class="lab">${["1. 도입","2. 핵심","3. 마무리"][i]}</span>
+        <div class="slot ${i < step ? "filled" : ""} ${i === step - 1 ? "reveal" : ""}"><span class="lab">${["1. 도입","2. 핵심","3. 마무리"][i]}</span>
         <span class="t">${i < step ? esc(s.t) : "?"}</span>
         <span class="mut">${i < step ? s.tags.map(esc).join(" · ") : "공개 대기"}</span></div>`).join("")}</div>
       ${step === 3 ? `
+        <div class="center"><svg class="gavel-knock" width="72" height="56" viewBox="0 0 80 60" aria-hidden="true"><rect x="6" y="14" width="34" height="14" rx="4" fill="#8a5a2b"/><rect x="2" y="12" width="7" height="18" rx="2" fill="#a06a35"/><rect x="37" y="12" width="7" height="18" rx="2" fill="#a06a35"/><rect x="40" y="21" width="32" height="6" rx="3" fill="#6b4423" transform="rotate(-18 40 24)"/><ellipse cx="38" cy="52" rx="26" ry="4" fill="#4a2f18"/></svg></div>
         <div class="verdict ${won ? "win" : "lose"}">${won ? "🎉 무죄! 승소" : "😖 유죄… 패소"}</div>
         <p class="center">설득한 배심원 <b>${persuadedCount} / 5</b> · 이번 사건 <b>+${caseScore}점</b> · 총점 <b>${totalScore}점</b></p>
         <div class="actions"><button class="primary" id="nextBtn">${caseIdx + 1 < CASES.length ? "다음 사건으로" : "최종 결과 보기"}</button></div>`
       : `<p class="center"><small>배심원이 한 장씩 반응합니다…</small></p>`}`;
+    if (step > 0 && step < 3){
+      document.querySelectorAll(".juror").forEach((el, ji) => {
+        const d = result.log.filter(l => l.slot === step - 1 && l.juror === ji).reduce((a, l) => a + l.delta, 0);
+        if (d > 0) el.classList.add("react-pos");
+        else if (d < 0) el.classList.add("react-neg");
+      });
+    }
     if (step === 3){
       document.getElementById("nextBtn").onclick = () => {
         if (caseIdx + 1 < CASES.length){ caseIdx++; showCase(); } else showResult();
@@ -416,6 +527,7 @@ if (window.Neoburi){
   } catch(e){}
 }
 
+document.body.insertAdjacentHTML("beforeend", '<div class="light-pool" aria-hidden="true"></div>');
 showTitle();
 </script>
 </body>
