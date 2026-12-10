@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-10T12:32:21.256Z",
-  "count": 13,
+  "updatedAt": "2026-12-10T15:52:27.000Z",
+  "count": 11,
   "prototypes": [
     {
       "id": "1bit-signalman",
@@ -30,23 +30,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./necromancer-excel/",
-      "updatedAt": "2026-12-10T12:30:57.937Z",
-      "promotedWorker": null,
-      "hubUrl": null
-    },
-    {
-      "id": "spirit-sanctuary",
-      "title": "정령 성소: 하늘 산맥 대모험",
-      "platform": "웹 / 모바일",
-      "genre": "다중 속성 정령 교배·서식지 SNG × 10종 아케이드 시련",
-      "summary": "8대 속성 28종 정령 교배·부유섬 서식지 마나 경영·3단계 진화·동심의 샘·인연 도감과 10종 아케이드 시련이 결합된 수집형 SNG",
-      "grade": "S",
-      "score": 95,
-      "steamTarget": false,
-      "steamCandidate": false,
-      "status": "proto_ready",
-      "path": "./spirit-sanctuary/",
-      "updatedAt": "2026-12-10T09:05:53.511Z",
+      "updatedAt": "2026-12-10T13:33:57.002Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -78,38 +62,6 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./neon-vigil/",
-      "updatedAt": "2026-12-10T09:05:53.509Z",
-      "promotedWorker": null,
-      "hubUrl": null
-    },
-    {
-      "id": "arcanum-bloodless-survivor",
-      "title": "아르카눔 무혈 서바이버",
-      "platform": "웹 / 모바일",
-      "genre": "3D · 서바이벌 · 타이쿤",
-      "summary": "아르카눔에서 살아남고 3D 호텔을 운영하는 서바이벌·호텔 타이쿤 HTML 게임",
-      "grade": "",
-      "score": null,
-      "steamTarget": false,
-      "steamCandidate": false,
-      "status": "proto_ready",
-      "path": "./arcanum-bloodless-survivor/",
-      "updatedAt": "2026-12-10T09:05:53.508Z",
-      "promotedWorker": null,
-      "hubUrl": null
-    },
-    {
-      "id": "mini-goin-dol",
-      "title": "고인돌: 돌턱 위의 알",
-      "platform": "웹 / 모바일",
-      "genre": "3D · 플랫폼 · 어드벤처",
-      "summary": "선사시대 풍경을 달리고 점프하며 장애물을 넘고 알을 모으는 3D 플랫폼 어드벤처 게임",
-      "grade": "",
-      "score": null,
-      "steamTarget": false,
-      "steamCandidate": false,
-      "status": "proto_ready",
-      "path": "./mini-goin-dol/",
       "updatedAt": "2026-12-10T09:05:53.509Z",
       "promotedWorker": null,
       "hubUrl": null
@@ -206,7 +158,23 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./afterlife-transit/",
-      "updatedAt": "2026-12-10T15:16:36.000Z",
+      "updatedAt": "2026-12-10T15:52:01.652Z",
+      "promotedWorker": null,
+      "hubUrl": null
+    },
+    {
+      "id": "animal-kingdom",
+      "title": "동물 왕국 대모험",
+      "platform": "웹 / 모바일",
+      "genre": "동물 수집·왕국 경영 × 10종 아케이드 미니게임 모음",
+      "summary": "10종 미니게임이 재화 사슬로 이어지는 동물 왕국 경영 모음: 농장→훈련장→마탑→보물굴→광산→대장간→연금방→성벽→어둠숲→성문, 동물 수집·주인공 장비 강화·35개 초반 퀘스트",
+      "grade": "B",
+      "score": 79,
+      "steamTarget": false,
+      "steamCandidate": false,
+      "status": "proto_ready",
+      "path": "./animal-kingdom/",
+      "updatedAt": "2026-12-10T15:51:26.605Z",
       "promotedWorker": null,
       "hubUrl": null
     }
