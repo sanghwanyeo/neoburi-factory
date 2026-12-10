@@ -143,7 +143,7 @@ const MONSTERS={
   slime:{kind:"monster",name:"슬라임",icon:"🟢",cost:40,hp:180,atk:16,desc:"HP 높음 · 용사 피해 25% 흡수",absorb:.25},
   skeleton:{kind:"monster",name:"스켈레톤",icon:"💀",cost:70,hp:100,atk:24,desc:"균형형 전사"},
   imp:{kind:"monster",name:"화염 임프",icon:"😈",cost:80,hp:80,atk:30,fire:true,desc:"화염 공격 · 화염저항에 약함"},
-  golem:{kind:"monster",name:"골렘",icon:"🗿",cost:120,hp:300,atk:28,desc:"거대한 방벽 · HP 300"}
+  golem:{kind:"monster",name:"골렘",icon:"🗿",cost:120,hp:300,atk:32,desc:"거대한 방벽 · HP 300 · 반격 32"}
 };
 const TRAPS={
   spike:{kind:"trap",name:"맹독 가시",icon:"🌵",cost:30,dmg:40,poison:3,desc:"40 피해 + 중독(칸마다 8)"},
@@ -190,14 +190,30 @@ const LEADER_INFO={
 };
 const TRAITS={
   CAUTIOUS:{label:"신중함",cls:"cautious",desc:"함정 피해를 입으면 다음 함정을 1회 무조건 회피"},
-  FIRE_RESIST:{label:"화염 저항",cls:"fire",desc:"화염 피해 50% 감소"},
-  GREEDY_POTION:{label:"물약 낭비",cls:"greedy",desc:"HP 60% 이하에서 즉시 고급 회복약(+30%) 사용"},
-  BERSERKER:{label:"광전사",cls:"berserk",desc:"HP 30% 미만에서 공격력 2배"},
+  FIRE_RESIST:{label:"화염 저항",cls:"fire",desc:"화염 피해 40% 감소"},
+  GREEDY_POTION:{label:"물약 낭비",cls:"greedy",desc:"HP 60% 이하에서 즉시 고급 회복약(+25%) 사용"},
+  BERSERKER:{label:"광전사",cls:"berserk",desc:"HP 30% 미만에서 공격력 1.5배"},
   IRONWALL:{label:"철벽",cls:"iron",desc:"받는 피해 15% 감소"},
   VAMPIRIC_BLADE:{label:"흡혈검",cls:"vamp",desc:"몬스터 처치 시 최대 HP의 2% 회복"},
   FLYING:{label:"비행",cls:"fly",desc:"지면 함정(가시·되돌림) 무시 — 화염·토템·거울은 통함"},
   HEAVY_ARMOR:{label:"중갑",cls:"heavy",desc:"물리 피해 25% 감소, 화염 피해 50% 증가"},
-  REGEN:{label:"재생",cls:"regen",desc:"칸 이동 시 최대 HP의 3% 회복"}
+  REGEN:{label:"재생",cls:"regen",desc:"칸 이동 시 최대 HP의 3% 회복"},
+  ROGUE:{label:"도적",cls:"rogue",desc:"첫 번째 함정을 1회 회피 (함정은 소진되지 않음)"}
+};
+/* ===== 특성 카운터 표 (아이디어 5) =====
+   각 특성의 카운터 유닛과 전술. 렌더링 시 특성 태그 아래에 "카운터" 줄로 표시하고,
+   오늘의 추천 조합(아이디어 6)도 이 표에서 뽑는다. */
+const TRAIT_COUNTERS={
+  CAUTIOUS:{units:["slime","skeleton","golem"],text:"몬스터 위주로 잡기"},
+  FIRE_RESIST:{units:["slime","skeleton","golem"],text:"화염 말고 물리·독으로"},
+  GREEDY_POTION:{units:["curse"],text:"저주 거울로 물약 반감"},
+  BERSERKER:{units:["golem","slime"],text:"고HP 몬스터로 버티기"},
+  IRONWALL:{units:["fire","imp","spike"],text:"화염·독 고정 피해로"},
+  VAMPIRIC_BLADE:{units:["spike","fire","totem"],text:"함정으로 잡기"},
+  FLYING:{units:["slime","skeleton","fire"],text:"몬스터·화염 함정으로"},
+  HEAVY_ARMOR:{units:["fire","imp"],text:"화염 함정·임프로"},
+  REGEN:{units:["golem","bomb"],text:"단기 화력 집중"},
+  ROGUE:{units:["spike","fire"],text:"함정 2개 연속 배치"}
 };
 const BOSS_TRAITS={
   RAGE:{label:"분노",cls:"boss",desc:"HP 50% 이하에서 공격력 1.3배 (광전사와 중첩 안 됨)"}
@@ -206,29 +222,141 @@ const BOSS_SUNDAY={label:"일요 강림",cls:"sunday",desc:"일요일 보스: HP
 const HERO_NAMES=["랜슬롯","아서","가웨인","갈라하드","트리스탄","퍼시발","베디비어","이웨인"];
 const MAX_MONSTER=3,MAX_TRAP=2;
 
+/* ===== 데일리 조합 풀 (아이디어 1) =====
+   매일의 퍼즐은 "영웅 1명"이 아니라 조합이다: 특성 성향 + 예산 + 보물 수호자 유무.
+   풀은 고정 시드로 한 번 섞어 만든 90개 조합의 고정 배열 — 출시 후 다시 섞지 않는다.
+   선택은 출시일(2026-12-10)로부터 경과 일수 mod 풀 길이. 날짜 기준은 현지 자정(KST). */
+const LAUNCH_DATE="2026-12-10";
+const POOL_LEN=90;
+function daysSinceLaunch(ds){
+  const a=new Date(LAUNCH_DATE+"T00:00:00"),b=new Date(ds+"T00:00:00");
+  return Math.round((b-a)/86400000);
+}
+function buildDailyPool(){
+  const r=rng(murmur("reverse-labyrinth:pool:v1"));
+  const biases=["fire","def","greed","mixed"];
+  const budgets=[300,310,320,330,340];
+  const pool=[];
+  for(let i=0;i<POOL_LEN;i++){
+    pool.push({bias:biases[Math.floor(r()*biases.length)],
+      budget:budgets[Math.floor(r()*budgets.length)],
+      guardian:r()<0.3});
+  }
+  return pool;
+}
+const DAILY_POOL=buildDailyPool();
+function poolEntry(ds){
+  const i=((daysSinceLaunch(ds)%POOL_LEN)+POOL_LEN)%POOL_LEN;
+  return DAILY_POOL[i];
+}
+/* ===== 요일 모디파이어 (아이디어 2, One Run식) =====
+   요일마다 고정 규칙 1개. 데일리·아카이브·연습에 적용, 무한·주간에는 적용 안 됨. */
+const WEEKDAY_MODS=[
+  {id:"iron-will",name:"철의 의지",desc:"몬스터 공격력 +10%, 예산 -20G"},
+  {id:"rich-vault",name:"풍족한 금고",desc:"예산 +30G"},
+  {id:"thorn-field",name:"가시밭",desc:"모든 함정 피해 +10"},
+  {id:"glass-heart",name:"유리 심장",desc:"영웅 HP 절반, 승리 점수 2배"},
+  {id:"second-chance",name:"두 번째 기회",desc:"함정 슬롯 +1개"},
+  {id:"greed",name:"탐욕",desc:"용사 물약 +1개, 승리 시 영혼 +10"},
+  {id:"horde",name:"무리",desc:"용사 특성 +2개"}
+];
+function weekdayMod(ds){
+  const d=new Date(ds+"T00:00:00");
+  return WEEKDAY_MODS[d.getDay()];
+}
+function nextDateStr(ds){
+  const d=new Date(ds+"T00:00:00");d.setDate(d.getDate()+1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+/* ===== 데일리 로테이션 금지 유닛 (아이디어 6) =====
+   매일 기본 7종 중 1종이 "고장" 나서 사용 불가. 날짜 시드로 결정론적 선택. */
+function dailyBan(ds){
+  const r=rng(murmur("reverse-labyrinth:ban:"+ds));
+  // 골렘은 탱커 backbone이라 금지 대상에서 제외 — 골렘이 빠지면 고공격력 용사 앞에서
+  // 몬스터가 버티지 못해 화력이 붕괴한다 (솔버 검증). 나머지 6종 로테이션.
+  const ids=Object.keys(BASE_UNITS).filter(id=>id!=="golem");
+  return ids[Math.floor(r()*ids.length)];
+}
+/* 방어 특성은 최대 1개 — 방어 과다 시 클리어 불가 (v2 검증 기준, 도적 포함) */
+const DEF_TRAITS=["FLYING","IRONWALL","HEAVY_ARMOR","REGEN","CAUTIOUS","ROGUE"];
+/* 지속 특성(물약 낭비·흡혈검)은 최대 1개 — 둘이 겹치면 회복이 중첩돼 클리어 불가.
+   금요일 탐욕 모디파이어(물약 +1개)와 물약 낭비 특성이 겹치는 것도 막는다. */
+const SUSTAIN_TRAITS=["GREEDY_POTION","VAMPIRIC_BLADE"];
+function drawTraits(r,bias,count,opts){
+  opts=opts||{};
+  const defCap=opts.defCap!=null?opts.defCap:1;
+  const sustainCap=opts.sustainCap!=null?opts.sustainCap:1;
+  const exclude=opts.exclude||[];
+  const pool=Object.keys(TRAITS);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const traits=[];let defCount=0,susCount=0;
+  const want=[];
+  if(bias==="fire")want.push("FIRE_RESIST");
+  else if(bias==="def")want.push(DEF_TRAITS[Math.floor(r()*DEF_TRAITS.length)]);
+  else if(bias==="greed")want.push("GREEDY_POTION");
+  for(const t of want){
+    if(exclude.includes(t))continue;
+    if(!traits.includes(t)){
+      traits.push(t);
+      if(DEF_TRAITS.includes(t))defCount++;
+      if(SUSTAIN_TRAITS.includes(t))susCount++;
+    }
+  }
+  for(const t of pool){
+    if(traits.length>=count)break;
+    if(traits.includes(t)||exclude.includes(t))continue;
+    if(DEF_TRAITS.includes(t)&&defCount>=defCap)continue;
+    if(SUSTAIN_TRAITS.includes(t)&&susCount>=sustainCap)continue;
+    if(DEF_TRAITS.includes(t))defCount++;
+    if(SUSTAIN_TRAITS.includes(t))susCount++;
+    traits.push(t);
+  }
+  // 토요일 무리: 기본 3개 이후 2개는 방어 상한만 무시하고 추가하되 지속 특성은 제외 —
+  // 재생+흡혈검+물약 낭비 같은 회복 중첩은 클리어 불가. 가장 어려운 날, 예산 보상으로 상쇄.
+  if(opts.extra){
+    for(const t of pool){
+      if(traits.length>=count+opts.extra)break;
+      if(traits.includes(t)||exclude.includes(t))continue;
+      if(SUSTAIN_TRAITS.includes(t))continue;
+      traits.push(t);
+    }
+  }
+  return traits;
+}
 /* ===== 오늘의 용사 (날짜 기반 결정론적 생성) ===== */
-function makeHero(dateStr){
+function makeHero(dateStr,entry,mod){
+  entry=entry||poolEntry(dateStr);
   const r=rng(murmur("reverse-labyrinth:"+dateStr));
   const name=HERO_NAMES[Math.floor(r()*HERO_NAMES.length)];
   const maxHp=220+Math.floor(r()*41);             // 220~260
-  const atk=38+Math.floor(r()*15);                // 38~52
+  const atk=36+Math.floor(r()*15);                // 36~50
   const potions=1; // 고정 1개
-  const pool=Object.keys(TRAITS);
-  for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-  // 방어 특성(FIRE_RESIST 제외 5종)은 최대 1개 — 방어 과다 시 클리어 불가
-  const DEF=["FLYING","IRONWALL","HEAVY_ARMOR","REGEN","CAUTIOUS"];
-  const traits=[];let defCount=0;
-  for(const t of pool){
-    if(traits.length>=3)break;
-    if(DEF.includes(t)&&defCount>=1)continue;
-    if(DEF.includes(t))defCount++;
-    traits.push(t);
-  }
-  const budget=290+Math.floor(r()*41);            // 290~330
-  const hero={date:dateStr,name,maxHp,atk,potions,traits,budget,bossTrait:"RAGE",isBoss:true};
+  // 금요일 탐욕(물약 +1개)과 물약 낭비 특성은 겹치지 않게 제외. 토요일 무리는 특성 +2개(상한 무시).
+  const opts={};
+  if(mod&&mod.id==="greed")opts.exclude=["GREEDY_POTION"];
+  if(mod&&mod.id==="horde")opts.extra=2;
+  const traits=drawTraits(r,entry.bias,3,opts);
+  const budget=entry.budget;                      // 풀에서 결정 (290~330)
+  const hero={date:dateStr,name,maxHp,atk,potions,traits,budget,bossTrait:"RAGE",isBoss:true,guardian:entry.guardian?"golem":null};
   const d=new Date(dateStr+"T00:00:00");
-  if(d.getDay()===0){hero.isSunday=true;hero.maxHp=Math.round(hero.maxHp*1.1);hero.atk+=5}
+  if(d.getDay()===0){hero.isSunday=true;hero.maxHp=Math.round(hero.maxHp*1.1);hero.atk+=3}
   return hero;
+}
+/* ===== 데일리 퍼즐 전체 정의 (아이디어 1·2·6) =====
+   한 날짜의 퍼즐 = 조합 풀 항목 + 요일 모디파이어 + 금지 유닛. 전부 날짜 시드로 결정론적.
+   아카이브는 과거 날짜의 이 정의를 그대로 재생한다. */
+function makeDaily(ds){
+  const entry=poolEntry(ds);
+  const mod=weekdayMod(ds);
+  const hero=makeHero(ds,entry,mod);
+  const ban=dailyBan(ds);
+  if(mod.id==="rich-vault")hero.budget+=30;
+  if(mod.id==="iron-will")hero.budget-=20;
+  if(mod.id==="glass-heart")hero.maxHp=Math.max(60,Math.round(hero.maxHp/2));
+  if(mod.id==="greed")hero.potions+=1;
+  if(mod.id==="horde")hero.budget+=60; // 무리(특성 +2개)에 대한 예산 보상
+  hero.weekdayMod=mod.id;hero.ban=ban;
+  return {hero,mod,ban,entry};
 }
 
 /* ===== 무한 스테이지 용사 (스테이지 시드 기반, +10%/스테이지) ===== */
@@ -247,7 +375,7 @@ function makeEndlessHero(stage,rankOverride){
   const potions=1;
   const pool=Object.keys(TRAITS);
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-  const DEF=["FLYING","IRONWALL","HEAVY_ARMOR","REGEN","CAUTIOUS"];
+  const DEF=DEF_TRAITS;
   // 보스는 특성 최대 4개 — 5개면 지속(물약 낭비+흡혈검)·방어·광전사·분노가 겹쳐 솔버 상한으로도 클리어 불가
   const traitCount=Math.min(isBoss?4:5,2+Math.floor((stage-1)/3)+(isMiniBoss?1:0)+(isBoss?1:0));
   const traits=[];let defCount=0;
@@ -303,9 +431,21 @@ function applyLeaderBuffs(map){
   else if(leader==="frost"){if(map.frost)map.frost.freeze=(map.frost.freeze||0)+1}
   else if(leader==="bat"){if(map.bat)map.bat.lifesteal=(map.bat.lifesteal||0)+6}
 }
+/* 데일리 유닛맵: 요일 모디파이어를 기본 7종에 반영 (화요일 함정 +10, 일요일 몬스터 공격력 +10%) */
+function dailyUnitMap(){
+  const map={};
+  for(const id of Object.keys(BASE_UNITS)){
+    const u={...BASE_UNITS[id]};
+    if(currentMod&&currentMod.id==="thorn-field"&&u.kind==="trap"&&u.dmg){u.dmg+=10;u.desc=u.desc+" · 오늘 +10"}
+    if(currentMod&&currentMod.id==="iron-will"&&u.kind==="monster"&&u.atk){u.atk=Math.round(u.atk*1.1);u.desc=u.desc+" · 오늘 공격력 +10%"}
+    map[id]=u;
+  }
+  return map;
+}
 function effectiveUnitMap(){
-  if(mode!=="endless")return UNITS;
-  return endlessUnitMap(endlessStage,deckUnits());
+  if(mode==="endless")return endlessUnitMap(endlessStage,deckUnits());
+  if(mode==="weekly")return weeklyUnitMap();
+  return dailyUnitMap();
 }
 function effectiveUnit(id){
   return effectiveUnitMap()[id]||UNITS[id];
@@ -316,18 +456,18 @@ function simulate(hero,placement,unitMap){
   unitMap=unitMap||UNITS;
   // placement: {tileNumber: unitId}  (1~9)
   const ev=[];const log=(type,text)=>ev.push({type,text});
-  let hp=hero.maxHp,potions=hero.potions,poison=0,cautiousArmed=false,frozen=0,cursed=false;
-  let pos=0,turns=0,damageDealt=0,dead=false;
+  let hp=hero.maxHp,potions=hero.potions,poison=0,cautiousArmed=false,frozen=0,cursed=false,rogueDodged=false;
+  let pos=0,turns=0,damageDealt=0,dead=false,monstersLost=0;
   const alive={};for(const t in placement){const u=unitMap[placement[t]];alive[t]={...u,hp:u.hp,maxHp:u.hp}}
   const usedOnce={};
-  const fireDmg=(base)=>hero.traits.includes("FIRE_RESIST")?Math.round(base/2):base;
+  const fireDmg=(base)=>hero.traits.includes("FIRE_RESIST")?Math.round(base*0.6):base;
   const potionThreshold=hero.traits.includes("GREEDY_POTION")?.6:.3;
-  const potionHeal=hero.traits.includes("GREEDY_POTION")?.30:.20;
+  const potionHeal=hero.traits.includes("GREEDY_POTION")?.25:.15;
   const heroAtk=()=>{
     // 분노와 광전사는 중첩되지 않고 큰 배율만 적용 (둘 다 곱하면 종반에 몬스터가 녹아 데일리 클리어 불가)
     let mult=1;
     if(hero.bossTrait==="RAGE"&&hp<hero.maxHp*.5)mult=Math.max(mult,1.3);
-    if(hero.traits.includes("BERSERKER")&&hp<hero.maxHp*.3)mult=Math.max(mult,2);
+    if(hero.traits.includes("BERSERKER")&&hp<hero.maxHp*.3)mult=Math.max(mult,1.5);
     return Math.round(hero.atk*mult);
   };
   function hurt(amount,src,isFire){
@@ -388,6 +528,12 @@ function simulate(hero,placement,unitMap){
         ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
         continue;
       }
+      if(hero.traits.includes("ROGUE")&&!rogueDodged){
+        rogueDodged=true;
+        log("info",`🥷 ${hero.name}이(가) ${unit.name}을(를) 그림자처럼 피했다! (도적 — 함정은 그대로 남음)`);
+        ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+        continue;
+      }
       if(cautiousArmed){
         cautiousArmed=false;
         log("info",`👀 ${hero.name}이(가) ${unit.name}을(를) 보고 점프 회피! (신중함)`);
@@ -399,7 +545,7 @@ function simulate(hero,placement,unitMap){
         let d=unit.dmg;
         if(unit.fire)d=fireDmg(d);
         const dealt=hurt(d,"trap",unit.fire);
-        log("dmg",`${unit.icon} ${unit.name} 발동! 용사 -${dealt}${unit.fire&&hero.traits.includes("FIRE_RESIST")?" (화염 저항 50%)":""}`);
+        log("dmg",`${unit.icon} ${unit.name} 발동! 용사 -${dealt}${unit.fire&&hero.traits.includes("FIRE_RESIST")?" (화염 저항 40%)":""}`);
         ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
         if(unit.poison){poison=unit.poison;log("info",`☠️ 중독 부여! 다음 ${unit.poison}칸 동안 칸마다 -8`)}
         if(dieCheck()){log("good",`⚔️ 용사가 ${unit.name}에 쓰러졌다!`);break}
@@ -433,6 +579,7 @@ function simulate(hero,placement,unitMap){
         log("dmg",`⚔️ 용사 공격 -${ha} → ${unit.name} HP ${Math.max(0,unit.hp)}`);
         ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
         if(unit.hp<=0){
+          monstersLost++;
           log("good",`💀 ${unit.name} 처치!`);
           if(unit.explode){
             const ed=hurt(unit.explode,"explode",false);
@@ -450,7 +597,7 @@ function simulate(hero,placement,unitMap){
         let ma=unit.atk;
         if(unit.fire)ma=fireDmg(ma);
         const dealt=hurt(ma,"monster",unit.fire);
-        log("dmg",`${unit.icon} ${unit.name} 반격 -${dealt} → 용사 HP ${Math.max(0,hp)}${unit.fire&&hero.traits.includes("FIRE_RESIST")?" (화염 저항 50%)":""}`);
+        log("dmg",`${unit.icon} ${unit.name} 반격 -${dealt} → 용사 HP ${Math.max(0,hp)}${unit.fire&&hero.traits.includes("FIRE_RESIST")?" (화염 저항 40%)":""}`);
         ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
         if(unit.lifesteal){
           unit.hp=Math.min(unit.maxHp,unit.hp+unit.lifesteal);
@@ -462,32 +609,46 @@ function simulate(hero,placement,unitMap){
         if(hero.bossTrait==="RAGE"&&hp<hero.maxHp*.5)
           log("info","👑 분노 발동! 보스 공격력 1.3배!");
         if(hero.traits.includes("BERSERKER")&&hp<hero.maxHp*.3)
-          log("info","😡 광전사 발동! 용사 공격력 2배!");
+          log("info","😡 광전사 발동! 용사 공격력 1.5배!");
       }
       if(unit.hp<=0)delete alive[pos];
     }
   }
   const win=dead;
   const deathTile=win?pos:10;
-  return {win,deathTile,turns,damageDealt,hpLeft:hp,potionsLeft:potions,events:ev};
+  let monstersLeftHp=0;
+  for(const t in alive)if(alive[t].kind==="monster")monstersLeftHp+=Math.max(0,alive[t].hp);
+  const perfect=win&&monstersLost===0;
+  return {win,deathTile,turns,damageDealt,hpLeft:hp,potionsLeft:potions,events:ev,
+    monstersLost,monstersLeftHp,perfect};
 }
-function calcScore(hero,placement,result,unitMap){
-  unitMap=unitMap||UNITS;
-  const spent=Object.values(placement).reduce((a,id)=>a+unitMap[id].cost,0);
-  const remaining=hero.budget-spent;
-  if(result.win)return 1000+remaining*10+(10-result.deathTile)*20;
-  return Math.min(999,Math.round(result.damageDealt+result.turns*20));
+/* ===== 점수 내역 (아이디어 3) =====
+   승리: 기본 1000 + 남은 골드×10 + 멈춘 타일 보너스(10-사망타일)×20 + 퍼펙트 200.
+   수요일 유리 심장 모디파이어는 승리 점수 ×2. 패배: 입힌 피해 + 턴×20 (최대 999). */
+function scoreBreakdown(hero,placement,result,mult){
+  const map=effectiveUnitMap();
+  const spentGold=Object.values(placement).reduce((a,id)=>a+(map[id]?map[id].cost:unitDef(id).cost),0);
+  const remaining=hero.budget-spentGold;
+  const goldPts=remaining*10;
+  const tilePts=(10-result.deathTile)*20;
+  const perfectPts=result.perfect?200:0;
+  let total;
+  if(result.win)total=Math.round((1000+goldPts+tilePts+perfectPts)*(mult||1));
+  else total=Math.min(999,Math.round(result.damageDealt+result.turns*20));
+  return {spentGold,remaining,goldPts,tilePts,perfectPts,mult:mult||1,total};
 }
-function calcScore(hero,placement,result){
-  const spent=Object.values(placement).reduce((a,id)=>a+UNITS[id].cost,0);
-  const remaining=hero.budget-spent;
-  if(result.win)return 1000+remaining*10+(10-result.deathTile)*20;
-  return Math.min(999,Math.round(result.damageDealt+result.turns*20));
+function calcScore(hero,placement,result,mult){
+  return scoreBreakdown(hero,placement,result,mult).total;
 }
 
 /* ===== 상태 ===== */
 const dateStr=todayStr();
-const dailyHero=makeHero(dateStr);
+const dailyCtx=makeDaily(dateStr);
+const dailyHero=dailyCtx.hero;
+/* 현재 퍼즐의 요일 모디파이어·금지 유닛 (데일리·아카이브·연습에서 설정, 무한·주간에서는 null) */
+let currentMod=dailyCtx.mod,currentBan=dailyCtx.ban;
+function scoreMult(){return currentMod&&currentMod.id==="glass-heart"?2:1}
+function effectiveMaxTrap(){return MAX_TRAP+(currentMod&&currentMod.id==="second-chance"?1:0)}
 let hero=dailyHero;
 let placement={};            // tile -> unitId
 let selectedUnit=null,selectedTile=null;
@@ -499,7 +660,15 @@ try{best=Number(JSON.parse(localStorage.getItem("reverse-labyrinth.best")||"0"))
 /* 첫 턴 맥락 힌트: 한 번만 노출, 닫거나 첫 배치 시 다시 안 뜸 */
 let hintSeen=false;
 try{hintSeen=localStorage.getItem("reverse-labyrinth.hintSeen")==="1"}catch(e){hintSeen=false}
-function showFirstHint(){if(!hintSeen&&!Object.keys(placement).length)$("firstHint").hidden=false}
+function showFirstHint(){
+  if(!hintSeen&&!Object.keys(placement).length){
+    if(currentBan==="spike"){
+      const sp=$("firstHint").querySelector("span");
+      if(sp)sp.innerHTML='💡 <b>첫 수 추천:</b> 맹독 가시는 오늘 고장 났어요. 대신 1번 칸에 <b>화염 함정(50G)</b>을 놓아보세요. 용사가 밟으면 75 피해를 입어요.';
+    }
+    $("firstHint").hidden=false;
+  }
+}
 function hideFirstHint(markSeen){
   $("firstHint").hidden=true;
   if(markSeen){hintSeen=true;try{localStorage.setItem("reverse-labyrinth.hintSeen","1")}catch(e){}}
@@ -591,8 +760,15 @@ function setLeader(id){
   showShop();
   return true;
 }
+/* 보물 수호자: 조합 풀에서 guardian이 나오면 9번 칸에 골렘이 무료로 서 있다.
+   플레이어 배치가 아니므로 예산·슬롯에 안 들어가고, 회수·이동도 안 된다. */
+function fullPlacement(){
+  const pl={...placement};
+  if(hero.guardian)pl[9]="golem";
+  return pl;
+}
 function startDaily(){
-  mode="daily";hero=dailyHero;currentFirstAttempt=true;
+  mode="daily";hero=dailyHero;currentMod=dailyCtx.mod;currentBan=dailyCtx.ban;currentFirstAttempt=true;
   $("sheet").hidden=true;
   $("dateChip").textContent="👑 "+dateStr+" BOSS";
   resetRound();
@@ -605,12 +781,12 @@ function startEndless(){
 }
 
 /* ===== 렌더링 ===== */
-function spent(){return Object.values(placement).reduce((a,id)=>a+unitDef(id).cost,0)}
+function spent(){return Object.values(placement).reduce((a,id)=>a+effectiveUnit(id).cost,0)}
 function counts(){let m=0,t=0;for(const id of Object.values(placement))(unitDef(id).kind==="monster"?m++:t++);return{m,t}}
 function renderHero(hp,potions,state){
   $("heroName").textContent="용사 "+hero.name;
   $("heroSub").textContent=`오늘의 침공자 · ${hero.date}`;
-  $("heroAtk").textContent=hero.atk+(hero.bossTrait==="RAGE"?" (분노 ×1.3)":"")+(hero.traits.includes("BERSERKER")?" (광전사 시 ×2)":"");
+  $("heroAtk").textContent=hero.atk+(hero.bossTrait==="RAGE"?" (분노 ×1.3)":"")+(hero.traits.includes("BERSERKER")?" (광전사 시 ×1.5)":"");
   $("heroPot").textContent="×"+potions;
   const pct=clamp(hp/hero.maxHp*100,0,100);
   $("heroHpFill").style.width=pct+"%";
@@ -628,6 +804,19 @@ function renderTraits(){
   }
   if(hero.isSunday)tags+=`<span class="tag ${BOSS_SUNDAY.cls}" title="${BOSS_SUNDAY.desc}">🌞 ${BOSS_SUNDAY.label}</span>`;
   $("heroTraits").innerHTML=tags;
+  // 카운터 + 오늘의 추천 조합: 들어오는 적을 보고 고르는 것이 전략의 본질
+  const counters=hero.traits.map(t=>{
+    const c=TRAIT_COUNTERS[t];if(!c)return null;
+    return `${TRAITS[t].label}→${c.text}`;
+  }).filter(Boolean).join(" · ");
+  const recIds=[];
+  for(const t of hero.traits){
+    const c=TRAIT_COUNTERS[t];if(!c)continue;
+    for(const id of c.units)if(!recIds.includes(id)&&id!==currentBan)recIds.push(id);
+  }
+  const rec=recIds.slice(0,3).map(id=>unitDef(id).name).join(" · ");
+  const tc=$("traitCounters");
+  if(tc)tc.textContent=(counters?`⚔️ 카운터: ${counters}`:"")+(rec?`  💡 오늘의 추천: ${rec}`:"");
 }
 /* 탭 처리: pointerdown으로 즉시 반응(클릭 지연·재렌더 씹힘 방지).
    키보드 Enter/Space는 click(detail===0)으로 들어오므로 그 경우에만 click으로 처리해 중복 실행을 막는다. */
@@ -649,9 +838,10 @@ function updateSelection(){
 function unitBlockReason(id){
   if(phase!=="place")return "지금은 배치할 수 없어요.";
   if(!deckUnits().includes(id))return "데일리 보스판에서는 기본 7종만 사용할 수 있어요.";
-  const u=unitDef(id),c=counts();
+  if(mode!=="endless"&&mode!=="weekly"&&id===currentBan)return "🔧 오늘은 고장 나서 사용할 수 없어요. (일일 로테이션)";
+  const u=effectiveUnit(id),c=counts();
   if(u.kind==="monster"&&c.m>=MAX_MONSTER)return "몬스터는 최대 3기까지예요.";
-  if(u.kind==="trap"&&c.t>=MAX_TRAP)return "함정은 최대 2개까지예요.";
+  if(u.kind==="trap"&&c.t>=effectiveMaxTrap())return `함정은 최대 ${effectiveMaxTrap()}개까지예요.`;
   if(spent()+u.cost>hero.budget)return `예산 부족: ${u.name}은(는) ${u.cost}G인데 남은 예산은 ${hero.budget-spent()}G예요.`;
   return null;
 }
@@ -669,6 +859,11 @@ function renderBoard(heroPos){
     if(n===10){
       d.innerHTML=`<span class="num">10</span><img class="chest-img" src="./assets/treasure-chest.svg" alt="보물상자"><span class="nm">보물상자</span>`;
       d.disabled=true;d.style.cursor="default";
+    }else if(hero.guardian&&n===9){
+      const g=effectiveUnit("golem");
+      d.innerHTML=`<span class="num">9</span><span class="ico">🗿</span><span class="nm">수호자 골렘</span><span class="hp-mini">HP ${g.hp}</span>`;
+      d.disabled=true;d.style.cursor="default";d.title="보물 수호자 — 오늘의 조합 풀에서 나온 무료 수호자";
+      attachTap(d,()=>setStatus("9번 칸은 보물 수호자 골렘이 지키고 있어요. 무료로 싸워줍니다.",false));
     }else{
       const id=placement[n];
       const u=id?effectiveUnit(id):null;
@@ -684,7 +879,8 @@ function renderDeck(){
   const deck=$("deck");deck.innerHTML="";
   const sp=spent();
   for(const id of deckUnits()){
-    const u=unitDef(id);
+    const u=effectiveUnit(id);
+    const banned=mode!=="endless"&&mode!=="weekly"&&id===currentBan;
     const placedCount=Object.values(placement).filter(x=>x===id).length;
     // 배치 단계에서는 비활성화하지 않고 탭 시 사유를 안내한다 (무반응 탭이 "배치 실패"로 보이던 원인).
     // 시뮬레이션 중일 때만 완전히 비활성화한다.
@@ -695,7 +891,7 @@ function renderDeck(){
     d.setAttribute("aria-pressed",String(selectedUnit===id));
     if(reason)d.setAttribute("aria-disabled","true");
     d.disabled=phase!=="place";
-    d.innerHTML=`<span class="ico">${u.icon}</span><b>${u.name}</b><small>${u.desc}</small><span class="cost">${u.cost}G${placedCount?` · 배치 ${placedCount}`:""}</span>`;
+    d.innerHTML=`<span class="ico">${u.icon}</span><b>${u.name}</b><small>${u.desc}</small>${banned?`<small style="color:var(--red)">🔧 오늘 고장 — 사용 불가</small>`:""}<span class="cost">${u.cost}G${placedCount?` · 배치 ${placedCount}`:""}</span>`;
     attachTap(d,()=>onUnitTap(id));
     d.addEventListener("pointerdown",e=>dragStart(e,id));
     deck.append(d);
@@ -712,6 +908,7 @@ function onUnitTap(id){
 }
 /* 배치 시도 (탭-탭 / 드래그 공용). 성공 시 true */
 function tryPlace(n,unitId){
+  if(hero.guardian&&n===9){failPlace("9번 칸은 보물 수호자 골렘이 지키고 있어요.");return false}
   if(placement[n]){failPlace(`${n}번 칸에는 이미 ${unitDef(placement[n]).name}이(가) 있어요 — 탭하면 회수할 수 있어요.`);return false}
   const reason=unitBlockReason(unitId);
   if(reason){failPlace(reason);return false}
@@ -787,7 +984,7 @@ document.addEventListener("pointercancel",dragEnd);
 function renderBudget(){
   const c=counts();
   $("goldText").textContent=`${spent()} / ${hero.budget} G`;
-  $("slotText").textContent=`몬스터 ${c.m}/${MAX_MONSTER} · 함정 ${c.t}/${MAX_TRAP}`;
+  $("slotText").textContent=`몬스터 ${c.m}/${MAX_MONSTER} · 함정 ${c.t}/${effectiveMaxTrap()}`;
   $("bestText").textContent=best>0?best+"점":"없음";
 }
 function renderAll(heroPos){renderHero(hero.maxHp,hero.potions);renderTraits();renderBoard(heroPos);renderDeck();renderBudget();renderProfile()}
@@ -809,6 +1006,7 @@ $("btnLogToggle").onclick=()=>{Sound.SFX.click();setLogOpen($("logWrap").classLi
 /* ===== 배치 상호작용 ===== */
 function onTile(n){
   if(phase!=="place")return;
+  if(hero.guardian&&n===9){Sound.SFX.select();setStatus("9번 칸은 보물 수호자 골렘이 지키고 있어요. 무료로 싸워줍니다.",false);return}
   if(placement[n]){ // 회수
     const u=unitDef(placement[n]);
     delete placement[n];selectedTile=null;
@@ -833,7 +1031,7 @@ $("btnPredict").onclick=()=>{
   if(!Object.keys(placement).length){logLine("먼저 유닛을 배치하세요.","bad");return}
   predictUsed=true;
   Sound.SFX.transition();
-  const r=simulate(hero,placement,effectiveUnitMap());
+  const r=simulate(hero,fullPlacement(),effectiveUnitMap());
   logLine(`🔮 예측: ${r.win?`승리! 용사가 ${r.deathTile}번 칸에서 쓰러집니다 (용사 남은 HP ${r.hpLeft})`:`패배 예상 — 용사가 보물상자에 도달합니다 (입힌 피해 ${r.damageDealt})`}`,r.win?"good":"bad");
   renderAll();
 };
@@ -850,7 +1048,7 @@ $("btnReset").onclick=()=>{
 $("btnStart").onclick=()=>{
   if(phase!=="place")return;
   if(!Object.keys(placement).length){logLine("먼저 유닛을 배치하세요.","bad");return}
-  phase="sim";simResult=simulate(hero,placement,effectiveUnitMap());
+  phase="sim";simResult=simulate(hero,fullPlacement(),effectiveUnitMap());
   recordDailyAttempt();
   simEvents=simResult.events;simIdx=0;
   Sound.SFX.transition();
@@ -881,7 +1079,8 @@ function finishSim(){
   clearTimeout(simTimer);phase="result";
   $("board").classList.remove("glow");
   const r=simResult;
-  const score=calcScore(hero,placement,r,effectiveUnitMap());
+  const score=calcScore(hero,placement,r,mode==="endless"?1:scoreMult());
+  const sb=scoreBreakdown(hero,placement,r,mode==="endless"?1:scoreMult());
   if(r.win)Sound.SFX.win();else Sound.SFX.lose();
   const isBest=score>best;
   if(isBest){best=score;try{localStorage.setItem("reverse-labyrinth.best",JSON.stringify(best))}catch(e){}}
@@ -998,11 +1197,14 @@ function resetRound(){
     $("dateChip").textContent="♾️ 스테이지 "+endlessStage;
     logLine(`스테이지 ${endlessStage} 용사${hero.isBoss?" 👑 보스":hero.isMiniBoss?" 😈 미니보스":""}: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})`,"info");
   }else{
-    $("dateChip").textContent="👑 "+dateStr+" BOSS";
-    logLine(`오늘의 보스 용사: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})`,"info");
+    const modLabel=currentMod?` · 📅 ${currentMod.name} — ${currentMod.desc}`:"";
+    $("dateChip").textContent="👑 "+hero.date+" BOSS";
+    logLine(`오늘의 보스 용사: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})${modLabel}`,"info");
+    if(currentBan)logLine(`🔧 오늘 고장: ${unitDef(currentBan).name} — 오늘은 사용할 수 없어요.`,"info");
+    if(hero.guardian)logLine("🛡️ 보물 수호자 골렘이 9번 칸을 무료로 지키고 있어요.","info");
   }
   logLine("특성: "+hero.traits.map(t=>TRAITS[t].label+" — "+TRAITS[t].desc).join(" / ")+(hero.bossTrait?" / 👑 "+BOSS_TRAITS[hero.bossTrait].label+" — "+BOSS_TRAITS[hero.bossTrait].desc:"")+(hero.isSunday?" / 🌞 "+BOSS_SUNDAY.label+" — "+BOSS_SUNDAY.desc:""),"info");
-  logLine(`예산 ${hero.budget}G · 몬스터 최대 3기, 함정 최대 2개. 싸게 막을수록 고득점!`,"info");
+  logLine(`예산 ${hero.budget}G · 몬스터 최대 3기, 함정 최대 ${effectiveMaxTrap()}개. 싸게 막을수록 고득점!`,"info");
   renderAll();
   if(mode==="daily")showFirstHint();
 }
@@ -1115,8 +1317,8 @@ function showTitle(){
     <p>① <b>타일 탭 → 덱에서 유닛 배치</b> — 몬스터 최대 3기 · 함정 최대 2개, 예산 안에서<br>
     ② <b>▶ 시뮬레이션 개시</b> — 용사가 미로를 전진하는 걸 관전<br>
     ③ <b>🔮 예측(1회)</b> — 배치 결과를 실행 전에 미리 확인</p>
-    <p class="mini">용사 특성 — 신중함: 함정 피해 후 다음 함정 회피 · 화염 저항: 화염 피해 50% 감소<br>
-    물약 낭비: HP 60% 이하에서 즉시 회복 · 광전사: HP 30% 미만에서 공격력 2배<br>
+    <p class="mini">용사 특성 — 신중함: 함정 피해 후 다음 함정 회피 · 화염 저항: 화염 피해 40% 감소<br>
+    물약 낭비: HP 60% 이하에서 즉시 회복 · 광전사: HP 30% 미만에서 공격력 1.5배<br>
     철벽: 받는 피해 15% 감소 · 흡혈검: 처치 시 HP 2% 회복 · 비행: 지면 함정 무시<br>
     중갑: 물리 피해 25% 감소·화염 피해 50% 증가 · 재생: 칸 이동 시 HP 3% 회복<br>
     👑 분노(보스): HP 50% 이하에서 공격력 1.3배</p>
