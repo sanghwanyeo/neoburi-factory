@@ -121,10 +121,18 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
 #first-hint{background:#3a2b00;border:2px solid #ffd166;border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
 #first-hint button{flex:none;min-height:36px;min-width:40px;padding:2px 8px}
 @media (prefers-reduced-motion:reduce){.fog,.mote,.plat.departing,.station-art .lamp{animation:none}}
+/* ===== SVG 에셋 + 음소거 버튼 ===== */
+.hero-art{width:100%;height:auto;display:block;margin:6px 0 2px;border-radius:10px}
+.signboard-art{width:100%;height:auto;display:block;border-radius:10px}
+.spirit-art{position:absolute;top:8px;right:10px;width:54px;height:auto;opacity:.9;pointer-events:none}
+#desk{position:relative}
+.mini-art{vertical-align:-4px;margin-right:4px}
+#btn-mute{position:fixed;top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));z-index:20;min-height:40px;min-width:44px;padding:4px 8px;font-size:16px;background:rgba(34,26,69,.92)}
 </style>
 <script src="/neoburi-sdk.js"></script>
 </head>
 <body>
+<button id="btn-mute" aria-pressed="false" aria-label="소리 켜기/끄기" title="소리 켜기/끄기">🔊</button>
 <div class="bg-scene" aria-hidden="true">
   <div class="lamp-glow"></div>
   <div class="fog f1"></div><div class="fog f2"></div>
@@ -164,6 +172,7 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
       <circle cx="398" cy="98" r="4" fill="#fff3c4"/>
       <rect x="0" y="112" width="640" height="8" fill="#2b2150"/>
     </svg>
+    <img src="./assets/train.svg" class="hero-art" alt="창문 불빛이 켜진 영혼 열차" width="640" height="200">
     <h1>🚉 사후세계 환승센터</h1>
     <p>당신은 저승 환승역의 신입 역무원입니다. 승객의 생전 기억 — 영수증, 티켓, 유품 — 을 대조해 <b>천국행 / 환생행 / 지옥행</b> 플랫폼을 배정하세요. 오배정은 벌금, 플랫폼이 꽉 차면 대합실이 아수라장이 됩니다.</p>
     <p class="small">1일 근무 단판 · 약 5분 · 승객 9명 · 최고 기록은 이 기기에 저장됩니다.</p>
@@ -176,7 +185,7 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
 
   <!-- 수칙 -->
   <section id="screen-how" class="card sheet" hidden>
-    <h2>📋 근무 수칙 (판정 기준)</h2>
+    <h2><img src="./assets/clock.svg" class="mini-art" alt="" width="26" height="26"> 근무 수칙 (판정 기준)</h2>
     <div class="rulebox">
       <p>🪽 <b>천국행</b> — 덕행 80 이상, 중죄 없음. 정원 4명, 고속열차 45초 간격.</p>
       <p>🔄 <b>환생행</b> — 그 외 일반 영혼. 정원 12명, 순환선 30초 간격.</p>
@@ -226,6 +235,7 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
     </div>
 
     <div class="card" id="desk">
+      <img src="./assets/spirit.svg" class="spirit-art" alt="" aria-hidden="true" width="54" height="65">
       <div class="passenger">
         <div class="avatar" id="p-avatar">?</div>
         <div>
@@ -238,6 +248,7 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
       <div class="clues" id="clues"></div>
     </div>
 
+    <img src="./assets/signboard.svg" class="signboard-art" alt="행선지 안내판: 1번 천국행, 2·3번 환생행, 4번 지옥행" width="640" height="180">
     <div class="stamps">
       <button class="heaven" id="stamp-heaven">🪽 천국행<br><span class="small">1번 승강장</span></button>
       <button class="rebirth" id="stamp-rebirth">🔄 환생행<br><span class="small">2·3번 승강장</span></button>
@@ -256,6 +267,7 @@ h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
 
   <!-- 일시정지 -->
   <section id="screen-pause" class="card sheet" hidden>
+    <img src="./assets/gate.svg" alt="개찰구" width="120" height="75" style="display:block;margin-bottom:6px">
     <h2>Ⅱ 근무 일시정지</h2>
     <p>열차와 근무 시계가 멈췄습니다.</p>
     <div class="actions">
@@ -445,7 +457,7 @@ function renderPassenger(){
       b.setAttribute("aria-expanded",String(open));
       G.focusOpen=open; // 단서 확대 중엔 집중 모드(0.3배속)
       $("slowmo").classList.toggle("on",open);
-      if(open)blip(660,.06);
+      if(open)sfxClick();
     };
     wrap.appendChild(b);
   });
@@ -460,24 +472,84 @@ function renderHud(){
   $("done-count").textContent=done+"/"+ROSTER.length;
 }
 
-/* ============ 오디오 (Web Audio 합성, 선택) ============ */
-let AC=null;
+/* ============ 오디오 (Web Audio 합성, 외부 파일 없음) ============ */
+/* 첫 사용자 조작 이후에만 AudioContext를 만들고, 모든 소리는 마스터 게인을
+   거쳐 음소거 토글 하나로 끌 수 있다. 게임 로직·수치는 건드리지 않는다. */
+let AC=null,master=null,muted=false,ambienceOn=false;
+try{muted=localStorage.getItem("afterlife-transit.muted")==="1"}catch(e){muted=false}
 function audio(){
   try{
-    if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(!AC){
+      AC=new (window.AudioContext||window.webkitAudioContext)();
+      master=AC.createGain();master.gain.value=muted?0:0.9;master.connect(AC.destination);
+    }
     if(AC.state==="suspended")AC.resume().catch(()=>{});
     return AC;
   }catch(e){return null}
 }
-function blip(hz,dur,type){
-  const c=audio();if(!c)return;
+function tone(hz,dur,type,vol,delay,slideTo){
+  const c=audio();if(!c||!master)return;
   try{
-    const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;
-    o.type=type||"sine";o.frequency.value=hz;
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.01);
-    g.gain.exponentialRampToValueAtTime(.0001,t+(dur||.12));
-    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+(dur||.12)+.02);
+    const t=c.currentTime+(delay||0);
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(hz,t);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol||.12,t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03);
   }catch(e){}
+}
+function noiseHit(dur,vol,freq,type){
+  const c=audio();if(!c||!master)return;
+  try{
+    const t=c.currentTime,len=Math.max(1,Math.floor(c.sampleRate*dur));
+    const buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=c.createBufferSource();src.buffer=buf;
+    const f=c.createBiquadFilter();f.type=type||"bandpass";f.frequency.value=freq||1200;f.Q.value=.8;
+    const g=c.createGain();g.gain.value=vol||.15;
+    src.connect(f);f.connect(g);g.connect(master);src.start(t);
+  }catch(e){}
+}
+function blip(hz,dur,type){tone(hz,dur,type,.12,0);}
+/* --- 효과음 --- */
+function sfxClick(){tone(660,.06,"sine",.08);}
+function sfxStep(){tone(520,.08,"sine",.09);tone(660,.09,"sine",.07,.07);}
+function sfxBell(){tone(880,.35,"sine",.12);tone(659,.5,"sine",.12,.32);}
+function sfxStamp(){noiseHit(.07,.2,900,"lowpass");tone(140,.09,"sine",.18,0,90);}
+function sfxCorrect(){[880,1108,1318].forEach((f,i)=>tone(f,.14,"triangle",.11,i*.09));}
+function sfxWrong(){tone(220,.35,"sawtooth",.09,0,110);}
+function sfxDepart(){noiseHit(.5,.12,2400,"highpass");tone(392,.5,"sine",.07,.05,370);tone(523,.4,"triangle",.06,.15);}
+function sfxSmuggle(){[622,740,932].forEach((f,i)=>tone(f,.18,"sine",.09,i*.1));}
+function sfxEnd(){[523,659,784,1046].forEach((f,i)=>tone(f,.22,"triangle",.11,i*.16));}
+/* --- 배경음: 역사 웅성거림 드론 + 먼 기차 리듬 --- */
+function startAmbience(){
+  const c=audio();if(!c||!master||ambienceOn)return;ambienceOn=true;
+  try{
+    const g=c.createGain();g.gain.value=.045;g.connect(master);
+    const o1=c.createOscillator(),o2=c.createOscillator();
+    o1.type="sine";o1.frequency.value=55;o2.type="triangle";o2.frequency.value=82.4;
+    const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=220;
+    o1.connect(lp);o2.connect(lp);lp.connect(g);o1.start();o2.start();
+    const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const src=c.createBufferSource();src.buffer=buf;src.loop=true;
+    const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.value=420;bp.Q.value=.6;
+    const ng=c.createGain();ng.gain.value=.012;
+    const lfo=c.createOscillator(),lg=c.createGain();
+    lfo.frequency.value=.07;lg.gain.value=.008;
+    lfo.connect(lg);lg.connect(ng.gain);lfo.start();
+    src.connect(bp);bp.connect(ng);ng.connect(master);src.start();
+  }catch(e){ambienceOn=false;}
+}
+function setMuted(m){
+  muted=m;
+  try{localStorage.setItem("afterlife-transit.muted",m?"1":"0")}catch(e){}
+  if(master&&AC)master.gain.setTargetAtTime(m?0:0.9,AC.currentTime,.02);
+  const b=$("btn-mute");
+  b.textContent=m?"🔇":"🔊";
+  b.setAttribute("aria-pressed",String(m));
 }
 
 /* ============ 게임 로직 ============ */
@@ -488,10 +560,11 @@ function callNext(){
   renderPassenger();
   if(!G.hintShown){G.hintShown=true;$("first-hint").hidden=false;} // 첫 턴 맥락 힌트
   log("🧳 "+G.current.name+" 승객이 심사대에 섰다.", "info");
-  blip(520,.08);
+  sfxStep();
 }
 function arrive(){
   const p=G.queue.shift();
+  sfxBell(); // 승객 도착 벨
   G.waiting.push(p);
   log("🚪 "+p.name+" 승객이 대합실에 도착했다. ("+G.waiting.length+"명 대기)", "info");
   callNext();
@@ -505,11 +578,11 @@ function assign(dest){
   if(correct){
     G.score+=100;G.correct++;G.rep=clamp(G.rep+5,0,100);
     log("✅ "+p.name+" → "+DEST[dest]+" 정답! +100점", "good");
-    blip(880,.12);setTimeout(()=>blip(1170,.14),90);
+    sfxStamp();sfxCorrect();
   }else{
     G.score-=150;G.wrong++;G.rep=clamp(G.rep-15,0,100);
     log("❌ "+p.name+" → "+DEST[dest]+" 오배정! 정답은 "+DEST[p.trueDest]+". −150점, 평판 −15", "bad");
-    blip(180,.25,"sawtooth");
+    sfxStamp();sfxWrong();
   }
   board(p,st,cap,dest);
   G.current=null;G.focusOpen=false;$("slowmo").classList.remove("on");
@@ -531,7 +604,7 @@ function smuggle(){
   if(!p||!p.smuggle||G.over)return;
   G.score+=150;G.smuggled++;G.rep=clamp(G.rep-10,0,100);
   log("🕳️ "+p.name+" 비인가 환승(밀수)으로 천국행에 태웠다. +150점, 평판 −10 (지하 조직이 보답할 것이다…)", "info");
-  blip(740,.1,"triangle");setTimeout(()=>blip(990,.12,"triangle"),100);
+  sfxStamp();sfxSmuggle();
   const st=G.platforms.find(x=>x.key==="heaven");
   board(p,st,4,"heaven");
   G.current=null;G.focusOpen=false;$("slowmo").classList.remove("on");
@@ -564,7 +637,7 @@ function dispatch(key,manual){
       if(st2.aboard.length<cap2){st2.aboard.push(G.lobby[i].p);G.lobby.splice(i,1);}
     }
   }
-  blip(440,.15,"triangle");
+  sfxDepart();
   renderHud();renderPlatforms();
   checkEnd();
 }
@@ -609,7 +682,7 @@ function endShift(reason){
     try{window.Neoburi.submitScore(G.score,{grade:grade,correct:G.correct,wrong:G.wrong,smuggled:G.smuggled,rep:G.rep})}catch(e){}
   }
   show("screen-result");
-  blip(660,.2);setTimeout(()=>blip(880,.25),180);
+  sfxEnd();
 }
 
 /* ============ 메인 루프 ============ */
@@ -660,10 +733,12 @@ $("btn-smuggle").onclick=smuggle;
 $("btn-pause").onclick=()=>{
   if(!G||G.over)return;
   G.paused=true;if(rafId)cancelAnimationFrame(rafId);rafId=null;
+  if(AC&&AC.state==="running")AC.suspend().catch(()=>{});
   show("screen-pause");
 };
 $("btn-resume").onclick=()=>{
   show("screen-game");G.paused=false;lastTs=performance.now();
+  if(AC&&AC.state==="suspended")AC.resume().catch(()=>{});
   rafId=requestAnimationFrame(tick);
 };
 $("btn-quit").onclick=()=>{G=null;show("screen-title");updateBestLine();};
@@ -678,6 +753,14 @@ document.addEventListener("keydown",e=>{
   }
 });
 
+/* ============ 음소거 토글 + 배경음 시작 (첫 조작 이후에만) ============ */
+$("btn-mute").onclick=()=>{
+  audio();startAmbience();
+  setMuted(!muted);
+};
+setMuted(muted); // 저장된 음소거 상태 반영 (이 시점엔 소리를 내지 않음)
+for(const id of ["btn-start","btn-guide-start","btn-retry"])$(id).addEventListener("click",()=>{audio();startAmbience();},{once:true});
+document.addEventListener("pointerdown",function h(){audio();startAmbience();document.removeEventListener("pointerdown",h);},{once:true});
 /* ============ Neoburi SDK ============ */
 updateBestLine();
 if(window.Neoburi){

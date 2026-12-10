@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" width="200" height="240" role="img" aria-label="평화로운 영혼 실루엣">
+  <defs>
+    <radialGradient id="sp-glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#ffd166" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sp-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#cfc3ff"/>
+      <stop offset="100%" stop-color="#8f7bd8"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="100" cy="115" rx="88" ry="105" fill="url(#sp-glow)"/>
+  <!-- 영혼 몸통: 위는 둥글고 아래는 물결 -->
+  <path d="M100 22
+           C142 22 162 58 162 104
+           L162 178
+           Q152 192 142 178 Q132 192 122 178 Q112 192 102 178 Q92 192 82 178 Q72 192 62 178 Q52 192 42 178 Q32 192 22 178
+           L22 104
+           C22 58 58 22 100 22 Z"
+        fill="url(#sp-body)" opacity=".96"/>
+  <!-- 감은 눈 (평화로운 표정) -->
+  <path d="M66 96 Q76 88 86 96" fill="none" stroke="#14102a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M114 96 Q124 88 134 96" fill="none" stroke="#14102a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M92 116 Q100 121 108 116" fill="none" stroke="#14102a" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- 볼터치 + 주변 불빛 -->
+  <circle cx="62" cy="112" r="5" fill="#ffd166" opacity=".55"/>
+  <circle cx="138" cy="112" r="5" fill="#ffd166" opacity=".55"/>
+  <circle cx="30" cy="60" r="3.5" fill="#ffe9a8" opacity=".9"/>
+  <circle cx="172" cy="48" r="3" fill="#ffe9a8" opacity=".8"/>
+  <circle cx="184" cy="120" r="2.5" fill="#b7a6ff" opacity=".8"/>
+  <circle cx="16" cy="140" r="2.5" fill="#b7a6ff" opacity=".7"/>
+</svg>
