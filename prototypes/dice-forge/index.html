@@ -143,6 +143,46 @@ button.primary{box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 14px rgba(255,179,71,.25)}
 .die-ic.rolling{animation:shake .12s infinite}
 /* 음소거 토글 (헤더 칩 크기) */
 .mutebtn{min-height:0;padding:5px 10px;font-size:13px;line-height:1.4}
+/* 굴림 착지 연출: 최종 면에 닿을 때 바운스 + 빛 번쩍 (굴림 중 shake·반투명과 구분) */
+.die.rolling{opacity:.75}
+#diceRow.landed .die{animation:land .38s ease;border-color:var(--acc);box-shadow:0 0 14px rgba(255,179,71,.6)}
+@keyframes land{0%{transform:translateY(-10px) scale(1.1)}55%{transform:translateY(2px) scale(.96)}100%{transform:none}}
+/* 굴린 면의 전개도 위치 (배틀 화면 미니 전개도) */
+.battlenets{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.mininet-wrap{text-align:center}
+.mininet-wrap .t{font-size:11px;color:var(--mut);margin-bottom:2px}
+.mininet{display:grid;grid-template-columns:repeat(3,26px);grid-template-rows:repeat(4,26px);gap:2px;justify-content:center}
+.mface{border:1px solid var(--line);border-radius:5px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mut)}
+.mface.f0{grid-area:1/2}.mface.f1{grid-area:2/1}.mface.f2{grid-area:2/2}.mface.f3{grid-area:2/3}.mface.f4{grid-area:4/2}.mface.f5{grid-area:3/2}
+.mface.hit{outline:2px solid var(--acc);background:#3a2415;color:var(--ink);animation:hitPulse .8s ease infinite}
+.mface.hit.rolling{outline-color:var(--acc2);animation:none;opacity:.85}
+.mface.sel{outline:2px solid var(--good)}
+@keyframes hitPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,179,71,.45)}50%{box-shadow:0 0 0 4px rgba(255,179,71,0)}}
+/* 전투 로그 접기 */
+.logwrap summary{cursor:pointer;color:var(--mut);font-size:13px;padding:2px 0 6px;list-style:none}
+.logwrap summary::-webkit-details-marker{display:none}
+/* ===== 모바일(≤480px) 배틀 화면 압축: HUD 고정, 주사위·버튼 컴팩트, 로그 스크롤 영역 축소 ===== */
+@media (max-width:480px){
+  #app{gap:6px;padding:8px 10px 12px}
+  header{position:sticky;top:0;z-index:20;background:var(--bg);padding:6px 0 4px}
+  header h1{font-size:16px}
+  .chip{font-size:12px;padding:4px 8px}
+  .card{padding:10px}
+  .card h2{font-size:15px}
+  #screen-battle .card{padding:8px 10px}
+  #screen-battle h2{margin-bottom:4px}
+  #screen-battle .row{margin:2px 0}
+  .dicerow{gap:6px;margin:4px 0}
+  .die{width:48px;height:48px;font-size:20px;border-radius:10px}
+  .die small{font-size:9px}
+  #dieArt{width:40px;height:40px}
+  #battleStatus{font-size:15px;margin:4px 0}
+  #screen-battle .row button{min-height:44px;padding:8px 10px}
+  .log{min-height:80px;max-height:120px}
+  .battlenets{gap:8px}
+  .mininet{grid-template-columns:repeat(3,22px);grid-template-rows:repeat(4,22px)}
+  .mface{font-size:11px}
+}
 
 </style>
 <script src="/neoburi-sdk.js"></script>
@@ -237,6 +277,8 @@ button.primary{box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 14px rgba(255,179,71,.25)}
     <div class="card center">
       <img id="dieArt" src="./assets/die.svg" class="die-ic" alt="주사위" width="56" height="56">
       <div class="dicerow" id="diceRow"></div>
+      <div id="battleNets" class="battlenets" aria-label="굴린 면의 전개도 위치"></div>
+      <p id="rollLink" class="muted center" style="min-height:20px;margin:4px 0 0">굴리기 전입니다. 굴리기 버튼을 누르면 주사위가 돌아갑니다.</p>
       <p id="battleStatus" class="big">전투 준비…</p>
       <div class="row">
         <button id="btnSpeed">배속: 1x</button>
@@ -248,7 +290,10 @@ button.primary{box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 14px rgba(255,179,71,.25)}
       <div class="row" style="align-items:center"><span>체력</span><div class="hpbar" style="flex:1"><i id="myHpBar"></i></div><b id="myHpText"></b></div>
       <div class="row" style="align-items:center"><span>방어막</span><b id="myShield">0</b> <span>독</span><b id="myPoison">0</b></div>
     </div>
-    <div class="log" id="battleLog" aria-live="polite"></div>
+    <details id="logWrap" class="logwrap" open>
+      <summary>📜 전투 로그 — 탭해서 접기/펼치기</summary>
+      <div class="log" id="battleLog" aria-live="polite"></div>
+    </details>
   </section>
 
   <!-- 라운드 결과 -->
@@ -621,6 +666,10 @@ function startBattle(){
   $("enemyName").textContent=B.bot.name;
   $("enemyTag").textContent=B.bot.tag;
   $("battleLog").innerHTML="";
+  /* 미니 전개도·연결 캡션 초기화 */
+  selRoll=null; lastRolls=null;
+  const bn=$("battleNets"); if(bn) bn.innerHTML="";
+  const rl=$("rollLink"); if(rl) rl.textContent="굴리기 전입니다. 굴리기 버튼을 누르면 주사위가 돌아갑니다.";
   log("sys","⚔️ 라운드 "+G.round+" 전투 개시 — "+B.bot.name+" (체력 "+B.bot.maxHp+")");
   log("sys","내 체력 60 · 봇 체력 "+B.bot.maxHp+" · 최대 12턴, 동점 시 체력 비율로 승패");
   $("btnNextTurn").disabled=false;
@@ -697,6 +746,56 @@ function burstChain(){
   clearTimeout(burstChain._t);
   burstChain._t=setTimeout(()=>dr.classList.remove("chain-burst"),550);
 }
+/* 굴림 착지 연출: 최종 면에 닿을 때 바운스 + 빛 번쩍 */
+function landDice(){
+  const dr=$("diceRow"); if(!dr) return;
+  dr.classList.remove("landed"); void dr.offsetWidth;
+  dr.classList.add("landed");
+  clearTimeout(landDice._t);
+  landDice._t=setTimeout(()=>dr.classList.remove("landed"),450);
+}
+/* 굴림→면 연결 표시: 미니 전개도에 굴린 면 하이라이트 + 캡션.
+   표시만 하며 판정·수치에는 관여하지 않는다. 탭한 주사위의 면은 초록 테두리로 추가 표시. */
+let lastRolls=null, selRoll=null; /* selRoll: {who:"me"|"bot", idx} */
+function renderBattleNets(myRolls,botRolls,rolling){
+  lastRolls={my:myRolls,bot:botRolls};
+  const wrap=$("battleNets"); if(!wrap||!B) return;
+  const mk=(who,di,die,roll)=>{
+    const pid=die.faces[roll];
+    let cells="";
+    for(let f=0;f<6;f++){
+      const fp=die.faces[f];
+      let cls="mface f"+f;
+      if(f===roll) cls+=" hit"+(rolling?" rolling":"");
+      if(selRoll&&selRoll.who===who&&selRoll.idx===di&&f===roll) cls+=" sel";
+      cells+='<span class="'+cls+'">'+(fp?PARTS[fp].icon:"·")+"</span>";
+    }
+    const label=who==="me"?"나 "+(di+1):"봇 "+(di+1);
+    return '<div class="mininet-wrap"><div class="t">'+label+" · "+FACE_NAMES[roll]+'</div><div class="mininet">'+cells+"</div></div>";
+  };
+  wrap.innerHTML=
+    G.dice.map((die,i)=>mk("me",i,die,myRolls[i])).join("")+
+    B.bot.dice.map((die,i)=>mk("bot",i,die,botRolls[i])).join("");
+  const cap=$("rollLink");
+  if(cap){
+    if(rolling){ cap.textContent="🎲 굴리는 중… 면이 빠르게 돌아갑니다."; }
+    else if(selRoll){
+      const die=selRoll.who==="me"?G.dice[selRoll.idx]:B.bot.dice[selRoll.idx];
+      const rolls=selRoll.who==="me"?myRolls:botRolls;
+      const roll=rolls[selRoll.idx], pid=die.faces[roll];
+      const tier=(die.tiers||[1,1,1,1,1,1])[roll];
+      cap.textContent=pid
+        ? "👉 "+(selRoll.who==="me"?"나":"봇")+" 주사위 "+(selRoll.idx+1)+" → 전개도 ["+FACE_NAMES[roll]+"] "+PARTS[pid].name+": "+partDesc({id:pid,tier})
+        : "👉 "+(selRoll.who==="me"?"나":"봇")+" 주사위 "+(selRoll.idx+1)+" → 전개도 ["+FACE_NAMES[roll]+"] 빈 면 — 효과 없음";
+    } else {
+      const parts=G.dice.map((die,i)=>{
+        const pid=die.faces[myRolls[i]];
+        return "주사위 "+(i+1)+" ["+FACE_NAMES[myRolls[i]]+"] "+(pid?PARTS[pid].name:"빈 면");
+      }).join(" · ");
+      cap.textContent="🎯 굴림 결과: "+parts+" — 주사위를 탭하면 전개도 위치와 효과를 봅니다.";
+    }
+  }
+}
 function doTurn(){
   if(!B||B.over) return;
   B.turn++;
@@ -710,11 +809,20 @@ function doTurn(){
   if(ticked) Sound.sfx("poison");
   renderBattle();
   const delay=420/G.speed;
+  /* 최종 눈은 미리 정해 두되(판정 불변), 화면에는 80ms 간격으로 무작위 면을 순환 표시하고
+     마지막에 최종 면에 착지한다. */
   const myRolls=G.dice.map(()=>Math.floor(Math.random()*6));
   const botRolls=B.bot.dice.map(()=>Math.floor(Math.random()*6));
-  showDice(myRolls,botRolls,true);
+  selRoll=null;
+  const rnd=()=>Math.floor(Math.random()*6);
+  const cycle=()=>showDice([rnd(),rnd()],[rnd(),rnd()],true);
+  cycle();
+  const rollAnim=setInterval(cycle,80);
   setTimeout(()=>{
+    clearInterval(rollAnim);
     showDice(myRolls,botRolls,false);
+    landDice();
+    $("battleStatus").textContent="🎲 턴 "+B.turn+" 결과 — 주사위를 탭하면 전개도 위치를 봅니다.";
     log("sys","— 턴 "+B.turn+" —");
     /* 내 공격 */
     G.dice.forEach((die,i)=>{
@@ -761,14 +869,29 @@ function doTurn(){
 function showDice(myRolls,botRolls,rolling){
   $("dieArt").classList.toggle("rolling",rolling);
   const row=$("diceRow"); row.innerHTML="";
-  const mk=(label,roll,die)=>{
+  row.classList.remove("landed");
+  const mk=(label,roll,die,who,idx)=>{
     const d=document.createElement("div"); d.className="die"+(rolling?" rolling":"");
     const pid=die.faces[roll];
-    d.innerHTML=(pid?PARTS[pid].icon:"⬜")+"<small>"+label+" · "+FACE_NAMES[roll]+"</small>";
+    /* 48px 주사위에는 면 이름만 표기 (누구 주사위인지는 위치·미니 전개도 라벨로 구분) */
+    d.innerHTML=(pid?PARTS[pid].icon:"⬜")+"<small>"+FACE_NAMES[roll]+"</small>";
+    d.setAttribute("role","button");
+    d.setAttribute("tabindex","0");
+    d.setAttribute("aria-label",label+" "+FACE_NAMES[roll]+" 면");
+    d.style.cursor="pointer";
+    const pick=()=>{
+      if(rolling) return; /* 굴리는 동안에는 선택 불가 */
+      selRoll={who,idx};
+      renderBattleNets(myRolls,botRolls,false);
+      Sound.sfx("click");
+    };
+    d.onclick=pick;
+    d.onkeydown=(e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } };
     return d;
   };
-  G.dice.forEach((die,i)=>row.appendChild(mk("나 "+(i+1),myRolls[i],die)));
-  B.bot.dice.forEach((die,i)=>row.appendChild(mk("봇 "+(i+1),botRolls[i],die)));
+  G.dice.forEach((die,i)=>row.appendChild(mk("나 "+(i+1),myRolls[i],die,"me",i)));
+  B.bot.dice.forEach((die,i)=>row.appendChild(mk("봇 "+(i+1),botRolls[i],die,"bot",i)));
+  renderBattleNets(myRolls,botRolls,rolling);
 }
 function checkEnd(){
   if(B.bot.hp<=0){endBattle(true,"봇 처치!");return true;}
@@ -837,6 +960,8 @@ $("btnRetry").onclick=()=>{Sound.sfx("round");newGame();renderShop();show("scree
 $("btnTitle").onclick=()=>{Sound.sfx("click");syncBest();show("screen-title");};
 
 Sound.syncBtn();
+/* 모바일(≤480px)에서는 전투 로그를 기본 접은 상태로 시작 */
+if(window.matchMedia&&matchMedia("(max-width:480px)").matches){const w=$("logWrap");if(w)w.open=false;}
 syncBest();
 show("screen-title");
 window.DiceForgeQA=Object.freeze({
