@@ -1,0 +1,896 @@
+"use strict";
+/* ===== 유틸: 결정론적 날짜 시드 ===== */
+const $=id=>document.getElementById(id);
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+function murmur(s){let h=0,i=0;
+  function mix(k){k=Math.imul(k,0xcc9e2d51);k=(k<<15)|(k>>>17);return Math.imul(k,0x1b873593)}
+  for(;i+4<=s.length;i+=4){h^=mix(s.charCodeAt(i)|(s.charCodeAt(i+1)<<8)|(s.charCodeAt(i+2)<<16)|(s.charCodeAt(i+3)<<24));
+    h=(h<<13)|(h>>>19);h=(Math.imul(h,5)+0xe6546b64)|0}
+  let k=0;for(let j=0;i+j<s.length;j++)k|=s.charCodeAt(i+j)<<(j*8);
+  if(i<s.length)h^=mix(k);
+  h^=s.length;h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return h>>>0}
+function rng(seed){return()=>{seed=(seed+0x6d2b79f5)|0;
+  let z=Math.imul(seed^(seed>>>15),1|seed);z^=z+Math.imul(z^(z>>>7),61|z);
+  return((z^(z>>>14))>>>0)/4294967296}}
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+
+/* ===== 사운드: Web Audio API만 사용 (외부 오디오 파일 없음) =====
+   자동재생 정책: AudioContext는 첫 사용자 조작(pointerdown/keydown) 이후에만
+   생성·재개하고, 그 전까지는 어떤 소리도 내지 않는다. */
+const Sound=(()=>{
+  let ctx=null,master=null,bgOsc=[],bgTimer=null;
+  let muted=false;
+  try{muted=localStorage.getItem("reverse-labyrinth.muted")==="1"}catch(e){muted=false}
+  function ensure(){
+    if(!ctx){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return false;
+      ctx=new AC();
+      master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);
+    }
+    if(ctx.state==="suspended")ctx.resume().catch(()=>{});
+    return true;
+  }
+  function tone(o){
+    if(muted||!ensure())return;
+    const t0=ctx.currentTime+(o.delay||0);
+    const osc=ctx.createOscillator(),g=ctx.createGain();
+    osc.type=o.type||"sine";
+    osc.frequency.setValueAtTime(o.freq,t0);
+    if(o.freqEnd)osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.freqEnd),t0+(o.dur||.15));
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(o.vol||.12,t0+(o.attack||.008));
+    g.gain.exponentialRampToValueAtTime(.0001,t0+(o.dur||.15));
+    osc.connect(g);g.connect(master);
+    osc.start(t0);osc.stop(t0+(o.dur||.15)+.05);
+  }
+  function noise(o){
+    if(muted||!ensure())return;
+    const t0=ctx.currentTime+(o.delay||0);
+    const dur=o.dur||.2,len=Math.max(1,Math.floor(ctx.sampleRate*dur));
+    const buf=ctx.createBuffer(1,len,ctx.sampleRate),ch=buf.getChannelData(0);
+    for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+    const src=ctx.createBufferSource();src.buffer=buf;
+    const f=ctx.createBiquadFilter();f.type=o.filterType||"lowpass";
+    f.frequency.setValueAtTime(o.filterFreq||800,t0);
+    if(o.filterEnd)f.frequency.exponentialRampToValueAtTime(Math.max(40,o.filterEnd),t0+dur);
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(o.vol||.15,t0);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    src.connect(f);f.connect(g);g.connect(master);
+    src.start(t0);src.stop(t0+dur+.02);
+  }
+  const SFX={
+    click(){tone({freq:660,freqEnd:520,dur:.06,type:"square",vol:.06})},
+    select(){tone({freq:520,dur:.07,vol:.1});tone({freq:780,dur:.06,delay:.05,vol:.07})},
+    place(){tone({freq:180,freqEnd:85,dur:.14,type:"triangle",vol:.22});noise({dur:.09,vol:.1,filterFreq:500})},
+    refund(){tone({freq:420,freqEnd:640,dur:.1,type:"triangle",vol:.12})},
+    error(){tone({freq:150,freqEnd:110,dur:.16,type:"sawtooth",vol:.08})},
+    step(){tone({freq:300,freqEnd:240,dur:.05,vol:.05});noise({dur:.04,vol:.03,filterFreq:900})},
+    trap(){tone({freq:220,freqEnd:110,dur:.18,type:"square",vol:.12});noise({dur:.16,vol:.14,filterFreq:2400,filterType:"highpass"})},
+    hit(){noise({dur:.12,vol:.18,filterFreq:600});tone({freq:130,freqEnd:60,dur:.14,type:"triangle",vol:.2})},
+    monsterAtk(){tone({freq:90,freqEnd:50,dur:.2,type:"sawtooth",vol:.14});noise({dur:.1,vol:.1,filterFreq:400})},
+    poison(){tone({freq:320,freqEnd:140,dur:.3,type:"sawtooth",vol:.07});tone({freq:340,freqEnd:150,dur:.3,delay:.06,type:"sine",vol:.06})},
+    potion(){[523,659,784].forEach((f,i)=>tone({freq:f,dur:.12,delay:i*.07,vol:.1}))},
+    good(){tone({freq:587,dur:.1,vol:.11});tone({freq:880,dur:.16,delay:.09,vol:.11})},
+    bad(){tone({freq:82,dur:.45,type:"sawtooth",vol:.12});tone({freq:77,dur:.5,delay:.05,type:"triangle",vol:.1})},
+    whoosh(){noise({dur:.35,vol:.12,filterFreq:1800,filterEnd:200})},
+    transition(){tone({freq:220,freqEnd:660,dur:.28,type:"triangle",vol:.12});tone({freq:440,freqEnd:880,dur:.28,delay:.08,vol:.06})},
+    win(){[523,659,784,1047].forEach((f,i)=>tone({freq:f,dur:.22,delay:i*.11,vol:.13}));tone({freq:1319,dur:.5,delay:.48,vol:.1})},
+    lose(){[392,330,262,196].forEach((f,i)=>tone({freq:f,dur:.3,delay:i*.16,type:"triangle",vol:.12}))},
+  };
+  function playEvent(e){
+    if(!e)return;
+    const t=e.text||"";
+    if(t.includes("중독"))return SFX.poison();
+    if(t.includes("회복약"))return SFX.potion();
+    if(t.includes("넉백"))return SFX.whoosh();
+    if(t.includes("회피"))return SFX.select();
+    if(e.type==="enter")return SFX.step();
+    if(e.type==="dmg")return t.includes("반격")?SFX.monsterAtk():SFX.hit();
+    if(e.type==="good")return SFX.good();
+    if(e.type==="bad")return SFX.bad();
+    if(e.type==="info")return SFX.click();
+  }
+  /* 배경음: 낮은 드론(55Hz 디튠 2음) + 심장박동 톤 */
+  function startBg(){
+    if(muted||!ensure()||bgOsc.length)return;
+    const g=ctx.createGain();g.gain.value=0;g.connect(master);
+    g.gain.linearRampToValueAtTime(.035,ctx.currentTime+2);
+    const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=220;
+    f.connect(g);
+    [55,55.7,110.3].forEach(fr=>{
+      const o=ctx.createOscillator();o.type="sine";o.frequency.value=fr;
+      o.connect(f);o.start();bgOsc.push(o);
+    });
+    bgOsc.push(g,f);
+    const beat=()=>{
+      if(muted||!ctx)return;
+      tone({freq:52,freqEnd:38,dur:.16,type:"sine",vol:.16});
+      tone({freq:48,freqEnd:36,dur:.13,delay:.18,type:"sine",vol:.1});
+    };
+    beat();bgTimer=setInterval(beat,1150);
+  }
+  function stopBg(){
+    if(bgTimer){clearInterval(bgTimer);bgTimer=null}
+    bgOsc.forEach(n=>{try{n.stop?n.stop():n.disconnect()}catch(e){}});
+    bgOsc=[];
+  }
+  function initOnGesture(){
+    if(!ensure())return;
+    if(!muted)startBg();
+  }
+  function setMuted(m){
+    muted=m;
+    try{localStorage.setItem("reverse-labyrinth.muted",m?"1":"0")}catch(e){}
+    const b=document.getElementById("btnMute");
+    if(b){b.textContent=m?"🔇 음소거":"🔊 소리 켬";b.setAttribute("aria-pressed",String(!m))}
+    if(m){stopBg();if(ctx)ctx.suspend().catch(()=>{})}
+    else{if(ensure()){ctx.resume().catch(()=>{});startBg();SFX.select()}}
+  }
+  function syncButton(){
+    const b=document.getElementById("btnMute");
+    if(b){b.textContent=muted?"🔇 음소거":"🔊 소리 켬";b.setAttribute("aria-pressed",String(!muted))}
+  }
+  return {SFX,playEvent,initOnGesture,setMuted,syncButton,isMuted:()=>muted};
+})();
+/* 첫 조작 이후에만 오디오 시작 */
+window.addEventListener("pointerdown",()=>Sound.initOnGesture(),{once:true});
+window.addEventListener("keydown",()=>Sound.initOnGesture(),{once:true});
+
+/* ===== 데이터 ===== */
+const MONSTERS={
+  slime:{kind:"monster",name:"슬라임",icon:"🟢",cost:40,hp:180,atk:16,desc:"HP 높음 · 용사 피해 25% 흡수",absorb:.25},
+  skeleton:{kind:"monster",name:"스켈레톤",icon:"💀",cost:70,hp:100,atk:24,desc:"균형형 전사"},
+  imp:{kind:"monster",name:"화염 임프",icon:"😈",cost:80,hp:80,atk:30,fire:true,desc:"화염 공격 · 화염저항에 약함"},
+  golem:{kind:"monster",name:"골렘",icon:"🗿",cost:120,hp:300,atk:28,desc:"거대한 방벽 · HP 300"}
+};
+const TRAPS={
+  spike:{kind:"trap",name:"맹독 가시",icon:"🌵",cost:30,dmg:40,poison:3,desc:"40 피해 + 중독(칸마다 8)"},
+  fire:{kind:"trap",name:"화염 함정",icon:"🔥",cost:50,dmg:75,fire:true,desc:"화염 75 피해"},
+  totem:{kind:"trap",name:"공포 토템",icon:"🗿",cost:60,dmg:15,knock:2,once:true,desc:"15 피해 + 2칸 넉백(1회용)"}
+};
+const BASE_UNITS={...MONSTERS,...TRAPS};
+const NEW_UNITS={
+  bomb:{kind:"monster",name:"폭탄 고블린",icon:"💣",cost:60,hp:120,atk:10,explode:80,locked:true,unlockCost:100,desc:"죽을 때 폭발! 용사에게 80 피해."},
+  frost:{kind:"monster",name:"서리 정령",icon:"❄️",cost:90,hp:150,atk:18,freeze:1,locked:true,unlockCost:150,desc:"교전 시작 시 용사 1턴 빙결."},
+  bat:{kind:"monster",name:"흡혈 박쥐",icon:"🦇",cost:50,hp:120,atk:14,lifesteal:12,locked:true,unlockCost:120,desc:"반격할 때마다 HP 12 흡혈."},
+  rewind:{kind:"trap",name:"되돌림 함정",icon:"⏪",cost:50,dmg:0,rewind:2,once:true,locked:true,unlockCost:100,desc:"한 번. 용사를 2칸 되돌림 (피해 없음)."},
+  curse:{kind:"trap",name:"저주 거울",icon:"🪞",cost:70,dmg:10,curse:true,locked:true,unlockCost:150,desc:"10 피해 + 물약 회복량 절반 저주."}
+};
+const UNITS={...BASE_UNITS,...NEW_UNITS};
+const TRAITS={
+  CAUTIOUS:{label:"신중함",cls:"cautious",desc:"함정 피해를 입으면 다음 함정을 1회 무조건 회피"},
+  FIRE_RESIST:{label:"화염 저항",cls:"fire",desc:"화염 피해 50% 감소"},
+  GREEDY_POTION:{label:"물약 낭비",cls:"greedy",desc:"HP 60% 이하에서 즉시 고급 회복약(+30%) 사용"},
+  BERSERKER:{label:"광전사",cls:"berserk",desc:"HP 30% 미만에서 공격력 2배"},
+  IRONWALL:{label:"철벽",cls:"iron",desc:"받는 피해 15% 감소"},
+  VAMPIRIC_BLADE:{label:"흡혈검",cls:"vamp",desc:"몬스터 처치 시 최대 HP의 2% 회복"},
+  FLYING:{label:"비행",cls:"fly",desc:"지면 함정(가시·되돌림) 무시 — 화염·토템·거울은 통함"},
+  HEAVY_ARMOR:{label:"중갑",cls:"heavy",desc:"물리 피해 25% 감소, 화염 피해 50% 증가"},
+  REGEN:{label:"재생",cls:"regen",desc:"칸 이동 시 최대 HP의 3% 회복"}
+};
+const BOSS_TRAITS={
+  RAGE:{label:"분노",cls:"boss",desc:"HP 50% 이하에서 공격력 1.3배 (광전사와 중첩 안 됨)"}
+};
+const BOSS_SUNDAY={label:"일요 강림",cls:"sunday",desc:"일요일 보스: HP·공격력 10% 추가"};
+const HERO_NAMES=["랜슬롯","아서","가웨인","갈라하드","트리스탄","퍼시발","베디비어","이웨인"];
+const MAX_MONSTER=3,MAX_TRAP=2;
+
+/* ===== 오늘의 용사 (날짜 기반 결정론적 생성) ===== */
+function makeHero(dateStr){
+  const r=rng(murmur("reverse-labyrinth:"+dateStr));
+  const name=HERO_NAMES[Math.floor(r()*HERO_NAMES.length)];
+  const maxHp=220+Math.floor(r()*41);             // 220~260
+  const atk=38+Math.floor(r()*15);                // 38~52
+  const potions=1; // 고정 1개
+  const pool=Object.keys(TRAITS);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  // 방어 특성(FIRE_RESIST 제외 5종)은 최대 1개 — 방어 과다 시 클리어 불가
+  const DEF=["FLYING","IRONWALL","HEAVY_ARMOR","REGEN","CAUTIOUS"];
+  const traits=[];let defCount=0;
+  for(const t of pool){
+    if(traits.length>=3)break;
+    if(DEF.includes(t)&&defCount>=1)continue;
+    if(DEF.includes(t))defCount++;
+    traits.push(t);
+  }
+  const budget=290+Math.floor(r()*41);            // 290~330
+  const hero={date:dateStr,name,maxHp,atk,potions,traits,budget,bossTrait:"RAGE",isBoss:true};
+  const d=new Date(dateStr+"T00:00:00");
+  if(d.getDay()===0){hero.isSunday=true;hero.maxHp=Math.round(hero.maxHp*1.1);hero.atk+=5}
+  return hero;
+}
+
+/* ===== 시뮬레이션 엔진 (순수 함수 · 결정론적) ===== */
+function simulate(hero,placement,unitMap){
+  unitMap=unitMap||UNITS;
+  // placement: {tileNumber: unitId}  (1~9)
+  const ev=[];const log=(type,text)=>ev.push({type,text});
+  let hp=hero.maxHp,potions=hero.potions,poison=0,cautiousArmed=false,frozen=0,cursed=false;
+  let pos=0,turns=0,damageDealt=0,dead=false;
+  const alive={};for(const t in placement){const u=unitMap[placement[t]];alive[t]={...u,hp:u.hp,maxHp:u.hp}}
+  const usedOnce={};
+  const fireDmg=(base)=>hero.traits.includes("FIRE_RESIST")?Math.round(base/2):base;
+  const potionThreshold=hero.traits.includes("GREEDY_POTION")?.6:.3;
+  const potionHeal=hero.traits.includes("GREEDY_POTION")?.30:.20;
+  const heroAtk=()=>{
+    // 분노와 광전사는 중첩되지 않고 큰 배율만 적용 (둘 다 곱하면 종반에 몬스터가 녹아 데일리 클리어 불가)
+    let mult=1;
+    if(hero.bossTrait==="RAGE"&&hp<hero.maxHp*.5)mult=Math.max(mult,1.3);
+    if(hero.traits.includes("BERSERKER")&&hp<hero.maxHp*.3)mult=Math.max(mult,2);
+    return Math.round(hero.atk*mult);
+  };
+  function hurt(amount,src,isFire){
+    if(hero.traits.includes("IRONWALL"))amount=Math.round(amount*.85);
+    if(hero.traits.includes("HEAVY_ARMOR"))amount=Math.round(amount*(isFire?1.5:.75));
+    amount=Math.max(0,Math.round(amount));hp-=amount;damageDealt+=amount;
+    return amount;
+  }
+  function tryPotion(){
+    if(hp>0&&hp<=hero.maxHp*potionThreshold&&potions>0){
+      potions--;const heal=Math.round(hero.maxHp*potionHeal*(cursed?.5:1));
+      hp=Math.min(hero.maxHp,hp+heal);
+      log("good",`🧪 회복약 사용! +${heal}${cursed?" (저주: 회복량 절반)":""} (남은 ${potions}개)`);
+      return true;
+    }return false;
+  }
+  function dieCheck(){if(hp<=0){hp=0;dead=true;return true}return false}
+  function tickPoison(){
+    if(poison<=0)return false;
+    const d=hurt(8,"poison",false);
+    log("dmg",`☠️ 중독 피해 -${d} (남은 ${poison-1}칸)`);
+    ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+    poison--;
+    if(dieCheck()){log("good","☠️ 용사가 중독으로 쓰러졌다!");return true}
+    return false;
+  }
+  let guard=0;
+  while(pos<10&&!dead&&guard++<60){
+    if(frozen>0){
+      frozen--;turns++;
+      log("info",`❄️ 용사가 빙결되어 움직이지 못함! (남은 ${frozen}턴)`);
+      ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+      if(tickPoison())break;
+      continue;
+    }
+    pos++;turns++;
+    log("enter",`— ${pos}번 칸 진입 —`);
+    ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+    if(pos===10){log("bad","💎 용사가 보물상자에 도달했다… 미궁 함락!");break}
+    if(hero.traits.includes("REGEN")&&hp>0&&hp<hero.maxHp){
+      const h=Math.round(hero.maxHp*.03);hp=Math.min(hero.maxHp,hp+h);
+      log("good",`🌿 재생: 용사 +${h} 회복 (HP ${hp})`);
+      ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+    }
+    if(tickPoison())break;
+    const unit=alive[pos];
+    if(!unit)continue;
+    if(unit.kind==="trap"){
+      const unitId=placement[pos];
+      // 비행: 지면 함정(가시·되돌림)은 무시. 화염은 위로 치솟아 닿고, 토템·저주 거울도 통함.
+      if(hero.traits.includes("FLYING")&&["spike","rewind"].includes(unitId)){
+        log("info",`🪽 ${hero.name}이(가) 날아서 ${unit.name}을(를) 무시하고 지나감`);
+        ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+        continue;
+      }
+      if(unit.once&&usedOnce[pos]){
+        log("info",`🗿 ${unit.name}은(는) 이미 소진됨 — 그냥 지나간다`);
+        ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+        continue;
+      }
+      if(cautiousArmed){
+        cautiousArmed=false;
+        log("info",`👀 ${hero.name}이(가) ${unit.name}을(를) 보고 점프 회피! (신중함)`);
+        ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+        continue;
+      }
+      if(unit.once)usedOnce[pos]=true;
+      if(unit.dmg>0){
+        let d=unit.dmg;
+        if(unit.fire)d=fireDmg(d);
+        const dealt=hurt(d,"trap",unit.fire);
+        log("dmg",`${unit.icon} ${unit.name} 발동! 용사 -${dealt}${unit.fire&&hero.traits.includes("FIRE_RESIST")?" (화염 저항 50%)":""}`);
+        ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+        if(unit.poison){poison=unit.poison;log("info",`☠️ 중독 부여! 다음 ${unit.poison}칸 동안 칸마다 -8`)}
+        if(dieCheck()){log("good",`⚔️ 용사가 ${unit.name}에 쓰러졌다!`);break}
+        tryPotion();
+      }
+      if(hero.traits.includes("CAUTIOUS"))cautiousArmed=true;
+      if(unit.curse&&!cursed){
+        cursed=true;
+        log("info","🪞 저주 거울! 용사의 물약 회복량이 절반으로 줄었다");
+        ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+      }
+      const kb=unit.knock||unit.rewind||0;
+      if(kb){
+        const back=Math.min(pos-1,kb);
+        log("info",unit.knock?`😱 공포 토템! 용사가 ${back}칸 뒤로 넉백 (→ ${pos-back}번 칸)`:`⏪ 되돌림 함정! 용사가 ${back}칸 뒤로 (→ ${pos-back}번 칸)`);
+        ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+        pos-=(back+1); // 다음 루프의 pos++가 넉백 목적지 칸에 다시 들어가도록
+      }
+    }else{
+      log("info",`${unit.icon} ${unit.name}(HP ${unit.hp})과 교전!`);
+      if(unit.freeze){
+        frozen=unit.freeze;
+        log("info",`❄️ ${unit.name}의 냉기! 용사가 ${frozen}턴 얼어붙음`);
+        ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+      }
+      let round=0;
+      while(unit.hp>0&&hp>0&&round++<40){
+        let ha=heroAtk();
+        if(unit.absorb)ha=Math.round(ha*(1-unit.absorb));
+        unit.hp-=ha;
+        log("dmg",`⚔️ 용사 공격 -${ha} → ${unit.name} HP ${Math.max(0,unit.hp)}`);
+        ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+        if(unit.hp<=0){
+          log("good",`💀 ${unit.name} 처치!`);
+          if(unit.explode){
+            const ed=hurt(unit.explode,"explode",false);
+            log("dmg",`💥 ${unit.name} 폭발! 용사 -${ed}`);
+            ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+            if(dieCheck()){log("good","💥 용사가 폭발에 휩쓸려 쓰러졌다!");break}
+          }
+          if(hero.traits.includes("VAMPIRIC_BLADE")&&hp>0){
+            const h=Math.round(hero.maxHp*.02);hp=Math.min(hero.maxHp,hp+h);
+            log("good",`🩸 흡혈검: ${hero.name}이(가) +${h} 회복`);
+            ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+          }
+          break;
+        }
+        let ma=unit.atk;
+        if(unit.fire)ma=fireDmg(ma);
+        const dealt=hurt(ma,"monster",unit.fire);
+        log("dmg",`${unit.icon} ${unit.name} 반격 -${dealt} → 용사 HP ${Math.max(0,hp)}${unit.fire&&hero.traits.includes("FIRE_RESIST")?" (화염 저항 50%)":""}`);
+        ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+        if(unit.lifesteal){
+          unit.hp=Math.min(unit.maxHp,unit.hp+unit.lifesteal);
+          log("info",`🦇 ${unit.name} 흡혈! HP ${unit.hp}로 회복`);
+          ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
+        }
+        if(dieCheck()){log("good",`⚔️ 용사가 ${unit.name}에게 쓰러졌다!`);break}
+        tryPotion();
+        if(hero.bossTrait==="RAGE"&&hp<hero.maxHp*.5)
+          log("info","👑 분노 발동! 보스 공격력 1.3배!");
+        if(hero.traits.includes("BERSERKER")&&hp<hero.maxHp*.3)
+          log("info","😡 광전사 발동! 용사 공격력 2배!");
+      }
+      if(unit.hp<=0)delete alive[pos];
+    }
+  }
+  const win=dead;
+  const deathTile=win?pos:10;
+  return {win,deathTile,turns,damageDealt,hpLeft:hp,potionsLeft:potions,events:ev};
+}
+function calcScore(hero,placement,result,unitMap){
+  unitMap=unitMap||UNITS;
+  const spent=Object.values(placement).reduce((a,id)=>a+unitMap[id].cost,0);
+  const remaining=hero.budget-spent;
+  if(result.win)return 1000+remaining*10+(10-result.deathTile)*20;
+  return Math.min(999,Math.round(result.damageDealt+result.turns*20));
+}
+function calcScore(hero,placement,result){
+  const spent=Object.values(placement).reduce((a,id)=>a+UNITS[id].cost,0);
+  const remaining=hero.budget-spent;
+  if(result.win)return 1000+remaining*10+(10-result.deathTile)*20;
+  return Math.min(999,Math.round(result.damageDealt+result.turns*20));
+}
+
+/* ===== 상태 ===== */
+const dateStr=todayStr();
+const hero=makeHero(dateStr);
+let placement={};            // tile -> unitId
+let selectedUnit=null,selectedTile=null;
+let phase="place";           // place | sim | result
+let predictUsed=false;
+let speed=1,simTimer=null,simEvents=[],simIdx=0,simResult=null;
+let best=0;
+try{best=Number(JSON.parse(localStorage.getItem("reverse-labyrinth.best")||"0"))||0}catch(e){best=0}
+/* 첫 턴 맥락 힌트: 한 번만 노출, 닫거나 첫 배치 시 다시 안 뜸 */
+let hintSeen=false;
+try{hintSeen=localStorage.getItem("reverse-labyrinth.hintSeen")==="1"}catch(e){hintSeen=false}
+function showFirstHint(){if(!hintSeen&&!Object.keys(placement).length)$("firstHint").hidden=false}
+function hideFirstHint(markSeen){
+  $("firstHint").hidden=true;
+  if(markSeen){hintSeen=true;try{localStorage.setItem("reverse-labyrinth.hintSeen","1")}catch(e){}}
+}
+
+/* ===== 프로필: 영혼 재화·스트릭·해금 (v2 1단계) =====
+   데일리 보스판은 기본 7종만 사용. 해금한 유닛은 무한 스테이지(2단계)에서만 사용.
+   저장은 localStorage + Neoburi.save 연동. */
+let mode="daily"; // "daily" | "endless" (2단계에서 전환)
+let currentFirstAttempt=true;
+const PROFILE_KEY="reverse-labyrinth.profile.v2";
+function DEFAULT_PROFILE(){
+  return {souls:0,bossSouls:0,streak:0,bestStreak:0,wins:0,losses:0,totalClears:0,bestStage:0,
+    unlocked:{},levels:{},evolved:{},leader:null,
+    daily:{date:"",attempts:0,firstWin:false,firstScore:0}};
+}
+let profile=DEFAULT_PROFILE();
+function loadProfile(){
+  try{const raw=localStorage.getItem(PROFILE_KEY);if(raw){const p=JSON.parse(raw);profile={...DEFAULT_PROFILE(),...p,daily:{...DEFAULT_PROFILE().daily,...(p.daily||{})}};return}}catch(e){}
+  profile=DEFAULT_PROFILE();
+}
+function saveProfile(){
+  try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(e){}
+  if(window.Neoburi){try{window.Neoburi.save({best,date:hero.date,profile},"default",{silent:true})}catch(e){console.warn(e)}}
+}
+function mergeProfile(){
+  if(!window.Neoburi)return;
+  try{const saved=window.Neoburi.loadLocal("default","reverse-labyrinth");
+    if(saved&&saved.profile)profile={...DEFAULT_PROFILE(),...saved.profile,daily:{...DEFAULT_PROFILE().daily,...(saved.profile.daily||{})}}}catch(e){console.warn("profile loadLocal 실패",e)}
+}
+function renderProfile(){
+  const st=$("soulText");if(st)st.textContent=profile.souls;
+  const bt=$("bossSoulText");if(bt)bt.textContent=profile.bossSouls;
+  const kt=$("streakText");if(kt)kt.textContent=profile.streak;
+}
+function recordDailyAttempt(){
+  if(mode!=="daily")return true;
+  if(profile.daily.date!==dateStr){
+    profile.daily={date:dateStr,attempts:0,firstWin:false,firstScore:0};
+  }
+  profile.daily.attempts++;
+  currentFirstAttempt=profile.daily.attempts===1;
+  saveProfile();
+  return currentFirstAttempt;
+}
+function deckUnits(){
+  if(mode==="daily")return Object.keys(BASE_UNITS);
+  return Object.keys(BASE_UNITS).concat(Object.keys(NEW_UNITS).filter(id=>profile.unlocked[id]));
+}
+loadProfile();
+
+/* ===== 렌더링 ===== */
+function spent(){return Object.values(placement).reduce((a,id)=>a+UNITS[id].cost,0)}
+function counts(){let m=0,t=0;for(const id of Object.values(placement))(UNITS[id].kind==="monster"?m++:t++);return{m,t}}
+function renderHero(hp,potions,state){
+  $("heroName").textContent="용사 "+hero.name;
+  $("heroSub").textContent=`오늘의 침공자 · ${hero.date}`;
+  $("heroAtk").textContent=hero.atk+(hero.bossTrait==="RAGE"?" (분노 ×1.3)":"")+(hero.traits.includes("BERSERKER")?" (광전사 시 ×2)":"");
+  $("heroPot").textContent="×"+potions;
+  const pct=clamp(hp/hero.maxHp*100,0,100);
+  $("heroHpFill").style.width=pct+"%";
+  $("heroHpText").textContent=`HP ${hp} / ${hero.maxHp}`;
+  if(state)$("heroState").textContent=state;
+}
+function renderTraits(){
+  let tags=hero.traits.map(t=>{
+    const tr=TRAITS[t];
+    return `<span class="tag ${tr.cls}" title="${tr.desc}">${tr.label}</span>`;
+  }).join("");
+  if(hero.bossTrait){
+    const bt=BOSS_TRAITS[hero.bossTrait];
+    tags+=`<span class="tag ${bt.cls}" title="${bt.desc}">👑 ${bt.label}</span>`;
+  }
+  if(hero.isSunday)tags+=`<span class="tag ${BOSS_SUNDAY.cls}" title="${BOSS_SUNDAY.desc}">🌞 ${BOSS_SUNDAY.label}</span>`;
+  $("heroTraits").innerHTML=tags;
+}
+/* 탭 처리: pointerdown으로 즉시 반응(클릭 지연·재렌더 씹힘 방지).
+   키보드 Enter/Space는 click(detail===0)으로 들어오므로 그 경우에만 click으로 처리해 중복 실행을 막는다. */
+function attachTap(el,fn){
+  el.addEventListener("pointerdown",e=>{fn(e)});
+  el.addEventListener("click",e=>{if(e.detail===0)fn(e)});
+}
+function defaultStatus(){return "덱에서 유닛을 고른 뒤 빈 칸을 탭하거나, 유닛을 드래그해 빈 칸에 놓으세요."}
+function setStatus(msg,isErr){
+  const el=$("placeStatus");if(!el)return;
+  el.textContent=msg;el.classList.toggle("err",!!isErr);
+}
+/* 선택 표시만 부분 갱신 — 보드/덱 전체를 다시 그리지 않아 빠른 탭·드래그 중 노드가 사라지지 않는다 */
+function updateSelection(){
+  document.querySelectorAll("#board .tile").forEach(t=>t.classList.toggle("selected",Number(t.dataset.tile)===selectedTile));
+  document.querySelectorAll("#deck .unit").forEach(u=>u.setAttribute("aria-pressed",String(u.dataset.unit===selectedUnit)));
+}
+/* 유닛을 새로 배치할 수 없는 사유 (null이면 배치 가능). 비활성화 대신 사유를 안내하기 위해 쓴다. */
+function unitBlockReason(id){
+  if(phase!=="place")return "지금은 배치할 수 없어요.";
+  if(!deckUnits().includes(id))return "데일리 보스판에서는 기본 7종만 사용할 수 있어요.";
+  const u=UNITS[id],c=counts();
+  if(u.kind==="monster"&&c.m>=MAX_MONSTER)return "몬스터는 최대 3기까지예요.";
+  if(u.kind==="trap"&&c.t>=MAX_TRAP)return "함정은 최대 2개까지예요.";
+  if(spent()+u.cost>hero.budget)return `예산 부족: ${u.name}은(는) ${u.cost}G인데 남은 예산은 ${hero.budget-spent()}G예요.`;
+  return null;
+}
+function failPlace(msg){Sound.SFX.error();logLine(msg,"bad");setStatus(msg,true)}
+function renderBoard(heroPos){
+  const b=$("board");b.innerHTML="";
+  // 스네이크 배치: 위 1→5, 아래 10→6
+  const order=[1,2,3,4,5,10,9,8,7,6];
+  for(const n of order){
+    const d=document.createElement("button");
+    d.className="tile"+(n===10?" treasure":"")+(selectedTile===n?" selected":"")+(heroPos===n?" hero":"")+
+      (placement[n]&&UNITS[placement[n]].kind==="monster"?" monster":"");
+    d.setAttribute("role","gridcell");
+    d.dataset.tile=n;
+    if(n===10){
+      d.innerHTML=`<span class="num">10</span><img class="chest-img" src="./assets/treasure-chest.svg" alt="보물상자"><span class="nm">보물상자</span>`;
+      d.disabled=true;d.style.cursor="default";
+    }else{
+      const id=placement[n];
+      const u=id?UNITS[id]:null;
+      d.innerHTML=`<span class="num">${n}</span>`+
+        (u?`<span class="ico">${u.icon}</span><span class="nm">${u.name}</span>`+
+            (u.kind==="monster"?`<span class="hp-mini">HP ${u.hp}</span>`:""):`<span class="ico" style="opacity:.25">·</span><span class="nm">빈 칸</span>`);
+      attachTap(d,()=>onTile(n));
+    }
+    b.append(d);
+  }
+}
+function renderDeck(){
+  const deck=$("deck");deck.innerHTML="";
+  const sp=spent();
+  for(const id of deckUnits()){
+    const u=UNITS[id];
+    const placedCount=Object.values(placement).filter(x=>x===id).length;
+    // 배치 단계에서는 비활성화하지 않고 탭 시 사유를 안내한다 (무반응 탭이 "배치 실패"로 보이던 원인).
+    // 시뮬레이션 중일 때만 완전히 비활성화한다.
+    const reason=unitBlockReason(id);
+    const d=document.createElement("button");
+    d.className="unit"+(u.kind==="trap"?" trap":"")+(reason?" unavailable":"");
+    d.dataset.unit=id;
+    d.setAttribute("aria-pressed",String(selectedUnit===id));
+    if(reason)d.setAttribute("aria-disabled","true");
+    d.disabled=phase!=="place";
+    d.innerHTML=`<span class="ico">${u.icon}</span><b>${u.name}</b><small>${u.desc}</small><span class="cost">${u.cost}G${placedCount?` · 배치 ${placedCount}`:""}</span>`;
+    attachTap(d,()=>onUnitTap(id));
+    d.addEventListener("pointerdown",e=>dragStart(e,id));
+    deck.append(d);
+  }
+}
+function onUnitTap(id){
+  if(phase!=="place")return;
+  const reason=unitBlockReason(id);
+  if(reason){failPlace(reason);return}
+  selectedUnit=selectedUnit===id?null:id;Sound.SFX.select();
+  if(selectedUnit){const u=UNITS[id];setStatus(`${u.name}(${u.cost}G) 선택됨 — 빈 칸을 탭하거나 드래그해 배치하세요.`,false)}
+  else setStatus(defaultStatus(),false);
+  updateSelection();
+}
+/* 배치 시도 (탭-탭 / 드래그 공용). 성공 시 true */
+function tryPlace(n,unitId){
+  if(placement[n]){failPlace(`${n}번 칸에는 이미 ${UNITS[placement[n]].name}이(가) 있어요 — 탭하면 회수할 수 있어요.`);return false}
+  const reason=unitBlockReason(unitId);
+  if(reason){failPlace(reason);return false}
+  const u=UNITS[unitId];
+  placement[n]=unitId;
+  Sound.SFX.place();
+  logLine(`${n}번 칸에 ${u.icon} ${u.name} 배치 (${u.cost}G)`,"good");
+  hideFirstHint(true); // 첫 배치 완료 → 맥락 힌트 종료
+  selectedUnit=null;selectedTile=null;
+  renderAll();
+  setStatus(`${n}번 칸에 ${u.name} 배치 완료 — 남은 예산 ${hero.budget-spent()}G.`,false);
+  return true;
+}
+/* ===== 드래그 배치 (포인터 기반, 탭-탭 방식과 병행) =====
+   pointerdown에서 유닛이 선택되고, 10px 이상 움직이면 고스트가 따라다니는 드래그로 전환.
+   놓는 순간 elementFromPoint로 타일을 찾아 tryPlace로 배치한다. */
+let drag=null; // {id,pointerId,x0,y0,active}
+function dragStart(e,id){
+  if(phase!=="place")return;
+  if(unitBlockReason(id))return; // 배치 불가 유닛은 드래그 시작 안 함
+  drag={id,pointerId:e.pointerId,x0:e.clientX,y0:e.clientY,active:false};
+}
+function dragGhostEl(){
+  let g=$("dragGhost");
+  if(!g){g=document.createElement("div");g.id="dragGhost";g.setAttribute("aria-hidden","true");g.hidden=true;document.body.append(g)}
+  return g;
+}
+function markDropTiles(){
+  document.querySelectorAll("#board .tile").forEach(t=>{
+    const n=Number(t.dataset.tile);
+    t.classList.add(n===10||placement[n]?"drop-no":"drop-ok");
+  });
+}
+function markDropHover(x,y){
+  const el=document.elementFromPoint(x,y);
+  const tile=el&&el.closest?el.closest(".tile"):null;
+  document.querySelectorAll("#board .tile.drop-hover").forEach(t=>t.classList.remove("drop-hover"));
+  if(tile&&tile.classList.contains("drop-ok"))tile.classList.add("drop-hover");
+}
+function dragMove(e){
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  if(!drag.active){
+    if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<10)return;
+    drag.active=true;
+    const u=UNITS[drag.id],g=dragGhostEl();
+    g.innerHTML=`<span class="ico">${u.icon}</span><b>${u.name}</b><span>${u.cost}G</span>`;
+    g.hidden=false;
+    $("board").classList.add("dragging");
+    markDropTiles();
+    setStatus(`${u.name}을(를) 드래그 중 — 빈 칸 위에 놓으세요.`,false);
+  }
+  const g=$("dragGhost");
+  if(g){g.style.left=e.clientX+"px";g.style.top=e.clientY+"px"}
+  markDropHover(e.clientX,e.clientY);
+}
+function dragEnd(e){
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  const d=drag;drag=null;
+  const g=$("dragGhost");if(g)g.hidden=true;
+  $("board").classList.remove("dragging");
+  document.querySelectorAll("#board .tile").forEach(t=>t.classList.remove("drop-ok","drop-no","drop-hover"));
+  if(!d.active)return; // 탭이었던 경우: pointerdown에서 이미 선택 처리됨
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  const tile=el&&el.closest?el.closest(".tile"):null;
+  if(!tile||tile.dataset.tile==null||Number(tile.dataset.tile)===10){
+    Sound.SFX.error();setStatus("보드에 놓지 않았어요 — 빈 칸 위에 유닛을 놓으세요.",true);updateSelection();return;
+  }
+  tryPlace(Number(tile.dataset.tile),d.id);
+}
+document.addEventListener("pointermove",dragMove);
+document.addEventListener("pointerup",dragEnd);
+document.addEventListener("pointercancel",dragEnd);
+function renderBudget(){
+  const c=counts();
+  $("goldText").textContent=`${spent()} / ${hero.budget} G`;
+  $("slotText").textContent=`몬스터 ${c.m}/${MAX_MONSTER} · 함정 ${c.t}/${MAX_TRAP}`;
+  $("bestText").textContent=best>0?best+"점":"없음";
+}
+function renderAll(heroPos){renderHero(hero.maxHp,hero.potions);renderTraits();renderBoard(heroPos);renderDeck();renderBudget();renderProfile()}
+function logLine(text,cls){
+  if(cls==="bad")setLogOpen(true); // 오류 안내는 바로 보이게
+  const p=document.createElement("p");if(cls)p.className=cls;p.textContent=text;
+  const log=$("log");log.append(p);log.scrollTop=log.scrollHeight;
+}
+function logClear(){$("log").innerHTML=""}
+/* 전투 로그 접기/펼치기 — 기본 접힘, 시뮬레이션 개시·오류 로그 시 자동 펼침 */
+function setLogOpen(open){
+  const w=$("logWrap");if(!w)return;
+  w.classList.toggle("collapsed",!open);
+  const t=$("btnLogToggle");
+  if(t){t.setAttribute("aria-expanded",String(open));$("logToggleLabel").textContent=open?"접기 ▴":"펼치기 ▾"}
+}
+$("btnLogToggle").onclick=()=>{Sound.SFX.click();setLogOpen($("logWrap").classList.contains("collapsed"))};
+
+/* ===== 배치 상호작용 ===== */
+function onTile(n){
+  if(phase!=="place")return;
+  if(placement[n]){ // 회수
+    const u=UNITS[placement[n]];
+    delete placement[n];selectedTile=null;
+    Sound.SFX.refund();
+    logLine(`${n}번 칸 ${u.name} 회수 (환불)`,"info");
+    renderAll();
+    setStatus(`${n}번 칸 ${u.name}을(를) 회수했어요 — 남은 예산 ${hero.budget-spent()}G.`,false);
+    return;
+  }
+  if(selectedUnit){tryPlace(n,selectedUnit);return}
+  // 유닛 미선택 탭: 예전에는 조용히 선택만 토글돼 "아무 일도 안 일어남"으로 보였음 → 상태바 안내
+  selectedTile=selectedTile===n?null:n;Sound.SFX.select();
+  if(selectedTile!=null)setStatus(`${n}번 칸을 선택했어요 — 아래 덱에서 배치할 유닛을 고르세요.`,false);
+  else setStatus(defaultStatus(),false);
+  updateSelection();
+}
+
+/* ===== 예측 시뮬레이터 (1회) ===== */
+$("btnPredict").onclick=()=>{
+  if(phase!=="place")return;
+  if(predictUsed){logLine("예측은 판당 1회만 가능합니다.","bad");return}
+  if(!Object.keys(placement).length){logLine("먼저 유닛을 배치하세요.","bad");return}
+  predictUsed=true;
+  Sound.SFX.transition();
+  const r=simulate(hero,placement);
+  logLine(`🔮 예측: ${r.win?`승리! 용사가 ${r.deathTile}번 칸에서 쓰러집니다 (용사 남은 HP ${r.hpLeft})`:`패배 예상 — 용사가 보물상자에 도달합니다 (입힌 피해 ${r.damageDealt})`}`,r.win?"good":"bad");
+  renderAll();
+};
+
+/* ===== 배치 초기화 ===== */
+$("btnReset").onclick=()=>{
+  if(phase!=="place")return;
+  placement={};selectedUnit=null;selectedTile=null;
+  Sound.SFX.click();
+  logLine("배치를 초기화했습니다.","info");renderAll();setStatus(defaultStatus(),false);
+};
+
+/* ===== 시뮬레이션 재생 ===== */
+$("btnStart").onclick=()=>{
+  if(phase!=="place")return;
+  if(!Object.keys(placement).length){logLine("먼저 유닛을 배치하세요.","bad");return}
+  phase="sim";simResult=simulate(hero,placement);
+  recordDailyAttempt();
+  simEvents=simResult.events;simIdx=0;
+  Sound.SFX.transition();
+  logClear();setLogOpen(true);logLine("▶ 시뮬레이션 개시!","info");
+  $("board").classList.add("shudder","glow");
+  setTimeout(()=>$("board").classList.remove("shudder"),600);
+  $("btnStart").disabled=true;$("btnPredict").disabled=true;$("btnReset").disabled=true;
+  $("speedRow").hidden=false;
+  renderAll();
+  const stepMs=()=>Math.round(650/speed);
+  const step=()=>{
+    if(simIdx>=simEvents.length){finishSim();return}
+    const e=simEvents[simIdx++];
+    logLine(e.text,e.type);
+    Sound.playEvent(e);
+    if(e.pos!=null)renderBoard(e.pos);
+    if(e.hp!=null)renderHero(e.hp,e.potions,e.type==="enter"?`${e.pos}번 칸` :undefined);
+    simTimer=setTimeout(step,stepMs());
+  };
+  step();
+};
+document.querySelectorAll("#speedRow button").forEach(b=>{
+  b.onclick=()=>{speed=Number(b.dataset.speed);Sound.SFX.click();
+    document.querySelectorAll("#speedRow button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))};
+});
+
+function finishSim(){
+  clearTimeout(simTimer);phase="result";
+  $("board").classList.remove("glow");
+  const r=simResult;
+  const score=calcScore(hero,placement,r);
+  if(r.win)Sound.SFX.win();else Sound.SFX.lose();
+  const isBest=score>best;
+  if(isBest){best=score;try{localStorage.setItem("reverse-labyrinth.best",JSON.stringify(best))}catch(e){}}
+  renderBoard(r.win?r.deathTile:10);
+  renderHero(r.hpLeft,r.potionsLeft,r.win?"처치됨":"보물 도달");
+  // 첫 시도만 스트릭·랭킹·보스 영혼 기록. 연습은 영혼 +5만.
+  let soulGain=0,bossSoulGain=0;
+  if(currentFirstAttempt){
+    if(r.win){
+      profile.streak++;profile.bestStreak=Math.max(profile.bestStreak,profile.streak);
+      profile.wins++;profile.totalClears++;
+      profile.daily.firstWin=true;profile.daily.firstScore=score;
+      soulGain=30;bossSoulGain=1;
+    }else{
+      profile.streak=0;profile.losses++;
+      soulGain=5;
+    }
+    profile.souls+=soulGain;profile.bossSouls+=bossSoulGain;
+    saveProfile();renderProfile();
+    if(window.Neoburi){
+      try{window.Neoburi.submitScore(score,{date:hero.date,win:r.win,deathTile:r.deathTile,spent:spent(),hero:hero.name})}catch(e){console.warn(e)}
+    }
+  }else{
+    soulGain=5;profile.souls+=soulGain;saveProfile();renderProfile();
+  }
+  if(window.Neoburi){
+    try{window.Neoburi.save({best,date:hero.date,profile},"default",{silent:true})}catch(e){console.warn(e)}
+  }
+  const spentGold=spent();
+  const box=$("sheetBox");
+  box.innerHTML=`
+    <small>${hero.date} · DAILY BOSS 👑</small>
+    <h2>${r.win?"🏆 보스 방어 성공!":"💎 보물상자 함락…"}</h2>
+    <p class="big">${r.win?`보스 용사 ${hero.name}이(가) ${r.deathTile}번 칸에서 쓰러졌습니다.`:`보스 용사 ${hero.name}이(가) 보물상자에 도달했습니다.`}</p>
+    <p>사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
+    진행 턴 ${r.turns} · 용사에게 입힌 피해 ${r.damageDealt} · 용사 남은 회복약 ${r.potionsLeft}개</p>
+    <p class="big">점수 <b style="color:var(--gold)">${score}점</b>${isBest?" · 🎉 최고 기록!":""}</p>
+    <p>🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일) · 💠 영혼 <b>+${soulGain}</b>${bossSoulGain?` · 👑 보스 영혼 <b>+${bossSoulGain}</b>`:""}${currentFirstAttempt?"":" · 연습 (스트릭·랭킹 미반영)"}</p>
+    <p class="mini">최고 점수 ${best}점 · 승리하면 남은 골드가 점수가 됩니다. 더 싸게 막을수록 높은 점수!</p>
+    <div class="actions">
+      <button id="btnShare">📋 공유하기</button>
+      <button id="btnRetry" class="primary">${currentFirstAttempt?"↻ 같은 보스 재도전 (연습)":"↻ 다시 도전"}</button>
+      <button id="btnShop2">🛒 상점</button>
+      <button id="btnTitle">처음으로</button>
+    </div>`;
+  $("sheet").hidden=false;
+  $("btnShare").onclick=()=>{
+    const txt=shareText(r,score);
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>setStatus("공유 문구를 복사했어요!",""),()=>{copyFallback(txt)})}
+    else copyFallback(txt);
+  };
+  $("btnRetry").onclick=()=>{$("sheet").hidden=true;resetRound()};
+  $("btnShop2").onclick=()=>{Sound.SFX.click();showShop()};
+  $("btnTitle").onclick=()=>{$("sheet").hidden=true;showTitle()};
+}
+function copyFallback(txt){
+  const ta=document.createElement("textarea");ta.value=txt;document.body.append(ta);
+  ta.select();try{document.execCommand("copy")}catch(e){}
+  ta.remove();setStatus("공유 문구를 복사했어요!","");
+}
+/* 스포일러 없는 공유 그리드: 9칸을 ⬛/🟩(처치 칸)/💎(보물 도달)으로 표시 */
+function shareText(r,score){
+  const grid=[];
+  for(let n=1;n<=9;n++)grid.push(r.win&&r.deathTile===n?"🟩":"⬛");
+  const rows=[grid.slice(0,5).join(""),grid.slice(5).join("")+"💎"];
+  return `🏰 거꾸로 미궁 ${hero.date}\n${rows.join("\n")}\n${r.win?`보스 처치! ${score}점`:`보스에게 함락… ${score}점`} · 🔥 ${profile.streak}일 연승\nhttps://neoburi.racoon.workers.dev/proto/reverse-labyrinth/`;
+}
+
+function resetRound(){
+  placement={};selectedUnit=null;selectedTile=null;phase="place";predictUsed=false;
+  $("board").classList.remove("glow");
+  $("btnStart").disabled=false;$("btnPredict").disabled=false;$("btnReset").disabled=false;
+  $("speedRow").hidden=true;logClear();setLogOpen(false);setStatus(defaultStatus(),false);
+  logLine(`오늘의 용사: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})`,"info");
+  logLine("특성: "+hero.traits.map(t=>TRAITS[t].label+" — "+TRAITS[t].desc).join(" / ")+(hero.bossTrait?" / 👑 "+BOSS_TRAITS[hero.bossTrait].label+" — "+BOSS_TRAITS[hero.bossTrait].desc:"")+(hero.isSunday?" / 🌞 "+BOSS_SUNDAY.label+" — "+BOSS_SUNDAY.desc:""),"info");
+  logLine(`예산 ${hero.budget}G · 몬스터 최대 3기, 함정 최대 2개. 싸게 막을수록 고득점!`,"info");
+  renderAll();
+  showFirstHint();
+}
+/* ===== 영혼 상점 (확정 구매만 — 뽑기 없음) ===== */
+const SHOP_ITEMS=[
+  {id:"bomb",price:100},{id:"frost",price:150},{id:"bat",price:120},{id:"rewind",price:100},{id:"curse",price:150}
+];
+function showShop(){
+  const box=$("sheetBox");
+  const rows=SHOP_ITEMS.map(it=>{
+    const u=UNITS[it.id];
+    const owned=!!profile.unlocked[it.id];
+    const afford=profile.souls>=it.price;
+    return `<div class="shop-item">
+      <span class="shop-ico">${u.icon}</span>
+      <div class="info"><b>${u.name}</b><small>${u.desc} · 배치 비용 ${u.cost}G</small>
+      <small>${owned?"보유 중 — 무한 스테이지에서 사용 가능":`해금 비용 💠 ${it.price} 영혼`}</small></div>
+      <button data-shop="${it.id}" ${owned||!afford?"disabled":""}>${owned?"✓ 보유 중":"해금하기"}</button>
+    </div>`;
+  }).join("");
+  box.innerHTML=`
+    <small>NEOBURI · SOUL SHOP</small>
+    <h2>🛒 영혼 상점</h2>
+    <p>보유 영혼 <b style="color:var(--gold)">💠 ${profile.souls}</b> · 보스 영혼 <b>👑 ${profile.bossSouls}</b></p>
+    <p class="mini">데일리 보스 승리 +30 영혼 · 보스 영혼 +1 · 무한 스테이지 클리어 시 영혼 획득(2단계). 해금은 확정 구매 — 뽑기 없음.</p>
+    ${rows}
+    <p class="mini">해금한 유닛은 <b>무한 스테이지</b>에서만 사용할 수 있어요. 데일리 보스판은 전원 동일 조건(기본 7종)입니다.</p>
+    <div class="actions"><button id="btnShopClose" class="primary">✕ 닫기</button></div>`;
+  $("sheet").hidden=false;
+  box.querySelectorAll("[data-shop]").forEach(b=>{
+    b.onclick=()=>buyShopItem(b.dataset.shop);
+  });
+  $("btnShopClose").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true};
+}
+function buyShopItem(id){
+  const it=SHOP_ITEMS.find(x=>x.id===id);
+  if(!it||profile.unlocked[id])return false;
+  if(profile.souls<it.price){Sound.SFX.error();setStatus(`영혼이 부족해요. 보유 ${profile.souls} / 필요 ${it.price}.`,true);return false}
+  profile.souls-=it.price;profile.unlocked[id]=true;
+  saveProfile();renderProfile();Sound.SFX.good();
+  showShop();
+  return true;
+}
+function showTitle(){
+  const box=$("sheetBox");
+  box.innerHTML=`
+    <small>NEOBURI · REVERSE DEFENSE · DAILY BOSS</small>
+    <h2>🏰 거꾸로 미궁<br>괴물 시점</h2>
+    <p class="big">당신은 미궁의 주인! 보스 용사가 <b>10번 칸 보물상자</b>에 닿기 전에 쓰러뜨리세요.</p>
+    <p><b>이렇게 플레이해요</b></p>
+    <p>① <b>타일 탭 → 덱에서 유닛 배치</b> — 몬스터 최대 3기 · 함정 최대 2개, 예산 안에서<br>
+    ② <b>▶ 시뮬레이션 개시</b> — 용사가 미로를 전진하는 걸 관전<br>
+    ③ <b>🔮 예측(1회)</b> — 배치 결과를 실행 전에 미리 확인</p>
+    <p class="mini">용사 특성 — 신중함: 함정 피해 후 다음 함정 회피 · 화염 저항: 화염 피해 50% 감소<br>
+    물약 낭비: HP 60% 이하에서 즉시 회복 · 광전사: HP 30% 미만에서 공격력 2배<br>
+    철벽: 받는 피해 15% 감소 · 흡혈검: 처치 시 HP 2% 회복 · 비행: 지면 함정 무시<br>
+    중갑: 물리 피해 25% 감소·화염 피해 50% 증가 · 재생: 칸 이동 시 HP 3% 회복<br>
+    👑 분노(보스): HP 50% 이하에서 공격력 1.3배</p>
+    <p>오늘의 보스: <b>${hero.name}</b> · HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions} · 예산 ${hero.budget}G${hero.isSunday?" · 🌞 일요 강림":""}</p>
+    <p>💠 영혼 <b>${profile.souls}</b> · 👑 보스 영혼 <b>${profile.bossSouls}</b> · 🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일)</p>
+    <p class="mini">최고 점수: ${best>0?best+"점":"없음"} · 1판 1~2분 · 첫 시도만 스트릭·랭킹에 기록돼요. 승리하면 영혼 +30, 보스 영혼 +1!</p>
+    <div class="actions">
+      <button id="btnPlay" class="primary">▶ 보스 방어 시작</button>
+      <button id="btnShopTitle">🛒 상점</button>
+      <button id="btnCloseTitle">✕ 닫기</button>
+    </div>`;
+  $("sheet").hidden=false;
+  $("btnPlay").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;resetRound()};
+  $("btnShopTitle").onclick=()=>{Sound.SFX.click();showShop()};
+  $("btnCloseTitle").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;resetRound()};
+}
+
+/* ===== SDK 연동 (가드 포함) ===== */
+if(window.Neoburi){
+  try{
+    const saved=window.Neoburi.loadLocal("default","reverse-labyrinth");
+    if(saved&&Number.isFinite(saved.best)&&saved.best>best){
+      best=saved.best;try{localStorage.setItem("reverse-labyrinth.best",JSON.stringify(best))}catch(e){}
+    }
+    mergeProfile();
+  }catch(e){console.warn("loadLocal 실패",e)}
+  window.Neoburi.init({
+    gameId:"reverse-labyrinth",
+    position:"top-right",
+    onSaveReset:()=>{best=0;try{localStorage.removeItem("reverse-labyrinth.best")}catch(e){}profile=DEFAULT_PROFILE();saveProfile();renderProfile();renderBudget()}
+  }).then(()=>window.Neoburi.load("default","reverse-labyrinth")).then(d=>{
+    if(d&&Number.isFinite(d.best)&&d.best>best){best=d.best;renderBudget()}
+    if(d&&d.profile){profile={...DEFAULT_PROFILE(),...d.profile,daily:{...DEFAULT_PROFILE().daily,...(d.profile.daily||{})}};renderProfile()}
+  }).catch(e=>console.warn("Neoburi init/load 실패",e));
+}
+
+/* ===== 시작 ===== */
+$("dateChip").textContent="👑 "+dateStr+" BOSS";
+$("btnMute").onclick=()=>Sound.setMuted(!Sound.isMuted());
+$("btnShop").onclick=()=>{Sound.SFX.click();showShop()};
+Sound.syncButton();
+$("btnHintClose").onclick=()=>{Sound.SFX.click();hideFirstHint(true)};
+renderAll();
+showTitle();
