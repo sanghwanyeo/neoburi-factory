@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 86" width="480" height="86" role="img" aria-label="낡은 책장">
+  <!-- 책장 선반 -->
+  <rect x="0" y="80" width="480" height="6" fill="#4a3418"/>
+  <rect x="0" y="80" width="480" height="1.5" fill="#6b5233"/>
+  <!-- 서 있는 책들 (기존 팔레트: 갈색·보라·청록) -->
+  <g>
+    <rect x="10" y="30" width="16" height="50" fill="#3a2c1c"/>
+    <rect x="13" y="34" width="2" height="42" fill="#c9a86a" opacity=".55"/>
+    <rect x="28" y="24" width="14" height="56" fill="#2e2140"/>
+    <rect x="31" y="28" width="2" height="48" fill="#9b7ec9" opacity=".6"/>
+    <rect x="44" y="34" width="18" height="46" fill="#241a0f"/>
+    <rect x="47" y="38" width="2" height="38" fill="#6b5233"/>
+    <rect x="64" y="28" width="12" height="52" fill="#4a2c14"/>
+    <rect x="78" y="36" width="20" height="44" fill="#14383a"/>
+    <rect x="81" y="40" width="2" height="36" fill="#5aa8a0" opacity=".6"/>
+    <rect x="100" y="26" width="14" height="54" fill="#2a1f14"/>
+    <rect x="103" y="30" width="2" height="46" fill="#e8b34b" opacity=".6"/>
+    <rect x="116" y="32" width="16" height="48" fill="#3a2c1c"/>
+    <rect x="119" y="36" width="2" height="40" fill="#c9a86a" opacity=".5"/>
+    <rect x="134" y="30" width="14" height="50" fill="#4a2c14" transform="rotate(12 141 80)"/>
+    <rect x="170" y="28" width="18" height="52" fill="#2e2140"/>
+    <rect x="173" y="32" width="2" height="44" fill="#9b7ec9" opacity=".6"/>
+    <rect x="190" y="34" width="12" height="46" fill="#241a0f"/>
+    <rect x="204" y="26" width="16" height="54" fill="#14383a"/>
+    <rect x="207" y="30" width="2" height="46" fill="#5aa8a0" opacity=".6"/>
+    <rect x="222" y="30" width="14" height="50" fill="#3a2c1c"/>
+    <rect x="225" y="34" width="2" height="42" fill="#c9a86a" opacity=".5"/>
+  </g>
+  <!-- 빈 공간의 촛대 (작은 촛불) -->
+  <g>
+    <rect x="252" y="66" width="16" height="4" rx="1" fill="#6b5233"/>
+    <rect x="258" y="52" width="4" height="14" rx="1" fill="#8a6a3f"/>
+    <rect x="256" y="36" width="8" height="16" rx="2" fill="#f3e6c8"/>
+    <path d="M260 24c2.4 3.4 3.2 5 3.2 7.4a3.2 3.2 0 1 1-6.4 0c0-2.4.8-4 3.2-7.4Z" fill="#ffb347"/>
+    <path d="M260 31.5c.8 1.1 1.1 1.7 1.1 2.4a1.1 1.1 0 1 1-2.2 0c0-.7.3-1.3 1.1-2.4Z" fill="#ffe9a8"/>
+  </g>
+  <!-- 눕힌 책 더미 -->
+  <g>
+    <rect x="300" y="64" width="90" height="8" fill="#4a2c14"/>
+    <rect x="306" y="56" width="78" height="8" fill="#2e2140"/>
+    <rect x="312" y="48" width="66" height="8" fill="#3a2c1c"/>
+    <rect x="314" y="50" width="2" height="4" fill="#c9a86a" opacity=".6"/>
+  </g>
+  <!-- 오른쪽 책들 -->
+  <g>
+    <rect x="410" y="28" width="14" height="52" fill="#241a0f"/>
+    <rect x="413" y="32" width="2" height="44" fill="#6b5233"/>
+    <rect x="426" y="34" width="18" height="46" fill="#2a1f14"/>
+    <rect x="429" y="38" width="2" height="38" fill="#e8b34b" opacity=".55"/>
+    <rect x="446" y="26" width="14" height="54" fill="#4a2c14"/>
+    <rect x="449" y="30" width="2" height="46" fill="#c9a86a" opacity=".55"/>
+    <rect x="462" y="32" width="14" height="48" fill="#14383a"/>
+    <rect x="465" y="36" width="2" height="40" fill="#5aa8a0" opacity=".6"/>
+  </g>
+</svg>

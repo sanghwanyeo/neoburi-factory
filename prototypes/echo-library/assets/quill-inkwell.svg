@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" width="120" height="90" role="img" aria-label="깃펜과 잉크병">
+  <!-- 잉크병 -->
+  <ellipse cx="38" cy="76" rx="24" ry="6" fill="#1a120b" opacity=".6"/>
+  <path d="M20 52 h36 l-4 24 a6 6 0 0 1-6 5 h-16 a6 6 0 0 1-6-5 Z" fill="#2e2140"/>
+  <path d="M20 52 h36 l-1 6 h-34 Z" fill="#3d2d55"/>
+  <ellipse cx="38" cy="52" rx="18" ry="4" fill="#120c06"/>
+  <ellipse cx="38" cy="52" rx="18" ry="4" fill="none" stroke="#9b7ec9" stroke-width="1.4"/>
+  <rect x="30" y="44" width="16" height="6" rx="2" fill="#6b5233"/>
+  <rect x="26" y="60" width="4" height="12" rx="2" fill="#9b7ec9" opacity=".5"/>
+  <!-- 깃펜 -->
+  <g transform="rotate(38 74 46)">
+    <path d="M74 8 C86 18 92 34 90 52 C89 62 84 72 76 78 C70 70 66 58 66 44 C66 30 68 16 74 8Z" fill="#f3e6c8"/>
+    <path d="M74 8 C86 18 92 34 90 52 C89 62 84 72 76 78 C70 70 66 58 66 44 C66 30 68 16 74 8Z" fill="none" stroke="#c9a86a" stroke-width="1.2"/>
+    <path d="M78 12 L80 74" stroke="#c9a86a" stroke-width="1.2"/>
+    <path d="M78 22 L88 30 M78 34 L89 42 M78 46 L87 52 M78 58 L84 62" stroke="#c9a86a" stroke-width="1"/>
+    <path d="M78 22 L68 30 M78 34 L67 42 M78 46 L69 52 M78 58 L72 62" stroke="#c9a86a" stroke-width="1"/>
+    <path d="M76 78 L74 88 L80 80 Z" fill="#241a0f"/>
+  </g>
+  <!-- 잉크 방울·흔적 -->
+  <circle cx="62" cy="70" r="2.4" fill="#120c06"/>
+  <circle cx="70" cy="76" r="1.6" fill="#120c06"/>
+  <path d="M84 78 q10 -4 18 0" stroke="#c9a86a" stroke-width="1.4" fill="none" opacity=".7"/>
+</svg>

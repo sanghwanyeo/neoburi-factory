@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" width="120" height="140" role="img" aria-label="세 갈래 촛대">
+  <defs>
+    <radialGradient id="cg" cx="50%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#ffb347" stop-opacity=".35"/>
+      <stop offset="100%" stop-color="#ffb347" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="60" cy="26" rx="56" ry="24" fill="url(#cg)"/>
+  <!-- 받침·기둥 -->
+  <ellipse cx="60" cy="132" rx="26" ry="5" fill="#4a3418"/>
+  <rect x="52" y="126" width="16" height="5" rx="2" fill="#6b5233"/>
+  <rect x="57" y="58" width="6" height="68" rx="2" fill="#8a6a3f"/>
+  <rect x="58.5" y="58" width="3" height="68" fill="#c9a86a" opacity=".5"/>
+  <!-- 양쪽 팔 -->
+  <path d="M60 78 C40 78 34 66 34 56" fill="none" stroke="#8a6a3f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M60 78 C80 78 86 66 86 56" fill="none" stroke="#8a6a3f" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="34" cy="54" r="5" fill="#6b5233"/>
+  <circle cx="86" cy="54" r="5" fill="#6b5233"/>
+  <circle cx="60" cy="56" r="5" fill="#6b5233"/>
+  <!-- 촛대 접시 -->
+  <ellipse cx="34" cy="50" rx="9" ry="2.5" fill="#6b5233"/>
+  <ellipse cx="86" cy="50" rx="9" ry="2.5" fill="#6b5233"/>
+  <ellipse cx="60" cy="52" rx="9" ry="2.5" fill="#6b5233"/>
+  <!-- 양초 -->
+  <rect x="29" y="30" width="10" height="20" rx="2" fill="#f3e6c8"/>
+  <rect x="81" y="30" width="10" height="20" rx="2" fill="#f3e6c8"/>
+  <rect x="55" y="28" width="10" height="24" rx="2" fill="#f3e6c8"/>
+  <path d="M39 32c-1.5 3-3 3.5-3 6.5M81 32c1.5 3 3 3.5 3 6.5" stroke="#e8b34b" stroke-width="1.4" fill="none" opacity=".8"/>
+  <!-- 불꽃 -->
+  <g>
+    <path d="M34 8c3.6 5 4.8 7.4 4.8 11a4.8 4.8 0 1 1-9.6 0c0-3.6 1.2-6 4.8-11Z" fill="#ffb347"/>
+    <path d="M34 15.5c1.2 1.7 1.7 2.5 1.7 3.7a1.7 1.7 0 1 1-3.4 0c0-1.2.5-2 1.7-3.7Z" fill="#ffe9a8"/>
+    <path d="M86 8c3.6 5 4.8 7.4 4.8 11a4.8 4.8 0 1 1-9.6 0c0-3.6 1.2-6 4.8-11Z" fill="#ffb347"/>
+    <path d="M86 15.5c1.2 1.7 1.7 2.5 1.7 3.7a1.7 1.7 0 1 1-3.4 0c0-1.2.5-2 1.7-3.7Z" fill="#ffe9a8"/>
+    <path d="M60 4c4 5.6 5.4 8.2 5.4 12.2a5.4 5.4 0 1 1-10.8 0c0-4 1.4-6.6 5.4-12.2Z" fill="#ffb347"/>
+    <path d="M60 12.5c1.3 1.9 1.9 2.8 1.9 4.1a1.9 1.9 0 1 1-3.8 0c0-1.3.6-2.2 1.9-4.1Z" fill="#ffe9a8"/>
+  </g>
+  <!-- 녹은 왁스 방울 -->
+  <circle cx="31" cy="52" r="1.6" fill="#f3e6c8"/>
+  <circle cx="88" cy="52" r="1.6" fill="#f3e6c8"/>
+</svg>
