@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1033">
+<title>1분 법정 — AI 배심원 설득하기</title>
+<script src="/neoburi-sdk.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#1a1033;--panel:#241a45;--panel2:#2e2160;--ink:#f5eeda;--mut:#c9bde8;--gold:#ffd34d;--good:#7ee081;--bad:#ff7a7a;--acc:#ffd34d}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
+body{font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;justify-content:center;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:var(--ink);background:var(--panel2);border:2px solid #6b57a8;border-radius:12px;
+  padding:12px 14px;min-height:52px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--gold);color:#241505;border-color:var(--gold);font-weight:700;font-size:17px}
+button.sel{border-color:var(--gold);background:#4a3580;outline:2px solid var(--gold)}
+[hidden]{display:none!important}
+#app{width:min(100%,560px);padding:12px 12px 24px}
+h1{font-size:28px;line-height:1.15;margin:8px 0 4px}
+h2{font-size:20px;margin:10px 0 6px}
+p{margin:8px 0}
+small,.mut{color:var(--mut)}
+.card{background:var(--panel);border:1px solid #4a3580;border-radius:14px;padding:12px 14px;margin:10px 0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.timer{font:700 22px/1 ui-monospace,monospace;color:var(--gold)}
+.timer.low{color:var(--bad)}
+.jurors{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.juror{background:var(--panel);border:1px solid #4a3580;border-radius:10px;padding:6px 4px;text-align:center;cursor:pointer}
+.juror .face{font-size:26px;line-height:1}
+.juror .nm{font-size:11px;font-weight:700;margin-top:2px}
+.juror .tr{font-size:10px;color:var(--mut)}
+.juror .bar{height:8px;background:#120b26;border-radius:4px;margin:6px 3px 2px;overflow:hidden}
+.juror .fill{height:100%;background:var(--good);width:0%;transition:width .5s}
+.juror .fill.neg{background:var(--bad)}
+.juror .fv{font-size:11px;font-weight:700}
+.juror.won{border-color:var(--good);box-shadow:0 0 0 2px var(--good)}
+.juror.lost{opacity:.6}
+.bubble{min-height:34px;font-size:13px;background:#120b26;border-radius:10px;padding:8px 10px;margin:8px 0}
+.bubble b{color:var(--gold)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.slot{min-height:104px;border:2px dashed #6b57a8;border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.slot.filled{border-style:solid;border-color:var(--gold);background:#33245e}
+.slot .lab{font-size:11px;color:var(--mut)}
+.slot .t{font-weight:700;font-size:13px}
+.slot .x{font-size:11px;color:var(--bad);background:none;border:none;min-height:0;padding:2px}
+.deck{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ev{text-align:left;min-height:86px}
+.ev .t{font-weight:700;font-size:14px}
+.ev .d{font-size:12px;color:var(--mut);margin-top:2px}
+.ev .tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:11px;background:#120b26;border:1px solid #6b57a8;border-radius:20px;padding:2px 8px}
+.tag.like{border-color:var(--good);color:var(--good)}
+.tag.dislike{border-color:var(--bad);color:var(--bad)}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button{flex:1}
+.verdict{font-size:30px;font-weight:800;text-align:center;margin:12px 0 4px}
+.verdict.win{color:var(--good)}
+.verdict.lose{color:var(--bad)}
+.center{text-align:center}
+.big{font-size:18px}
+.score{font:700 26px/1.2 ui-monospace,monospace;color:var(--gold)}
+.share{font:13px/1.6 ui-monospace,monospace;background:#120b26;border-radius:10px;padding:10px;white-space:pre-wrap;word-break:break-all}
+.hintbox{font-size:13px;background:#120b26;border:1px dashed #6b57a8;border-radius:10px;padding:10px}
+</style>
+</head>
+<body>
+<main id="app" aria-label="1분 법정"></main>
+<script>
+"use strict";
+/* 1분 법정 proto — 규칙 기반 배심원 (LLM 없음). 결정론적 태그/순서 판정. */
+const $ = s => document.querySelector(s);
+const app = document.getElementById("app");
+
+const JURORS = [
+  {id:"j1", name:"판석호", face:"⚖️", trait:"원칙주의자", like:["법규","공식기록","전례"], dislike:["감정호소","편법"], bonusSlot:0,
+   pos:"명문화된 규정에 부합하는 타당한 변론이오.", neg:"감정에 호소하는 궤변은 법정에서 통하지 않소."},
+  {id:"j2", name:"한마음", face:"💧", trait:"감성파", like:["가족","선의","눈물","사연"], dislike:["냉혹","손익계산"], bonusSlot:2,
+   pos:"아이고… 그 사연을 듣고 어찌 외면하겠소.", neg:"사람의 마음을 모르는 차가운 변론이군요."},
+  {id:"j3", name:"김돈만", face:"💰", trait:"돈 밝힘", like:["합의금","배상","기회비용","손실"], dislike:["무보수","추상적정의"], bonusSlot:1,
+   pos:"숫자가 말해주지. 이건 배상받을 만한 손해야.", neg:"돈 얘기 하나 없으면 판결할 게 뭐야?"},
+  {id:"j4", name:"음모순", face:"🕵️", trait:"음모론자", like:["비하인드","의문점","반전","은폐"], dislike:["공식발표","단순사실"], bonusSlot:null,
+   pos:"역시 공식 발표 뒤에 뭔가가 숨겨져 있었어!", neg:"언론에서 떠도는 소리를 그대로 믿으라고?"},
+  {id:"j5", name:"대충살", face:"😴", trait:"귀차니즘", like:["직관적","단답","상식","요약"], dislike:["장황함","복잡연계"], bonusSlot:null,
+   pos:"딱 봐도 알겠네. 빨리 끝내자.", neg:"너무 길고 복잡해. 머리 아파."}
+];
+
+const CASES = [
+  {id:"c1", no:104, title:"드래곤 불뿜기로 빨래 전소 사건",
+   summary:"원고는 건조 중이던 침구류가 피고 드래곤의 돌발 재채기로 전소되었다고 주장합니다. 피고는 \"감기 때문\"이라며 무죄를 호소합니다.",
+   cards:[
+    {id:"e1", t:"드래곤 감기 진단서", d:"수의사가 공식 발행한 급성 비염 소견서.", tags:["공식기록","의문점"]},
+    {id:"e2", t:"눈물 젖은 가족 이불", d:"3대째 물려받은 유일한 유품임을 호소.", tags:["감정호소","사연"]},
+    {id:"e3", t:"이웃 진술서", d:"\"재채기 소리가 온 동네에 울렸다\"는 증언.", tags:["공식기록","전례"]},
+    {id:"e4", t:"빨래 건조대 영수증", d:"전소된 침구류 일체의 구매가와 수선비.", tags:["합의금","손실"]},
+    {id:"e5", t:"용의 SNS 게시물", d:"사건 전날 \"감기 걸렸다\"고 올린 글.", tags:["비하인드","반전"]},
+    {id:"e6", t:"한 줄 요약", d:"\"빨래는 탔다. 끝.\" 피고 측 최후 진술.", tags:["단답","상식"]}
+   ]},
+  {id:"c2", no:105, title:"고블린 배달원의 빗자루 과속 사건",
+   summary:"피고 고블린 배달원이 마법학교 담장을 빗자루로 들이받았습니다. 학교는 수리비를 청구했고, 고블린은 \"생일 케이크 배달 중이었다\"고 주장합니다.",
+   cards:[
+    {id:"e1", t:"마법교통법 제12조", d:"빗자루 제한속도 시속 40km 명문화 조항.", tags:["법규","전례"]},
+    {id:"e2", t:"빗자루 정비 기록", d:"브레이크 고장 이력이 적힌 공식 정비 장부.", tags:["공식기록","의문점"]},
+    {id:"e3", t:"생일 케이크 사연", d:"아픈 아이의 생일에 케이크를 배달하던 길.", tags:["사연","선의"]},
+    {id:"e4", t:"담장 수리비 견적", d:"학교 담장 복원 공사 견적서 일체.", tags:["합의금","손실"]},
+    {id:"e5", t:"CCTV 속 검은 그림자", d:"사고 직전 빗자루 앞에 나타난 정체불명의 그림자.", tags:["비하인드","반전"]},
+    {id:"e6", t:"복잡한 마법역학 논문", d:"빗자루 양력과 기류 간섭을 30쪽에 걸쳐 분석.", tags:["장황함","복잡연계"]},
+    {id:"e7", t:"학교 측 공식 발표", d:"\"사고 원인은 전적으로 운전자 과실\"이라는 입장문.", tags:["공식발표","단순사실"]},
+    {id:"e8", t:"단답 진술", d:"\"빨리 가야 했어요.\" 고블린의 한 마디.", tags:["단답","직관적"]}
+   ]},
+  {id:"c3", no:106, title:"슬라임의 이웃 정원 침범 사건",
+   summary:"피고 슬라임이 밤사이 이웃집 정원을 기어다니며 화단을 녹였습니다. 주인은 \"슬라임은 원래 녹인다\"며 책임을 부인합니다.",
+   cards:[
+    {id:"e1", t:"점액 성분 분석서", d:"공인 기관이 발행한 슬라임 점액 산성도 보고서.", tags:["공식기록","법규"]},
+    {id:"e2", t:"할머니의 눈물", d:"30년 가꾼 정원이 하룻밤에 녹아내린 사연.", tags:["감정호소","눈물"]},
+    {id:"e3", t:"주인의 사과문", d:"\"미안하다. 앞으로는 집 안에서만 키우겠다.\"", tags:["선의","사연"]},
+    {id:"e4", t:"정원 복원 견적", d:"화단 복원과 토양 교체 비용 명세서.", tags:["합의금","배상"]},
+    {id:"e5", t:"밤의 수상한 발자국", d:"정원 흙 위에 남은 의문의 끈적한 발자국.", tags:["비하인드","의문점"]},
+    {id:"e6", t:"마을회관 공지", d:"\"슬라임은 애완동물로 등록 대상이 아닙니다.\"", tags:["공식발표","단순사실"]},
+    {id:"e7", t:"한 줄 요약", d:"\"슬라임은 원래 녹여요.\" 주인의 최후 진술.", tags:["단답","상식"]},
+    {id:"e8", t:"기회비용 계산서", d:"정원 카페 영업 중단으로 잃은 한 달 매출.", tags:["기회비용","손실"]}
+   ]}
+];
+
+/* --- 판정 엔진 (결정론적) --- */
+function scoreCard(juror, card, slotIdx, prevCard){
+  let d = 0;
+  for (const t of card.tags){
+    if (juror.like.includes(t)) d += 2;
+    if (juror.dislike.includes(t)) d -= 2;
+  }
+  if (d > 0 && juror.bonusSlot === slotIdx) d = Math.round(d * 1.5);
+  // 음모론자: 앞 카드에 자신이 싫어하는 태그가 있고 이번 카드에 좋아하는 태그가 있으면 반전 보너스
+  if (juror.id === "j4" && prevCard && card.tags.some(t => juror.like.includes(t))
+      && prevCard.tags.some(t => juror.dislike.includes(t))) d += 2;
+  return d;
+}
+function judge(slots){
+  const favors = JURORS.map(() => 0);
+  const log = [];
+  slots.forEach((card, i) => {
+    const prev = i > 0 ? slots[i-1] : null;
+    JURORS.forEach((j, ji) => {
+      const d = scoreCard(j, card, i, prev);
+      favors[ji] = Math.max(-2, Math.min(8, favors[ji] + d));
+      log.push({slot:i, juror:ji, delta:d});
+    });
+  });
+  // 콤보: 도입 공식기록 → 핵심 의문점/반전 → 마무리 사연 = 극적 변론 +3 전원
+  let combo = null;
+  if (slots[0].tags.includes("공식기록")
+      && (slots[1].tags.includes("의문점") || slots[1].tags.includes("반전"))
+      && slots[2].tags.includes("사연")){
+    combo = "극적 반전 변론";
+    for (let k = 0; k < favors.length; k++) favors[k] = Math.min(8, favors[k] + 3);
+  }
+  // 논리 충돌: 공식기록 직후 편법, 단답 직후 복잡연계 → 원칙주의자·귀차니즘 -2
+  let clash = false;
+  for (let i = 1; i < 3; i++){
+    if ((slots[i-1].tags.includes("공식기록") && slots[i].tags.includes("편법"))
+      || (slots[i-1].tags.includes("단답") && slots[i].tags.includes("복잡연계"))) clash = true;
+  }
+  if (clash){
+    favors[0] = Math.max(-2, favors[0] - 2);
+    favors[4] = Math.max(-2, favors[4] - 2);
+  }
+  // 귀차니즘: 3장 모두 공통 태그가 있으면 +2
+  const common = slots[0].tags.filter(t => slots[1].tags.includes(t) && slots[2].tags.includes(t));
+  if (common.length > 0) favors[4] = Math.min(8, favors[4] + 2);
+  const persuaded = favors.map(f => f >= 3);
+  return {favors, persuaded, combo, clash, common, log};
+}
+
+/* --- 상태 --- */
+let screen = "title";
+let caseIdx = 0, slots = [null, null, null], favors = JURORS.map(() => 0);
+let totalScore = 0, wins = 0, timerId = null, timeLeft = 60;
+let results = []; // {won, persuaded, score}
+let best = 0;
+try { best = Number(JSON.parse(localStorage.getItem("minute-court.best") || "0")) || 0; } catch(e){ best = 0; }
+function saveBest(){
+  if (totalScore > best){
+    best = totalScore;
+    try { localStorage.setItem("minute-court.best", JSON.stringify(best)); } catch(e){}
+    if (window.Neoburi && window.Neoburi.save){
+      try { window.Neoburi.save({best:best}, "default", {silent:true}); } catch(e){}
+    }
+  }
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function stopTimer(){ if (timerId){ clearInterval(timerId); timerId = null; } }
+
+/* --- 화면 --- */
+function showTitle(){
+  screen = "title"; stopTimer();
+  app.innerHTML = `
+    <div class="center" style="margin-top:24px">
+      <div style="font-size:52px">⚖️</div>
+      <h1>1분 법정</h1>
+      <p class="big"><b>AI 배심원 설득하기</b></p>
+      <p>황당한 판타지 사건, 3장의 증거 카드.<br>가치관이 다른 배심원 5명 중 <b>3명 이상</b>을 설득하면 무죄!</p>
+    </div>
+    <div class="card">
+      <p>📜 <b>재판은 60초.</b> 증거 6~8장 중 3장을 골라<br>[도입 → 핵심 → 마무리] 순서대로 배치하세요.</p>
+      <p>🧠 배심원은 규칙 기반 성향으로 반응합니다.<br>좋아하는 태그 <span class="tag like">+2</span>, 싫어하는 태그 <span class="tag dislike">−2</span>,<br>잘 맞는 슬롯에 내면 1.5배!</p>
+      <p>🏆 총 3개 사건 연속 재판. 최고 기록: <b>${best}점</b></p>
+    </div>
+    <div class="actions"><button class="primary" id="startBtn">재판 시작</button></div>
+    <p class="center"><small>LLM 없이 동작하는 결정론적 배심원 엔진 · proto</small></p>`;
+  document.getElementById("startBtn").onclick = () => { caseIdx = 0; totalScore = 0; wins = 0; results = []; showCase(); };
+}
+
+function jurorHtml(favorsNow, persuadedNow, bubbleIdx){
+  return `<div class="jurors">` + JURORS.map((j, i) => {
+    const f = favorsNow ? favorsNow[i] : 0;
+    const pct = Math.max(0, Math.min(100, ((f + 2) / 10) * 100));
+    const cls = persuadedNow ? (persuadedNow[i] ? "won" : "lost") : "";
+    const face = f >= 3 ? "😊" : f <= -1 ? "😠" : j.face;
+    return `<div class="juror ${cls}" data-j="${i}" role="button" tabindex="0" aria-label="${esc(j.name)} ${esc(j.trait)}">
+      <div class="face">${face}</div><div class="nm">${esc(j.name)}</div><div class="tr">${esc(j.trait)}</div>
+      <div class="bar"><div class="fill ${f < 0 ? "neg" : ""}" style="width:${pct}%"></div></div>
+      <div class="fv">호감 ${f}</div></div>`;
+  }).join("") + `</div>`;
+}
+
+function showCase(){
+  screen = "play"; caseIdx = Math.min(caseIdx, CASES.length - 1);
+  const c = CASES[caseIdx];
+  slots = [null, null, null]; favors = JURORS.map(() => 0);
+  timeLeft = 60; stopTimer();
+  renderPlay(c, "");
+  timerId = setInterval(() => {
+    timeLeft--;
+    const t = document.getElementById("timer");
+    if (t){ t.textContent = timeLeft + "초"; if (timeLeft <= 10) t.classList.add("low"); }
+    if (timeLeft <= 0){ stopTimer(); autoFillAndArgue(c); }
+  }, 1000);
+}
+
+function renderPlay(c, bubble){
+  const picked = new Set(slots.filter(Boolean).map(x => x.id));
+  const slotNames = ["1. 도입", "2. 핵심", "3. 마무리"];
+  app.innerHTML = `
+    <div class="topbar">
+      <div><small>사건 #${c.no} · ${caseIdx + 1} / ${CASES.length}</small><h2 style="margin:0">${esc(c.title)}</h2></div>
+      <div class="timer" id="timer">${timeLeft}초</div>
+    </div>
+    <div class="card" style="margin-top:8px"><p style="margin:0">${esc(c.summary)}</p></div>
+    ${jurorHtml(null, null)}
+    <div class="bubble" id="bubble">${bubble || "배심원을 눌러 성향을 확인하세요. 증거를 3장 골라 슬롯에 배치하세요."}</div>
+    <div class="slots">${slots.map((s, i) => s ? `
+      <div class="slot filled"><span class="lab">${slotNames[i]}</span><span class="t">${esc(s.t)}</span>
+      <button class="x" data-unslot="${i}">✕ 빼기</button></div>`
+      : `<div class="slot"><span class="lab">${slotNames[i]}</span><span class="mut">카드 선택</span></div>`).join("")}</div>
+    <div class="deck">${c.cards.map(card => `
+      <button class="ev ${picked.has(card.id) ? "sel" : ""}" data-card="${card.id}" ${picked.has(card.id) ? "disabled" : ""}>
+        <span class="t">${esc(card.t)}</span><span class="d">${esc(card.d)}</span>
+        <span class="tags">${card.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</span>
+      </button>`).join("")}</div>
+    <div class="actions">
+      <button class="primary" id="argueBtn" ${slots.every(Boolean) ? "" : "disabled"}>변론 시작! (${slots.filter(Boolean).length}/3)</button>
+    </div>
+    <p class="center"><small>점수 ${totalScore}점 · 승소 ${wins}건 · 최고 ${best}점</small></p>`;
+  app.querySelectorAll("[data-j]").forEach(el => {
+    const show = () => {
+      const j = JURORS[+el.dataset.j];
+      const b = document.getElementById("bubble");
+      if (b) b.innerHTML = `<b>${esc(j.name)} · ${esc(j.trait)}</b> — 좋아함: ${j.like.map(esc).join(", ")} / 싫어함: ${j.dislike.map(esc).join(", ")}${j.bonusSlot !== null ? ` / ${["도입","핵심","마무리"][j.bonusSlot]} 슬롯 1.5배` : " / 반전 보너스 있음"}`;
+    };
+    el.onclick = show; el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") show(); };
+  });
+  app.querySelectorAll("[data-card]").forEach(el => {
+    el.onclick = () => {
+      const card = c.cards.find(x => x.id === el.dataset.card);
+      const empty = slots.findIndex(s => !s);
+      if (empty === -1) return;
+      slots[empty] = card;
+      renderPlay(c, `「${esc(card.t)}」을(를) ${["도입","핵심","마무리"][empty]} 슬롯에 배치했습니다.`);
+    };
+  });
+  app.querySelectorAll("[data-unslot]").forEach(el => {
+    el.onclick = e => { e.stopPropagation(); slots[+el.dataset.unslot] = null; renderPlay(c, "슬롯을 비웠습니다. 다른 카드를 배치하세요."); };
+  });
+  document.getElementById("argueBtn").onclick = () => argue(c);
+}
+
+function autoFillAndArgue(c){
+  // 시간 초과: 남은 슬롯을 아직 안 고른 카드로 자동 채움
+  const picked = new Set(slots.filter(Boolean).map(x => x.id));
+  for (let i = 0; i < 3; i++){
+    if (!slots[i]){
+      const rest = c.cards.find(x => !picked.has(x.id));
+      if (rest){ slots[i] = rest; picked.add(rest.id); }
+    }
+  }
+  argue(c, true);
+}
+
+function argue(c, timedOut){
+  screen = "argue"; stopTimer();
+  const result = judge(slots);
+  favors = result.favors;
+  const persuadedCount = result.persuaded.filter(Boolean).length;
+  const won = persuadedCount >= 3;
+  // 점수: 승소 100 + 설득 1인당 15 + 남은 시간 보너스(최대 20)
+  const caseScore = (won ? 100 : 0) + persuadedCount * 15 + (timedOut ? 0 : Math.min(20, timeLeft));
+  totalScore += caseScore;
+  if (won) wins++;
+  results.push({won, persuaded: persuadedCount, score: caseScore});
+  // 순차 오픈 연출
+  let step = 0;
+  const renderStep = () => {
+    const shownFavors = JURORS.map((j, ji) => {
+      let f = 0;
+      for (let s = 0; s < step; s++){
+        f += result.log.filter(l => l.slot === s && l.juror === ji).reduce((a, l) => a + l.delta, 0);
+      }
+      if (step === 3){
+        f = result.favors[ji];
+      }
+      return f;
+    });
+    const lastCard = step > 0 ? slots[step - 1] : null;
+    const reactions = step > 0 ? JURORS.map((j, ji) => {
+      const d = result.log.filter(l => l.slot === step - 1 && l.juror === ji).reduce((a, l) => a + l.delta, 0);
+      return d > 0 ? j.pos : d < 0 ? j.neg : "……";
+    }) : null;
+    const bubble = step === 0 ? "변론 시작! 카드를 한 장씩 공개합니다…"
+      : step < 3 ? `「${esc(lastCard.t)}」 공개! ${reactions.map((r, i) => `${esc(JURORS[i].name)}: “${esc(r)}”`).join(" · ")}`
+      : (result.combo ? `✨ 콤보 발동! 「${esc(result.combo)}」 전원 호감도 +3! ` : "")
+        + (result.clash ? "⚠️ 논리 충돌! 원칙주의자·귀차니즘 호감도 −2. " : "")
+        + (result.common.length ? `🔁 전 카드 공통 태그 「${esc(result.common.join(", "))}」 — 귀차니즘 +2. ` : "")
+        + (won ? "과반수 설득 성공!" : "과반수 설득 실패…");
+    app.innerHTML = `
+      <div class="topbar"><div><small>사건 #${c.no} · 변론 중</small><h2 style="margin:0">${esc(c.title)}</h2></div>
+      <div class="timer">${timedOut ? "시간 초과" : timeLeft + "초 남음"}</div></div>
+      ${jurorHtml(shownFavors, step === 3 ? result.persuaded : null)}
+      <div class="bubble">${bubble}</div>
+      <div class="slots">${slots.map((s, i) => `
+        <div class="slot ${i < step ? "filled" : ""}"><span class="lab">${["1. 도입","2. 핵심","3. 마무리"][i]}</span>
+        <span class="t">${i < step ? esc(s.t) : "?"}</span>
+        <span class="mut">${i < step ? s.tags.map(esc).join(" · ") : "공개 대기"}</span></div>`).join("")}</div>
+      ${step === 3 ? `
+        <div class="verdict ${won ? "win" : "lose"}">${won ? "🎉 무죄! 승소" : "😖 유죄… 패소"}</div>
+        <p class="center">설득한 배심원 <b>${persuadedCount} / 5</b> · 이번 사건 <b>+${caseScore}점</b> · 총점 <b>${totalScore}점</b></p>
+        <div class="actions"><button class="primary" id="nextBtn">${caseIdx + 1 < CASES.length ? "다음 사건으로" : "최종 결과 보기"}</button></div>`
+      : `<p class="center"><small>배심원이 한 장씩 반응합니다…</small></p>`}`;
+    if (step === 3){
+      document.getElementById("nextBtn").onclick = () => {
+        if (caseIdx + 1 < CASES.length){ caseIdx++; showCase(); } else showResult();
+      };
+    }
+  };
+  renderStep();
+  const iv = setInterval(() => {
+    step++;
+    renderStep();
+    if (step >= 3) clearInterval(iv);
+  }, 1100);
+}
+
+function showResult(){
+  screen = "result"; stopTimer();
+  saveBest();
+  const wonAll = wins === CASES.length;
+  const emoji = results.map(r => r.won ? "🟩" : "🟥").join("");
+  const shareText = `1분 법정 ⚖️\n${emoji} ${wins}/3 승소 · ${totalScore}점\n#1분법정 #NEOBURI`;
+  if (window.Neoburi && window.Neoburi.submitScore){
+    try { window.Neoburi.submitScore(totalScore, {wins: wins, cases: CASES.length}); } catch(e){}
+  }
+  app.innerHTML = `
+    <div class="center" style="margin-top:20px">
+      <div style="font-size:52px">${wonAll ? "🏆" : wins >= 2 ? "⚖️" : "📜"}</div>
+      <h1>${wonAll ? "전승 변호사!" : wins >= 2 ? "유능한 변호사" : "수습 변호사"}</h1>
+      <p class="big">3개 사건 중 <b>${wins}건 승소</b></p>
+      <p class="score">${totalScore}점</p>
+      <p><small>최고 기록 ${best}점</small></p>
+    </div>
+    <div class="card">${results.map((r, i) => `
+      <p>사건 #${CASES[i].no} ${esc(CASES[i].title)} — ${r.won ? "✅ 승소" : "❌ 패소"} · 설득 ${r.persuaded}/5 · +${r.score}점</p>`).join("")}
+    </div>
+    <div class="share">${esc(shareText)}</div>
+    <div class="actions" style="margin-top:12px">
+      <button id="copyBtn">결과 복사</button>
+      <button class="primary" id="againBtn">다시 재판하기</button>
+    </div>
+    <p class="center"><small>proto: 데일리/아카이브/광고/서버 통계는 미구현</small></p>`;
+  document.getElementById("copyBtn").onclick = async () => {
+    try { await navigator.clipboard.writeText(shareText); document.getElementById("copyBtn").textContent = "복사됨!"; }
+    catch(e){ document.getElementById("copyBtn").textContent = "복사 실패 — 직접 복사하세요"; }
+  };
+  document.getElementById("againBtn").onclick = () => { caseIdx = 0; totalScore = 0; wins = 0; results = []; showCase(); };
+}
+
+/* --- Neoburi SDK --- */
+if (window.Neoburi){
+  try {
+    const cloud = window.Neoburi.loadLocal && window.Neoburi.loadLocal("default", "minute-court");
+    if (cloud && Number.isFinite(cloud.best) && cloud.best > best) best = cloud.best;
+  } catch(e){}
+  try {
+    window.Neoburi.init({
+      gameId: "minute-court",
+      position: "top-right",
+      onSaveReset: () => { best = 0; try { localStorage.removeItem("minute-court.best"); } catch(e){} if (screen === "title") showTitle(); }
+    }).then(() => {
+      if (window.Neoburi.load) return window.Neoburi.load("default", "minute-court");
+      return null;
+    }).then(d => {
+      if (d && Number.isFinite(d.best) && d.best > best){ best = d.best; if (screen === "title") showTitle(); }
+    }).catch(() => {});
+  } catch(e){}
+}
+
+showTitle();
+</script>
+</body>
+</html>
