@@ -80,10 +80,82 @@ header h1 small{display:block;font-size:11px;color:var(--mut);letter-spacing:.08
 .statgrid .card{text-align:center}
 .statgrid .card b{font-size:24px;color:var(--acc)}
 .sheet h1{font-size:30px;margin:6px 0}
+/* ===== 패치(2026-12-10): 대장간 연출 — 기존 평면 팔레트 유지, 광원·질감·그림자·움직임으로 깊이 추가 ===== */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(420px 220px at 50% -40px, rgba(255,140,40,.26), rgba(255,140,40,0) 70%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.012) 0 2px, transparent 2px 5px)}
+#app{position:relative;z-index:1}
+.card{box-shadow:0 4px 16px rgba(0,0,0,.35)}
+button{box-shadow:0 2px 0 rgba(0,0,0,.35)}
+button.primary{box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 14px rgba(255,179,71,.25)}
+/* 불씨 */
+.embers{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.embers i{position:absolute;bottom:-10px;left:8%;width:4px;height:4px;border-radius:50%;
+  background:#ffb347;opacity:0;animation:emberUp 8s linear infinite}
+.embers i:nth-child(2){left:22%;animation-delay:1.4s;width:3px;height:3px}
+.embers i:nth-child(3){left:38%;animation-delay:3s}
+.embers i:nth-child(4){left:55%;animation-delay:.7s;width:3px;height:3px}
+.embers i:nth-child(5){left:68%;animation-delay:2.2s}
+.embers i:nth-child(6){left:80%;animation-delay:4.1s;width:3px;height:3px}
+.embers i:nth-child(7){left:90%;animation-delay:5.6s}
+.embers i:nth-child(8){left:47%;animation-delay:6.3s;width:2px;height:2px}
+@keyframes emberUp{0%{transform:translateY(0);opacity:0}12%{opacity:.85}
+  100%{transform:translateY(-105vh) translateX(14px);opacity:0}}
+/* 타이틀 아트: 용광로 불꽃 + 톱니 회전 */
+.title-art{display:block;margin:4px auto 0}
+.flame{animation:flick .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.flame.f2{animation-duration:.6s;animation-delay:.12s}
+@keyframes flick{from{transform:scaleY(1) scaleX(1)}to{transform:scaleY(1.14) scaleX(.93)}}
+.gear{animation:spin 16s linear infinite;transform-box:fill-box;transform-origin:center}
+.gear.rev{animation-direction:reverse;animation-duration:24s}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* 주사위 면·주사위 입체감 (평면 유지 + inset 그림자) */
+.face{box-shadow:inset 0 2px 0 rgba(255,200,120,.12),inset 0 -3px 0 rgba(0,0,0,.45)}
+.face.sel{box-shadow:0 0 0 3px var(--acc),0 0 18px rgba(255,179,71,.45)}
+.die{box-shadow:inset 0 2px 0 rgba(255,200,120,.14),inset 0 -3px 0 rgba(0,0,0,.4),0 3px 8px rgba(0,0,0,.4)}
+/* 연쇄 폭발 연출 */
+#diceRow.chain-burst{animation:burst .5s ease}
+@keyframes burst{0%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}100%{transform:translateX(0)}}
+#diceRow.chain-burst .die{box-shadow:0 0 18px rgba(255,179,71,.85);border-color:var(--acc)}
+.net.struck{animation:strike .25s ease}
+@keyframes strike{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+/* 첫 플레이 가이드 오버레이 */
+.guide-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,5,2,.85)}
+.guide-card{width:min(100%,440px);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;position:relative;
+  box-shadow:0 0 0 1px rgba(255,179,71,.15),0 18px 50px rgba(0,0,0,.6)}
+.guide-card h2{margin:0 0 4px;font-size:20px;padding-right:36px}
+.guide-goal{font-size:16px;margin:8px 0 12px}
+.guide-steps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.guide-steps li{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.guide-steps .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#241505;font-weight:800;display:flex;align-items:center;justify-content:center}
+.guide-close{position:absolute;top:10px;right:10px;min-height:40px;padding:6px 12px}
+/* 첫 턴 맥락 힌트 */
+.hint{border:1px solid var(--acc);background:#3a2415;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;animation:hintPulse 1.6s ease-in-out infinite}
+@keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,179,71,.35)}50%{box-shadow:0 0 0 5px rgba(255,179,71,0)}}
+.hint p{margin:0;flex:1;font-size:14px}
+.hint button{flex:none;min-height:36px;padding:6px 10px}
+
 </style>
 <script src="/neoburi-sdk.js"></script>
 </head>
 <body>
+<div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<!-- 첫 플레이 가이드 오버레이: 닫으면 게임 시작 -->
+<section id="guideOverlay" class="guide-overlay" role="dialog" aria-modal="true" aria-label="게임 방법">
+  <div class="guide-card">
+    <button id="guideClose" class="guide-close" aria-label="닫고 시작">✕</button>
+    <h2>⚙️ 주사위 대장간</h2>
+    <p class="guide-goal"><b>목표:</b> 주사위를 굴려 <b>연쇄 폭발</b>로 봇 군단을 물리치고 5라운드를 살아남으세요.</p>
+    <ol class="guide-steps">
+      <li><span class="n">1</span><span><b>사기</b> — 상점에서 면 부품을 골드로 구매하세요.</span></li>
+      <li><span class="n">2</span><span><b>장착하기</b> — 보유 부품을 탭한 뒤 전개도의 빈 면을 탭하세요. 연쇄 기어 옆에 공격 기어를 붙이면 함께 터집니다.</span></li>
+      <li><span class="n">3</span><span><b>굴리기</b> — 전투 개시 후 <b>굴리기</b> 버튼을 눌러 주사위를 굴리세요.</span></li>
+    </ol>
+    <div class="row"><button id="guideStart" class="primary">🔨 대장간 열기</button></div>
+    <p class="muted center" style="margin:8px 0 0">팁: 같은 부품 3개면 2성으로 자동 합성됩니다.</p>
+  </div>
+</section>
 <main id="app" aria-label="주사위 대장간 프로토타입">
   <header>
     <h1>⚙️ 주사위 대장간<small>DICE FORGE · 톱니 군단 PROTO</small></h1>
@@ -99,6 +171,34 @@ header h1 small{display:block;font-size:11px;color:var(--mut);letter-spacing:.08
   <!-- 타이틀 -->
   <section id="screen-title" class="card sheet center">
     <h1>⚙️ 주사위 대장간</h1>
+    <svg class="title-art" viewBox="0 0 320 110" width="100%" height="110" aria-hidden="true">
+      <defs>
+        <radialGradient id="fgGlow" cx="50%" cy="88%" r="62%">
+          <stop offset="0%" stop-color="#ff8c28" stop-opacity=".85"/>
+          <stop offset="100%" stop-color="#ff8c28" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="160" cy="98" rx="125" ry="16" fill="url(#fgGlow)"/>
+      <!-- 용광로 -->
+      <path d="M112 102 V58 Q112 32 160 32 Q208 32 208 102 Z" fill="#2a2115" stroke="#6b5426" stroke-width="2"/>
+      <path d="M134 102 V72 Q134 54 160 54 Q186 54 186 102 Z" fill="#3a1c08"/>
+      <path class="flame" d="M160 100 C147 86 151 71 160 56 C169 71 173 86 160 100Z" fill="#ff8c28"/>
+      <path class="flame f2" d="M160 100 C153 89 155 79 160 70 C165 79 167 89 160 100Z" fill="#ffd23f"/>
+      <!-- 모루 -->
+      <path d="M48 82 h44 l-5 9 H53 Z" fill="#4a3a22" stroke="#6b5426" stroke-width="1.5"/>
+      <rect x="64" y="91" width="12" height="11" fill="#4a3a22" stroke="#6b5426" stroke-width="1"/>
+      <rect x="56" y="102" width="28" height="4" fill="#4a3a22"/>
+      <!-- 톱니 (회전) -->
+      <g class="gear" transform="translate(262,58)">
+        <circle r="17" fill="none" stroke="#8a6d3b" stroke-width="9" stroke-dasharray="5.5 4.5"/>
+        <circle r="10" fill="#2a2115" stroke="#8a6d3b" stroke-width="2"/>
+        <circle r="3" fill="#8a6d3b"/>
+      </g>
+      <g class="gear rev" transform="translate(58,48)">
+        <circle r="12" fill="none" stroke="#8a6d3b" stroke-width="7" stroke-dasharray="4.5 3.8"/>
+        <circle r="7" fill="#2a2115" stroke="#8a6d3b" stroke-width="2"/>
+      </g>
+    </svg>
     <p class="big"><b>톱니 군단</b></p>
     <p>상점에서 주사위 면 부품을 사서<br>십자가 전개도에 장착하고,<br>인접 면 시너지로 봇 군단과 오토배틀!</p>
     <p class="muted">5라운드 단판 · 라이프 3개 · 최고 기록 저장</p>
@@ -117,6 +217,10 @@ header h1 small{display:block;font-size:11px;color:var(--mut);letter-spacing:.08
 
   <!-- 상점/조립 -->
   <section id="screen-shop" hidden>
+    <div id="firstHint" class="hint" hidden>
+      <p>💡 <b>첫 턴 힌트:</b> 상점에서 부품 1개를 산 뒤, 보유 부품에서 탭하고 전개도의 <b>빈 면</b>을 탭해 장착하세요. 그다음 <b>전투 개시</b>를 누르면 첫 굴림이 시작됩니다.</p>
+      <button id="hintClose" aria-label="힌트 닫기">✕</button>
+    </div>
     <div class="card">
       <h2>🔨 대장간 — 라운드 <span id="shopRound">1</span> 조립</h2>
       <div class="dietabs" role="tablist">
@@ -343,6 +447,7 @@ function renderShop(){
     shop.appendChild(b);
   });
   $("btnReroll").disabled=G.gold<2;
+  $("firstHint").hidden=!(G.round===1&&!G.hintDone);
   updateFaceInfo();
 }
 function updateFaceInfo(){
@@ -360,6 +465,8 @@ function onFaceTap(f){
     die.faces[f]=p.id; die.tiers[f]=p.tier;
     G.inv.splice(G.selInv,1); G.selInv=-1; G.selFace=f;
     $("faceInfo").textContent=PARTS[p.id].name+" 장착 완료!";
+    const netEl=$("net"); netEl.classList.remove("struck"); void netEl.offsetWidth;
+    netEl.classList.add("struck"); setTimeout(()=>netEl.classList.remove("struck"),300);
     renderShop(); return;
   }
   G.selFace=G.selFace===f?-1:f;
@@ -477,6 +584,14 @@ function resolveDie(die,faceIdx,owner){
   }
   return {dmg,shd,poi,lines,face:fi,rerolled};
 }
+/* 연쇄 폭발 연출: 주사위 행 흔들림 + 불빛 번쩍 (표시만) */
+function burstChain(){
+  const dr=$("diceRow"); if(!dr) return;
+  dr.classList.remove("chain-burst"); void dr.offsetWidth;
+  dr.classList.add("chain-burst");
+  clearTimeout(burstChain._t);
+  burstChain._t=setTimeout(()=>dr.classList.remove("chain-burst"),550);
+}
 function doTurn(){
   if(!B||B.over) return;
   B.turn++;
@@ -499,6 +614,7 @@ function doTurn(){
       if(!die.faces[myRolls[i]]){log("sys","🎲 주사위 "+(i+1)+": 빈 면 — 효과 없음");return;}
       log("sys","🎲 주사위 "+(i+1)+": ["+FACE_NAMES[r.face]+"] "+PARTS[die.faces[r.face]].name);
       for(const l of r.lines) log(l.includes("연쇄")||l.startsWith("↳")?"chain":"sys","&nbsp;&nbsp;"+l);
+      if(r.lines.some(l=>l.includes("연쇄"))) burstChain();
       if(r.shd>0){B.myShield+=r.shd;log("heal","🛡️ 방어막 +"+r.shd+" (총 "+B.myShield+")");}
       if(r.poi>0){B.bot.poison+=r.poi;log("dmg","☠️ 봇 독 +"+r.poi+"스택 (총 "+B.bot.poison+")");}
       if(r.dmg>0){const dealt=applyDamage("bot",r.dmg);log("dmg","⚔️ 봇에게 "+dealt+" 데미지! (봇 체력 "+B.bot.hp+"/"+B.bot.maxHp+")");}
@@ -510,6 +626,7 @@ function doTurn(){
       if(!die.faces[botRolls[i]]){log("sys","🤖 봇 주사위 "+(i+1)+": 빈 면");return;}
       log("sys","🤖 봇 주사위 "+(i+1)+": ["+FACE_NAMES[r.face]+"] "+PARTS[die.faces[r.face]].name);
       for(const l of r.lines) log(l.includes("연쇄")||l.startsWith("↳")?"chain":"sys","&nbsp;&nbsp;"+l);
+      if(r.lines.some(l=>l.includes("연쇄"))) burstChain();
       if(r.shd>0){B.bot.shield+=r.shd;log("heal","🤖 봇 방어막 +"+r.shd);}
       if(r.poi>0){B.myPoison+=r.poi;log("dmg","☠️ 내 독 +"+r.poi+"스택 (총 "+B.myPoison+")");}
       if(r.dmg>0){const dealt=applyDamage("me",r.dmg);log("dmg","💥 내가 "+dealt+" 데미지! (내 체력 "+B.myHp+"/"+B.myMax+")");}
@@ -581,6 +698,11 @@ function finishRun(){
 
 /* ===== 이벤트 ===== */
 $("btnStart").onclick=()=>{newGame();renderShop();show("screen-shop");};
+/* 첫 플레이 가이드: 닫기(✕ 포함) = 게임 시작 */
+function startFromGuide(){$("guideOverlay").hidden=true;newGame();renderShop();show("screen-shop");}
+$("guideStart").onclick=startFromGuide;
+$("guideClose").onclick=startFromGuide;
+$("hintClose").onclick=()=>{G.hintDone=true;$("firstHint").hidden=true;};
 $("btnHow").onclick=()=>{$("howBox").hidden=!$("howBox").hidden;};
 $("tabDie0").onclick=()=>{G.selDie=0;G.selFace=-1;renderShop();};
 $("tabDie1").onclick=()=>{G.selDie=1;G.selFace=-1;renderShop();};
