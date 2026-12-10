@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T09:19:00.000Z",
+  "updatedAt": "2026-12-10T12:30:00.000Z",
   "items": [
     {
       "id": "window-cleaner",
@@ -270,7 +270,8 @@
       "promotedRepo": null,
       "promotedWorker": null,
       "hubUrl": null,
-      "notes": "Drive 세부기획서 기반 proto 제작 (문서ID 1Qst-ebkNv_TSEZbSaJUAAfUcdMFqo4C6hfCXXpLf3v0)"
+      "notes": "Drive 세부기획서 기반 proto 제작 (문서ID 1Qst-ebkNv_TSEZbSaJUAAfUcdMFqo4C6hfCXXpLf3v0) | 🎯 스팀 타겟 (슬롯바운드 기준, 2026-12-10 지정)",
+      "steamTarget": true
     },
     {
       "id": "spirit-sanctuary",
@@ -458,7 +459,7 @@
       "hubUrl": null,
       "id": "dice-forge",
       "ideaPath": null,
-      "notes": "Drive 세부기획서 기반 (문서ID 1Bidj2F7dwC4rHyCFAyrWm7SN27jti8SnCKVZ-3AHZgQ). scores는 기획서 자가평가(S 96/100)를 베끼지 않고 proto 기준으로 정직하게 재평가. 근거는 notes.md 참조.",
+      "notes": "Drive 세부기획서 기반 (문서ID 1Bidj2F7dwC4rHyCFAyrWm7SN27jti8SnCKVZ-3AHZgQ). scores는 기획서 자가평가(S 96/100)를 베끼지 않고 proto 기준으로 정직하게 재평가. 근거는 notes.md 참조. | 🔭 스팀 후보 (캠페인+부품 다양화 필요)",
       "number": 16,
       "parentIds": [],
       "platform": "모바일 / 웹",
@@ -477,7 +478,8 @@
       "specPath": "specs/dice-forge.md",
       "status": "proto_ready",
       "summary": "상점에서 주사위 6면 부품을 구매·합성해 십자가 전개도에 장착하고, 인접 면 시너지 확률 엔진으로 봇 군단과 오토배틀을 벌이는 5라운드 단판 덱빌딩 배틀러. 연쇄 기어 발동 시 인접 4면 효과가 동시 폭발한다.",
-      "title": "주사위 대장간: 톱니 군단"
+      "title": "주사위 대장간: 톱니 군단",
+      "steamCandidate": true
     },
     {
       "architecture": "100% 클라이언트 싱글 파일 (Canvas 2D 직접 구현 물리, 외부 라이브러리·서버 없음, Neoburi SDK 랭킹/세이브 연동)",
@@ -518,7 +520,7 @@
       "hubUrl": null,
       "id": "reverse-labyrinth",
       "ideaPath": null,
-      "notes": "Drive 세부기획서 기반 (문서ID 11MENrbY_DCymqf_34j5Om8ZI1BlgU1McXJJ0F8kJrXw). scores는 기획서 자가평가(92/S)를 그대로 쓰지 않고 proto 기준 정직 평가: originality 19(역전 시점은 신선하나 타워디펜스 변형), techCost 21(정적 단일 파일, 서버 비용 0), monetization 15(광고형이나 과금 경로 없고 proto 미구현), viral 18(데일리+시드 공유 구조는 있으나 랭킹 미구현).",
+      "notes": "Drive 세부기획서 기반 (문서ID 11MENrbY_DCymqf_34j5Om8ZI1BlgU1McXJJ0F8kJrXw). scores는 기획서 자가평가(92/S)를 그대로 쓰지 않고 proto 기준 정직 평가: originality 19(역전 시점은 신선하나 타워디펜스 변형), techCost 21(정적 단일 파일, 서버 비용 0), monetization 15(광고형이나 과금 경로 없고 proto 미구현), viral 18(데일리+시드 공유 구조는 있으나 랭킹 미구현). | 🔭 스팀 후보 (v2 완성 후 재검토, 광고형 모바일 우선)",
       "number": 18,
       "parentIds": [],
       "platform": "모바일 / 웹",
@@ -537,7 +539,8 @@
       "specPath": "specs/reverse-labyrinth.md",
       "status": "proto_ready",
       "summary": "매일 새로운 용사가 침공하는 10칸 미로에 예산 안에서 몬스터(최대 3기)와 함정(최대 2개)을 배치해 보물상자 도달 전에 쓰러뜨리는 1~2분 비용 최적화 퍼즐. 날짜 기반 데일리 용사, 4종 AI 특성, 함정 재발동 시너지가 핵심이다.",
-      "title": "거꾸로 미궁: 괴물 시점"
+      "title": "거꾸로 미궁: 괴물 시점",
+      "steamCandidate": true
     },
     {
       "architecture": "단일 HTML 파일. 정적 사건 데이터 3건 인라인, 결정론적 태그/순서 판정 엔진(scoreCard/judge), 60초 타이머, Neoburi SDK(init/submitScore/save/loadLocal) 연동. 서버·LLM·외부 에셋 없음.",
@@ -578,7 +581,7 @@
       "hubUrl": null,
       "id": "afterlife-transit",
       "ideaPath": null,
-      "notes": "Drive 세부기획서 기반 (문서ID 1yJutL567HaJncTAZbju_4dmh4ET5KEf9skMkW-zLvTs). scores는 기획서 자가평가 91/S를 그대로 베끼지 않고 proto 제작자가 정직하게 재채점 (근거는 specs/afterlife-transit.md §6 및 notes.md). Proto는 1일 근무 단판(약 5분, 승객 9명)으로 축소. 풀 스펙의 14일 스토리/엔딩 5종/폭동·악령/업그레이드·진영 평판 3축은 미구현.",
+      "notes": "Drive 세부기획서 기반 (문서ID 1yJutL567HaJncTAZbju_4dmh4ET5KEf9skMkW-zLvTs). scores는 기획서 자가평가 91/S를 그대로 베끼지 않고 proto 제작자가 정직하게 재채점 (근거는 specs/afterlife-transit.md §6 및 notes.md). Proto는 1일 근무 단판(약 5분, 승객 9명)으로 축소. 풀 스펙의 14일 스토리/엔딩 5종/폭동·악령/업그레이드·진영 평판 3축은 미구현. | 🎯 스팀 타겟 (슬롯바운드 기준, 2026-12-10 지정)",
       "number": 20,
       "parentIds": [],
       "platform": "PC (Steam) / 웹",
@@ -597,7 +600,8 @@
       "specPath": "specs/afterlife-transit.md",
       "status": "proto_ready",
       "summary": "저승 환승역 역무원이 되어 승객의 생전 기억(영수증·티켓·유품)을 대조해 천국행/환생행/지옥행 플랫폼을 배정하고, 플랫폼 수용량과 열차 배차를 조율하는 블랙코미디 관제 시뮬레이션. Papers, Please × Mini Metro.",
-      "title": "사후세계 환승센터"
+      "title": "사후세계 환승센터",
+      "steamTarget": true
     }
   ]
 }

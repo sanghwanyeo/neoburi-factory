@@ -127,6 +127,11 @@
       color: var(--gold);
       border-color: rgba(251, 191, 36, 0.35);
     }
+    .badge.steam {
+      background: rgba(102, 192, 244, 0.14);
+      color: #66c0f4;
+      border-color: rgba(102, 192, 244, 0.45);
+    }
     .card h2 {
       margin: 0;
       font-size: 1.12rem;
@@ -202,6 +207,11 @@
       border-radius: 14px;
       color: var(--muted);
     }
+    .steam-legend {
+      margin: -6px 0 18px;
+      color: #66c0f4;
+      font-size: 0.85rem;
+    }
   </style>
   <script src="/neoburi-sdk.js"></script>
 </head>
@@ -221,6 +231,7 @@
       <span id="count-label">프로토타입 목록을 불러오는 중...</span>
       <span id="updated-label"></span>
     </div>
+    <p class="steam-legend">🎯 스팀 타겟: 슬롯바운드 기준 검토를 통과해 스팀 출시를 목표로 발전시키는 프로토타입입니다.</p>
 
     <main id="grid" class="grid"></main>
   </div>
@@ -281,6 +292,13 @@
             badge.className = "badge grade";
             badge.textContent = [item.grade, item.score != null ? `${item.score}점` : ""].filter(Boolean).join(" · ");
             top.appendChild(badge);
+          }
+
+          if (item.steamTarget) {
+            const steamBadge = document.createElement("span");
+            steamBadge.className = "badge steam";
+            steamBadge.textContent = "🎯 스팀 타겟";
+            top.appendChild(steamBadge);
           }
 
           const genre = document.createElement("div");

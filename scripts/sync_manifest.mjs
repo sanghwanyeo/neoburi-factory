@@ -30,6 +30,8 @@ export function syncManifest() {
       summary: item.summary || "",
       grade: item.grade || "",
       score: item.scores?.total ?? null,
+      steamTarget: item.steamTarget === true,
+      steamCandidate: item.steamCandidate === true,
       status: item.status || "proto_ready",
       path: `./${item.id}/`,
       updatedAt: stat.mtime.toISOString(),
