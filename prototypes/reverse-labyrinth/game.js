@@ -202,6 +202,66 @@ function makeHero(dateStr){
   return hero;
 }
 
+/* ===== 무한 스테이지 용사 (스테이지 시드 기반, +10%/스테이지) ===== */
+function makeEndlessHero(stage){
+  const r=rng(murmur("reverse-labyrinth:endless:"+dateStr+":"+stage));
+  const name=HERO_NAMES[Math.floor(r()*HERO_NAMES.length)];
+  // HP +6%/스테이지, 공격력 +3%/스테이지 — 공격력이 빨리 오르면 몬스터 반격이 사라져
+  // 플레이어 화력이 붕괴하므로 공격력 상승을 일부러 느리게 잡았다 (솔버 검증 기준).
+  const hpScale=1+0.06*(stage-1),atkScale=1+0.03*(stage-1);
+  const baseHp=200+Math.floor(r()*61);   // 200~260
+  const baseAtk=35+Math.floor(r()*21);   // 35~55
+  const isMiniBoss=stage%5===0&&stage%10!==0;
+  const isBoss=stage%10===0;
+  const maxHp=Math.round(baseHp*hpScale*(isMiniBoss?1.05:1)*(isBoss?1.1:1));
+  const atk=Math.round(baseAtk*atkScale*(isMiniBoss?1.05:1)*(isBoss?1.05:1));
+  const potions=1;
+  const pool=Object.keys(TRAITS);
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const DEF=["FLYING","IRONWALL","HEAVY_ARMOR","REGEN","CAUTIOUS"];
+  // 보스는 특성 최대 4개 — 5개면 지속(물약 낭비+흡혈검)·방어·광전사·분노가 겹쳐 솔버 상한으로도 클리어 불가
+  const traitCount=Math.min(isBoss?4:5,2+Math.floor((stage-1)/3)+(isMiniBoss?1:0)+(isBoss?1:0));
+  const traits=[];let defCount=0;
+  for(const t of pool){
+    if(traits.length>=traitCount)break;
+    if(DEF.includes(t)&&defCount>=1)continue;
+    if(DEF.includes(t))defCount++;
+    traits.push(t);
+  }
+  const budget=260+Math.floor(r()*5)*10+Math.min(60,(stage-1)*5); // 260~300 + 스테이지당 5 (최대 +60)
+  const h={date:dateStr,name,maxHp,atk,potions,traits,budget,stage,isMiniBoss,isBoss};
+  if(isBoss)h.bossTrait="RAGE";
+  return h;
+}
+
+/* ===== 유닛 실효 스탯 (무한 스테이지 전용) =====
+   미궁의 기운: 무한 스테이지에서는 깊어질수록 미궁이 강해져 배치 유닛의
+   HP·공격력·함정 피해가 스테이지당 +4% (스테이지 10: +36%). 용사 공격력이 오르면
+   몬스터 반격이 사라져 플레이어 화력이 붕괴하는 것을 막는 장치. 데일리에는 적용 안 됨.
+   3단계에서 강화·진화·리더 효과를 이 함수에 얹는다. */
+function endlessUnitMap(stage,unlockedIds){
+  const buff=1+0.04*(stage-1);
+  const map={};
+  const ids=unlockedIds||Object.keys(UNITS);
+  for(const id of ids){
+    const u=UNITS[id];if(!u)continue;
+    const c={...u};
+    if(c.hp!=null)c.hp=Math.round(c.hp*buff);
+    if(c.atk!=null)c.atk=Math.round(c.atk*buff);
+    if(c.dmg)c.dmg=Math.round(c.dmg*buff);
+    if(c.explode)c.explode=Math.round(c.explode*buff);
+    map[id]=c;
+  }
+  return map;
+}
+function effectiveUnitMap(){
+  if(mode!=="endless")return UNITS;
+  return endlessUnitMap(endlessStage,deckUnits());
+}
+function effectiveUnit(id){
+  return effectiveUnitMap()[id]||UNITS[id];
+}
+
 /* ===== 시뮬레이션 엔진 (순수 함수 · 결정론적) ===== */
 function simulate(hero,placement,unitMap){
   unitMap=unitMap||UNITS;
@@ -378,7 +438,8 @@ function calcScore(hero,placement,result){
 
 /* ===== 상태 ===== */
 const dateStr=todayStr();
-const hero=makeHero(dateStr);
+const dailyHero=makeHero(dateStr);
+let hero=dailyHero;
 let placement={};            // tile -> unitId
 let selectedUnit=null,selectedTile=null;
 let phase="place";           // place | sim | result
@@ -440,6 +501,19 @@ function deckUnits(){
   return Object.keys(BASE_UNITS).concat(Object.keys(NEW_UNITS).filter(id=>profile.unlocked[id]));
 }
 loadProfile();
+let endlessStage=1,endlessRunSouls=0;
+function startDaily(){
+  mode="daily";hero=dailyHero;currentFirstAttempt=true;
+  $("sheet").hidden=true;
+  $("dateChip").textContent="👑 "+dateStr+" BOSS";
+  resetRound();
+}
+function startEndless(){
+  mode="endless";endlessStage=1;endlessRunSouls=0;hero=makeEndlessHero(1);
+  $("sheet").hidden=true;
+  $("dateChip").textContent="♾️ 스테이지 1";
+  resetRound();
+}
 
 /* ===== 렌더링 ===== */
 function spent(){return Object.values(placement).reduce((a,id)=>a+UNITS[id].cost,0)}
@@ -508,7 +582,7 @@ function renderBoard(heroPos){
       d.disabled=true;d.style.cursor="default";
     }else{
       const id=placement[n];
-      const u=id?UNITS[id]:null;
+      const u=id?effectiveUnit(id):null;
       d.innerHTML=`<span class="num">${n}</span>`+
         (u?`<span class="ico">${u.icon}</span><span class="nm">${u.name}</span>`+
             (u.kind==="monster"?`<span class="hp-mini">HP ${u.hp}</span>`:""):`<span class="ico" style="opacity:.25">·</span><span class="nm">빈 칸</span>`);
@@ -670,7 +744,7 @@ $("btnPredict").onclick=()=>{
   if(!Object.keys(placement).length){logLine("먼저 유닛을 배치하세요.","bad");return}
   predictUsed=true;
   Sound.SFX.transition();
-  const r=simulate(hero,placement);
+  const r=simulate(hero,placement,effectiveUnitMap());
   logLine(`🔮 예측: ${r.win?`승리! 용사가 ${r.deathTile}번 칸에서 쓰러집니다 (용사 남은 HP ${r.hpLeft})`:`패배 예상 — 용사가 보물상자에 도달합니다 (입힌 피해 ${r.damageDealt})`}`,r.win?"good":"bad");
   renderAll();
 };
@@ -687,7 +761,7 @@ $("btnReset").onclick=()=>{
 $("btnStart").onclick=()=>{
   if(phase!=="place")return;
   if(!Object.keys(placement).length){logLine("먼저 유닛을 배치하세요.","bad");return}
-  phase="sim";simResult=simulate(hero,placement);
+  phase="sim";simResult=simulate(hero,placement,effectiveUnitMap());
   recordDailyAttempt();
   simEvents=simResult.events;simIdx=0;
   Sound.SFX.transition();
@@ -718,12 +792,52 @@ function finishSim(){
   clearTimeout(simTimer);phase="result";
   $("board").classList.remove("glow");
   const r=simResult;
-  const score=calcScore(hero,placement,r);
+  const score=calcScore(hero,placement,r,effectiveUnitMap());
   if(r.win)Sound.SFX.win();else Sound.SFX.lose();
   const isBest=score>best;
   if(isBest){best=score;try{localStorage.setItem("reverse-labyrinth.best",JSON.stringify(best))}catch(e){}}
   renderBoard(r.win?r.deathTile:10);
   renderHero(r.hpLeft,r.potionsLeft,r.win?"처치됨":"보물 도달");
+  const spentGold=spent();
+  const box=$("sheetBox");
+  if(mode==="endless"){
+    // 무한 스테이지: 스트릭·랭킹과 무관. 클리어 시 스테이지 비례 영혼, 패배 시 위로금 +3.
+    let soulGain=0;
+    if(r.win){
+      soulGain=10+endlessStage*5+(hero.isMiniBoss?10:0)+(hero.isBoss?20:0);
+      profile.souls+=soulGain;profile.totalClears++;
+      profile.bestStage=Math.max(profile.bestStage,endlessStage);
+      endlessRunSouls+=soulGain;
+      saveProfile();renderProfile();
+    }else{
+      soulGain=3;profile.souls+=soulGain;endlessRunSouls+=soulGain;
+      saveProfile();renderProfile();
+    }
+    if(window.Neoburi){
+      try{window.Neoburi.save({best,date:hero.date,profile},"default",{silent:true})}catch(e){console.warn(e)}
+    }
+    const stageTag=hero.isBoss?"👑 보스":hero.isMiniBoss?"😈 미니보스":"";
+    box.innerHTML=`
+      <small>${hero.date} · ENDLESS · 스테이지 ${endlessStage} ${stageTag}</small>
+      <h2>${r.win?`🏆 스테이지 ${endlessStage} 클리어!`:`💎 스테이지 ${endlessStage}에서 함락…`}</h2>
+      <p class="big">${r.win?`용사 ${hero.name}이(가) ${r.deathTile}번 칸에서 쓰러졌습니다.`:`용사 ${hero.name}이(가) 보물상자에 도달했습니다.`}</p>
+      <p>사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
+      진행 턴 ${r.turns} · 용사에게 입힌 피해 ${r.damageDealt} · 용사 남은 회복약 ${r.potionsLeft}개</p>
+      <p class="big">점수 <b style="color:var(--gold)">${score}점</b>${isBest?" · 🎉 최고 기록!":""}</p>
+      <p>💠 영혼 <b>+${soulGain}</b> (이번 런 누적 +${endlessRunSouls}) · 최고 스테이지 <b>${profile.bestStage}</b>${r.win?"":" · 이번 런 종료"}</p>
+      <p class="mini">무한 스테이지는 데일리 스트릭·랭킹과 무관해요. 클리어할수록 영혼이 쌓입니다.</p>
+      <div class="actions">
+        ${r.win?`<button id="btnNext" class="primary">▶ 다음 스테이지 (${endlessStage+1})</button>`:`<button id="btnRetryEndless" class="primary">↻ 처음부터 다시</button>`}
+        <button id="btnShop2">🛒 상점</button>
+        <button id="btnTitle">처음으로</button>
+      </div>`;
+    $("sheet").hidden=false;
+    if(r.win)$("btnNext").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;endlessStage++;hero=makeEndlessHero(endlessStage);resetRound()};
+    else $("btnRetryEndless").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;startEndless()};
+    $("btnShop2").onclick=()=>{Sound.SFX.click();showShop()};
+    $("btnTitle").onclick=()=>{$("sheet").hidden=true;showTitle()};
+    return;
+  }
   // 첫 시도만 스트릭·랭킹·보스 영혼 기록. 연습은 영혼 +5만.
   let soulGain=0,bossSoulGain=0;
   if(currentFirstAttempt){
@@ -747,8 +861,6 @@ function finishSim(){
   if(window.Neoburi){
     try{window.Neoburi.save({best,date:hero.date,profile},"default",{silent:true})}catch(e){console.warn(e)}
   }
-  const spentGold=spent();
-  const box=$("sheetBox");
   box.innerHTML=`
     <small>${hero.date} · DAILY BOSS 👑</small>
     <h2>${r.win?"🏆 보스 방어 성공!":"💎 보물상자 함락…"}</h2>
@@ -774,6 +886,7 @@ function finishSim(){
   $("btnShop2").onclick=()=>{Sound.SFX.click();showShop()};
   $("btnTitle").onclick=()=>{$("sheet").hidden=true;showTitle()};
 }
+
 function copyFallback(txt){
   const ta=document.createElement("textarea");ta.value=txt;document.body.append(ta);
   ta.select();try{document.execCommand("copy")}catch(e){}
@@ -792,11 +905,17 @@ function resetRound(){
   $("board").classList.remove("glow");
   $("btnStart").disabled=false;$("btnPredict").disabled=false;$("btnReset").disabled=false;
   $("speedRow").hidden=true;logClear();setLogOpen(false);setStatus(defaultStatus(),false);
-  logLine(`오늘의 용사: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})`,"info");
+  if(mode==="endless"){
+    $("dateChip").textContent="♾️ 스테이지 "+endlessStage;
+    logLine(`스테이지 ${endlessStage} 용사${hero.isBoss?" 👑 보스":hero.isMiniBoss?" 😈 미니보스":""}: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})`,"info");
+  }else{
+    $("dateChip").textContent="👑 "+dateStr+" BOSS";
+    logLine(`오늘의 보스 용사: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})`,"info");
+  }
   logLine("특성: "+hero.traits.map(t=>TRAITS[t].label+" — "+TRAITS[t].desc).join(" / ")+(hero.bossTrait?" / 👑 "+BOSS_TRAITS[hero.bossTrait].label+" — "+BOSS_TRAITS[hero.bossTrait].desc:"")+(hero.isSunday?" / 🌞 "+BOSS_SUNDAY.label+" — "+BOSS_SUNDAY.desc:""),"info");
   logLine(`예산 ${hero.budget}G · 몬스터 최대 3기, 함정 최대 2개. 싸게 막을수록 고득점!`,"info");
   renderAll();
-  showFirstHint();
+  if(mode==="daily")showFirstHint();
 }
 /* ===== 영혼 상점 (확정 구매만 — 뽑기 없음) ===== */
 const SHOP_ITEMS=[
@@ -841,9 +960,9 @@ function buyShopItem(id){
 function showTitle(){
   const box=$("sheetBox");
   box.innerHTML=`
-    <small>NEOBURI · REVERSE DEFENSE · DAILY BOSS</small>
+    <small>NEOBURI · REVERSE DEFENSE</small>
     <h2>🏰 거꾸로 미궁<br>괴물 시점</h2>
-    <p class="big">당신은 미궁의 주인! 보스 용사가 <b>10번 칸 보물상자</b>에 닿기 전에 쓰러뜨리세요.</p>
+    <p class="big">당신은 미궁의 주인! 용사가 <b>10번 칸 보물상자</b>에 닿기 전에 쓰러뜨리세요.</p>
     <p><b>이렇게 플레이해요</b></p>
     <p>① <b>타일 탭 → 덱에서 유닛 배치</b> — 몬스터 최대 3기 · 함정 최대 2개, 예산 안에서<br>
     ② <b>▶ 시뮬레이션 개시</b> — 용사가 미로를 전진하는 걸 관전<br>
@@ -853,16 +972,18 @@ function showTitle(){
     철벽: 받는 피해 15% 감소 · 흡혈검: 처치 시 HP 2% 회복 · 비행: 지면 함정 무시<br>
     중갑: 물리 피해 25% 감소·화염 피해 50% 증가 · 재생: 칸 이동 시 HP 3% 회복<br>
     👑 분노(보스): HP 50% 이하에서 공격력 1.3배</p>
-    <p>오늘의 보스: <b>${hero.name}</b> · HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions} · 예산 ${hero.budget}G${hero.isSunday?" · 🌞 일요 강림":""}</p>
-    <p>💠 영혼 <b>${profile.souls}</b> · 👑 보스 영혼 <b>${profile.bossSouls}</b> · 🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일)</p>
-    <p class="mini">최고 점수: ${best>0?best+"점":"없음"} · 1판 1~2분 · 첫 시도만 스트릭·랭킹에 기록돼요. 승리하면 영혼 +30, 보스 영혼 +1!</p>
+    <p>👑 오늘의 보스: <b>${dailyHero.name}</b> · HP ${dailyHero.maxHp} · 공격력 ${dailyHero.atk} · 회복약 ×${dailyHero.potions} · 예산 ${dailyHero.budget}G${dailyHero.isSunday?" · 🌞 일요 강림":""}</p>
+    <p>💠 영혼 <b>${profile.souls}</b> · 👑 보스 영혼 <b>${profile.bossSouls}</b> · 🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일) · ♾️ 최고 스테이지 <b>${profile.bestStage}</b></p>
+    <p class="mini">최고 점수: ${best>0?best+"점":"없음"} · 데일리 첫 시도만 스트릭·랭킹에 기록돼요. 데일리 승리 시 영혼 +30, 보스 영혼 +1!</p>
     <div class="actions">
-      <button id="btnPlay" class="primary">▶ 보스 방어 시작</button>
+      <button id="btnPlayDaily" class="primary">👑 데일리 보스</button>
+      <button id="btnPlayEndless" class="primary">♾️ 무한 스테이지</button>
       <button id="btnShopTitle">🛒 상점</button>
       <button id="btnCloseTitle">✕ 닫기</button>
     </div>`;
   $("sheet").hidden=false;
-  $("btnPlay").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;resetRound()};
+  $("btnPlayDaily").onclick=()=>{Sound.SFX.click();startDaily()};
+  $("btnPlayEndless").onclick=()=>{Sound.SFX.click();startEndless()};
   $("btnShopTitle").onclick=()=>{Sound.SFX.click();showShop()};
   $("btnCloseTitle").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;resetRound()};
 }
