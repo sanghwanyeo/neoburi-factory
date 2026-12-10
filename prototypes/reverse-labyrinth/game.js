@@ -130,13 +130,13 @@ const Sound=(()=>{
     muted=m;
     try{localStorage.setItem("reverse-labyrinth.muted",m?"1":"0")}catch(e){}
     const b=document.getElementById("btnMute");
-    if(b){b.textContent=m?"🔇 음소거":"🔊 소리 켬";b.setAttribute("aria-pressed",String(!m))}
+    if(b){b.textContent=m?"🔇":"🔊";b.setAttribute("aria-pressed",String(!m))}
     if(m){stopBg();if(ctx)ctx.suspend().catch(()=>{})}
     else{if(ensure()){ctx.resume().catch(()=>{});startBg();SFX.select()}}
   }
   function syncButton(){
     const b=document.getElementById("btnMute");
-    if(b){b.textContent=muted?"🔇 음소거":"🔊 소리 켬";b.setAttribute("aria-pressed",String(!muted))}
+    if(b){b.textContent=muted?"🔇":"🔊";b.setAttribute("aria-pressed",String(!muted))}
   }
   return {SFX,playEvent,initOnGesture,setMuted,syncButton,isMuted:()=>muted};
 })();
@@ -845,6 +845,12 @@ function renderProfile(){
   const st=$("soulText");if(st)st.textContent=profile.souls;
   const bt=$("bossSoulText");if(bt)bt.textContent=profile.bossSouls;
   const kt=$("streakText");if(kt)kt.textContent=profile.streak;
+  const kr=$("keeperText");if(kr)kr.textContent=keeperRank();
+  // 레일 빨간 뱃지: 살 수 있는 미해금 유닛이 있거나 이번 주 주간 챌린지를 아직 안 했을 때만 표시
+  const sb=$("shopBadge");
+  if(sb)sb.hidden=!SHOP_ITEMS.some(it=>!profile.unlocked[it.id]&&profile.souls>=it.price);
+  const wb=$("weeklyBadge");
+  if(wb)wb.hidden=profile.weekly.week===weekIndex(dateStr);
 }
 function recordDailyAttempt(){
   if(mode!=="daily")return true;
@@ -983,14 +989,18 @@ function renderHero(hp,potions,state){
 function renderTraits(){
   let tags=hero.traits.map(t=>{
     const tr=TRAITS[t];
-    return `<span class="tag ${tr.cls}" title="${tr.desc}">${tr.label}</span>`;
+    return `<span class="tag ${tr.cls}" data-trait="${t}" role="button" tabindex="0" title="${tr.desc}">${tr.label}</span>`;
   }).join("");
   if(hero.bossTrait){
     const bt=BOSS_TRAITS[hero.bossTrait];
-    tags+=`<span class="tag ${bt.cls}" title="${bt.desc}">👑 ${bt.label}</span>`;
+    tags+=`<span class="tag ${bt.cls}" data-boss="${hero.bossTrait}" role="button" tabindex="0" title="${bt.desc}">👑 ${bt.label}</span>`;
   }
-  if(hero.isSunday)tags+=`<span class="tag ${BOSS_SUNDAY.cls}" title="${BOSS_SUNDAY.desc}">🌞 ${BOSS_SUNDAY.label}</span>`;
+  if(hero.isSunday)tags+=`<span class="tag ${BOSS_SUNDAY.cls}" data-sunday="1" role="button" tabindex="0" title="${BOSS_SUNDAY.desc}">🌞 ${BOSS_SUNDAY.label}</span>`;
   $("heroTraits").innerHTML=tags;
+  /* 특성 칩 탭 → 상세 설명 (1탭): 라벨·설명·카운터 문구를 카운터 줄(=traitCounters)에 펼친다 */
+  document.querySelectorAll("#heroTraits .tag").forEach(el=>{
+    attachTap(el,()=>{Sound.SFX.click();showTraitDetail(el)});
+  });
   // 카운터 + 오늘의 추천 조합: 들어오는 적을 보고 고르는 것이 전략의 본질
   const counters=hero.traits.map(t=>{
     const c=TRAIT_COUNTERS[t];if(!c)return null;
@@ -1004,6 +1014,35 @@ function renderTraits(){
   const rec=recIds.slice(0,3).map(id=>unitDef(id).name).join(" · ");
   const tc=$("traitCounters");
   if(tc)tc.textContent=(counters?`⚔️ 카운터: ${counters}`:"")+(rec?`  💡 오늘의 추천: ${rec}`:"");
+  // 보스 배너 요일 모디파이어: 오늘 규칙 + 내일 예고 (+오늘 고장 유닛). 무한은 모디파이어가 없어 비움.
+  const hm=$("heroMod");
+  if(hm){
+    if(mode==="endless"){hm.textContent="";}
+    else{
+      const tm=weekdayMod(nextDateStr(dateStr));
+      const wd=["일","월","화","수","목","금","토"][new Date(nextDateStr(dateStr)+"T00:00:00").getDay()];
+      hm.textContent=(currentMod?`📅 오늘: ${currentMod.name} — ${currentMod.desc} · 내일(${wd}): ${tm.name}`:"")
+        +(currentBan&&mode!=="weekly"?` · 🔧 고장: ${unitDef(currentBan).name}`:"");
+    }
+  }
+}
+/* 특성 칩 상세: 카운터 줄을 펼치고 해당 특성의 설명·카운터 전술을 보여준다 */
+function showTraitDetail(el){
+  const tc=$("traitCounters");if(!tc)return;
+  let text="";
+  if(el.dataset.trait){
+    const t=el.dataset.trait,tr=TRAITS[t],c=TRAIT_COUNTERS[t];
+    text=`⚔️ ${tr.label}: ${tr.desc}`+(c?` · 카운터: ${c.text} (${c.units.map(id=>unitDef(id).name).join("·")})`:"");
+  }else if(el.dataset.boss){
+    const bt=BOSS_TRAITS[el.dataset.boss];
+    text=`👑 ${bt.label}: ${bt.desc}`;
+  }else if(el.dataset.sunday){
+    text=`🌞 ${BOSS_SUNDAY.label}: ${BOSS_SUNDAY.desc}`;
+  }
+  if(!text)return;
+  tc.textContent=text;tc.hidden=false;countersOpen=true;
+  const b=$("btnCounters");
+  if(b){b.setAttribute("aria-expanded","true");b.textContent="⚔️ 카운터·오늘의 추천 접기"}
 }
 /* 탭 처리: pointerdown으로 즉시 반응(클릭 지연·재렌더 씹힘 방지).
    키보드 Enter/Space는 click(detail===0)으로 들어오므로 그 경우에만 click으로 처리해 중복 실행을 막는다. */
@@ -1073,12 +1112,14 @@ function renderDeck(){
     // 시뮬레이션 중일 때만 완전히 비활성화한다.
     const reason=unitBlockReason(id);
     const d=document.createElement("button");
-    d.className="unit"+(u.kind==="trap"?" trap":"")+(reason?" unavailable":"");
+    /* 레어도 프레임: 비용 기준 — 100G+ 금색(희귀), 60G+ 파랑(고급), 그 외 기본 */
+    const rar=u.cost>=100?" rar-rare":u.cost>=60?" rar-uncommon":"";
+    d.className="unit"+(u.kind==="trap"?" trap":"")+(reason?" unavailable":"")+rar;
     d.dataset.unit=id;
     d.setAttribute("aria-pressed",String(selectedUnit===id));
     if(reason)d.setAttribute("aria-disabled","true");
     d.disabled=phase!=="place";
-    d.innerHTML=`<span class="ico">${u.icon}</span><b>${u.name}</b><small>${u.desc}</small>${banned?`<small style="color:var(--red)">🔧 오늘 고장 — 사용 불가</small>`:""}<span class="cost">${u.cost}G${placedCount?` · 배치 ${placedCount}`:""}</span>`;
+    d.innerHTML=`<span class="ico">${u.icon}</span><b>${u.name}</b><small class="desc">${u.desc}</small>${banned?`<small style="color:var(--red)">🔧 오늘 고장 — 사용 불가</small>`:""}<span class="cost"><span class="gem">◆</span>${u.cost}G${placedCount?` · 배치 ${placedCount}`:""}</span>`;
     attachTap(d,()=>onUnitTap(id));
     d.addEventListener("pointerdown",e=>dragStart(e,id));
     deck.append(d);
@@ -1086,12 +1127,64 @@ function renderDeck(){
 }
 function onUnitTap(id){
   if(phase!=="place")return;
+  /* TFT식 탭-상세: 이미 열린 팝업의 카드를 다시 탭하면 팝업을 닫고 선택을 해제한다 */
+  if(unitPopupId===id){closeUnitPopup();selectedUnit=null;setStatus(defaultStatus(),false);updateSelection();return}
+  if(unitPopupId)closeUnitPopup();
   const reason=unitBlockReason(id);
   if(reason){failPlace(reason);return}
-  selectedUnit=selectedUnit===id?null:id;Sound.SFX.select();
+  /* 같은 카드를 다시 탭하면 상세 팝업 (선택은 유지 — 닫으면 빈 칸 탭으로 바로 배치) */
+  if(selectedUnit===id){openUnitPopup(id);return}
+  selectedUnit=id;Sound.SFX.select();
   if(selectedUnit){const u=unitDef(id);setStatus(`${u.name}(${u.cost}G) 선택됨 — 빈 칸을 탭하거나 드래그해 배치하세요.`,false)}
   else setStatus(defaultStatus(),false);
   updateSelection();
+}
+/* ===== 유닛 상세 팝업 (TFT식: 탭=선택, 다시 탭=상세) =====
+   팝업이 열려 있어도 선택은 유지된다 — 닫으면 빈 칸 탭으로 바로 배치할 수 있다. */
+let unitPopupId=null;
+function openUnitPopup(id){
+  const u=effectiveUnit(id);
+  const baseId=EVOLVED_FROM[id]||id;
+  const lv=profile.levels[baseId]||0;
+  const banned=mode!=="endless"&&mode!=="weekly"&&id===currentBan;
+  const placedCount=Object.values(placement).filter(x=>x===id).length;
+  const kindLabel=u.kind==="monster"?"몬스터":"함정";
+  let stat="";
+  if(u.kind==="monster"){
+    stat=`HP ${u.hp} · 공격력 ${u.atk}`;
+    if(u.absorb)stat+=` · 피해 흡수 ${Math.round(u.absorb*100)}%`;
+    if(u.fire)stat+=` · 화염 공격`;
+    if(u.explode)stat+=` · 처치 시 폭발 ${u.explode}`;
+    if(u.freeze)stat+=` · 빙결 ${u.freeze}턴`;
+    if(u.lifesteal)stat+=` · 흡혈 ${u.lifesteal}`;
+  }else{
+    stat=`피해 ${u.dmg}`;
+    if(u.poison)stat+=` · 중독 ${u.poison}칸`;
+    if(u.knock)stat+=` · 넉백 ${u.knock}칸 (1회용)`;
+    if(u.rewind)stat+=` · 되돌림 ${u.rewind}칸 (1회용)`;
+    if(u.curse)stat+=` · 물약 회복 절반 저주`;
+    if(u.fire)stat+=` · 화염 피해`;
+  }
+  const box=$("unitSheetBox");
+  box.innerHTML=`
+    <span class="unit-detail-ico">${u.icon}</span>
+    <h2>${u.name} <small style="color:var(--muted);font-size:14px">${kindLabel}${lv?` · Lv ${lv}`:""}${profile.evolved[baseId]?" · 진화형":""}</small></h2>
+    <p>${u.desc}</p>
+    <p>${stat}</p>
+    <p>배치 비용 <b style="color:var(--gold)">◆ ${u.cost}G</b>${placedCount?` · 현재 배치 ${placedCount}개`:""} · 남은 예산 <b>${hero.budget-spent()}G</b></p>
+    ${banned?`<p style="color:var(--red)">🔧 오늘 고장 — 오늘은 사용할 수 없어요.</p>`:""}
+    <p class="mini">선택된 상태로 유지돼요 — 팝업을 닫고 빈 칸을 탭하면 바로 배치됩니다.</p>
+    <div class="actions">
+      <button id="btnUnitClose" class="primary">✕ 닫기</button>
+      <button id="btnUnitDeselect">선택 해제</button>
+    </div>`;
+  $("unitSheet").hidden=false;unitPopupId=id;
+  Sound.SFX.select();
+  $("btnUnitClose").onclick=()=>{Sound.SFX.click();closeUnitPopup()};
+  $("btnUnitDeselect").onclick=()=>{Sound.SFX.click();closeUnitPopup();selectedUnit=null;setStatus(defaultStatus(),false);updateSelection()};
+}
+function closeUnitPopup(){
+  const s=$("unitSheet");if(s)s.hidden=true;unitPopupId=null;
 }
 /* 배치 시도 (탭-탭 / 드래그 공용). 성공 시 true */
 function tryPlace(n,unitId){
@@ -1101,6 +1194,7 @@ function tryPlace(n,unitId){
   if(reason){failPlace(reason);return false}
   const u=unitDef(unitId);
   placement[n]=unitId;
+  closeUnitPopup(); // 배치 성공 시 상세 팝업은 닫는다 (팝업이 보드를 가리지 않게)
   Sound.SFX.place();
   logLine(`${n}번 칸에 ${u.icon} ${u.name} 배치 (${u.cost}G)`,"good");
   hideFirstHint(true); // 첫 배치 완료 → 맥락 힌트 종료
@@ -1140,6 +1234,7 @@ function dragMove(e){
   if(!drag.active){
     if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<10)return;
     drag.active=true;
+    closeUnitPopup(); // 드래그로 전환되면 상세 팝업은 닫는다 (탭-상세와 충돌 방지)
     const u=unitDef(drag.id),g=dragGhostEl();
     g.innerHTML=`<span class="ico">${u.icon}</span><b>${u.name}</b><span>${u.cost}G</span>`;
     g.hidden=false;
@@ -1172,6 +1267,8 @@ function renderBudget(){
   const c=counts();
   $("goldText").textContent=`${spent()} / ${hero.budget} G`;
   $("slotText").textContent=`몬스터 ${c.m}/${MAX_MONSTER} · 함정 ${c.t}/${effectiveMaxTrap()}`;
+  const fill=$("budgetFill");
+  if(fill)fill.style.width=clamp(spent()/hero.budget*100,0,100)+"%";
   $("bestText").textContent=best>0?best+"점":"없음";
 }
 function renderAll(heroPos){renderHero(hero.maxHp,hero.potions);renderTraits();renderBoard(heroPos);renderDeck();renderBudget();renderProfile()}
@@ -1189,6 +1286,13 @@ function setLogOpen(open){
   if(t){t.setAttribute("aria-expanded",String(open));$("logToggleLabel").textContent=open?"접기 ▴":"펼치기 ▾"}
 }
 $("btnLogToggle").onclick=()=>{Sound.SFX.click();setLogOpen($("logWrap").classList.contains("collapsed"))};
+/* 특성 카운터·추천은 1탭 뒤에: 보스 배너에는 특성 칩만, 상세는 토글 버튼으로 */
+let countersOpen=false;
+$("btnCounters").onclick=()=>{Sound.SFX.click();countersOpen=!countersOpen;
+  const tc=$("traitCounters");if(tc)tc.hidden=!countersOpen;
+  const b=$("btnCounters");
+  if(b){b.setAttribute("aria-expanded",String(countersOpen));
+    b.textContent=countersOpen?"⚔️ 카운터·오늘의 추천 접기":"⚔️ 카운터·오늘의 추천 보기"}};
 
 /* ===== 배치 상호작용 ===== */
 function onTile(n){
@@ -1235,6 +1339,7 @@ $("btnReset").onclick=()=>{
 $("btnStart").onclick=()=>{
   if(phase!=="place")return;
   if(!Object.keys(placement).length){logLine("먼저 유닛을 배치하세요.","bad");return}
+  closeUnitPopup();
   phase="sim";simResult=simulate(hero,fullPlacement(),effectiveUnitMap());
   recordDailyAttempt();
   if(mode==="weekly")recordWeeklyAttempt();
@@ -1265,6 +1370,7 @@ document.querySelectorAll("#speedRow button").forEach(b=>{
 
 function finishSim(){
   clearTimeout(simTimer);phase="result";
+  closeUnitPopup();
   $("board").classList.remove("glow");
   const r=simResult;
   const score=calcScore(hero,placement,r,mode==="endless"?1:scoreMult());
@@ -1295,14 +1401,19 @@ function finishSim(){
     const stageTag=hero.isBoss?"👑 보스":hero.isMiniBoss?"😈 미니보스":"";
     box.innerHTML=`
       <small>${hero.date} · ENDLESS · 스테이지 ${endlessStage} ${stageTag}</small>
+      ${resultStars(r)}
       <h2>${r.win?`🏆 스테이지 ${endlessStage} 클리어!`:`💎 스테이지 ${endlessStage}에서 함락…`}</h2>
       <p class="big">${r.win?`용사 ${hero.name}${josa(hero.name,"이","가")} ${r.deathTile}번 칸에서 쓰러졌습니다.`:`용사 ${hero.name}${josa(hero.name,"이","가")} 보물상자에 도달했습니다.`}</p>
+      <div class="result-rewards">
+        <span class="reward-chip">💠 영혼 <b>+${soulGain}</b> (이번 런 누적 +${endlessRunSouls})</span>
+        <span class="reward-chip">최고 스테이지 <b>${profile.bestStage}</b></span>
+      </div>
       <p>사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
       진행 턴 ${r.turns} · 용사에게 입힌 피해 ${r.damageDealt} · 용사 남은 회복약 ${r.potionsLeft}개</p>
       <p class="big">점수 <b style="color:var(--gold)">${score}점</b>${isBest?" · 🎉 최고 기록!":""}</p>
-      <p class="mini">${scoreBreakdownText(sb,r)}</p>
-      <p>💠 영혼 <b>+${soulGain}</b> (이번 런 누적 +${endlessRunSouls}) · 최고 스테이지 <b>${profile.bestStage}</b>${r.win?"":" · 이번 런 종료"}</p>
-      <p class="mini">무한 스테이지는 데일리 스트릭·랭킹과 무관해요. 클리어할수록 영혼이 쌓입니다.</p>
+      <details class="score-details"><summary>점수 내역 보기</summary><p class="mini">${scoreBreakdownText(sb,r)}</p></details>
+      ${shareGridHtml(r)}
+      <p class="mini">무한 스테이지는 데일리 스트릭·랭킹과 무관해요. 클리어할수록 영혼이 쌓입니다.${r.win?"":" 이번 런 종료"}</p>
       <div class="actions">
         ${r.win?`<button id="btnNext" class="primary">▶ 다음 스테이지 (${endlessStage+1})</button>`:`<button id="btnRetryEndless" class="primary">↻ 처음부터 다시</button>`}
         <button id="btnShop2">🛒 상점</button>
@@ -1335,13 +1446,19 @@ function finishSim(){
     const rule=currentWeeklyRule;
     box.innerHTML=`
       <small>W${hero.week+1} · WEEKLY 📅 · ${rule?rule.name:""} — ${rule?rule.desc:""}</small>
+      ${resultStars(r)}
       <h2>${r.win?"🏆 주간 챌린지 클리어!":"💎 주간 챌린지 함락…"}</h2>
       <p class="big">${r.win?`주간 보스 ${hero.name}${josa(hero.name,"이","가")} ${r.deathTile}번 칸에서 쓰러졌습니다.`:`주간 보스 ${hero.name}${josa(hero.name,"이","가")} 보물상자에 도달했습니다.`}</p>
+      <div class="result-rewards">
+        <span class="reward-chip">📅 어센션 <b>${profile.ascension}</b>${ascGain?` (+1! 다음 주부터 용사 HP +5% · 공격력 +2%)`:""}</span>
+        <span class="reward-chip">주간 최고 <b>${profile.weekly.best}점</b></span>
+        <span class="reward-chip">💠 영혼 <b>+${soulGain}</b>${isFirst?"":" · 연습 (어센션·주간 기록 미반영)"}</span>
+      </div>
       <p>사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
       진행 턴 ${r.turns} · 용사에게 입힌 피해 ${r.damageDealt} · 용사 남은 회복약 ${r.potionsLeft}개</p>
       <p class="big">점수 <b style="color:var(--gold)">${score}점</b>${r.win&&isFirst?" · 🎉 주간 최고 기록!":""}</p>
-      <p class="mini">${scoreBreakdownText(sb,r)}</p>
-      <p>📅 어센션 <b>${profile.ascension}</b>${ascGain?` (+1! 다음 주부터 용사 HP +5% · 공격력 +2%)`:""} · 주간 최고 <b>${profile.weekly.best}점</b> · 💠 영혼 <b>+${soulGain}</b>${isFirst?"":" · 연습 (어센션·주간 기록 미반영)"}</p>
+      <details class="score-details"><summary>점수 내역 보기</summary><p class="mini">${scoreBreakdownText(sb,r)}</p></details>
+      ${shareGridHtml(r)}
       <p class="mini">서버 리더보드가 없어 공유 그리드로 기록을 나눠요. 매주 새로운 규칙으로 도전!</p>
       <div class="actions">
         <button id="btnShare">📋 공유하기</button>
@@ -1386,15 +1503,23 @@ function finishSim(){
   }
   const modeTag=mode==="archive"?`${hero.date} · ARCHIVE 📅`:mode==="practice"?"연습 퍼즐 🎲 · PRACTICE":`${hero.date} · DAILY BOSS 👑`;
   const modeNote=mode==="archive"?"아카이브 풀이 — 스트릭·랭킹 미반영":mode==="practice"?"연습 퍼즐 — 점수·스트릭과 무관":"";
+  /* 보상 행: 세그먼트를 배열로 모아 " · " 연결 — 빈 세그먼트가 남기는 trailing "·" 방지 */
+  const rewardSegs=[];
+  if(currentFirstAttempt)rewardSegs.push(`🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일)`);
+  rewardSegs.push(`💠 영혼 <b>+${soulGain}</b>`);
+  if(bossSoulGain)rewardSegs.push(`👑 보스 영혼 <b>+${bossSoulGain}</b>`);
+  if(!currentFirstAttempt&&modeNote)rewardSegs.push(modeNote);
   box.innerHTML=`
     <small>${modeTag}</small>
+    ${resultStars(r)}
     <h2>${r.win?"🏆 보스 방어 성공!":"💎 보물상자 함락…"}</h2>
     <p class="big">${r.win?`보스 용사 ${hero.name}${josa(hero.name,"이","가")} ${r.deathTile}번 칸에서 쓰러졌습니다.`:`보스 용사 ${hero.name}${josa(hero.name,"이","가")} 보물상자에 도달했습니다.`}</p>
+    <div class="result-rewards">${rewardSegs.map(s=>`<span class="reward-chip">${s}</span>`).join("")}</div>
     <p>사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
     진행 턴 ${r.turns} · 용사에게 입힌 피해 ${r.damageDealt} · 용사 남은 회복약 ${r.potionsLeft}개</p>
     <p class="big">점수 <b style="color:var(--gold)">${score}점</b>${isBest?" · 🎉 최고 기록!":""}</p>
-    <p class="mini">${scoreBreakdownText(sb,r)}</p>
-    <p>${currentFirstAttempt?`🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일) · `:""}💠 영혼 <b>+${soulGain}</b>${bossSoulGain?` · 👑 보스 영혼 <b>+${bossSoulGain}</b>`:""}${currentFirstAttempt?"":` · ${modeNote}`}</p>
+    <details class="score-details"><summary>점수 내역 보기</summary><p class="mini">${scoreBreakdownText(sb,r)}</p></details>
+    ${shareGridHtml(r)}
     <p class="mini">최고 점수 ${best}점 · 승리하면 남은 골드가 점수가 됩니다. 더 싸게 막을수록 높은 점수!</p>
     <div class="actions">
       <button id="btnShare">📋 공유하기</button>
@@ -1422,11 +1547,28 @@ function copyFallback(txt){
   ta.select();try{document.execCommand("copy")}catch(e){}
   ta.remove();setStatus("공유 문구를 복사했어요!","");
 }
+/* ===== 결과 시트: 승리 팝업 문법 =====
+   별: 완벽 승리 ★★★, 일반 승리 ★★☆, 패배 ☆☆☆ (표시만, 점수·보상 수치 불변) */
+function resultStars(r){
+  const n=r.win?(r.perfect?3:2):0;
+  let s="";
+  for(let i=0;i<3;i++)s+=`<span class="star${i<n?" on":""}">${i<n?"★":"☆"}</span>`;
+  const label=r.win?(r.perfect?"완벽 승리, 별 3개":"승리, 별 2개"):"패배, 별 없음";
+  return `<div class="result-stars" role="img" aria-label="${label}">${s}</div>`;
+}
 /* 스포일러 없는 공유 그리드: 9칸을 ⬛/🟩(처치 칸)/💎(보물 도달)으로 표시 */
-function shareText(r,score){
+function shareGridRows(r){
   const grid=[];
   for(let n=1;n<=9;n++)grid.push(r.win&&r.deathTile===n?"🟩":"⬛");
-  const rows=[grid.slice(0,5).join(""),grid.slice(5).join("")+"💎"];
+  return [grid.slice(0,5).join(""),grid.slice(5).join("")+"💎"];
+}
+function shareGridHtml(r){
+  const rows=shareGridRows(r);
+  const label=r.win?`용사를 ${r.deathTile}번 칸에서 처치`:"용사가 보물상자에 도달";
+  return `<div class="share-grid" role="img" aria-label="공유 그리드: ${label}"><div>${rows[0]}</div><div>${rows[1]}</div></div>`;
+}
+function shareText(r,score){
+  const rows=shareGridRows(r);
   if(mode==="weekly"){
     const rule=currentWeeklyRule;
     return `🏰 거꾸로 미궁 주간 챌린지 W${hero.week+1} (${rule?rule.name:""}) · 어센션 ${profile.ascension}\n${rows.join("\n")}\n${r.win?`보스 처치! ${score}점`:`보스에게 함락… ${score}점`} · 주간 최고 ${profile.weekly.best}점\nhttps://neoburi.racoon.workers.dev/proto/reverse-labyrinth/`;
@@ -1435,6 +1577,7 @@ function shareText(r,score){
 }
 
 function resetRound(){
+  closeUnitPopup();
   placement={};selectedUnit=null;selectedTile=null;phase="place";predictUsed=false;
   $("board").classList.remove("glow");
   $("btnStart").disabled=false;$("btnPredict").disabled=false;$("btnReset").disabled=false;
@@ -1460,16 +1603,29 @@ function resetRound(){
 const SHOP_ITEMS=[
   {id:"bomb",price:100},{id:"frost",price:150},{id:"bat",price:120},{id:"rewind",price:100},{id:"curse",price:150}
 ];
+/* 상점 UI 상태 (로직 아님 — 탭·선택만 기억, 구매 시 showShop()이 다시 그리며 유지) */
+let shopTab="unlock";
+let shopSel=null; /* {tab, id} — 하단 구매 바에 표시되는 선택 항목 */
+function shopRarity(price){return price>=150?["희귀","rar-rare"]:price>=120?["고급","rar-uncommon"]:["일반","rar-common"]}
 function showShop(){
+  document.body.classList.remove("hub-open");
   const box=$("sheetBox");
   const rank=keeperRank();
+  /* 선택 무효화: 구매로 상태가 바뀌어 더 이상 선택할 수 없으면 해제 */
+  if(shopSel){
+    if(shopSel.tab==="unlock"&&profile.unlocked[shopSel.id])shopSel=null;
+    else if(shopSel.tab==="enhance"&&(profile.levels[shopSel.id]||0)>=5)shopSel=null;
+    else if(shopSel.tab==="evolve"&&profile.evolved[shopSel.id])shopSel=null;
+  }
   const unlockRows=SHOP_ITEMS.map(it=>{
     const u=UNITS[it.id];
     const owned=!!profile.unlocked[it.id];
     const afford=profile.souls>=it.price;
-    return `<div class="shop-item">
+    const rar=shopRarity(it.price);
+    const sel=shopSel&&shopSel.tab==="unlock"&&shopSel.id===it.id;
+    return `<div class="shop-item ${rar[1]}${sel?" selected":""}" data-sel-id="${it.id}" role="button" tabindex="0" aria-pressed="${!!sel}">
       <span class="shop-ico">${u.icon}</span>
-      <div class="info"><b>${u.name}</b><small>${u.desc} · 배치 비용 ${u.cost}G</small>
+      <div class="info"><b>${u.name}</b> <span class="rarity ${rar[1]}">${rar[0]}</span><small>${u.desc} · 배치 비용 ${u.cost}G</small>
       <small>${owned?"보유 중 — 무한 스테이지에서 사용 가능":`해금 비용 💠 ${it.price} 영혼`}</small></div>
       <button data-shop="${it.id}" ${owned||!afford?"disabled":""}>${owned?"✓ 보유 중":"해금하기"}</button>
     </div>`;
@@ -1483,17 +1639,19 @@ function showShop(){
     const maxed=lv>=5;
     const afford=profile.souls>=cost;
     const stat=u.kind==="monster"?`HP ${u.hp} · 공격력 ${u.atk}`:`피해 ${u.dmg}${u.explode?` · 폭발 ${u.explode}`:""}`;
-    return `<div class="shop-item">
+    const rar=lv>=4?["희귀","rar-rare"]:lv>=2?["고급","rar-uncommon"]:["일반","rar-common"];
+    const sel=shopSel&&shopSel.tab==="enhance"&&shopSel.id===baseId;
+    return `<div class="shop-item ${rar[1]}${sel?" selected":""}" data-sel-id="${baseId}" role="button" tabindex="0" aria-pressed="${!!sel}">
       <span class="shop-ico">${u.icon}</span>
-      <div class="info"><b>${u.name} <span style="color:var(--gold)">Lv ${lv}</span></b><small>${stat} · 다음 레벨 +10%</small>
+      <div class="info"><b>${u.name} <span style="color:var(--gold)">Lv ${lv}</span></b> <span class="rarity ${rar[1]}">${rar[0]}</span><small>${stat} · 다음 레벨 +10%</small>
       <small>${maxed?"최대 레벨 도달":`강화 비용 💠 ${cost} 영혼`}</small></div>
       <button data-enhance="${baseId}" ${maxed||!afford?"disabled":""}>${maxed?"✓ MAX":"강화하기"}</button>
     </div>`;
   }).join("");
   const lockedRows=Object.keys(NEW_UNITS).filter(id=>!profile.unlocked[id]).map(id=>{
     const u=UNITS[id];
-    return `<div class="shop-item"><span class="shop-ico">${u.icon}</span>
-      <div class="info"><b>${u.name}</b><small>🔒 해금 후 강화할 수 있어요.</small></div>
+    return `<div class="shop-item rar-common"><span class="shop-ico">${u.icon}</span>
+      <div class="info"><b>${u.name}</b> <span class="rarity rar-common">잠김</span><small>🔒 해금 후 강화할 수 있어요.</small></div>
       <button disabled>해금 필요</button></div>`;
   }).join("");
   const evolveRows=Object.keys(EVOLUTIONS).map(baseId=>{
@@ -1504,9 +1662,11 @@ function showShop(){
     const okLv=lv>=ev.reqLevel,okBoss=profile.bossSouls>=ev.bossSouls,okSoul=profile.souls>=ev.souls;
     const can=okLv&&okBoss&&okSoul;
     const need=!okLv?`Lv ${ev.reqLevel} 필요 (현재 Lv ${lv})`:!okBoss?`보스 영혼 ${ev.bossSouls}개 필요 (보유 ${profile.bossSouls})`:!okSoul?`영혼 ${ev.souls} 필요 (보유 ${profile.souls})`:"진화 가능!";
-    return `<div class="shop-item">
+    const rar=ev.bossSouls>=2?["전설","rar-legend"]:["희귀","rar-rare"];
+    const sel=shopSel&&shopSel.tab==="evolve"&&shopSel.id===baseId;
+    return `<div class="shop-item ${rar[1]}${sel?" selected":""}" data-sel-id="${baseId}" role="button" tabindex="0" aria-pressed="${!!sel}">
       <span class="shop-ico">${base.icon}→${ev.icon}</span>
-      <div class="info"><b>${base.name} → ${ev.name}</b><small>${ev.desc} · 배치 비용 ${ev.cost}G</small>
+      <div class="info"><b>${base.name} → ${ev.name}</b> <span class="rarity ${rar[1]}">${rar[0]}</span><small>${ev.desc} · 배치 비용 ${ev.cost}G</small>
       <small>${done?"✓ 진화 완료 — 무한 스테이지에서 진화형으로 배치돼요":need}</small></div>
       <button data-evolve="${baseId}" ${done||!can?"disabled":""}>${done?"✓ 완료":"진화하기"}</button>
     </div>`;
@@ -1516,33 +1676,88 @@ function showShop(){
     const u=unitDef(curId);
     const info=LEADER_INFO[curId];
     const isLeader=profile.leader===curId;
-    return `<div class="shop-item">
+    const rar=profile.evolved[baseId]?["전설","rar-legend"]:["고급","rar-uncommon"];
+    const sel=shopSel&&shopSel.tab==="leader"&&shopSel.id===curId;
+    return `<div class="shop-item ${rar[1]}${sel?" selected":""}" data-sel-id="${curId}" role="button" tabindex="0" aria-pressed="${!!sel}">
       <span class="shop-ico">${u.icon}</span>
-      <div class="info"><b>${u.name}${isLeader?' <span style="color:var(--gold)">👑 리더</span>':""}</b><small>${info?info.label+" — "+info.desc:""}</small></div>
+      <div class="info"><b>${u.name}${isLeader?' <span style="color:var(--gold)">👑 리더</span>':""}</b> <span class="rarity ${rar[1]}">${rar[0]}</span><small>${info?info.label+" — "+info.desc:""}</small></div>
       <button data-leader="${curId}">${isLeader?"해제하기":"리더 지정"}</button>
     </div>`;
   }).join("");
+  const ownedCount=SHOP_ITEMS.filter(it=>profile.unlocked[it.id]).length;
+  const evolvedCount=Object.keys(EVOLUTIONS).filter(id=>profile.evolved[id]).length;
+  const nextRankNeed=rank<6?(rank+1)*2-(profile.totalClears||0):0;
+  const tabSections={
+    unlock:`<p class="big">🔓 새 유닛 해금</p>${unlockRows}`,
+    enhance:`<p class="big">⬆️ 강화합성 (최대 Lv 5)</p>${enhanceRows}${lockedRows}`,
+    evolve:`<p class="big">🔄 진화합성 (Lv 3 + 보스 영혼)</p>${evolveRows}`,
+    leader:`<p class="big">👑 리더 스킬</p>
+    <p class="mini">대표 몬스터 1기를 지정하면 팀 전체에 버프가 적용돼요. 현재 리더: <b>${profile.leader?unitDef(profile.leader).name+" — "+LEADER_INFO[profile.leader].desc:"없음"}</b></p>${leaderRows}`
+  };
+  /* 하단 구매 바 내용: 선택 항목·비용·구매 버튼 (카드 탭으로 선택, 카드 안 버튼은 바로 구매) */
+  const selInfo=(()=>{
+    if(!shopSel)return null;
+    if(shopSel.tab==="unlock"){
+      const it=SHOP_ITEMS.find(x=>x.id===shopSel.id);if(!it)return null;
+      const u=UNITS[it.id],owned=!!profile.unlocked[it.id];
+      return {name:u.name,cost:owned?"보유 중":`💠 ${it.price} 영혼`,label:"해금하기",can:!owned&&profile.souls>=it.price,run:()=>buyShopItem(it.id)};
+    }
+    if(shopSel.tab==="enhance"){
+      const u=unitDef(profile.evolved[shopSel.id]?EVOLUTIONS[shopSel.id].id:shopSel.id);
+      const lv=profile.levels[shopSel.id]||0,maxed=lv>=5,cost=enhanceCost(shopSel.id);
+      return {name:`${u.name} Lv ${lv}`,cost:maxed?"최대 레벨":`💠 ${cost} 영혼`,label:"강화하기",can:!maxed&&profile.souls>=cost,run:()=>enhanceUnit(shopSel.id)};
+    }
+    if(shopSel.tab==="evolve"){
+      const ev=EVOLUTIONS[shopSel.id];if(!ev)return null;
+      const done=!!profile.evolved[shopSel.id];
+      const lv=profile.levels[shopSel.id]||0;
+      const can=lv>=ev.reqLevel&&profile.bossSouls>=ev.bossSouls&&profile.souls>=ev.souls;
+      return {name:`${UNITS[shopSel.id].name} → ${ev.name}`,cost:done?"진화 완료":`💠 ${ev.souls} 영혼 · 👑 보스 영혼 ${ev.bossSouls}`,label:"진화하기",can:!done&&can,run:()=>evolveUnit(shopSel.id)};
+    }
+    if(shopSel.tab==="leader"){
+      const u=unitDef(shopSel.id);if(!u)return null;
+      const isLeader=profile.leader===shopSel.id;
+      return {name:u.name,cost:isLeader?"현재 리더":"비용 없음",label:isLeader?"해제하기":"리더 지정",can:true,run:()=>setLeader(shopSel.id)};
+    }
+    return null;
+  })();
   box.innerHTML=`
     <small>NEOBURI · SOUL SHOP</small>
     <h2>🛒 영혼 상점</h2>
+    <div class="shop-rank">
+      <div><b>👑 키퍼 랭크 ${rank} · ${RANK_TITLES[rank]}</b></div>
+      <div>누적 클리어 <b>${profile.totalClears}회</b> · 무한 예산 <b>+${rank*10}G</b>${rank<6?` · 다음 랭크까지 <b>${nextRankNeed}회</b>`:" · 최고 랭크"}</div>
+      <div class="shop-rank-bar" aria-hidden="true"><i style="width:${rank<6?Math.min(100,((profile.totalClears||0)%2)/2*100):100}%"></i></div>
+    </div>
     <p>보유 영혼 <b style="color:var(--gold)">💠 ${profile.souls}</b> · 보스 영혼 <b>👑 ${profile.bossSouls}</b></p>
-    <p>👑 키퍼 랭크 <b>${rank} (${RANK_TITLES[rank]})</b> · 누적 클리어 ${profile.totalClears}회 · 무한 예산 <b>+${rank*10}G</b></p>
     <p class="mini">데일리 보스 승리 +30 영혼 · 보스 영혼 +1 · 무한 스테이지 클리어 시 영혼 획득. 해금·강화·진화는 확정 구매 — 뽑기 없음. 강화·진화·리더 효과는 <b>무한 스테이지에서만</b> 적용돼요.</p>
-    <p class="big">🔓 새 유닛 해금</p>
-    ${unlockRows}
-    <p class="big">⬆️ 강화합성 (최대 Lv 5)</p>
-    ${enhanceRows}${lockedRows}
-    <p class="big">🔄 진화합성 (Lv 3 + 보스 영혼)</p>
-    ${evolveRows}
-    <p class="big">👑 리더 스킬</p>
-    <p class="mini">대표 몬스터 1기를 지정하면 팀 전체에 버프가 적용돼요. 현재 리더: <b>${profile.leader?unitDef(profile.leader).name+" — "+LEADER_INFO[profile.leader].desc:"없음"}</b></p>
-    ${leaderRows}
+    <div class="shop-tabs" role="tablist" aria-label="상점 분류">
+      <button class="shop-tab" role="tab" data-tab="unlock" aria-selected="${shopTab==="unlock"}">🔓 해금 <span>${ownedCount}/5</span></button>
+      <button class="shop-tab" role="tab" data-tab="enhance" aria-selected="${shopTab==="enhance"}">⬆️ 강화</button>
+      <button class="shop-tab" role="tab" data-tab="evolve" aria-selected="${shopTab==="evolve"}">🔄 진화 <span>${evolvedCount}/4</span></button>
+      <button class="shop-tab" role="tab" data-tab="leader" aria-selected="${shopTab==="leader"}">👑 리더</button>
+    </div>
+    ${tabSections[shopTab]}
+    <div class="shop-buybar" aria-live="polite">
+      <div class="info"><b>${selInfo?selInfo.name:"카드를 탭해 고르세요"}</b><small>${selInfo?selInfo.cost:"선택한 항목의 비용이 여기에 보여요"}</small></div>
+      <button id="btnShopBuy" class="primary" ${selInfo&&selInfo.can?"":"disabled"}>${selInfo?selInfo.label:"구매하기"}</button>
+    </div>
     <div class="actions"><button id="btnShopClose" class="primary">✕ 닫기</button></div>`;
   $("sheet").hidden=false;
   box.querySelectorAll("[data-shop]").forEach(b=>{b.onclick=()=>buyShopItem(b.dataset.shop)});
   box.querySelectorAll("[data-enhance]").forEach(b=>{b.onclick=()=>enhanceUnit(b.dataset.enhance)});
   box.querySelectorAll("[data-evolve]").forEach(b=>{b.onclick=()=>evolveUnit(b.dataset.evolve)});
   box.querySelectorAll("[data-leader]").forEach(b=>{b.onclick=()=>setLeader(b.dataset.leader)});
+  box.querySelectorAll(".shop-tab").forEach(b=>{b.onclick=()=>{Sound.SFX.click();shopTab=b.dataset.tab;shopSel=null;showShop()}});
+  box.querySelectorAll(".shop-item[data-sel-id]").forEach(el=>{
+    const pick=()=>{Sound.SFX.select();
+      shopSel=(shopSel&&shopSel.tab===shopTab&&shopSel.id===el.dataset.selId)?null:{tab:shopTab,id:el.dataset.selId};
+      showShop();};
+    el.onclick=e=>{if(e.target.closest("button"))return;pick()};
+    el.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===el){e.preventDefault();pick()}};
+  });
+  const buyBtn=$("btnShopBuy");
+  if(buyBtn)buyBtn.onclick=()=>{if(selInfo&&selInfo.can)selInfo.run()};
   $("btnShopClose").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true};
 }
 
@@ -1555,37 +1770,63 @@ function buyShopItem(id){
   showShop();
   return true;
 }
+/* 허브 기록 섹션 접힘 상태 (시트 다시 그려도 유지) */
+let recordsOpen=false;
 function showTitle(){
+  document.body.classList.add("hub-open");
   const box=$("sheetBox");
   const w=weekIndex(dateStr),wr=weeklyRule(w);
   const weeklyDone=profile.weekly.week===w;
+  const tm=weekdayMod(nextDateStr(dateStr));
+  const tmWd=["일","월","화","수","목","금","토"][new Date(nextDateStr(dateStr)+"T00:00:00").getDay()];
+  const bossTags=dailyHero.traits.map(t=>{const tr=TRAITS[t];
+    return `<span class="tag ${tr.cls}" title="${tr.desc}">${tr.label}</span>`}).join("")
+    +(dailyHero.bossTrait?`<span class="tag ${BOSS_TRAITS[dailyHero.bossTrait].cls}" title="${BOSS_TRAITS[dailyHero.bossTrait].desc}">👑 ${BOSS_TRAITS[dailyHero.bossTrait].label}</span>`:"")
+    +(dailyHero.isSunday?`<span class="tag ${BOSS_SUNDAY.cls}" title="${BOSS_SUNDAY.desc}">🌞 ${BOSS_SUNDAY.label}</span>`:"");
   box.innerHTML=`
     <small>NEOBURI · REVERSE DEFENSE</small>
     <h2>🏰 거꾸로 미궁<br>괴물 시점</h2>
+    <div class="hub-boss">
+      <div class="boss-name">👑 오늘의 보스: ${dailyHero.name}</div>
+      <p>HP <b>${dailyHero.maxHp}</b> · 공격력 <b>${dailyHero.atk}</b> · 회복약 ×${dailyHero.potions} · 예산 <b>${dailyHero.budget}G</b>${dailyHero.isSunday?" · 🌞 일요 강림":""}</p>
+      <div class="traits">${bossTags}</div>
+      <p class="mini">📅 ${dailyCtx.mod.name} — ${dailyCtx.mod.desc} · 내일(${tmWd}): ${tm.name} — ${tm.desc}</p>
+      ${dailyCtx.ban?`<p class="mini">🔧 오늘 고장: ${unitDef(dailyCtx.ban).name} — 오늘은 사용할 수 없어요.</p>`:""}
+      ${dailyHero.guardian?`<p class="mini">🛡️ 보물 수호자 골렘이 9번 칸을 무료로 지켜요.</p>`:""}
+    </div>
+    <div class="hub-currency">
+      <span>💠 영혼 <b>${profile.souls}</b></span>
+      <span>👑 보스 영혼 <b>${profile.bossSouls}</b></span>
+      <span>🔥 스트릭 <b>${profile.streak}일</b></span>
+      <span>🏰 키퍼 <b>${keeperRank()}</b></span>
+    </div>
     <p class="big">당신은 미궁의 주인! 용사가 <b>10번 칸 보물상자</b>에 닿기 전에 쓰러뜨리세요.</p>
-    <p><b>이렇게 플레이해요</b></p>
-    <p>① <b>타일 탭 → 덱에서 유닛 배치</b> — 몬스터 최대 3기 · 함정 최대 2개, 예산 안에서<br>
-    ② <b>▶ 시뮬레이션 개시</b> — 용사가 미로를 전진하는 걸 관전<br>
-    ③ <b>🔮 예측(1회)</b> — 배치 결과를 실행 전에 미리 확인</p>
-    <p class="mini">용사 특성 — 신중함: 함정 피해 후 다음 함정 회피 · 화염 저항: 화염 피해 40% 감소<br>
-    물약 낭비: HP 60% 이하에서 즉시 회복 · 광전사: HP 30% 미만에서 공격력 1.5배<br>
-    철벽: 받는 피해 15% 감소 · 흡혈검: 처치 시 HP 2% 회복 · 비행: 지면 함정 무시<br>
-    중갑: 물리 피해 25% 감소·화염 피해 50% 증가 · 재생: 칸 이동 시 HP 3% 회복<br>
-    👑 분노(보스): HP 50% 이하에서 공격력 1.3배 · 도적: 첫 함정 1회 회피</p>
-    <p>👑 오늘의 보스: <b>${dailyHero.name}</b> · HP ${dailyHero.maxHp} · 공격력 ${dailyHero.atk} · 회복약 ×${dailyHero.potions} · 예산 ${dailyHero.budget}G${dailyHero.isSunday?" · 🌞 일요 강림":""}</p>
-    <p>💠 영혼 <b>${profile.souls}</b> · 👑 보스 영혼 <b>${profile.bossSouls}</b> · 🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일) · ♾️ 최고 스테이지 <b>${profile.bestStage}</b></p>
-    <p>📊 데일리 승률 <b>${winRate()!=null?winRate()+"%":"—"}</b> (${profile.wins}승 ${profile.losses}패) · 💯 퍼펙트 <b>${profile.perfects}회</b></p>
-    <p>📅 주간 챌린지 <b>W${w+1} · ${wr.name}</b> — ${wr.desc} · 어센션 <b>${profile.ascension}</b>${weeklyDone?` · 주간 최고 <b>${profile.weekly.best}점</b> (${profile.weekly.firstWin?"클리어 ✅":"도전 중"})`:""}</p>
-    <p>👑 키퍼 랭크 <b>${keeperRank()} (${RANK_TITLES[keeperRank()]})</b> · 누적 클리어 ${profile.totalClears}회 · 무한 예산 +${keeperRank()*10}G</p>
-    <p class="mini">최고 점수: ${best>0?best+"점":"없음"} · 데일리 첫 시도만 스트릭·랭킹에 기록돼요. 데일리 승리 시 영혼 +30, 보스 영혼 +1!</p>
-    <div class="actions">
-      <button id="btnPlayDaily" class="primary">👑 데일리 보스</button>
+    <div class="hub-modes">
+      <button id="btnPlayDaily" class="primary">👑 데일리 보스 도전</button>
       <button id="btnPlayEndless" class="primary">♾️ 무한 스테이지</button>
       <button id="btnPlayWeekly" class="primary">📅 주간 챌린지</button>
       <button id="btnPlayPractice" class="primary">🎲 연습 모드</button>
       <button id="btnShopTitle">🛒 상점</button>
+      <button id="btnRecordsToggle">📊 기록 보기</button>
       <button id="btnCloseTitle">✕ 닫기</button>
     </div>
+    <div id="hubRecords" ${recordsOpen?"":"hidden"}>
+      <p>📊 데일리 승률 <b>${winRate()!=null?winRate()+"%":"—"}</b> (${profile.wins}승 ${profile.losses}패) · 💯 퍼펙트 <b>${profile.perfects}회</b></p>
+      <p>📅 주간 챌린지 <b>W${w+1} · ${wr.name}</b> — ${wr.desc} · 어센션 <b>${profile.ascension}</b>${weeklyDone?` · 주간 최고 <b>${profile.weekly.best}점</b> (${profile.weekly.firstWin?"클리어 ✅":"도전 중"})`:""}</p>
+      <p>👑 키퍼 랭크 <b>${keeperRank()} (${RANK_TITLES[keeperRank()]})</b> · 누적 클리어 ${profile.totalClears}회 · 무한 예산 +${keeperRank()*10}G · ♾️ 최고 스테이지 <b>${profile.bestStage}</b></p>
+      <p class="mini">최고 점수: ${best>0?best+"점":"없음"} · 데일리 첫 시도만 스트릭·랭킹에 기록돼요. 데일리 승리 시 영혼 +30, 보스 영혼 +1!</p>
+    </div>
+    <details class="hub-details">
+      <summary>이렇게 플레이해요 · 용사 특성</summary>
+      <p>① <b>타일 탭 → 덱에서 유닛 배치</b> — 몬스터 최대 3기 · 함정 최대 2개, 예산 안에서<br>
+      ② <b>▶ 시뮬레이션 개시</b> — 용사가 미로를 전진하는 걸 관전<br>
+      ③ <b>🔮 예측(1회)</b> — 배치 결과를 실행 전에 미리 확인</p>
+      <p class="mini">용사 특성 — 신중함: 함정 피해 후 다음 함정 회피 · 화염 저항: 화염 피해 40% 감소<br>
+      물약 낭비: HP 60% 이하에서 즉시 회복 · 광전사: HP 30% 미만에서 공격력 1.5배<br>
+      철벽: 받는 피해 15% 감소 · 흡혈검: 처치 시 HP 2% 회복 · 비행: 지면 함정 무시<br>
+      중갑: 물리 피해 25% 감소·화염 피해 50% 증가 · 재생: 칸 이동 시 HP 3% 회복<br>
+      👑 분노(보스): HP 50% 이하에서 공격력 1.3배 · 도적: 첫 함정 1회 회피</p>
+    </details>
     <p class="mini">📅 아카이브 — 과거 데일리 다시 풀기 (스트릭·랭킹 미반영)</p>
     <div class="actions">
       <input type="date" id="archiveDate" min="${LAUNCH_DATE}" max="${yesterdayStr()}" value="${yesterdayStr()}">
@@ -1597,6 +1838,7 @@ function showTitle(){
   $("btnPlayEndless").onclick=()=>{Sound.SFX.click();startEndless()};
   $("btnPlayWeekly").onclick=()=>{Sound.SFX.click();startWeekly()};
   $("btnPlayPractice").onclick=()=>{Sound.SFX.click();startPractice()};
+  $("btnRecordsToggle").onclick=()=>{Sound.SFX.click();recordsOpen=!recordsOpen;showTitle()};
   $("btnPlayArchive").onclick=()=>{Sound.SFX.click();
     const ds=$("archiveDate").value;
     const err=$("archiveErr");
@@ -1614,6 +1856,10 @@ function showTitle(){
   const sync=()=>{
     const open=!sheet.hidden;
     document.body.classList.toggle("sheet-open",open);
+    /* 배치 화면일 때만 스티키 보스 바 활성화 (허브·상점·결과 시트가 열리면 해제) */
+    document.body.classList.toggle("placement",!open);
+    if(open)closeUnitPopup(); // 결과·상점·허브 시트가 열리면 유닛 상세 팝업은 닫는다
+    if(!open)document.body.classList.remove("hub-open"); // 시트 닫히면 허브 레일·탭바도 함께 숨김
     /* 허브 SDK 리더보드 엣지 탭(🏆)은 시트와 무관하게 화면 오른쪽에 떠 있어,
        시트가 열리면 시트 가장자리에 반 잘린 트로피처럼 보인다.
        SDK는 섀도우 DOM이라 게임에서 위치를 못 바꾸므로, 시트가 열려 있는 동안만
@@ -1648,7 +1894,18 @@ if(window.Neoburi){
 $("dateChip").textContent="👑 "+dateStr+" BOSS";
 $("btnMute").onclick=()=>Sound.setMuted(!Sound.isMuted());
 $("btnShop").onclick=()=>{Sound.SFX.click();showShop()};
+/* 허브 탭바 + 우측 아이콘 레일 배선 (기존 모드 진입 함수 그대로 연결) */
+$("tabDaily").onclick=()=>{Sound.SFX.click();startDaily()};
+$("tabEndless").onclick=()=>{Sound.SFX.click();startEndless()};
+$("tabShop").onclick=()=>{Sound.SFX.click();showShop()};
+$("tabRecords").onclick=()=>{Sound.SFX.click();recordsOpen=true;showTitle();
+  const r=$("hubRecords");if(r&&r.scrollIntoView)r.scrollIntoView()};
+$("hubFight").onclick=()=>{Sound.SFX.click();startDaily()};
+$("btnRailArchive").onclick=()=>{Sound.SFX.click();showTitle()};
+$("btnRailPractice").onclick=()=>{Sound.SFX.click();startPractice()};
+$("btnRailWeekly").onclick=()=>{Sound.SFX.click();startWeekly()};
 Sound.syncButton();
 $("btnHintClose").onclick=()=>{Sound.SFX.click();hideFirstHint(true)};
+$("unitSheetBackdrop").onclick=()=>{Sound.SFX.click();closeUnitPopup()};
 renderAll();
 showTitle();

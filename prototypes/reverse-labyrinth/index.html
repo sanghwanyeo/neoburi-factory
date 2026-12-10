@@ -78,7 +78,9 @@ h1 small{display:block;font-size:14px;color:var(--muted);font-weight:400;letter-
 .hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff5d6c,#ffd34d 60%,#57e389);width:100%;transition:width .25s}
 .hptext{font-size:14px;color:var(--muted);display:flex;justify-content:space-between}
 .traits{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.tag{font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel2)}
+.tag{font-size:14px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel2);
+  min-height:44px;display:inline-flex;align-items:center;cursor:pointer;touch-action:manipulation}
+.tag:active{transform:translateY(1px)}
 .tag.cautious{border-color:var(--blue);color:var(--blue)}
 .tag.fire{border-color:var(--fire);color:var(--fire)}
 .tag.greedy{border-color:var(--green);color:var(--green)}
@@ -94,6 +96,9 @@ h1 small{display:block;font-size:14px;color:var(--muted);font-weight:400;letter-
 .budget{display:flex;justify-content:space-between;align-items:center;font-size:15px}
 .budget b{color:var(--gold);font-size:18px}
 .budget .slots{font-size:14px;color:var(--muted)}
+/* 예산 게이지: 트레이 상단에 남은 예산을 바로 보이게 */
+.budget-gauge{height:10px;background:#00000055;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.budget-gauge i{display:block;height:100%;background:linear-gradient(90deg,#ffd34d,#ff9a3d);width:0%;transition:width .25s}
 #board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tile{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;
   /* 돌벽 질감: 어두운 보라 벽돌 결 + 안쪽 그림자 */
@@ -118,8 +123,17 @@ h1 small{display:block;font-size:14px;color:var(--muted);font-weight:400;letter-
 .tile.treasure .ico{font-size:24px}
 .tile .hp-mini{font-size:14px;color:var(--red);font-weight:700}
 #deckLabel{font-size:14px;color:var(--muted);margin:2px 0 -2px}
-#deck{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.unit{padding:12px 8px;min-height:96px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
+/* 카드 트레이: 4열×2행 가로 스와이프 (TFT식). 7종 기본 덱은 1페이지, 무한 12종은 스와이프로 2페이지 */
+#deck{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);
+  grid-auto-columns:calc((100% - 24px)/4);gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;
+  padding-bottom:6px;scrollbar-width:thin}
+#deck .unit{scroll-snap-align:start}
+.unit{padding:10px 6px;min-height:110px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
+/* 레어도 프레임: 비용 기준 — 100G+ 금색(희귀), 60G+ 파랑(고급), 그 외 기본 */
+.unit.rar-uncommon{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.unit.rar-rare{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 12px rgba(255,211,77,.18)}
+.unit small.desc{display:none} /* 트레이 카드에는 이름·코스트만 — 설명·스탯은 상세 팝업에서 */
+.unit .cost .gem{font-size:12px;margin-right:2px}
 .unit.unavailable{opacity:.55}
 .unit[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--gold)}
 .unit .ico{font-size:26px;line-height:1}
@@ -174,6 +188,19 @@ body.sheet-open #actionBar{display:none}
 .sheet-box .actions button{flex:1 1 40%;min-height:52px;font-size:16px}
 .sheet-box .actions input[type="date"]{flex:1 1 40%;min-height:52px;font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 .sheet-box p{font-size:15px}
+/* 결과 시트: 승리 팝업 문법 — 별·보상 행·점수 내역 아코디언·공유 그리드 */
+.result-stars{text-align:center;font-size:34px;line-height:1.2;letter-spacing:4px;margin:2px 0 0}
+.result-stars .star{color:#5a4a7a}
+.result-stars .star.on{color:var(--gold);text-shadow:0 0 12px rgba(255,211,77,.5)}
+.result-rewards{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.reward-chip{flex:1 1 40%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;
+  font-size:14px;text-align:center;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel2);padding:8px 10px;line-height:1.4}
+.reward-chip b{color:var(--gold)}
+.score-details{margin:8px 0;border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.score-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:700;color:var(--ink)}
+.score-details p{margin:0 0 10px}
+.share-grid{margin:10px 0;text-align:center;font-size:22px;line-height:1.5;letter-spacing:2px}
 @media(max-width:640px){
   #sheet{align-items:flex-end;padding:0}
   .sheet-box{border-radius:20px 20px 0 0;max-width:560px;max-height:92dvh;
@@ -181,13 +208,17 @@ body.sheet-open #actionBar{display:none}
 .mini{font-size:14px;color:var(--muted)}
 .legend{font-size:14px;color:var(--muted)}
 .legend b{color:var(--ink)}
+/* 배치 방법 안내는 1탭 뒤로 (details 접힘) */
+.legend-details{margin:8px 0 0}
+.legend-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px;color:var(--muted);font-weight:700}
+.legend-details p{margin:4px 0 0}
 /* 첫 턴 맥락 힌트 — 횃불빛 테두리로 눈에 띄게, 닫으면 다시 안 뜸 */
 #firstHint{display:flex;gap:8px;align-items:flex-start;background:#2a1c05;border:1px solid var(--gold);
   border-radius:12px;padding:12px;font-size:14px;line-height:1.55;
   box-shadow:0 0 18px 2px rgba(255,211,77,.15)}
 #firstHint b{color:var(--gold)}
 #firstHint button{flex:none;min-height:48px;padding:10px 14px;font-size:14px;align-self:center}
-@media(min-width:500px){#deck{grid-template-columns:repeat(4,1fr)} .unit small{font-size:12px} .unit{min-height:88px}}
+@media(min-width:500px){.unit{min-height:100px}}
 @media(max-width:400px){.tile .ico{font-size:22px} .tile{min-height:80px} h1{font-size:19px} .torch-img{width:20px;height:34px}}
 /* ===== SVG 에셋 장식 (assets/ 상대 경로 참조) ===== */
 .title-wrap{display:flex;align-items:center;gap:6px;min-width:0}
@@ -204,6 +235,35 @@ body.sheet-open #actionBar{display:none}
 .shop-item b{font-size:15px}
 .shop-item small{display:block;font-size:14px;color:var(--muted);line-height:1.4}
 .shop-item button{flex:none;min-height:48px;font-size:14px}
+/* ===== 상점 화면: 4탭 / 레어도 카드 / 키퍼 랭크 / 하단 고정 구매 바 ===== */
+.shop-rank{border:1px solid var(--gold);border-radius:12px;padding:12px;margin:10px 0;
+  background:linear-gradient(180deg,#2a1a4d,#1e1238);font-size:14px;line-height:1.6}
+.shop-rank b{color:var(--gold)}
+.shop-rank-bar{height:10px;background:#00000055;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.shop-rank-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd34d,#ff9a3d);width:0%}
+.shop-tabs{display:flex;gap:6px;margin:12px 0 4px}
+.shop-tab{flex:1 1 0;min-height:48px;font-size:15px;font-weight:700;padding:10px 4px}
+.shop-tab span{color:var(--muted);font-size:14px}
+.shop-tab[aria-selected="true"]{background:var(--gold);color:#241300;border-color:var(--gold);font-weight:800}
+.shop-tab[aria-selected="true"] span{color:#5a3d00}
+.shop-item{cursor:pointer}
+.shop-item.selected{outline:3px solid var(--gold);outline-offset:0}
+.shop-item .rarity{font-size:14px;font-weight:800;border:1px solid var(--line);border-radius:8px;padding:4px 8px;white-space:nowrap}
+.shop-item.rar-common .rarity{color:var(--muted)}
+.shop-item.rar-uncommon{border-color:var(--blue)}
+.shop-item.rar-uncommon .rarity{color:var(--blue);border-color:var(--blue)}
+.shop-item.rar-rare{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 12px rgba(255,211,77,.18)}
+.shop-item.rar-rare .rarity{color:var(--gold);border-color:var(--gold)}
+.shop-item.rar-legend{border-color:#ff8ad8;box-shadow:0 0 0 1px #ff8ad8 inset,0 0 14px rgba(255,138,216,.25)}
+.shop-item.rar-legend .rarity{color:#ff8ad8;border-color:#ff8ad8}
+/* 하단 고정 구매 바: 시트 안에서 스크롤해도 하단에 붙어 선택 항목·비용·구매 버튼을 항상 보여줌 */
+.shop-buybar{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;align-items:center;
+  background:var(--panel2);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;margin-top:14px;
+  box-shadow:0 -6px 18px rgba(0,0,0,.55)}
+.shop-buybar .info{flex:1;min-width:0}
+.shop-buybar b{font-size:15px;display:block}
+.shop-buybar small{display:block;font-size:14px;color:var(--muted);line-height:1.4}
+.shop-buybar button{flex:none;min-height:52px;font-size:16px;padding:10px 18px}
 .hero-fig{width:52px;height:52px;flex:none;border-radius:10px;background:radial-gradient(circle at 50% 38%,#2b0d12,#14092b 78%);border:1px solid var(--line)}
 .hero-top .hero-id{flex:1;min-width:0}
 .rune-divider{height:18px;background:url("./assets/maze-rune.svg") repeat-x center/240px 18px;opacity:.55}
@@ -211,10 +271,87 @@ body.sheet-open #actionBar{display:none}
 .monster-foot img{width:110px;height:110px;opacity:.92;filter:drop-shadow(0 0 14px rgba(42,22,80,.9))}
 .monster-foot span{font-size:14px;color:var(--muted);letter-spacing:.08em}
 .tile .chest-img{width:34px;height:34px;filter:drop-shadow(0 0 8px rgba(255,211,77,.45))}
+/* ===== 허브 화면: 풀스크린 던전 장면 ===== */
+.dungeon-scene{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.dungeon-scene img{position:absolute;right:-32px;bottom:-8px;width:min(76vw,330px);opacity:.38;
+  filter:drop-shadow(0 0 24px rgba(42,22,80,.9))}
+.dungeon-scene::before{content:"";position:absolute;left:0;right:0;top:0;height:130px;
+  background:radial-gradient(60% 100% at 20% 0%,rgba(255,154,61,.14),transparent 70%),
+  radial-gradient(60% 100% at 82% 0%,rgba(255,154,61,.10),transparent 70%)}
+/* 상단 재화 바: 헤더 바로 아래 고정(스티키), 숫자 위주 */
+.profile-strip{position:sticky;top:0;z-index:5;flex-wrap:wrap;align-items:center;
+  background:rgba(30,18,56,.94)}
+.profile-strip #dateChip{margin-left:auto;padding:6px 10px;min-height:36px}
+/* 우측 아이콘 레일: 허브 화면에서만 표시, 시트 위(오른쪽 가장자리)에 뜸 */
+#iconRail{position:fixed;right:6px;top:50%;transform:translateY(-50%);z-index:8;
+  display:none;flex-direction:column;gap:8px}
+body.hub-open #iconRail{display:flex}
+#iconRail button{width:48px;height:48px;min-height:48px;padding:0;font-size:22px;
+  display:flex;align-items:center;justify-content:center;position:relative;border-radius:14px;
+  background:rgba(42,26,77,.94)}
+.rail-badge{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;
+  background:var(--red);border:2px solid var(--bg)}
+/* 하단 탭바 + 중앙 돌출 전투 버튼: 허브 화면에서만 표시 (액션바 대신) */
+#hubBar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,560px);z-index:8;
+  display:none;align-items:flex-end;justify-content:space-around;
+  background:linear-gradient(180deg,rgba(20,9,43,0),rgba(20,9,43,.94) 30%,#14092b 55%);
+  padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px))}
+body.hub-open #hubBar{display:flex}
+.hub-tab{flex:1;min-height:52px;background:transparent;border:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:22px;padding:6px 2px}
+.hub-tab span{font-size:14px;color:var(--muted);font-weight:700}
+#hubFight{flex:none;width:64px;height:64px;min-height:64px;border-radius:50%;margin:0 4px;
+  transform:translateY(-14px);font-size:26px;padding:0;
+  box-shadow:0 0 0 4px #14092b,0 6px 18px rgba(0,0,0,.6),0 0 22px rgba(255,211,77,.35)}
+/* 허브 시트: 풀스크린에 가깝게, 레일·탭바에 가려지지 않게 여백 확보 */
+body.hub-open #sheet{align-items:center;padding:12px}
+body.hub-open .sheet-box{max-height:94dvh;padding-right:68px;
+  padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+/* 보스 배너: 용사 카드 격상 — 이름·HP·특성 칩·요일 모디파이어 한눈에 */
+.boss-banner{border-color:#7a5c1e}
+.boss-banner .hero-top b{font-size:20px}
+.mod-line{margin-top:8px}
+.mini-toggle{background:transparent;border:1px dashed var(--line);min-height:44px;font-size:14px;
+  width:100%;margin-top:8px;color:var(--muted)}
+/* 허브 시트 안 보스 배너·재화 행·모드 그리드 */
+.hub-boss{border:1px solid var(--gold);border-radius:12px;padding:12px;margin:10px 0;
+  background:linear-gradient(180deg,#2a1a4d,#1e1238)}
+.hub-boss .boss-name{font-size:20px;font-weight:800}
+.hub-boss p{margin:6px 0}
+.hub-currency{display:flex;justify-content:space-between;gap:8px;font-size:14px;flex-wrap:wrap}
+.hub-currency b{color:var(--gold)}
+.hub-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.hub-modes button{min-height:52px;font-size:15px}
+#btnPlayDaily{grid-column:1/-1;min-height:60px;font-size:18px}
+.hub-details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.hub-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:700}
+/* ===== 배치 화면: 스티키 보스 바 =====
+   배치 중에는 보스 배너(HP 바 + 특성 칩)가 상단에 고정돼 전투 중에도 보인다.
+   재화 스트립은 배치 중에는 스크롤돼 올라가고, 배너는 피규어·카운터 토글을 접어 컴팩트하게 붙는다. */
+body.placement #profileStrip{position:static}
+body.placement .boss-banner{position:sticky;top:0;z-index:4;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+body.placement .boss-banner .hero-fig{display:none}
+body.placement .boss-banner #btnCounters{display:none}
+body.placement .boss-banner .hero-top b{font-size:17px}
+/* ===== 유닛 상세 팝업 (TFT식 탭-상세) ===== */
+#unitSheet{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:16px}
+#unitSheetBackdrop{position:absolute;inset:0;background:rgba(8,3,20,.66)}
+.unit-sheet-box{position:relative;background:var(--panel);border:1px solid var(--gold);border-radius:16px;
+  max-width:400px;width:100%;max-height:86dvh;overflow:auto;padding:20px}
+.unit-sheet-box h2{font-size:22px;margin:4px 0 8px}
+.unit-sheet-box p{margin:8px 0;font-size:15px}
+.unit-sheet-box .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.unit-sheet-box .actions button{flex:1 1 40%;min-height:52px;font-size:16px}
+.unit-sheet-box .unit-detail-ico{font-size:40px;line-height:1}
+@media(max-width:640px){
+  body.hub-open #sheet{align-items:center;padding:12px}
+  body.hub-open .sheet-box{border-radius:16px;max-width:560px;max-height:94dvh;
+    padding:20px;padding-right:68px;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
 <div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="dungeon-scene" aria-hidden="true"><img src="./assets/monster-silhouette.svg" alt=""></div>
 <main id="app" aria-label="거꾸로 미궁">
   <header>
     <div class="title-wrap">
@@ -222,20 +359,24 @@ body.sheet-open #actionBar{display:none}
       <h1>🏰 거꾸로 미궁<small>REVERSE LABYRINTH · 괴물 시점</small></h1>
       <img class="torch-img flip" src="./assets/torch.svg" alt="" aria-hidden="true">
     </div>
-    <div class="head-right">
-      <button id="btnMute" type="button" aria-pressed="false" title="소리 켜기/끄기">🔇 음소거</button>
-      <button id="btnShop" type="button" title="영혼 상점">🛒 상점</button>
-      <span id="dateChip">—</span>
-    </div>
   </header>
+  <nav id="iconRail" aria-label="빠른 메뉴">
+    <button id="btnShop" type="button" title="영혼 상점">🛒<span class="rail-badge" id="shopBadge" hidden></span></button>
+    <button id="btnRailArchive" type="button" title="아카이브">📅</button>
+    <button id="btnRailPractice" type="button" title="연습 모드">🎲</button>
+    <button id="btnRailWeekly" type="button" title="주간 챌린지">🏆<span class="rail-badge" id="weeklyBadge" hidden></span></button>
+    <button id="btnMute" type="button" aria-pressed="false" title="소리 켜기/끄기">🔇</button>
+  </nav>
   <div class="gaze" aria-hidden="true"><span class="eye"></span><span class="eye"></span></div>
   <div id="profileStrip" class="card profile-strip" aria-label="보유 영혼과 스트릭">
     <span>💠 영혼 <b id="soulText">0</b></span>
     <span>👑 보스 영혼 <b id="bossSoulText">0</b></span>
     <span>🔥 스트릭 <b id="streakText">0</b></span>
+    <span>🏰 키퍼 <b id="keeperText">0</b></span>
+    <span id="dateChip">—</span>
   </div>
 
-  <section class="card" aria-label="오늘의 용사">
+  <section class="card boss-banner" aria-label="오늘의 용사">
     <div class="hero-top">
       <img class="hero-fig" src="./assets/hero-silhouette.svg" alt="오늘의 용사">
       <div class="hero-id"><b id="heroName">용사 불러오는 중…</b><div class="sub" id="heroSub"></div></div>
@@ -245,7 +386,9 @@ body.sheet-open #actionBar{display:none}
     <div class="hpbar" aria-label="용사 체력"><i id="heroHpFill"></i></div>
     <div class="hptext"><span id="heroHpText">—</span><span id="heroState">대기 중</span></div>
     <div class="traits" id="heroTraits"></div>
-    <div id="traitCounters" class="mini" style="margin-top:6px"></div>
+    <div id="heroMod" class="mini mod-line"></div>
+    <button id="btnCounters" type="button" class="mini-toggle" aria-expanded="false">⚔️ 카운터·오늘의 추천 보기</button>
+    <div id="traitCounters" class="mini" style="margin-top:6px" hidden></div>
   </section>
 
   <div id="firstHint" hidden>
@@ -254,15 +397,19 @@ body.sheet-open #actionBar{display:none}
   </div>
 
   <section class="card">
-    <div class="budget"><span>💰 예산 <b id="goldText">—</b></span>
-      <span class="slots" id="slotText">몬스터 0/3 · 함정 0/2</span></div>
-    <div id="board" style="margin-top:10px" role="grid" aria-label="10칸 미로"></div>
-    <p class="legend" style="margin:8px 0 0">유닛을 탭해 고른 뒤 빈 칸을 탭하거나, 유닛을 타일 위로 드래그해 배치하세요. 배치된 타일을 탭하면 회수(환불)합니다. 10번 칸은 보물상자 — 용사가 닿으면 패배합니다.</p>
+    <div id="board" role="grid" aria-label="10칸 미로"></div>
+    <details class="legend-details"><summary>배치 방법 보기</summary>
+    <p class="legend">유닛을 탭해 고른 뒤 빈 칸을 탭하거나, 유닛을 타일 위로 드래그해 배치하세요. 배치된 타일을 탭하면 회수(환불)합니다. 10번 칸은 보물상자 — 용사가 닿으면 패배합니다.</p></details>
     <p id="placeStatus" class="place-status" aria-live="polite">덱에서 유닛을 고른 뒤 빈 칸을 탭하거나, 유닛을 드래그해 빈 칸에 놓으세요.</p>
   </section>
 
-  <p id="deckLabel">▼ 배치 덱 — 탭해서 고른 뒤 타일을 탭하거나, 드래그해서 바로 배치할 수 있어요</p>
-  <section id="deck" aria-label="배치 덱"></section>
+  <p id="deckLabel">▼ 배치 덱 — 탭해서 고른 뒤 타일을 탭하거나, 드래그해서 바로 배치할 수 있어요. 같은 카드를 다시 탭하면 상세 정보를 볼 수 있어요</p>
+  <section class="card" style="padding:10px 12px">
+    <div class="budget"><span>💰 예산 <b id="goldText">—</b></span>
+      <span class="slots" id="slotText">몬스터 0/3 · 함정 0/2</span></div>
+    <div class="budget-gauge" aria-hidden="true"><i id="budgetFill"></i></div>
+    <div id="deck" style="margin-top:10px" aria-label="배치 덱"></div>
+  </section>
 
   <section class="logwrap collapsed" id="logWrap" aria-label="전투 기록">
     <button id="btnLogToggle" class="log-toggle" type="button" aria-expanded="false" aria-controls="log">⚔️ 전투 기록 <span class="chev" id="logToggleLabel">펼치기 ▾</span></button>
@@ -287,6 +434,19 @@ body.sheet-open #actionBar{display:none}
     <button data-speed="2" aria-pressed="false">2x</button>
     <button data-speed="4" aria-pressed="false">4x</button>
   </div>
+</div>
+
+<nav id="hubBar" aria-label="허브 메뉴">
+  <button class="hub-tab" id="tabDaily" type="button">👑<span>데일리</span></button>
+  <button class="hub-tab" id="tabEndless" type="button">♾️<span>무한</span></button>
+  <button id="hubFight" class="primary" type="button" aria-label="오늘의 보스 도전">▶</button>
+  <button class="hub-tab" id="tabShop" type="button">🛒<span>상점</span></button>
+  <button class="hub-tab" id="tabRecords" type="button">📊<span>기록</span></button>
+</nav>
+
+<div id="unitSheet" hidden>
+  <div id="unitSheetBackdrop"></div>
+  <div class="unit-sheet-box" id="unitSheetBox" role="dialog" aria-modal="true"></div>
 </div>
 
 <div id="sheet" hidden><div class="sheet-box" id="sheetBox" role="dialog" aria-modal="true"></div></div>
