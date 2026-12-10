@@ -72,6 +72,10 @@ small,.micro{font:10px/1.35 ui-monospace,monospace;letter-spacing:.08em}
 .actions .primary{background:#7fd4ff;color:#01263e;border-color:#bfeaff;font-weight:700}
 .fishcard{border:1px solid #4db8e8;border-radius:10px;padding:10px;background:rgba(6,42,66,.5)}
 .fishcard b{color:#ffd23f}
+.guide{border:1px solid #4db8e8;border-radius:10px;padding:10px 12px;background:rgba(6,42,66,.5)}
+.guide>b{color:#ffd23f}
+.guide ol{margin:6px 0 0;padding-left:18px}
+.guide li{margin:4px 0}
 .breakdown{width:100%;border-collapse:collapse;margin:8px 0}
 .breakdown td{padding:3px 2px;border-bottom:1px dashed #1d4b66}
 .breakdown td:last-child{text-align:right;font-family:ui-monospace,monospace}
@@ -362,7 +366,7 @@ function resize(){
 }
 window.addEventListener("resize", resize);
 
-let bubbles=[], snow=[];
+let bubbles=[], ambient=[], snow=[];
 function hash(n){ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
 function initSnow(){
   snow=[];
@@ -376,6 +380,15 @@ function spawnBubbles(st, dt, valveEff){
   }
   for(const b of bubbles){ b.y+=b.vy*dt; b.x+=Math.sin(b.w+=dt*3)*8*dt; b.life-=dt; }
   bubbles=bubbles.filter(b=>b.life>0 && b.y>camY-30);
+}
+/* 주변 기포: 화면 아래에서 천천히 떠오르는 은은한 배경 기포 */
+function spawnAmbient(dt){
+  if(ambient.length<10 && Math.random()<dt*1.5){
+    ambient.push({x:40+Math.random()*(WORLD_W-80), y:camY+viewH+12,
+      r:1+Math.random()*2.2, vy:-(10+Math.random()*14), w:Math.random()*6.28});
+  }
+  for(const b of ambient){ b.y+=b.vy*dt; b.x+=Math.sin(b.w+=dt*1.5)*5*dt; }
+  ambient=ambient.filter(b=>b.y>camY-20);
 }
 function wallJitter(y, side){
   return (hash(Math.floor(y/14)*2 + (side<0?0:1))-0.5)*7;
@@ -400,9 +413,9 @@ function paint(st, dt, time){
   bg.addColorStop(0, dep<0.33 ? "#0a3a5c" : dep<0.66 ? "#062544" : "#03142a");
   bg.addColorStop(1, dep<0.33 ? "#062544" : dep<0.66 ? "#03142a" : "#01081a");
   ctx.fillStyle=bg; ctx.fillRect(-20,-20,viewW+40,viewH+40);
-  // 수면 빛 (얕은 곳)
+  // 수면 빛 (얕은 곳, 은은하게 맥동)
   if(camY<260){
-    ctx.save(); ctx.globalAlpha=0.10*(1-camY/260);
+    ctx.save(); ctx.globalAlpha=(0.08+0.035*Math.sin(time*0.7))*(1-camY/260);
     ctx.fillStyle="#bfeaff";
     for(let i=0;i<4;i++){
       const x=((i*137+time*12)%(viewW+160))-80;
@@ -410,6 +423,13 @@ function paint(st, dt, time){
     }
     ctx.restore();
   }
+  // 물결 광택 (은은한 대각선 빛줄기, 천천히 표류)
+  ctx.save(); ctx.globalAlpha=0.03; ctx.fillStyle="#bfeaff";
+  for(let i=0;i<2;i++){
+    const x=((i*260+time*9)%(viewW+320))-160;
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+34,0); ctx.lineTo(x+110,viewH); ctx.lineTo(x+76,viewH); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
   ctx.scale(scale, scale);
   ctx.translate(0, -camY);
   const y0=camY-60, y1=camY+vh+60;
@@ -497,6 +517,12 @@ function paint(st, dt, time){
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.2832); ctx.stroke();
   }
   ctx.restore();
+  // 주변 기포 (배경, 은은하게)
+  ctx.save(); ctx.strokeStyle="rgba(190,230,255,0.28)"; ctx.lineWidth=1;
+  for(const b of ambient){
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.2832); ctx.stroke();
+  }
+  ctx.restore();
   // 캡슐 + 심해어
   if(st){
     const p=st.cap, spd=Math.hypot(p.vx,p.vy), vSafe=safeSpeed(depthLevel(p.y));
@@ -504,6 +530,10 @@ function paint(st, dt, time){
     const ringCol = ratio<0.6 ? "#39d98a" : ratio<0.85 ? "#ffd23f" : "#ff5a5a";
     const blink = ratio>=1 && Math.floor(time*6)%2===0;
     ctx.save(); ctx.translate(p.x, p.y);
+    // 깊이감 그림자 (캡슐 아래 은은한 그림자)
+    const sh=ctx.createRadialGradient(3,22,1,3,22,20);
+    sh.addColorStop(0,"rgba(0,0,0,0.30)"); sh.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=sh; ctx.beginPath(); ctx.ellipse(3,22,17,6,0,0,6.2832); ctx.fill();
     // 속도 링
     ctx.strokeStyle="rgba(255,255,255,0.18)"; ctx.lineWidth=4;
     ctx.beginPath(); ctx.arc(0,0,CAP_R+8,0,6.2832); ctx.stroke();
@@ -520,12 +550,16 @@ function paint(st, dt, time){
     const wig=Math.sin(time*6)*2, face=p.vx>=0?1:-1;
     ctx.save(); ctx.scale(face,1); ctx.translate(wig*0.3, Math.sin(time*4)*1.2);
     ctx.fillStyle="#ff9a3d";
+    ctx.beginPath(); ctx.moveTo(-3,-4.5); ctx.lineTo(1,-10); ctx.lineTo(5,-4); ctx.closePath(); ctx.fill(); // 등지느러미
     ctx.beginPath(); ctx.ellipse(0,0,8.5,6,0,0,6.2832); ctx.fill();           // 몸
     ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(-13,-4.5); ctx.lineTo(-13,4.5); ctx.closePath(); ctx.fill(); // 꼬리
     ctx.fillStyle="#e07b1f";
     ctx.beginPath(); ctx.ellipse(1.5,3.5,4.5,2.4,0.2,0,6.2832); ctx.fill();  // 배
     ctx.strokeStyle="#7a3c00"; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.moveTo(2,-6); ctx.quadraticCurveTo(6,-12,9,-11); ctx.stroke(); // 미끼 줄기
+    const glow=ctx.createRadialGradient(9.5,-11,1,9.5,-11,15);
+    glow.addColorStop(0,"rgba(255,226,122,0.55)"); glow.addColorStop(1,"rgba(255,226,122,0)");
+    ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(9.5,-11,15,0,6.2832); ctx.fill(); // 미끼 불빛 후광
     ctx.fillStyle="#ffe27a"; ctx.beginPath(); ctx.arc(9.5,-11,2.6,0,6.2832); ctx.fill(); // 미끼 불빛
     ctx.fillStyle="#10202e"; ctx.beginPath(); ctx.arc(4.5,-1.5,1.5,0,6.2832); ctx.fill(); // 눈
     ctx.restore();
@@ -586,8 +620,12 @@ function title(){
   mode="title"; st=null; camY=0; bubbles=[];
   show('<small>NEOBURI · 1분 수족관</small>'
     +'<h1>1분 수족관<br>심해 배달부</h1>'
-    +'<p>유리 캡슐 속 심해어를 <b>직접 조종할 수 없습니다.</b><br>'
-    +'기포 노즐과 수류 게이트만으로 수압과 해류를 뚫고<br>60초 안에 목적지까지 배달하세요.</p><hr>'
+    +'<div class="guide"><b>🎯 목표</b> — 60초 안에 초롱아귀를 심해 1,140m 아래 목적지까지 무사히 배달하세요.'
+    +'<ol><li><b>부력 밸브</b>: 0%면 가라앉고, 100%면 떠올라요. 뜨고 가라앉는 것만으로 이동합니다.</li>'
+    +'<li><b>수류 게이트 ◀ ▶</b>: 꾹 눌러 좌우로 미세요. 해류(→)를 타면 빠르게 이동해요.</li>'
+    +'<li><b>호버 · 브레이크</b>: 꾹 눌러 제자리 유지·감속. 캡슐 주위 속도 링이 <b>빨개지면 위험</b>!</li></ol></div>'
+    +'<p>유리 캡슐 속 심해어는 <b>직접 조종할 수 없습니다.</b><br>'
+    +'기포 노즐과 수류 게이트만으로 수압과 해류를 뚫고 배달하세요.</p><hr>'
     +'<p>🐠 오늘의 화물: <b>초롱아귀</b> · 내구도 ♥♥♥ · 공기 100%</p>'
     +'<p>🏆 최고 점수: <b class="mono">'+best+'점</b></p>'
     +buttons([["start","배송 시작",1],["how","조작 안내"],["reset","기록 초기화"]]));
@@ -624,7 +662,12 @@ function brief(){
     +buttons([["go","출발!",1],["back2","처음으로"]]));
   bind("go",()=>{
     sound.open(); mode="play"; lastFrame=performance.now(); hide();
-    toast("🫧 밸브로 뜨고 가라앉고, 게이트로 방향을 잡으세요!");
+    if(!store.get("seenFirstHint", false)){
+      store.put("seenFirstHint", true);
+      toast("🫧 첫 배달: 밸브 0%로 가라앉기 시작! 해류(→) 구간에선 게이트로 방향을 잡고, 속도 링이 빨개지면 브레이크를 꾹 누르세요.", 7000);
+    }else{
+      toast("🫧 밸브로 뜨고 가라앉고, 게이트로 방향을 잡으세요!");
+    }
   });
   bind("back2",title);
 }
@@ -773,6 +816,7 @@ function frame(now){
     if(st.over) endGame();
   }
   paint(st, dt, visualTime);
+  spawnAmbient(dt);
   syncHUD();
   requestAnimationFrame(frame);
 }
