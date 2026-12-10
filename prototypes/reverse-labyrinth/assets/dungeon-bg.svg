@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" role="img" aria-label="보라 돌벽과 청록 포털, 횃불, 현수막, 보물상자가 있는 꽉 찬 던전 장면">
+  <defs>
+    <linearGradient id="bg-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#241640"/>
+      <stop offset=".55" stop-color="#1a0e33"/>
+      <stop offset="1" stop-color="#0d0620"/>
+    </linearGradient>
+    <linearGradient id="bg-floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1a4d"/>
+      <stop offset="1" stop-color="#0d0620"/>
+    </linearGradient>
+    <linearGradient id="bg-arch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b4391"/>
+      <stop offset="1" stop-color="#3d2470"/>
+    </linearGradient>
+    <radialGradient id="bg-portal" cx=".5" cy=".55" r=".55">
+      <stop offset="0" stop-color="#d8fff4"/>
+      <stop offset=".35" stop-color="#5fe8c8"/>
+      <stop offset=".7" stop-color="#1f9d8a"/>
+      <stop offset="1" stop-color="#0b4a44"/>
+    </radialGradient>
+    <radialGradient id="bg-portal-glow" cx=".5" cy=".55" r=".55">
+      <stop offset="0" stop-color="#5fe8c8" stop-opacity=".5"/>
+      <stop offset=".6" stop-color="#2ec4a5" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#2ec4a5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bg-flame" cx=".5" cy=".55" r=".55">
+      <stop offset="0" stop-color="#fff3c4"/>
+      <stop offset=".45" stop-color="#ffd34d"/>
+      <stop offset=".8" stop-color="#ff9a3d"/>
+      <stop offset="1" stop-color="#ff6a00"/>
+    </radialGradient>
+    <radialGradient id="bg-torch-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd34d" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#ff9a3d" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg-banner" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6d3fd4"/>
+      <stop offset="1" stop-color="#3d1a7d"/>
+    </linearGradient>
+    <linearGradient id="bg-wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a5a2b"/>
+      <stop offset="1" stop-color="#5e3a17"/>
+    </linearGradient>
+    <linearGradient id="bg-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe98a"/>
+      <stop offset="1" stop-color="#d9a400"/>
+    </linearGradient>
+    <radialGradient id="bg-vig" cx=".5" cy=".42" r=".75">
+      <stop offset=".55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+    </radialGradient>
+    <radialGradient id="bg-chest-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd34d" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#ffd34d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 전체 배경: 보라 돌벽 -->
+  <rect width="390" height="844" fill="url(#bg-wall)"/>
+  <!-- 돌벽 벽돌 결 -->
+  <g stroke="#000" stroke-opacity=".28" stroke-width="2">
+    <path d="M0 90 H390 M0 180 H390 M0 270 H390 M0 360 H390 M0 450 H390 M0 540 H390 M0 630 H390"/>
+    <path d="M65 0 V90 M130 90 V180 M65 180 V270 M130 270 V360 M65 360 V450 M130 450 V540 M65 540 V630 M195 0 V90 M260 90 V180 M195 180 V270 M260 270 V360 M195 360 V450 M260 450 V540 M195 540 V630 M325 0 V90 M325 180 V270 M325 360 V450 M325 540 V630"/>
+  </g>
+  <!-- 이끼 자국 -->
+  <g fill="#4d7a3a" opacity=".35">
+    <ellipse cx="40" cy="500" rx="26" ry="12"/>
+    <ellipse cx="352" cy="470" rx="22" ry="10"/>
+    <ellipse cx="330" cy="640" rx="18" ry="8"/>
+    <ellipse cx="58" cy="660" rx="16" ry="7"/>
+  </g>
+  <!-- 거미줄 (왼쪽 위 모서리) -->
+  <g stroke="#cfc4e8" stroke-width="1.2" fill="none" opacity=".55">
+    <path d="M0 0 L58 58 M0 34 L58 58 M34 0 L58 58 M0 0 L40 20 L58 58"/>
+    <path d="M14 14 Q22 26 34 34 M8 30 Q26 34 40 44 M30 8 Q34 24 44 40"/>
+  </g>
+  <!-- 거미줄 (오른쪽 위 모서리) -->
+  <g stroke="#cfc4e8" stroke-width="1.2" fill="none" opacity=".45">
+    <path d="M390 0 L332 58 M390 34 L332 58 M356 0 L332 58"/>
+    <path d="M376 14 Q368 26 356 34 M382 30 Q364 34 350 44"/>
+  </g>
+
+  <!-- 포털 빛 (아치 뒤) -->
+  <ellipse cx="195" cy="300" rx="150" ry="170" fill="url(#bg-portal-glow)"/>
+
+  <!-- 조각된 돌 아치 (중앙) -->
+  <g fill="none" stroke="url(#bg-arch)" stroke-width="16">
+    <path d="M78 560 V300 A117 117 0 0 1 312 300 V560"/>
+  </g>
+  <g fill="none" stroke="#2a1a4d" stroke-width="5" opacity=".9">
+    <path d="M96 560 V308 A99 99 0 0 1 294 308 V560"/>
+  </g>
+  <!-- 아치 조각 문양 -->
+  <g fill="#ffd34d" opacity=".55">
+    <path d="M195 168 L203 182 L195 196 L187 182 Z"/>
+    <circle cx="150" cy="196" r="4"/>
+    <circle cx="240" cy="196" r="4"/>
+    <circle cx="128" cy="252" r="3.5"/>
+    <circle cx="262" cy="252" r="3.5"/>
+  </g>
+  <g fill="none" stroke="#ffd34d" stroke-width="1.5" opacity=".4">
+    <path d="M120 320 l8 8 -8 8 M270 320 l-8 8 8 8"/>
+  </g>
+  <!-- 청록 포털 / 안개 -->
+  <path d="M112 560 V312 A83 83 0 0 1 278 312 V560 Z" fill="url(#bg-portal)"/>
+  <g fill="#d8fff4" opacity=".35">
+    <path d="M130 380 Q160 350 190 375 Q220 400 250 372 Q268 360 262 400 Q240 430 195 425 Q150 420 130 380 Z"/>
+    <path d="M140 470 Q175 445 210 468 Q245 488 258 462 Q250 505 195 500 Q150 495 140 470 Z"/>
+  </g>
+  <g fill="#0b4a44" opacity=".5">
+    <path d="M150 520 Q195 500 240 520 L240 560 L150 560 Z"/>
+  </g>
+  <!-- 포털 속 괴물의 눈빛 -->
+  <g fill="#ffb13d">
+    <ellipse cx="182" cy="330" rx="7" ry="4"/>
+    <ellipse cx="208" cy="330" rx="7" ry="4"/>
+  </g>
+  <circle cx="183" cy="329" r="1.5" fill="#fff8dc"/>
+  <circle cx="209" cy="329" r="1.5" fill="#fff8dc"/>
+
+  <!-- 쇠사슬 (아치 양쪽에서 늘어짐) -->
+  <g stroke="#8f8fb0" stroke-width="3" fill="none" opacity=".85">
+    <path d="M96 120 q6 14 0 28 q-6 14 0 28 q6 14 0 28"/>
+    <path d="M294 120 q6 14 0 28 q-6 14 0 28 q6 14 0 28"/>
+  </g>
+  <g fill="none" stroke="#5b5b7d" stroke-width="2" opacity=".9">
+    <ellipse cx="96" cy="216" rx="7" ry="10"/>
+    <ellipse cx="294" cy="216" rx="7" ry="10"/>
+  </g>
+
+  <!-- 보라 현수막 2장 -->
+  <g>
+    <rect x="34" y="210" width="34" height="118" fill="url(#bg-banner)" stroke="#2a1a4d" stroke-width="2"/>
+    <path d="M34 328 L51 312 L68 328 L68 318 L34 318 Z" fill="url(#bg-banner)" stroke="#2a1a4d" stroke-width="2"/>
+    <path d="M51 236 L57 250 L51 264 L45 250 Z" fill="#ffd34d"/>
+    <rect x="30" y="206" width="42" height="7" rx="3" fill="#3a2410"/>
+  </g>
+  <g>
+    <rect x="322" y="210" width="34" height="118" fill="url(#bg-banner)" stroke="#2a1a4d" stroke-width="2"/>
+    <path d="M322 328 L339 312 L356 328 L356 318 L322 318 Z" fill="url(#bg-banner)" stroke="#2a1a4d" stroke-width="2"/>
+    <path d="M339 236 L345 250 L339 264 L333 250 Z" fill="#ffd34d"/>
+    <rect x="318" y="206" width="42" height="7" rx="3" fill="#3a2410"/>
+  </g>
+
+  <!-- 벽 횃불 2개 -->
+  <g>
+    <ellipse cx="66" cy="392" rx="52" ry="56" fill="url(#bg-torch-glow)"/>
+    <path d="M66 350 C74 364 84 370 84 386 C84 400 76 408 66 408 C56 408 48 400 48 386 C48 376 53 370 57 364 C59 372 62 375 65 375 C63 366 63 358 66 350 Z" fill="url(#bg-flame)"/>
+    <path d="M66 376 C71 382 74 385 74 392 C74 398 70 402 66 402 C62 402 58 398 58 392 C58 387 61 383 66 376 Z" fill="#fff3c4"/>
+    <path d="M46 408 L86 408 L80 424 L52 424 Z" fill="#17172a" stroke="#5b5b7d" stroke-width="1.5"/>
+    <rect x="60" y="424" width="12" height="48" rx="5" fill="#3a2410" stroke="#1e1206" stroke-width="1.5"/>
+  </g>
+  <g>
+    <ellipse cx="324" cy="392" rx="52" ry="56" fill="url(#bg-torch-glow)"/>
+    <path d="M324 350 C332 364 342 370 342 386 C342 400 334 408 324 408 C314 408 306 400 306 386 C306 376 311 370 315 364 C317 372 320 375 323 375 C321 366 321 358 324 350 Z" fill="url(#bg-flame)"/>
+    <path d="M324 376 C329 382 332 385 332 392 C332 398 328 402 324 402 C320 402 316 398 316 392 C316 387 319 383 324 376 Z" fill="#fff3c4"/>
+    <path d="M304 408 L344 408 L338 424 L310 424 Z" fill="#17172a" stroke="#5b5b7d" stroke-width="1.5"/>
+    <rect x="318" y="424" width="12" height="48" rx="5" fill="#3a2410" stroke="#1e1206" stroke-width="1.5"/>
+  </g>
+
+  <!-- 돌바닥 -->
+  <path d="M0 844 L0 600 L390 600 L390 844 Z" fill="url(#bg-floor)"/>
+  <g stroke="#000" stroke-opacity=".4" stroke-width="2" fill="none">
+    <path d="M0 660 H390 M0 730 H390 M0 790 H390"/>
+    <path d="M70 600 L50 844 M160 600 L150 844 M250 600 L262 844 M330 600 L352 844"/>
+  </g>
+  <!-- 바닥 중앙 룬 원 -->
+  <g fill="none" stroke="#ffd34d" stroke-width="2" opacity=".3">
+    <circle cx="195" cy="700" r="56"/>
+    <circle cx="195" cy="700" r="40"/>
+  </g>
+  <path d="M195 652 L205 700 L195 748 L185 700 Z" fill="#ffd34d" opacity=".25"/>
+
+  <!-- 하단 왼쪽: 나무 보물상자 + 금화 -->
+  <ellipse cx="78" cy="800" rx="66" ry="20" fill="url(#bg-chest-glow)"/>
+  <g>
+    <rect x="34" y="748" width="88" height="52" rx="6" fill="url(#bg-wood)" stroke="#3a2410" stroke-width="2"/>
+    <path d="M34 748 L34 730 Q34 712 52 712 L104 712 Q122 712 122 730 L122 748 Z" fill="url(#bg-wood)" stroke="#3a2410" stroke-width="2"/>
+    <rect x="72" y="712" width="12" height="88" fill="url(#bg-gold)" stroke="#8a6508" stroke-width="1.5"/>
+    <rect x="34" y="744" width="88" height="6" fill="#3a2410" opacity=".6"/>
+    <g fill="url(#bg-gold)" stroke="#8a6508" stroke-width="1">
+      <circle cx="48" cy="716" r="7"/>
+      <circle cx="64" cy="710" r="8"/>
+      <circle cx="82" cy="714" r="7"/>
+      <circle cx="98" cy="710" r="8"/>
+      <circle cx="112" cy="716" r="6"/>
+    </g>
+    <g fill="url(#bg-gold)" stroke="#8a6508" stroke-width="1">
+      <circle cx="30" cy="802" r="7"/>
+      <circle cx="46" cy="806" r="8"/>
+      <circle cx="64" cy="802" r="7"/>
+      <circle cx="128" cy="802" r="7"/>
+      <circle cx="112" cy="808" r="6"/>
+    </g>
+  </g>
+
+  <!-- 하단 오른쪽: 금화 더미 -->
+  <ellipse cx="322" cy="806" rx="58" ry="16" fill="url(#bg-chest-glow)"/>
+  <g fill="url(#bg-gold)" stroke="#8a6508" stroke-width="1">
+    <ellipse cx="322" cy="800" rx="46" ry="10"/>
+    <ellipse cx="322" cy="790" rx="36" ry="9"/>
+    <ellipse cx="322" cy="780" rx="26" ry="8"/>
+    <circle cx="322" cy="770" r="8"/>
+    <circle cx="306" cy="772" r="7"/>
+    <circle cx="338" cy="772" r="7"/>
+    <circle cx="298" cy="786" r="6"/>
+    <circle cx="346" cy="786" r="6"/>
+    <circle cx="282" cy="800" r="7"/>
+    <circle cx="362" cy="800" r="7"/>
+  </g>
+  <g fill="#ff5d6c">
+    <circle cx="312" cy="782" r="4"/>
+    <circle cx="334" cy="792" r="4"/>
+  </g>
+
+  <!-- 버섯 -->
+  <g>
+    <path d="M150 812 L150 826 L158 826 L158 812 Z" fill="#f2ead8"/>
+    <path d="M142 812 Q150 796 166 812 Z" fill="#ff5d6c"/>
+    <circle cx="152" cy="806" r="2" fill="#f2ead8"/>
+    <circle cx="160" cy="809" r="1.6" fill="#f2ead8"/>
+  </g>
+  <g>
+    <path d="M238 818 L238 830 L244 830 L244 818 Z" fill="#f2ead8"/>
+    <path d="M232 818 Q238 806 250 818 Z" fill="#8a5cf6"/>
+    <circle cx="240" cy="813" r="1.8" fill="#f2ead8"/>
+  </g>
+  <g>
+    <path d="M20 700 L20 712 L26 712 L26 700 Z" fill="#f2ead8"/>
+    <path d="M14 700 Q20 690 30 700 Z" fill="#ff5d6c"/>
+  </g>
+
+  <!-- 떠다니는 불씨 -->
+  <g fill="#ffd34d">
+    <circle cx="120" cy="180" r="2.5" opacity=".9"/>
+    <circle cx="280" cy="150" r="2" opacity=".8"/>
+    <circle cx="150" cy="480" r="2" opacity=".7"/>
+    <circle cx="250" cy="520" r="2.5" opacity=".8"/>
+    <circle cx="90" cy="620" r="2" opacity=".6"/>
+    <circle cx="310" cy="640" r="2" opacity=".7"/>
+  </g>
+  <g fill="#5fe8c8" opacity=".7">
+    <circle cx="170" cy="300" r="2"/>
+    <circle cx="225" cy="360" r="2"/>
+    <circle cx="195" cy="430" r="2.5"/>
+  </g>
+
+  <!-- 비네트 -->
+  <rect width="390" height="844" fill="url(#bg-vig)"/>
+</svg>

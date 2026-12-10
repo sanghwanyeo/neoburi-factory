@@ -276,8 +276,7 @@ body.sheet-open #actionBar{display:none}
 .tile .chest-img{width:34px;height:34px;filter:drop-shadow(0 0 8px rgba(255,211,77,.45))}
 /* ===== 허브 화면: 풀스크린 던전 장면 ===== */
 .dungeon-scene{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.dungeon-scene img{position:absolute;right:-32px;bottom:-8px;width:min(76vw,330px);opacity:.38;
-  filter:drop-shadow(0 0 24px rgba(42,22,80,.9))}
+.dungeon-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
 .dungeon-scene::before{content:"";position:absolute;left:0;right:0;top:0;height:130px;
   background:radial-gradient(60% 100% at 20% 0%,rgba(255,154,61,.14),transparent 70%),
   radial-gradient(60% 100% at 82% 0%,rgba(255,154,61,.10),transparent 70%)}
@@ -285,10 +284,11 @@ body.sheet-open #actionBar{display:none}
 .profile-strip{position:sticky;top:0;z-index:5;flex-wrap:wrap;align-items:center;
   background:rgba(30,18,56,.94)}
 .profile-strip #dateChip{margin-left:auto;padding:6px 10px;min-height:36px}
-/* 우측 아이콘 레일: 허브 화면에서만 표시, 시트 위(오른쪽 가장자리)에 뜸 */
+/* 우측 아이콘 레일: 허브 화면에서만 표시. </main> 밖에 있어 스태킹 컨텍스트에 갇히지 않음 */
 #iconRail{position:fixed;right:6px;top:50%;transform:translateY(-50%);z-index:8;
   display:none;flex-direction:column;gap:8px}
-body.hub-open #iconRail{display:flex}
+body.hub #iconRail{display:flex}
+body.sheet-open #iconRail{display:none}
 #iconRail button{width:48px;height:48px;min-height:48px;padding:0;font-size:22px;
   display:flex;align-items:center;justify-content:center;position:relative;border-radius:14px;
   background:rgba(42,26,77,.94)}
@@ -299,35 +299,34 @@ body.hub-open #iconRail{display:flex}
   display:none;align-items:flex-end;justify-content:space-around;
   background:linear-gradient(180deg,rgba(20,9,43,0),rgba(20,9,43,.94) 30%,#14092b 55%);
   padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px))}
-body.hub-open #hubBar{display:flex}
+body.hub #hubBar{display:flex}
+body.sheet-open #hubBar{display:none}
 .hub-tab{flex:1;min-height:52px;background:transparent;border:0;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:2px;font-size:22px;padding:6px 2px}
 .hub-tab span{font-size:14px;color:var(--muted);font-weight:700}
 #hubFight{flex:none;width:64px;height:64px;min-height:64px;border-radius:50%;margin:0 4px;
   transform:translateY(-14px);font-size:26px;padding:0;
   box-shadow:0 0 0 4px #14092b,0 6px 18px rgba(0,0,0,.6),0 0 22px rgba(255,211,77,.35)}
-/* 허브 시트: 풀스크린에 가깝게, 레일·탭바에 가려지지 않게 여백 확보 */
-body.hub-open #sheet{align-items:center;padding:12px}
-body.hub-open .sheet-box{max-height:94dvh;padding-right:68px;
-  padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+/* ===== 허브/배틀 화면 전환 =====
+   허브 화면(body.hub): 재화 바·보스 배너·하단 탭바만 보인다. 배틀 화면(body.battle): 보드·덱·액션바가 보인다.
+   덱/전적 화면은 허브 안의 하위 화면으로, 보스 배너는 그때 접는다. */
+body.hub #actionBar{display:none}
+body.battle .hub-only{display:none!important}
+body.hub .battle-only{display:none!important}
+body.hub-view-deck .boss-banner,body.hub-view-records .boss-banner{display:none}
+body.battle #bossBannerHint{display:none}
+.boss-banner{cursor:pointer}
+.hub-view-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.hub-view-list .shop-item{margin:0}
+.hub-view-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hub-view-actions button{flex:1 1 40%;min-height:52px;font-size:16px}
+.hub-view-actions input[type="date"]{flex:1 1 40%;min-height:52px;font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 /* 보스 배너: 용사 카드 격상 — 이름·HP·특성 칩·요일 모디파이어 한눈에 */
 .boss-banner{border-color:#7a5c1e}
 .boss-banner .hero-top b{font-size:20px}
 .mod-line{margin-top:8px}
 .mini-toggle{background:transparent;border:1px dashed var(--line);min-height:44px;font-size:14px;
   width:100%;margin-top:8px;color:var(--muted)}
-/* 허브 시트 안 보스 배너·재화 행·모드 그리드 */
-.hub-boss{border:1px solid var(--gold);border-radius:12px;padding:12px;margin:10px 0;
-  background:linear-gradient(180deg,#2a1a4d,#1e1238)}
-.hub-boss .boss-name{font-size:20px;font-weight:800}
-.hub-boss p{margin:6px 0}
-.hub-currency{display:flex;justify-content:space-between;gap:8px;font-size:14px;flex-wrap:wrap}
-.hub-currency b{color:var(--gold)}
-.hub-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.hub-modes button{min-height:52px;font-size:15px}
-#btnPlayDaily{grid-column:1/-1;min-height:60px;font-size:18px}
-.hub-details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.hub-details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:700}
 /* ===== 배치 화면: 스티키 보스 바 =====
    배치 중에는 보스 배너(HP 바 + 특성 칩)가 상단에 고정돼 전투 중에도 보인다.
    재화 스트립은 배치 중에는 스크롤돼 올라가고, 배너는 피규어·카운터 토글을 접어 컴팩트하게 붙는다. */
@@ -336,6 +335,22 @@ body.placement .boss-banner{position:sticky;top:0;z-index:4;box-shadow:0 6px 16p
 body.placement .boss-banner .hero-fig{display:none}
 body.placement .boss-banner #btnCounters{display:none}
 body.placement .boss-banner .hero-top b{font-size:17px}
+/* ===== 배치 화면 v2: 허브 크롬을 접고 배틀 문법으로 =====
+   배틀 화면에서는 타이틀 헤더·괴물 눈빛·푸터 장식을 숨겨 스티키 보스 바가 화면 최상단이 된다.
+   보드·트레이 카드에 금색 배틀 프레임을 줘 시안 배치 화면과 같은 문법(색·프레임·간격)으로 읽히게 한다. */
+body.battle header,body.battle .gaze,body.battle .rune-divider,body.battle .monster-foot{display:none}
+body.battle .board-card,body.battle .tray-card{border-color:#7a5c1e;
+  box-shadow:0 0 0 1px rgba(122,92,30,.55),0 0 20px rgba(255,211,77,.07)}
+.battle-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.battle-mode{font-size:15px;font-weight:800;color:var(--gold);white-space:nowrap}
+.battle-goal{font-size:14px;color:var(--muted)}
+body.placement .boss-banner{border-color:var(--gold);
+  box-shadow:0 8px 20px rgba(0,0,0,.55),0 0 0 1px rgba(255,211,77,.35)}
+body.placement .boss-banner .hpbar{height:16px}
+body.placement .boss-banner .hptext{font-size:15px}
+body.battle .tray-card .budget-gauge{height:12px}
+body.battle #deckLabel{color:var(--ink);font-weight:800}
+body.battle #deckLabel::before{content:"◆ ";color:var(--gold)}
 /* ===== 유닛 상세 팝업 (TFT식 탭-상세) ===== */
 #unitSheet{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:16px}
 #unitSheetBackdrop{position:absolute;inset:0;background:rgba(8,3,20,.66)}
@@ -346,15 +361,11 @@ body.placement .boss-banner .hero-top b{font-size:17px}
 .unit-sheet-box .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .unit-sheet-box .actions button{flex:1 1 40%;min-height:52px;font-size:16px}
 .unit-sheet-box .unit-detail-ico{font-size:40px;line-height:1}
-@media(max-width:640px){
-  body.hub-open #sheet{align-items:center;padding:12px}
-  body.hub-open .sheet-box{border-radius:16px;max-width:560px;max-height:94dvh;
-    padding:20px;padding-right:68px;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
 <div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div class="dungeon-scene" aria-hidden="true"><img src="./assets/monster-silhouette.svg" alt=""></div>
+<div class="dungeon-scene" aria-hidden="true"><img src="./assets/dungeon-bg.svg" alt=""></div>
 <main id="app" aria-label="거꾸로 미궁">
   <header>
     <div class="title-wrap">
@@ -363,13 +374,6 @@ body.placement .boss-banner .hero-top b{font-size:17px}
       <img class="torch-img flip" src="./assets/torch.svg" alt="" aria-hidden="true">
     </div>
   </header>
-  <nav id="iconRail" aria-label="빠른 메뉴">
-    <button id="btnShop" type="button" title="영혼 상점">🛒<span class="rail-badge" id="shopBadge" hidden></span></button>
-    <button id="btnRailArchive" type="button" title="아카이브">📅</button>
-    <button id="btnRailPractice" type="button" title="연습 모드">🎲</button>
-    <button id="btnRailWeekly" type="button" title="주간 챌린지">🏆<span class="rail-badge" id="weeklyBadge" hidden></span></button>
-    <button id="btnMute" type="button" aria-pressed="false" title="소리 켜기/끄기">🔇</button>
-  </nav>
   <div class="gaze" aria-hidden="true"><span class="eye"></span><span class="eye"></span></div>
   <div id="profileStrip" class="card profile-strip" aria-label="보유 영혼과 스트릭">
     <span>💠 영혼 <b id="soulText">0</b></span>
@@ -379,9 +383,9 @@ body.placement .boss-banner .hero-top b{font-size:17px}
     <span id="dateChip">—</span>
   </div>
 
-  <section class="card boss-banner" aria-label="오늘의 용사">
+  <section class="card boss-banner" id="bossBanner" role="button" tabindex="0" aria-label="오늘의 보스 도전">
     <div class="hero-top">
-      <img class="hero-fig" src="./assets/hero-silhouette.svg" alt="오늘의 용사">
+      <img class="hero-fig" src="./assets/hero-bedivere.svg" alt="오늘의 용사">
       <div class="hero-id"><b id="heroName">용사 불러오는 중…</b><div class="sub" id="heroSub"></div></div>
       <div style="text-align:right"><div class="sub">공격력 <b id="heroAtk" style="color:var(--ink)">—</b></div>
       <div class="sub">회복약 <b id="heroPot" style="color:var(--ink)">—</b></div></div>
@@ -392,39 +396,72 @@ body.placement .boss-banner .hero-top b{font-size:17px}
     <div id="heroMod" class="mini mod-line"></div>
     <button id="btnCounters" type="button" class="mini-toggle" aria-expanded="false">⚔️ 카운터·오늘의 추천 보기</button>
     <div id="traitCounters" class="mini" style="margin-top:6px" hidden></div>
+    <div class="mini" id="bossBannerHint" style="margin-top:8px">👆 탭하면 오늘의 보스 도전</div>
   </section>
 
-  <div id="firstHint" hidden>
+  <section id="deckView" class="card hub-only" hidden aria-label="덱">
+    <p class="big" style="margin:4px 0">🃏 덱 — 보유 유닛</p>
+    <p class="mini" style="margin:4px 0">카드를 탭하면 상세 정보를 볼 수 있어요. 해금·강화·진화는 상점에서, 데일리 보스판에서는 기본 7종만 사용할 수 있어요.</p>
+    <div id="deckList" class="hub-view-list"></div>
+    <div class="hub-view-actions">
+      <button id="btnDeckPractice" type="button">🎲 연습전투</button>
+      <button id="btnDeckShop" type="button">🛒 상점</button>
+    </div>
+  </section>
+
+  <section id="recordsView" class="card hub-only" hidden aria-label="전적">
+    <p class="big" style="margin:4px 0">📊 전적</p>
+    <div id="recordsBody"></div>
+    <p class="mini" style="margin-top:12px">📅 아카이브 — 과거 데일리 다시 풀기 (스트릭·랭킹 미반영)</p>
+    <div class="hub-view-actions">
+      <input type="date" id="archiveDate" min="2026-12-10" value="">
+      <button id="btnPlayArchive" type="button">📅 아카이브 플레이</button>
+    </div>
+    <p id="archiveErr" class="mini" style="color:var(--red)"></p>
+    <div class="hub-view-actions">
+      <button id="btnLeaderboard" type="button">🏆 리더보드</button>
+    </div>
+    <p id="recordsNote" class="mini"></p>
+  </section>
+
+  <div id="firstHint" class="battle-only" hidden>
     <span>💡 <b>첫 수 추천:</b> 1번 칸을 탭한 뒤 덱에서 <b>맹독 가시(30G)</b>를 골라보세요. 용사가 밟으면 중독돼 3칸 동안 계속 피해를 입어요.</span>
     <button id="btnHintClose" type="button">알겠어요</button>
   </div>
 
-  <section class="card">
+  <section class="card battle-only board-card">
+    <div class="battle-head"><span class="battle-mode" id="battleMode">👑 오늘의 보스</span><span class="battle-goal">용사가 10번 칸 보물상자에 닿기 전에 쓰러뜨리세요</span></div>
     <div id="board" role="grid" aria-label="10칸 미로"></div>
     <details class="legend-details"><summary>배치 방법 보기</summary>
     <p class="legend">유닛을 탭해 고른 뒤 빈 칸을 탭하거나, 유닛을 타일 위로 드래그해 배치하세요. 배치된 타일을 탭하면 회수(환불)합니다. 10번 칸은 보물상자 — 용사가 닿으면 패배합니다.</p></details>
     <p id="placeStatus" class="place-status" aria-live="polite">덱에서 유닛을 고른 뒤 빈 칸을 탭하거나, 유닛을 드래그해 빈 칸에 놓으세요.</p>
   </section>
 
-  <p id="deckLabel">▼ 배치 덱 — 탭해서 고른 뒤 타일을 탭하거나, 드래그해서 바로 배치할 수 있어요. 같은 카드를 다시 탭하면 상세 정보를 볼 수 있어요</p>
-  <section class="card" style="padding:10px 12px">
+  <p id="deckLabel" class="battle-only">▼ 배치 덱 — 탭해서 고른 뒤 타일을 탭하거나, 드래그해서 바로 배치할 수 있어요. 같은 카드를 다시 탭하면 상세 정보를 볼 수 있어요</p>
+  <section class="card battle-only tray-card" style="padding:10px 12px">
     <div class="budget"><span>💰 예산 <b id="goldText">—</b></span>
       <span class="slots" id="slotText">몬스터 0/3 · 함정 0/2</span></div>
     <div class="budget-gauge" aria-hidden="true"><i id="budgetFill"></i></div>
     <div id="deck" style="margin-top:10px" aria-label="배치 덱"></div>
   </section>
 
-  <section class="logwrap collapsed" id="logWrap" aria-label="전투 기록">
+  <section class="logwrap collapsed battle-only" id="logWrap" aria-label="전투 기록">
     <button id="btnLogToggle" class="log-toggle" type="button" aria-expanded="false" aria-controls="log">⚔️ 전투 기록 <span class="chev" id="logToggleLabel">펼치기 ▾</span></button>
     <div id="log" aria-live="polite"></div>
   </section>
-  <p class="mini">최고 점수: <b id="bestText">—</b> · 매일 자정 새로운 보스 용사가 침공합니다. 같은 날짜에는 같은 보스입니다. 첫 시도만 스트릭·랭킹에 기록돼요.</p>
+  <p class="mini battle-only">최고 점수: <b id="bestText">—</b> · 매일 자정 새로운 보스 용사가 침공합니다. 같은 날짜에는 같은 보스입니다. 첫 시도만 스트릭·랭킹에 기록돼요.</p>
   <div class="rune-divider" aria-hidden="true"></div>
   <footer class="monster-foot" aria-hidden="true">
     <img src="./assets/monster-silhouette.svg" alt="">
     <span>미궁의 주인이 어둠 속에서 지켜보고 있다</span>
   </footer>
 </main>
+
+<!-- 우측 아이콘 레일: </main> 밖 — #app 스태킹 컨텍스트에 갇혀 시트 뒤에 가려지던 버그 수정. 상점·음소거만 남김 -->
+<nav id="iconRail" aria-label="빠른 메뉴">
+  <button id="btnShop" type="button" title="영혼 상점">🛒<span class="rail-badge" id="shopBadge" hidden></span></button>
+  <button id="btnMute" type="button" aria-pressed="false" title="소리 켜기/끄기">🔇</button>
+</nav>
 
 <div id="actionBar">
   <div class="controls">
@@ -440,11 +477,11 @@ body.placement .boss-banner .hero-top b{font-size:17px}
 </div>
 
 <nav id="hubBar" aria-label="허브 메뉴">
-  <button class="hub-tab" id="tabDaily" type="button">👑<span>데일리</span></button>
-  <button class="hub-tab" id="tabEndless" type="button">♾️<span>무한</span></button>
-  <button id="hubFight" class="primary" type="button" aria-label="오늘의 보스 도전">▶</button>
+  <button class="hub-tab" id="tabWeekly" type="button">👑<span>주간보스</span></button>
+  <button class="hub-tab" id="tabDeck" type="button">🃏<span>덱</span></button>
+  <button id="hubFight" class="primary" type="button" aria-label="무한 스테이지 전투">▶</button>
+  <button class="hub-tab" id="tabRecords" type="button">📊<span>전적</span></button>
   <button class="hub-tab" id="tabShop" type="button">🛒<span>상점</span></button>
-  <button class="hub-tab" id="tabRecords" type="button">📊<span>기록</span></button>
 </nav>
 
 <div id="unitSheet" hidden>

@@ -1537,7 +1537,7 @@ function finishSim(){
   };
   $("btnRetry").onclick=()=>{$("sheet").hidden=true;resetRound()};
   if(mode==="practice")$("btnNewPractice").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;startPractice()};
-  if(mode==="archive")$("btnArchivePick").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;showTitle()};
+  if(mode==="archive")$("btnArchivePick").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;showHub("records")};
   $("btnShop2").onclick=()=>{Sound.SFX.click();showShop()};
   $("btnTitle").onclick=()=>{$("sheet").hidden=true;showTitle()};
 }
@@ -1578,18 +1578,26 @@ function shareText(r,score){
 
 function resetRound(){
   closeUnitPopup();
+  /* 배틀 화면으로 전환: 허브(재화 바·보스 배너·탭바) 숨기고 보드·덱·액션바 표시 */
+  document.body.classList.remove("hub","hub-view-deck","hub-view-records");
+  document.body.classList.add("battle");
+  /* 스티키 보스 바: sync()는 시트 hidden 변화에만 반응하므로, 허브에서 바로 배틀로 들어올 때는
+     여기서 직접 켠다 (시트가 열리면 sync가 끄고, 닫히면 다시 켠다). */
+  document.body.classList.add("placement");
   placement={};selectedUnit=null;selectedTile=null;phase="place";predictUsed=false;
   $("board").classList.remove("glow");
   $("btnStart").disabled=false;$("btnPredict").disabled=false;$("btnReset").disabled=false;
   $("speedRow").hidden=true;logClear();setLogOpen(false);setStatus(defaultStatus(),false);
   if(mode==="endless"){
     $("dateChip").textContent="♾️ 스테이지 "+endlessStage;
+    const bm=$("battleMode");if(bm)bm.textContent="♾️ 스테이지 "+endlessStage;
     logLine(`스테이지 ${endlessStage} 용사${hero.isBoss?" 👑 보스":hero.isMiniBoss?" 😈 미니보스":""}: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})`,"info");
   }else{
     const modLabel=currentMod?` · 📅 ${currentMod.name} — ${currentMod.desc}`:"";
     const chip=mode==="archive"?`📅 ${hero.date} 아카이브`:mode==="practice"?"🎲 연습 퍼즐":mode==="weekly"?`📅 W${hero.week+1} 주간 챌린지 · ${currentWeeklyRule?currentWeeklyRule.name:""}`:"👑 "+hero.date+" BOSS";
     const who=mode==="archive"?"아카이브 보스 용사":mode==="practice"?"연습 용사":mode==="weekly"?"주간 보스 용사":"오늘의 보스 용사";
     $("dateChip").textContent=chip;
+    const bm=$("battleMode");if(bm)bm.textContent=chip;
     logLine(`${who}: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})${modLabel}`,"info");
     if(currentBan)logLine(`🔧 ${mode==="weekly"?"이번 주":"오늘"} 고장: ${unitDef(currentBan).name} — ${mode==="weekly"?"이번 주는":"오늘은"} 사용할 수 없어요.`,"info");
     if(hero.guardian)logLine("🛡️ 보물 수호자 골렘이 9번 칸을 무료로 지키고 있어요.","info");
@@ -1608,7 +1616,6 @@ let shopTab="unlock";
 let shopSel=null; /* {tab, id} — 하단 구매 바에 표시되는 선택 항목 */
 function shopRarity(price){return price>=150?["희귀","rar-rare"]:price>=120?["고급","rar-uncommon"]:["일반","rar-common"]}
 function showShop(){
-  document.body.classList.remove("hub-open");
   const box=$("sheetBox");
   const rank=keeperRank();
   /* 선택 무효화: 구매로 상태가 바뀌어 더 이상 선택할 수 없으면 해제 */
@@ -1770,83 +1777,73 @@ function buyShopItem(id){
   showShop();
   return true;
 }
-/* 허브 기록 섹션 접힘 상태 (시트 다시 그려도 유지) */
-let recordsOpen=false;
-function showTitle(){
-  document.body.classList.add("hub-open");
-  const box=$("sheetBox");
+/* ===== 허브 화면 (진짜 화면 — 시트 팝업이 아님) =====
+   허브: 풀스크린 던전 배경 + 상단 재화 바 + 오늘의 보스 배너 + 하단 탭바 5칸.
+   하위 화면: "deck"(덱 — 연습전투 진입은 여기 안에만), "records"(전적 — 아카이브 진입은 여기 안에만).
+   허브로 돌아오면 배너는 항상 오늘의 데일리 보스를 보여준다 (직전 배틀의 용사가 아님). */
+let hubView="home";
+function showHub(view){
+  hubView=view||"home";
+  /* 허브 배너용 오늘의 보스 컨텍스트로 복원 (로직·수치 변경 없음 — 표시용 hero만 되돌림) */
+  hero=dailyHero;currentMod=dailyCtx.mod;currentBan=dailyCtx.ban;currentWeeklyRule=null;
+  document.body.classList.remove("battle","placement");
+  document.body.classList.add("hub");
+  document.body.classList.toggle("hub-view-deck",hubView==="deck");
+  document.body.classList.toggle("hub-view-records",hubView==="records");
+  $("sheet").hidden=true;
+  closeUnitPopup();
+  $("deckView").hidden=hubView!=="deck";
+  $("recordsView").hidden=hubView!=="records";
+  if(hubView==="deck")renderDeckView();
+  if(hubView==="records")renderRecordsView();
+  renderAll();
+}
+/* 기존 호출부(결과 시트 "처음으로" 등) 유지용 별칭 */
+function showTitle(){showHub("home")}
+function renderDeckView(){
+  const list=$("deckList");if(!list)return;
+  const ownedIds=Object.keys(BASE_UNITS).concat(Object.keys(NEW_UNITS).filter(id=>profile.unlocked[id]));
+  const rows=ownedIds.map(baseId=>{
+    const curId=profile.evolved[baseId]?EVOLUTIONS[baseId].id:baseId;
+    const u=unitDef(curId);
+    const lv=profile.levels[baseId]||0;
+    return `<div class="shop-item" data-deck-id="${baseId}" role="button" tabindex="0">
+      <span class="shop-ico">${u.icon}</span>
+      <div class="info"><b>${u.name}${lv?` <span style="color:var(--gold)">Lv ${lv}</span>`:""}${profile.evolved[baseId]?" · 진화형":""}</b>
+      <small>${u.desc} · 배치 비용 ${u.cost}G · ${u.kind==="monster"?"몬스터":"함정"}</small></div>
+      <button type="button" data-deck-detail="${baseId}">상세</button>
+    </div>`;
+  }).join("");
+  const locked=Object.keys(NEW_UNITS).filter(id=>!profile.unlocked[id]).map(id=>{
+    const u=UNITS[id];
+    const it=SHOP_ITEMS.find(x=>x.id===id);
+    return `<div class="shop-item" data-deck-locked="${id}" role="button" tabindex="0">
+      <span class="shop-ico">${u.icon}</span>
+      <div class="info"><b>${u.name}</b><small>🔒 잠김 · 해금 💠 ${it?it.price:"?"} 영혼 — 상점에서 해금해요</small></div>
+      <button type="button">상점</button>
+    </div>`;
+  }).join("");
+  list.innerHTML=rows+locked;
+  list.querySelectorAll("[data-deck-id]").forEach(el=>{
+    el.onclick=e=>{if(e.target.closest("button"))return;openUnitPopup(el.dataset.deckId)};
+    el.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===el){e.preventDefault();openUnitPopup(el.dataset.deckId)}};
+  });
+  list.querySelectorAll("[data-deck-detail]").forEach(b=>{
+    b.onclick=()=>{Sound.SFX.click();openUnitPopup(b.dataset.deckDetail)};
+  });
+  list.querySelectorAll("[data-deck-locked]").forEach(el=>{
+    el.onclick=()=>{Sound.SFX.click();showShop()};
+  });
+}
+function renderRecordsView(){
+  const el=$("recordsBody");if(!el)return;
   const w=weekIndex(dateStr),wr=weeklyRule(w);
   const weeklyDone=profile.weekly.week===w;
-  const tm=weekdayMod(nextDateStr(dateStr));
-  const tmWd=["일","월","화","수","목","금","토"][new Date(nextDateStr(dateStr)+"T00:00:00").getDay()];
-  const bossTags=dailyHero.traits.map(t=>{const tr=TRAITS[t];
-    return `<span class="tag ${tr.cls}" title="${tr.desc}">${tr.label}</span>`}).join("")
-    +(dailyHero.bossTrait?`<span class="tag ${BOSS_TRAITS[dailyHero.bossTrait].cls}" title="${BOSS_TRAITS[dailyHero.bossTrait].desc}">👑 ${BOSS_TRAITS[dailyHero.bossTrait].label}</span>`:"")
-    +(dailyHero.isSunday?`<span class="tag ${BOSS_SUNDAY.cls}" title="${BOSS_SUNDAY.desc}">🌞 ${BOSS_SUNDAY.label}</span>`:"");
-  box.innerHTML=`
-    <small>NEOBURI · REVERSE DEFENSE</small>
-    <h2>🏰 거꾸로 미궁<br>괴물 시점</h2>
-    <div class="hub-boss">
-      <div class="boss-name">👑 오늘의 보스: ${dailyHero.name}</div>
-      <p>HP <b>${dailyHero.maxHp}</b> · 공격력 <b>${dailyHero.atk}</b> · 회복약 ×${dailyHero.potions} · 예산 <b>${dailyHero.budget}G</b>${dailyHero.isSunday?" · 🌞 일요 강림":""}</p>
-      <div class="traits">${bossTags}</div>
-      <p class="mini">📅 ${dailyCtx.mod.name} — ${dailyCtx.mod.desc} · 내일(${tmWd}): ${tm.name} — ${tm.desc}</p>
-      ${dailyCtx.ban?`<p class="mini">🔧 오늘 고장: ${unitDef(dailyCtx.ban).name} — 오늘은 사용할 수 없어요.</p>`:""}
-      ${dailyHero.guardian?`<p class="mini">🛡️ 보물 수호자 골렘이 9번 칸을 무료로 지켜요.</p>`:""}
-    </div>
-    <div class="hub-currency">
-      <span>💠 영혼 <b>${profile.souls}</b></span>
-      <span>👑 보스 영혼 <b>${profile.bossSouls}</b></span>
-      <span>🔥 스트릭 <b>${profile.streak}일</b></span>
-      <span>🏰 키퍼 <b>${keeperRank()}</b></span>
-    </div>
-    <p class="big">당신은 미궁의 주인! 용사가 <b>10번 칸 보물상자</b>에 닿기 전에 쓰러뜨리세요.</p>
-    <div class="hub-modes">
-      <button id="btnPlayDaily" class="primary">👑 데일리 보스 도전</button>
-      <button id="btnPlayEndless" class="primary">♾️ 무한 스테이지</button>
-      <button id="btnPlayWeekly" class="primary">📅 주간 챌린지</button>
-      <button id="btnPlayPractice" class="primary">🎲 연습 모드</button>
-      <button id="btnShopTitle">🛒 상점</button>
-      <button id="btnRecordsToggle">📊 기록 보기</button>
-      <button id="btnCloseTitle">✕ 닫기</button>
-    </div>
-    <div id="hubRecords" ${recordsOpen?"":"hidden"}>
-      <p>📊 데일리 승률 <b>${winRate()!=null?winRate()+"%":"—"}</b> (${profile.wins}승 ${profile.losses}패) · 💯 퍼펙트 <b>${profile.perfects}회</b></p>
-      <p>📅 주간 챌린지 <b>W${w+1} · ${wr.name}</b> — ${wr.desc} · 어센션 <b>${profile.ascension}</b>${weeklyDone?` · 주간 최고 <b>${profile.weekly.best}점</b> (${profile.weekly.firstWin?"클리어 ✅":"도전 중"})`:""}</p>
+  el.innerHTML=`
+      <p>🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일) · 📊 데일리 승률 <b>${winRate()!=null?winRate()+"%":"—"}</b> (${profile.wins}승 ${profile.losses}패) · 💯 퍼펙트 <b>${profile.perfects}회</b></p>
+      <p>📅 주간 챌린지 <b>W${w+1} · ${wr.name}</b> — ${wr.desc} · 어센션 <b>${profile.ascension}</b> · 주간 최고 <b>${weeklyDone?profile.weekly.best+"점"+(profile.weekly.firstWin?" (클리어 ✅)":" (도전 중)"): "이번 주 미도전"}</b></p>
       <p>👑 키퍼 랭크 <b>${keeperRank()} (${RANK_TITLES[keeperRank()]})</b> · 누적 클리어 ${profile.totalClears}회 · 무한 예산 +${keeperRank()*10}G · ♾️ 최고 스테이지 <b>${profile.bestStage}</b></p>
-      <p class="mini">최고 점수: ${best>0?best+"점":"없음"} · 데일리 첫 시도만 스트릭·랭킹에 기록돼요. 데일리 승리 시 영혼 +30, 보스 영혼 +1!</p>
-    </div>
-    <details class="hub-details">
-      <summary>이렇게 플레이해요 · 용사 특성</summary>
-      <p>① <b>타일 탭 → 덱에서 유닛 배치</b> — 몬스터 최대 3기 · 함정 최대 2개, 예산 안에서<br>
-      ② <b>▶ 시뮬레이션 개시</b> — 용사가 미로를 전진하는 걸 관전<br>
-      ③ <b>🔮 예측(1회)</b> — 배치 결과를 실행 전에 미리 확인</p>
-      <p class="mini">용사 특성 — 신중함: 함정 피해 후 다음 함정 회피 · 화염 저항: 화염 피해 40% 감소<br>
-      물약 낭비: HP 60% 이하에서 즉시 회복 · 광전사: HP 30% 미만에서 공격력 1.5배<br>
-      철벽: 받는 피해 15% 감소 · 흡혈검: 처치 시 HP 2% 회복 · 비행: 지면 함정 무시<br>
-      중갑: 물리 피해 25% 감소·화염 피해 50% 증가 · 재생: 칸 이동 시 HP 3% 회복<br>
-      👑 분노(보스): HP 50% 이하에서 공격력 1.3배 · 도적: 첫 함정 1회 회피</p>
-    </details>
-    <p class="mini">📅 아카이브 — 과거 데일리 다시 풀기 (스트릭·랭킹 미반영)</p>
-    <div class="actions">
-      <input type="date" id="archiveDate" min="${LAUNCH_DATE}" max="${yesterdayStr()}" value="${yesterdayStr()}">
-      <button id="btnPlayArchive">📅 아카이브 플레이</button>
-    </div>
-    <p id="archiveErr" class="mini" style="color:var(--red)"></p>`;
-  $("sheet").hidden=false;
-  $("btnPlayDaily").onclick=()=>{Sound.SFX.click();startDaily()};
-  $("btnPlayEndless").onclick=()=>{Sound.SFX.click();startEndless()};
-  $("btnPlayWeekly").onclick=()=>{Sound.SFX.click();startWeekly()};
-  $("btnPlayPractice").onclick=()=>{Sound.SFX.click();startPractice()};
-  $("btnRecordsToggle").onclick=()=>{Sound.SFX.click();recordsOpen=!recordsOpen;showTitle()};
-  $("btnPlayArchive").onclick=()=>{Sound.SFX.click();
-    const ds=$("archiveDate").value;
-    const err=$("archiveErr");
-    if(!ds){if(err)err.textContent="날짜를 선택하세요.";return}
-    if(ds<LAUNCH_DATE||ds>=dateStr){if(err)err.textContent=ds>=dateStr?"오늘 데일리는 데일리 보스로 플레이하세요.":"2026-12-10 이후 날짜만 가능해요.";return}
-    startArchive(ds)};
-  $("btnShopTitle").onclick=()=>{Sound.SFX.click();showShop()};
-  $("btnCloseTitle").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;resetRound()};
+      <p class="mini">최고 점수: ${best>0?best+"점":"없음"} · 데일리 첫 시도만 스트릭·랭킹에 기록돼요. 데일리 승리 시 영혼 +30, 보스 영혼 +1!</p>`;
 }
 
 /* 시트가 열려 있을 때 하단 액션바 숨김 (결과 시트와 겹침 방지) */
@@ -1857,9 +1854,8 @@ function showTitle(){
     const open=!sheet.hidden;
     document.body.classList.toggle("sheet-open",open);
     /* 배치 화면일 때만 스티키 보스 바 활성화 (허브·상점·결과 시트가 열리면 해제) */
-    document.body.classList.toggle("placement",!open);
-    if(open)closeUnitPopup(); // 결과·상점·허브 시트가 열리면 유닛 상세 팝업은 닫는다
-    if(!open)document.body.classList.remove("hub-open"); // 시트 닫히면 허브 레일·탭바도 함께 숨김
+    document.body.classList.toggle("placement",!open&&document.body.classList.contains("battle"));
+    if(open)closeUnitPopup(); // 결과·상점 시트가 열리면 유닛 상세 팝업은 닫는다
     /* 허브 SDK 리더보드 엣지 탭(🏆)은 시트와 무관하게 화면 오른쪽에 떠 있어,
        시트가 열리면 시트 가장자리에 반 잘린 트로피처럼 보인다.
        SDK는 섀도우 DOM이라 게임에서 위치를 못 바꾸므로, 시트가 열려 있는 동안만
@@ -1894,16 +1890,37 @@ if(window.Neoburi){
 $("dateChip").textContent="👑 "+dateStr+" BOSS";
 $("btnMute").onclick=()=>Sound.setMuted(!Sound.isMuted());
 $("btnShop").onclick=()=>{Sound.SFX.click();showShop()};
-/* 허브 탭바 + 우측 아이콘 레일 배선 (기존 모드 진입 함수 그대로 연결) */
-$("tabDaily").onclick=()=>{Sound.SFX.click();startDaily()};
-$("tabEndless").onclick=()=>{Sound.SFX.click();startEndless()};
+/* 허브 탭바 + 보스 배너 + 덱/전적 화면 배선 (기존 모드 진입 함수 그대로 연결)
+   탭바 5칸: [주간보스][덱][▶ 전투=무한스테이지, 중앙 돌출][전적][상점]. 설정은 하단에서 제외(상단 음소거만).
+   보스 배너 탭 → 데일리 보스, 연습전투 진입은 덱 화면 안에만, 아카이브 진입은 전적 화면 안에만. */
+$("tabWeekly").onclick=()=>{Sound.SFX.click();startWeekly()};
+$("tabDeck").onclick=()=>{Sound.SFX.click();showHub("deck")};
 $("tabShop").onclick=()=>{Sound.SFX.click();showShop()};
-$("tabRecords").onclick=()=>{Sound.SFX.click();recordsOpen=true;showTitle();
-  const r=$("hubRecords");if(r&&r.scrollIntoView)r.scrollIntoView()};
-$("hubFight").onclick=()=>{Sound.SFX.click();startDaily()};
-$("btnRailArchive").onclick=()=>{Sound.SFX.click();showTitle()};
-$("btnRailPractice").onclick=()=>{Sound.SFX.click();startPractice()};
-$("btnRailWeekly").onclick=()=>{Sound.SFX.click();startWeekly()};
+$("tabRecords").onclick=()=>{Sound.SFX.click();showHub("records")};
+$("hubFight").onclick=()=>{Sound.SFX.click();startEndless()};
+/* 보스 배너 탭 → 데일리 보스 도전 (특성 칩·카운터 토글 탭은 배너 진입이 아님) */
+$("bossBanner").addEventListener("click",e=>{
+  if(e.target.closest(".tag,#btnCounters"))return;
+  Sound.SFX.click();startDaily();
+});
+$("bossBanner").addEventListener("keydown",e=>{
+  if((e.key==="Enter"||e.key===" ")&&e.target===$("bossBanner")){e.preventDefault();Sound.SFX.click();startDaily()}
+});
+$("btnDeckPractice").onclick=()=>{Sound.SFX.click();startPractice()};
+$("btnDeckShop").onclick=()=>{Sound.SFX.click();showShop()};
+/* 아카이브: 전적 화면 안에만 있음 */
+$("archiveDate").max=yesterdayStr();
+$("archiveDate").value=yesterdayStr();
+$("btnPlayArchive").onclick=()=>{Sound.SFX.click();
+  const ds=$("archiveDate").value;
+  const err=$("archiveErr");
+  if(!ds){if(err)err.textContent="날짜를 선택하세요.";return}
+  if(ds<LAUNCH_DATE||ds>=dateStr){if(err)err.textContent=ds>=dateStr?"오늘 데일리는 데일리 보스로 플레이하세요.":"2026-12-10 이후 날짜만 가능해요.";return}
+  startArchive(ds)};
+/* 리더보드 진입: 전적 화면 안에만 있음 (SDK openLeaderboard가 없을 땐 안내 문구) */
+$("btnLeaderboard").onclick=()=>{Sound.SFX.click();
+  if(window.Neoburi&&typeof window.Neoburi.openLeaderboard==="function"){window.Neoburi.openLeaderboard("reverse-labyrinth","거꾸로 미궁")}
+  else{const n=$("recordsNote");if(n)n.textContent="리더보드는 NEOBURI 허브에서 열 수 있어요."}};
 Sound.syncButton();
 $("btnHintClose").onclick=()=>{Sound.SFX.click();hideFirstHint(true)};
 $("unitSheetBackdrop").onclick=()=>{Sound.SFX.click();closeUnitPopup()};

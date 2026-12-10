@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="주황 깃털 투구와 파란 빛 검, 금사자 방패를 든 치비 기사 베디비어">
+  <defs>
+    <linearGradient id="bv-steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6a6a8c"/>
+      <stop offset=".55" stop-color="#3a3a58"/>
+      <stop offset="1" stop-color="#1c1c30"/>
+    </linearGradient>
+    <linearGradient id="bv-blade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7fb8ff"/>
+      <stop offset=".5" stop-color="#eaf6ff"/>
+      <stop offset="1" stop-color="#7fb8ff"/>
+    </linearGradient>
+    <linearGradient id="bv-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe98a"/>
+      <stop offset="1" stop-color="#d9a400"/>
+    </linearGradient>
+    <linearGradient id="bv-feather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffb13d"/>
+      <stop offset="1" stop-color="#ff6a00"/>
+    </linearGradient>
+    <radialGradient id="bv-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#5aa8ff" stop-opacity=".55"/>
+      <stop offset=".6" stop-color="#5aa8ff" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#5aa8ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bv-halo" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd34d" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#ffd34d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 후광 -->
+  <circle cx="100" cy="100" r="90" fill="url(#bv-halo)"/>
+
+  <!-- 파란 빛 검 (오른쪽 위로 치켜듦) -->
+  <g>
+    <circle cx="166" cy="34" r="26" fill="url(#bv-glow)"/>
+    <path d="M140 92 L168 18 L176 24 L152 98 Z" fill="url(#bv-blade)" stroke="#cfe6ff" stroke-width="1"/>
+    <path d="M168 18 L178 4 L184 10 L176 24 Z" fill="#eaf6ff"/>
+    <path d="M134 96 L154 104 L150 114 L130 106 Z" fill="url(#bv-gold)"/>
+    <rect x="140" y="104" width="10" height="14" rx="3" fill="#3a2410" stroke="#1e1206" stroke-width="1"/>
+  </g>
+
+  <!-- 주황 스카프 (바람에 날림, 몸 뒤쪽) -->
+  <path d="M78 108 C58 100 40 104 30 116 C42 118 52 122 60 128 C48 132 40 140 38 150 C54 146 70 138 80 126 Z" fill="#ff6a00"/>
+  <path d="M78 108 C62 102 48 106 38 114 C50 118 60 124 66 130 Z" fill="#ffb13d"/>
+
+  <!-- 치비 몸통: 은 갑옷 -->
+  <path d="M74 112 L126 112 L134 148 C136 164 132 178 124 190 L76 190 C68 178 64 164 66 148 Z" fill="url(#bv-steel)" stroke="#8f8fb0" stroke-width="1.5"/>
+  <!-- 가슴 금장 + 사자 문양 -->
+  <path d="M100 118 L110 132 L100 156 L90 132 Z" fill="url(#bv-gold)" opacity=".9"/>
+  <circle cx="100" cy="136" r="4" fill="#8a2b00"/>
+  <!-- 어깨 갑주 -->
+  <path d="M52 116 C56 104 72 100 86 106 L86 124 C72 128 56 126 52 116 Z" fill="url(#bv-steel)" stroke="#8f8fb0" stroke-width="1.5"/>
+  <path d="M148 116 C144 104 128 100 114 106 L114 124 C128 128 144 126 148 116 Z" fill="url(#bv-steel)" stroke="#8f8fb0" stroke-width="1.5"/>
+  <!-- 허리띠 -->
+  <rect x="66" y="160" width="68" height="10" rx="4" fill="#3a2410" stroke="#8a6508" stroke-width="1"/>
+  <rect x="94" y="159" width="12" height="12" rx="2" fill="url(#bv-gold)" stroke="#8a6508" stroke-width="1"/>
+
+  <!-- 금사자 방패 (왼팔) -->
+  <g>
+    <path d="M40 128 L70 120 L78 152 C78 172 66 186 55 190 C44 186 34 172 34 152 Z" fill="url(#bv-steel)" stroke="url(#bv-gold)" stroke-width="2.5"/>
+    <!-- 사자 갈기 -->
+    <g fill="url(#bv-gold)">
+      <circle cx="55" cy="152" r="14"/>
+      <circle cx="42" cy="142" r="4"/>
+      <circle cx="68" cy="142" r="4"/>
+      <circle cx="40" cy="156" r="4"/>
+      <circle cx="70" cy="156" r="4"/>
+      <circle cx="46" cy="166" r="4"/>
+      <circle cx="64" cy="166" r="4"/>
+    </g>
+    <!-- 사자 얼굴 -->
+    <circle cx="55" cy="152" r="9" fill="#ffe98a" stroke="#8a6508" stroke-width="1"/>
+    <circle cx="51" cy="150" r="1.6" fill="#1c1c30"/>
+    <circle cx="59" cy="150" r="1.6" fill="#1c1c30"/>
+    <path d="M52 157 L55 159 L58 157" stroke="#8a2b00" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- 은 투구 (치비, 큰 머리) -->
+  <path d="M100 22
+    C80 22 68 36 68 56
+    C68 68 72 78 80 82
+    L80 96 L120 96 L120 82
+    C128 78 132 68 132 56
+    C132 36 120 22 100 22 Z" fill="url(#bv-steel)" stroke="#8f8fb0" stroke-width="1.5"/>
+  <!-- 투구 코 보호대 -->
+  <path d="M96 60 L104 60 L102 84 L98 84 Z" fill="#8f8fb0"/>
+  <!-- 시야 틈 (빛나는 눈) -->
+  <rect x="76" y="56" width="48" height="6" rx="3" fill="#0a0518"/>
+  <circle cx="88" cy="59" r="2" fill="#7fb8ff"/>
+  <circle cx="112" cy="59" r="2" fill="#7fb8ff"/>
+  <!-- 주황 깃털 (투구 위) -->
+  <g>
+    <path d="M100 22 C92 6 78 2 66 6 C76 10 84 16 90 24 C86 14 78 8 68 8 C80 18 88 24 96 26 Z" fill="url(#bv-feather)" stroke="#c24e00" stroke-width="1"/>
+    <path d="M100 22 C108 6 122 2 134 6 C124 10 116 16 110 24 C114 14 122 8 132 8 C120 18 112 24 104 26 Z" fill="url(#bv-feather)" stroke="#c24e00" stroke-width="1"/>
+    <path d="M100 24 C100 10 96 2 88 0 C92 10 94 18 96 26 Z" fill="#ff8c1a"/>
+  </g>
+  <!-- 주황 스카프 (목) -->
+  <path d="M80 96 C88 104 112 104 120 96 L124 106 C112 116 88 116 76 106 Z" fill="#ff6a00"/>
+  <path d="M84 100 C92 106 108 106 116 100" stroke="#ffb13d" stroke-width="2" fill="none"/>
+
+  <!-- 다리 (치비, 짧음) -->
+  <path d="M82 190 L80 178 L92 178 L92 196 L84 196 Z" fill="#1c1c30"/>
+  <path d="M108 190 L108 178 L120 178 L118 196 L110 196 Z" fill="#1c1c30"/>
+  <!-- 부츠 금장 -->
+  <path d="M82 192 L94 192 L94 196 L82 196 Z" fill="url(#bv-gold)"/>
+  <path d="M106 192 L118 192 L118 196 L106 196 Z" fill="url(#bv-gold)"/>
+</svg>
