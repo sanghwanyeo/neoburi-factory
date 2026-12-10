@@ -200,13 +200,13 @@
       "platform": "PC (Steam) / 웹",
       "genre": "내러티브 서류 심사 & 실시간 열차 관제 시뮬레이션",
       "summary": "저승 환승역 역무원이 되어 승객의 생전 기억(영수증·티켓·유품)을 대조해 천국행/환생행/지옥행 플랫폼을 배정하고, 플랫폼 수용량과 열차 배차를 조율하는 블랙코미디 관제 시뮬레이션. Papers, Please × Mini Metro.",
-      "grade": "B",
-      "score": 79,
+      "grade": "A",
+      "score": 82,
       "steamTarget": true,
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./afterlife-transit/",
-      "updatedAt": "2026-12-10T12:26:36.192Z",
+      "updatedAt": "2026-12-10T15:16:36.000Z",
       "promotedWorker": null,
       "hubUrl": null
     }
