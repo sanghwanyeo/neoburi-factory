@@ -73,14 +73,97 @@ p{margin:6px 0}
 .result-big{font-size:44px;font-weight:900;text-align:center;margin:4px 0}
 .grade{font-size:64px;text-align:center;margin:0}
 @media(max-width:420px){.platforms{gap:5px}.plat .eta{font-size:18px}}
+/* ===== 연출: 역사 조명·안개·영혼 불빛 (플랫 퍼플 정체성 유지) ===== */
+.bg-scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#app{position:relative;z-index:1}
+.lamp-glow{position:absolute;top:-150px;left:50%;width:760px;height:360px;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(255,209,102,.13),rgba(255,209,102,.045) 55%,transparent 75%)}
+.fog{position:absolute;width:62vw;height:120px;border-radius:50%;filter:blur(38px);
+  background:rgba(178,164,255,.07);animation:fogdrift 46s ease-in-out infinite alternate}
+.fog.f1{top:16%;left:-12%}
+.fog.f2{top:62%;right:-14%;animation-duration:59s;animation-delay:-20s;background:rgba(140,220,255,.05)}
+@keyframes fogdrift{from{transform:translateX(-6vw)}to{transform:translateX(8vw)}}
+.mote{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:#ffe9a8;
+  box-shadow:0 0 10px 3px rgba(255,209,102,.55);opacity:0;animation:moteup 16s linear infinite}
+.mote.m1{left:12%}
+.mote.m2{left:28%;animation-delay:-4s;animation-duration:19s}
+.mote.m3{left:47%;animation-delay:-9s;animation-duration:14s}
+.mote.m4{left:63%;animation-delay:-2s;animation-duration:21s}
+.mote.m5{left:79%;animation-delay:-12s;animation-duration:17s}
+.mote.m6{left:91%;animation-delay:-7s;animation-duration:15s}
+@keyframes moteup{0%{transform:translateY(0);opacity:0}12%{opacity:.75}80%{opacity:.45}100%{transform:translateY(-52vh);opacity:0}}
+.station-art{width:100%;height:auto;display:block;margin:2px 0;border-radius:10px}
+.station-art .lamp{animation:lampflicker 7s ease-in-out infinite}
+.station-art .lamp.l2{animation-delay:-2.5s}
+.station-art .lamp.l3{animation-delay:-5s}
+@keyframes lampflicker{0%,100%{opacity:1}90%{opacity:1}91%{opacity:.5}92%{opacity:1}95%{opacity:.65}96%{opacity:1}}
+.card{background-image:radial-gradient(rgba(255,255,255,.028) 1px,transparent 1px);background-size:14px 14px}
+h1{text-shadow:0 0 26px rgba(183,166,255,.35)}
+.avatar{box-shadow:0 0 0 3px rgba(183,166,255,.35),0 0 22px rgba(140,120,255,.45)}
+.plat{transition:box-shadow .3s,border-color .3s}
+.plat.departing{border-color:#ffd166;animation:departpulse 1s ease-in-out infinite}
+.plat.departing .eta{color:#ffd166}
+@keyframes departpulse{0%,100%{box-shadow:0 0 0 2px rgba(255,209,102,.18),0 0 12px rgba(255,209,102,.25)}50%{box-shadow:0 0 0 2px rgba(255,209,102,.4),0 0 22px rgba(255,209,102,.5)}}
+.plat .headlight{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff3c4;
+  box-shadow:0 0 10px 4px rgba(255,240,170,.85);margin-right:5px;vertical-align:1px}
+.stamps button{transition:box-shadow .15s,transform .1s}
+.stamps .heaven:hover,.stamps .heaven:focus-visible{box-shadow:0 0 16px rgba(127,214,160,.45)}
+.stamps .rebirth:hover,.stamps .rebirth:focus-visible{box-shadow:0 0 16px rgba(143,180,255,.45)}
+.stamps .hell:hover,.stamps .hell:focus-visible{box-shadow:0 0 16px rgba(255,138,122,.45)}
+/* 첫 플레이 가이드 오버레이 */
+#screen-guide{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(10,7,26,.78);padding:16px}
+.guide-card{width:min(100%,560px);max-height:90vh;overflow:auto}
+.guide-card .goal{font-size:16.5px}
+.guide-steps{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.guide-steps li{background:#1d1738;border:1px solid #5a4d8a;border-radius:10px;padding:10px}
+.guide-steps b{color:#ffd166}
+/* 첫 턴 맥락 힌트 */
+#first-hint{background:#3a2b00;border:2px solid #ffd166;border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+#first-hint button{flex:none;min-height:36px;min-width:40px;padding:2px 8px}
+@media (prefers-reduced-motion:reduce){.fog,.mote,.plat.departing,.station-art .lamp{animation:none}}
 </style>
 <script src="/neoburi-sdk.js"></script>
 </head>
 <body>
+<div class="bg-scene" aria-hidden="true">
+  <div class="lamp-glow"></div>
+  <div class="fog f1"></div><div class="fog f2"></div>
+  <i class="mote m1"></i><i class="mote m2"></i><i class="mote m3"></i>
+  <i class="mote m4"></i><i class="mote m5"></i><i class="mote m6"></i>
+</div>
 <main id="app" aria-label="사후세계 환승센터">
   <!-- 타이틀 -->
   <section id="screen-title" class="card sheet">
     <p class="small">저승 철도청 직영 · 중앙 환승역</p>
+    <svg class="station-art" viewBox="0 0 640 120" aria-hidden="true">
+      <defs>
+        <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffd166" stop-opacity=".85"/>
+          <stop offset="100%" stop-color="#ffd166" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="90" cy="22" r="2" fill="#b7a6ff" opacity=".7"/>
+      <circle cx="200" cy="12" r="2" fill="#b7a6ff" opacity=".5"/>
+      <circle cx="560" cy="18" r="2" fill="#b7a6ff" opacity=".6"/>
+      <circle cx="610" cy="34" r="1.6" fill="#b7a6ff" opacity=".5"/>
+      <path d="M0 118 L0 78 Q320 -18 640 78 L640 118 Z" fill="#17122e"/>
+      <line x1="120" y1="46" x2="120" y2="30" stroke="#4a3a86" stroke-width="3"/>
+      <line x1="320" y1="30" x2="320" y2="14" stroke="#4a3a86" stroke-width="3"/>
+      <line x1="520" y1="46" x2="520" y2="30" stroke="#4a3a86" stroke-width="3"/>
+      <circle class="lamp" cx="120" cy="52" r="24" fill="url(#lampGlow)"/>
+      <circle class="lamp l2" cx="320" cy="34" r="28" fill="url(#lampGlow)"/>
+      <circle class="lamp l3" cx="520" cy="52" r="24" fill="url(#lampGlow)"/>
+      <circle cx="120" cy="52" r="5" fill="#ffe9a8"/>
+      <circle cx="320" cy="34" r="6" fill="#ffe9a8"/>
+      <circle cx="520" cy="52" r="5" fill="#ffe9a8"/>
+      <rect x="250" y="86" width="140" height="24" rx="6" fill="#2b2150" stroke="#8f7bd8" stroke-width="2"/>
+      <rect x="262" y="92" width="18" height="10" rx="2" fill="#ffd166" opacity=".85"/>
+      <rect x="290" y="92" width="18" height="10" rx="2" fill="#ffd166" opacity=".85"/>
+      <rect x="318" y="92" width="18" height="10" rx="2" fill="#ffd166" opacity=".85"/>
+      <circle cx="398" cy="98" r="12" fill="url(#lampGlow)"/>
+      <circle cx="398" cy="98" r="4" fill="#fff3c4"/>
+      <rect x="0" y="112" width="640" height="8" fill="#2b2150"/>
+    </svg>
     <h1>🚉 사후세계 환승센터</h1>
     <p>당신은 저승 환승역의 신입 역무원입니다. 승객의 생전 기억 — 영수증, 티켓, 유품 — 을 대조해 <b>천국행 / 환생행 / 지옥행</b> 플랫폼을 배정하세요. 오배정은 벌금, 플랫폼이 꽉 차면 대합실이 아수라장이 됩니다.</p>
     <p class="small">1일 근무 단판 · 약 5분 · 승객 9명 · 최고 기록은 이 기기에 저장됩니다.</p>
@@ -106,6 +189,25 @@ p{margin:6px 0}
     <div class="actions"><button id="btn-how-back" class="primary">돌아가기</button></div>
   </section>
 
+  <!-- 첫 플레이 가이드 오버레이 -->
+  <div id="screen-guide" hidden role="dialog" aria-label="처음 하는 근무 안내">
+    <div class="card sheet guide-card">
+      <p class="small">처음 오셨나요? 30초 안내</p>
+      <h2>🚉 오늘의 근무</h2>
+      <p class="goal">승객의 생전 기록을 대조해 <b>맞는 열차(천국·환생·지옥)</b>에 태우세요. 정답 +100점, 오배정 −150점.</p>
+      <ol class="guide-steps">
+        <li><b>① 단서 누르기</b> — 영수증·유품을 눌러 확대 대조하면 히든 단서가 보입니다. 확대 중엔 열차가 0.3배속으로 느려져요.</li>
+        <li><b>② 스탬프 찍기</b> — 천국행 <b>1</b> · 환생행 <b>2</b> · 지옥행 <b>3</b> 키, 또는 아래 버튼으로 배차합니다.</li>
+        <li><b>③ 열차 출발</b> — 열차는 시간 되면 자동 출발! 정시 출발 +25점, “지금 출발”은 연료비 −10점.</li>
+      </ol>
+      <p class="small">금일 단속령: 미납 세금 영수증 소지자는 천국행 배정 금지 → 환생행으로 보내세요.</p>
+      <div class="actions">
+        <button id="btn-guide-start" class="primary">이해했어요 · 근무 시작</button>
+        <button id="btn-guide-how" class="ghost">근무 수칙 자세히 보기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 게임 -->
   <section id="screen-game" hidden>
     <div class="topbar">
@@ -118,6 +220,10 @@ p{margin:6px 0}
 
     <div class="platforms" id="platforms"></div>
     <div class="waiting" id="lobby-line"></div>
+    <div id="first-hint" hidden>
+      <span>💡 <b>첫 승객이에요!</b> 단서를 눌러 생전 기록을 확인하고, 맞는 행선지 스탬프를 누르세요. 덕행 80 이상·죄 없음 → 천국행, 중죄 → 지옥행, 나머지는 환생행!</span>
+      <button id="btn-first-hint-close" class="ghost" aria-label="힌트 닫기">✕</button>
+    </div>
 
     <div class="card" id="desk">
       <div class="passenger">
@@ -252,7 +358,7 @@ function newGame(){
     lobby:[],          // 플랫폼 만원이라 대기 중인 승객
     nextArrival:4,
     correct:0,wrong:0,smuggled:0,missed:0,ontime:0,early:0,
-    log:[],focusOpen:false,focusPassenger:null,
+    log:[],focusOpen:false,focusPassenger:null,hintShown:false,
   };
 }
 function log(msg,cls){
@@ -280,14 +386,17 @@ function renderPlatforms(){
   const sig=G.platforms.map(s=>s.key+":"+s.aboard.length+":"+Math.ceil(s.eta)).join("|")+"#"+G.lobby.length;
   if(sig===renderPlatforms._sig)return;
   renderPlatforms._sig=sig;
+  const wrap=$("platforms");
+  wrap.replaceChildren();
   for(const p of PLATFORMS){
     const st=G.platforms.find(x=>x.key===p.key);
     const n=st.aboard.length;
     const capTxt=p.cap===Infinity?"무제한":n+"/"+p.cap;
     const dots=p.cap===Infinity?("●".repeat(Math.min(n,12))):("●".repeat(n)+"○".repeat(p.cap-n));
+    const departing=n>0&&st.eta<=10; // 출발 임박: 전조등·펄스 연출
     const div=document.createElement("div");
-    div.className="plat"+(p.cap!==Infinity&&n>=p.cap?" full":"");
-    div.innerHTML="<h3>"+p.name+"</h3><div class='eta mono'>"+fmt(st.eta)+"</div>"+
+    div.className="plat"+(p.cap!==Infinity&&n>=p.cap?" full":"")+(departing?" departing":"");
+    div.innerHTML="<h3>"+(departing?"<span class='headlight' aria-hidden='true'></span>":"")+p.name+"</h3><div class='eta mono'>"+fmt(st.eta)+"</div>"+
       "<div class='dots' aria-label='탑승 "+n+"명'>"+dots+"</div><div class='small'>대기 "+capTxt+"</div>";
     const btn=document.createElement("button");
     btn.textContent="🚂 지금 출발";
@@ -377,6 +486,7 @@ function callNext(){
   G.current=G.waiting.shift();
   G.focusOpen=false;$("slowmo").classList.remove("on");
   renderPassenger();
+  if(!G.hintShown){G.hintShown=true;$("first-hint").hidden=false;} // 첫 턴 맥락 힌트
   log("🧳 "+G.current.name+" 승객이 심사대에 섰다.", "info");
   blip(520,.08);
 }
@@ -403,6 +513,7 @@ function assign(dest){
   }
   board(p,st,cap,dest);
   G.current=null;G.focusOpen=false;$("slowmo").classList.remove("on");
+  $("first-hint").hidden=true; // 첫 배차 완료 → 힌트 종료
   renderPassenger();renderHud();renderPlatforms();
   callNext();
   checkEnd();
@@ -424,6 +535,7 @@ function smuggle(){
   const st=G.platforms.find(x=>x.key==="heaven");
   board(p,st,4,"heaven");
   G.current=null;G.focusOpen=false;$("slowmo").classList.remove("on");
+  $("first-hint").hidden=true; // 첫 배차 완료 → 힌트 종료
   renderPassenger();renderHud();renderPlatforms();
   callNext();
   checkEnd();
@@ -535,7 +647,10 @@ function startShift(){
 }
 
 /* ============ 버튼 바인딩 ============ */
-$("btn-start").onclick=()=>{audio();startShift();};
+$("btn-start").onclick=()=>{audio();$("screen-guide").hidden=false;}; // 출근 → 첫 플레이 가이드 오버레이
+$("btn-guide-start").onclick=()=>{audio();$("screen-guide").hidden=true;startShift();};
+$("btn-guide-how").onclick=()=>{$("screen-guide").hidden=true;show("screen-how");};
+$("btn-first-hint-close").onclick=()=>{$("first-hint").hidden=true;};
 $("btn-how").onclick=()=>show("screen-how");
 $("btn-how-back").onclick=()=>show("screen-title");
 $("stamp-heaven").onclick=()=>assign("heaven");
