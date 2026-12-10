@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T16:28:44.000Z",
+  "updatedAt": "2026-12-10T16:39:03.000Z",
   "count": 11,
   "prototypes": [
     {
@@ -174,7 +174,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./animal-kingdom/",
-      "updatedAt": "2026-12-10T16:28:16.301Z",
+      "updatedAt": "2026-12-10T16:38:55.670Z",
       "promotedWorker": null,
       "hubUrl": null
     }
