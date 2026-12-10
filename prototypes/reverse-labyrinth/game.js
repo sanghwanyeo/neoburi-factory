@@ -342,6 +342,15 @@ function makeHero(dateStr,entry,mod){
   if(d.getDay()===0){hero.isSunday=true;hero.maxHp=Math.round(hero.maxHp*1.1);hero.atk+=3}
   return hero;
 }
+/* ===== 모디파이어 적용 (데일리·연습 공통) ===== */
+function applyModToHero(hero,mod){
+  if(mod.id==="rich-vault")hero.budget+=30;
+  if(mod.id==="iron-will")hero.budget-=20;
+  if(mod.id==="glass-heart")hero.maxHp=Math.max(60,Math.round(hero.maxHp/2));
+  if(mod.id==="greed")hero.potions+=1;
+  if(mod.id==="horde")hero.budget+=60; // 무리(특성 +2개)에 대한 예산 보상
+  hero.weekdayMod=mod.id;
+}
 /* ===== 데일리 퍼즐 전체 정의 (아이디어 1·2·6) =====
    한 날짜의 퍼즐 = 조합 풀 항목 + 요일 모디파이어 + 금지 유닛. 전부 날짜 시드로 결정론적.
    아카이브는 과거 날짜의 이 정의를 그대로 재생한다. */
@@ -350,13 +359,28 @@ function makeDaily(ds){
   const mod=weekdayMod(ds);
   const hero=makeHero(ds,entry,mod);
   const ban=dailyBan(ds);
-  if(mod.id==="rich-vault")hero.budget+=30;
-  if(mod.id==="iron-will")hero.budget-=20;
-  if(mod.id==="glass-heart")hero.maxHp=Math.max(60,Math.round(hero.maxHp/2));
-  if(mod.id==="greed")hero.potions+=1;
-  if(mod.id==="horde")hero.budget+=60; // 무리(특성 +2개)에 대한 예산 보상
-  hero.weekdayMod=mod.id;hero.ban=ban;
+  applyModToHero(hero,mod);
+  hero.ban=ban;
   return {hero,mod,ban,entry};
+}
+/* ===== 연습 퍼즐 (아이디어 4) =====
+   임의 시드로 만든 데일리형 퍼즐. 풀 항목·요일 모디파이어·금지 유닛을 각각 무작위로 뽑는다.
+   점수·스트릭·랭킹과 무관(연습 영혼 +5만). 날짜가 아니므로 일요일 보스 강화는 없음. */
+function makePractice(){
+  const seed="practice:"+Date.now()+":"+Math.floor(Math.random()*1e9);
+  const r=rng(murmur(seed));
+  const entry=DAILY_POOL[Math.floor(r()*DAILY_POOL.length)];
+  const mod=WEEKDAY_MODS[Math.floor(r()*WEEKDAY_MODS.length)];
+  const hero=makeHero(seed,entry,mod);
+  hero.date="연습";
+  const ban=dailyBan(seed);
+  applyModToHero(hero,mod);
+  hero.ban=ban;
+  return {hero,mod,ban,entry,seed};
+}
+function yesterdayStr(){
+  const d=new Date(dateStr+"T00:00:00");d.setDate(d.getDate()-1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 
 /* ===== 무한 스테이지 용사 (스테이지 시드 기반, +10%/스테이지) ===== */
@@ -640,6 +664,20 @@ function scoreBreakdown(hero,placement,result,mult){
 function calcScore(hero,placement,result,mult){
   return scoreBreakdown(hero,placement,result,mult).total;
 }
+/* 데일리 승률 (퍼센트, 기록 없으면 null) */
+function winRate(){const g=profile.wins+profile.losses;return g?Math.round(profile.wins/g*100):null}
+/* 점수 내역 문구 (결과 시트 표시용) */
+function scoreBreakdownText(sb,r){
+  if(r.win){
+    const parts=[`기본 1000`,`남은 골드 ${sb.remaining}G ×10 = ${sb.goldPts}`,`멈춘 타일 (10−${r.deathTile}) ×20 = ${sb.tilePts}`];
+    if(sb.perfectPts)parts.push(`퍼펙트 +${sb.perfectPts}`);
+    let t="내역: "+parts.join(" + ");
+    if(sb.mult>1)t+=` → ×${sb.mult} = <b>${sb.total}점</b>`;
+    else t+=` = <b>${sb.total}점</b>`;
+    return t;
+  }
+  return `내역: 입힌 피해 ${r.damageDealt} + 진행 턴 ${r.turns} ×20 = <b>${sb.total}점</b> (최대 999)`;
+}
 
 /* ===== 상태 ===== */
 const dateStr=todayStr();
@@ -677,11 +715,11 @@ function hideFirstHint(markSeen){
 /* ===== 프로필: 영혼 재화·스트릭·해금 (v2 1단계) =====
    데일리 보스판은 기본 7종만 사용. 해금한 유닛은 무한 스테이지(2단계)에서만 사용.
    저장은 localStorage + Neoburi.save 연동. */
-let mode="daily"; // "daily" | "endless" (2단계에서 전환)
+let mode="daily"; // "daily" | "endless" | "archive" | "practice" | "weekly"(Batch C)
 let currentFirstAttempt=true;
 const PROFILE_KEY="reverse-labyrinth.profile.v2";
 function DEFAULT_PROFILE(){
-  return {souls:0,bossSouls:0,streak:0,bestStreak:0,wins:0,losses:0,totalClears:0,bestStage:0,
+  return {souls:0,bossSouls:0,streak:0,bestStreak:0,wins:0,losses:0,totalClears:0,bestStage:0,perfects:0,
     unlocked:{},levels:{},evolved:{},leader:null,
     daily:{date:"",attempts:0,firstWin:false,firstScore:0}};
 }
@@ -715,7 +753,7 @@ function recordDailyAttempt(){
   return currentFirstAttempt;
 }
 function deckUnits(){
-  if(mode==="daily")return Object.keys(BASE_UNITS);
+  if(mode==="daily"||mode==="archive"||mode==="practice")return Object.keys(BASE_UNITS);
   const ids=Object.keys(BASE_UNITS).concat(Object.keys(NEW_UNITS).filter(id=>profile.unlocked[id]));
   return ids.map(id=>profile.evolved[id]?EVOLUTIONS[id].id:id);
 }
@@ -777,6 +815,26 @@ function startEndless(){
   mode="endless";endlessStage=1;endlessRunSouls=0;hero=makeEndlessHero(1);
   $("sheet").hidden=true;
   $("dateChip").textContent="♾️ 스테이지 1";
+  resetRound();
+}
+/* ===== 아카이브 + 연습 모드 (아이디어 4) =====
+   아카이브: 과거 날짜의 데일리 정의를 그대로 재생. 스트릭·랭킹·보스 영혼 미반영(연습 영혼 +5만).
+   연습: 임의 시드 퍼즐. 점수·스트릭과 무관. 둘 다 기본 7종만 사용. */
+let archiveDate="";
+function startArchive(ds){
+  if(!ds||ds<LAUNCH_DATE||ds>=dateStr)return false;
+  mode="archive";archiveDate=ds;
+  const ctx=makeDaily(ds);hero=ctx.hero;currentMod=ctx.mod;currentBan=ctx.ban;currentFirstAttempt=false;
+  $("sheet").hidden=true;
+  $("dateChip").textContent="📅 "+ds+" 아카이브";
+  resetRound();
+  return true;
+}
+function startPractice(){
+  mode="practice";archiveDate="";
+  const ctx=makePractice();hero=ctx.hero;currentMod=ctx.mod;currentBan=ctx.ban;currentFirstAttempt=false;
+  $("sheet").hidden=true;
+  $("dateChip").textContent="🎲 연습 퍼즐";
   resetRound();
 }
 
@@ -1082,7 +1140,7 @@ function finishSim(){
   const score=calcScore(hero,placement,r,mode==="endless"?1:scoreMult());
   const sb=scoreBreakdown(hero,placement,r,mode==="endless"?1:scoreMult());
   if(r.win)Sound.SFX.win();else Sound.SFX.lose();
-  const isBest=score>best;
+  const isBest=(mode==="daily"||mode==="endless")&&score>best;
   if(isBest){best=score;try{localStorage.setItem("reverse-labyrinth.best",JSON.stringify(best))}catch(e){}}
   renderBoard(r.win?r.deathTile:10);
   renderHero(r.hpLeft,r.potionsLeft,r.win?"처치됨":"보물 도달");
@@ -1112,6 +1170,7 @@ function finishSim(){
       <p>사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
       진행 턴 ${r.turns} · 용사에게 입힌 피해 ${r.damageDealt} · 용사 남은 회복약 ${r.potionsLeft}개</p>
       <p class="big">점수 <b style="color:var(--gold)">${score}점</b>${isBest?" · 🎉 최고 기록!":""}</p>
+      <p class="mini">${scoreBreakdownText(sb,r)}</p>
       <p>💠 영혼 <b>+${soulGain}</b> (이번 런 누적 +${endlessRunSouls}) · 최고 스테이지 <b>${profile.bestStage}</b>${r.win?"":" · 이번 런 종료"}</p>
       <p class="mini">무한 스테이지는 데일리 스트릭·랭킹과 무관해요. 클리어할수록 영혼이 쌓입니다.</p>
       <div class="actions">
@@ -1132,6 +1191,7 @@ function finishSim(){
     if(r.win){
       profile.streak++;profile.bestStreak=Math.max(profile.bestStreak,profile.streak);
       profile.wins++;profile.totalClears++;
+      if(r.perfect)profile.perfects++;
       profile.daily.firstWin=true;profile.daily.firstScore=score;
       soulGain=30;bossSoulGain=1;
     }else{
@@ -1149,18 +1209,23 @@ function finishSim(){
   if(window.Neoburi){
     try{window.Neoburi.save({best,date:hero.date,profile},"default",{silent:true})}catch(e){console.warn(e)}
   }
+  const modeTag=mode==="archive"?`${hero.date} · ARCHIVE 📅`:mode==="practice"?"연습 퍼즐 🎲 · PRACTICE":`${hero.date} · DAILY BOSS 👑`;
+  const modeNote=mode==="archive"?"아카이브 풀이 — 스트릭·랭킹 미반영":mode==="practice"?"연습 퍼즐 — 점수·스트릭과 무관":"";
   box.innerHTML=`
-    <small>${hero.date} · DAILY BOSS 👑</small>
+    <small>${modeTag}</small>
     <h2>${r.win?"🏆 보스 방어 성공!":"💎 보물상자 함락…"}</h2>
     <p class="big">${r.win?`보스 용사 ${hero.name}이(가) ${r.deathTile}번 칸에서 쓰러졌습니다.`:`보스 용사 ${hero.name}이(가) 보물상자에 도달했습니다.`}</p>
     <p>사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
     진행 턴 ${r.turns} · 용사에게 입힌 피해 ${r.damageDealt} · 용사 남은 회복약 ${r.potionsLeft}개</p>
     <p class="big">점수 <b style="color:var(--gold)">${score}점</b>${isBest?" · 🎉 최고 기록!":""}</p>
-    <p>🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일) · 💠 영혼 <b>+${soulGain}</b>${bossSoulGain?` · 👑 보스 영혼 <b>+${bossSoulGain}</b>`:""}${currentFirstAttempt?"":" · 연습 (스트릭·랭킹 미반영)"}</p>
+    <p class="mini">${scoreBreakdownText(sb,r)}</p>
+    <p>${currentFirstAttempt?`🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일) · `:""}💠 영혼 <b>+${soulGain}</b>${bossSoulGain?` · 👑 보스 영혼 <b>+${bossSoulGain}</b>`:""}${currentFirstAttempt?"":` · ${modeNote}`}</p>
     <p class="mini">최고 점수 ${best}점 · 승리하면 남은 골드가 점수가 됩니다. 더 싸게 막을수록 높은 점수!</p>
     <div class="actions">
       <button id="btnShare">📋 공유하기</button>
       <button id="btnRetry" class="primary">${currentFirstAttempt?"↻ 같은 보스 재도전 (연습)":"↻ 다시 도전"}</button>
+      ${mode==="practice"?`<button id="btnNewPractice" class="primary">🎲 새 연습 퍼즐</button>`:""}
+      ${mode==="archive"?`<button id="btnArchivePick">📅 다른 날짜</button>`:""}
       <button id="btnShop2">🛒 상점</button>
       <button id="btnTitle">처음으로</button>
     </div>`;
@@ -1171,6 +1236,8 @@ function finishSim(){
     else copyFallback(txt);
   };
   $("btnRetry").onclick=()=>{$("sheet").hidden=true;resetRound()};
+  if(mode==="practice")$("btnNewPractice").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;startPractice()};
+  if(mode==="archive")$("btnArchivePick").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;showTitle()};
   $("btnShop2").onclick=()=>{Sound.SFX.click();showShop()};
   $("btnTitle").onclick=()=>{$("sheet").hidden=true;showTitle()};
 }
@@ -1198,8 +1265,10 @@ function resetRound(){
     logLine(`스테이지 ${endlessStage} 용사${hero.isBoss?" 👑 보스":hero.isMiniBoss?" 😈 미니보스":""}: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})`,"info");
   }else{
     const modLabel=currentMod?` · 📅 ${currentMod.name} — ${currentMod.desc}`:"";
-    $("dateChip").textContent="👑 "+hero.date+" BOSS";
-    logLine(`오늘의 보스 용사: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})${modLabel}`,"info");
+    const chip=mode==="archive"?`📅 ${hero.date} 아카이브`:mode==="practice"?"🎲 연습 퍼즐":"👑 "+hero.date+" BOSS";
+    const who=mode==="archive"?"아카이브 보스 용사":mode==="practice"?"연습 용사":"오늘의 보스 용사";
+    $("dateChip").textContent=chip;
+    logLine(`${who}: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})${modLabel}`,"info");
     if(currentBan)logLine(`🔧 오늘 고장: ${unitDef(currentBan).name} — 오늘은 사용할 수 없어요.`,"info");
     if(hero.guardian)logLine("🛡️ 보물 수호자 골렘이 9번 칸을 무료로 지키고 있어요.","info");
   }
@@ -1321,20 +1390,35 @@ function showTitle(){
     물약 낭비: HP 60% 이하에서 즉시 회복 · 광전사: HP 30% 미만에서 공격력 1.5배<br>
     철벽: 받는 피해 15% 감소 · 흡혈검: 처치 시 HP 2% 회복 · 비행: 지면 함정 무시<br>
     중갑: 물리 피해 25% 감소·화염 피해 50% 증가 · 재생: 칸 이동 시 HP 3% 회복<br>
-    👑 분노(보스): HP 50% 이하에서 공격력 1.3배</p>
+    👑 분노(보스): HP 50% 이하에서 공격력 1.3배 · 도적: 첫 함정 1회 회피</p>
     <p>👑 오늘의 보스: <b>${dailyHero.name}</b> · HP ${dailyHero.maxHp} · 공격력 ${dailyHero.atk} · 회복약 ×${dailyHero.potions} · 예산 ${dailyHero.budget}G${dailyHero.isSunday?" · 🌞 일요 강림":""}</p>
     <p>💠 영혼 <b>${profile.souls}</b> · 👑 보스 영혼 <b>${profile.bossSouls}</b> · 🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일) · ♾️ 최고 스테이지 <b>${profile.bestStage}</b></p>
+    <p>📊 데일리 승률 <b>${winRate()!=null?winRate()+"%":"—"}</b> (${profile.wins}승 ${profile.losses}패) · 💯 퍼펙트 <b>${profile.perfects}회</b></p>
     <p>👑 키퍼 랭크 <b>${keeperRank()} (${RANK_TITLES[keeperRank()]})</b> · 누적 클리어 ${profile.totalClears}회 · 무한 예산 +${keeperRank()*10}G</p>
     <p class="mini">최고 점수: ${best>0?best+"점":"없음"} · 데일리 첫 시도만 스트릭·랭킹에 기록돼요. 데일리 승리 시 영혼 +30, 보스 영혼 +1!</p>
     <div class="actions">
       <button id="btnPlayDaily" class="primary">👑 데일리 보스</button>
       <button id="btnPlayEndless" class="primary">♾️ 무한 스테이지</button>
+      <button id="btnPlayPractice" class="primary">🎲 연습 모드</button>
       <button id="btnShopTitle">🛒 상점</button>
       <button id="btnCloseTitle">✕ 닫기</button>
-    </div>`;
+    </div>
+    <p class="mini">📅 아카이브 — 과거 데일리 다시 풀기 (스트릭·랭킹 미반영)</p>
+    <div class="actions">
+      <input type="date" id="archiveDate" min="${LAUNCH_DATE}" max="${yesterdayStr()}" value="${yesterdayStr()}">
+      <button id="btnPlayArchive">📅 아카이브 플레이</button>
+    </div>
+    <p id="archiveErr" class="mini" style="color:var(--red)"></p>`;
   $("sheet").hidden=false;
   $("btnPlayDaily").onclick=()=>{Sound.SFX.click();startDaily()};
   $("btnPlayEndless").onclick=()=>{Sound.SFX.click();startEndless()};
+  $("btnPlayPractice").onclick=()=>{Sound.SFX.click();startPractice()};
+  $("btnPlayArchive").onclick=()=>{Sound.SFX.click();
+    const ds=$("archiveDate").value;
+    const err=$("archiveErr");
+    if(!ds){if(err)err.textContent="날짜를 선택하세요.";return}
+    if(ds<LAUNCH_DATE||ds>=dateStr){if(err)err.textContent=ds>=dateStr?"오늘 데일리는 데일리 보스로 플레이하세요.":"2026-12-10 이후 날짜만 가능해요.";return}
+    startArchive(ds)};
   $("btnShopTitle").onclick=()=>{Sound.SFX.click();showShop()};
   $("btnCloseTitle").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;resetRound()};
 }
