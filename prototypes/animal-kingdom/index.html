@@ -8537,7 +8537,7 @@ try {
   let obPick = 'fox', nameEl = null;
   let tutK = 0;
   let coachId = null;               // 첫 플레이 코치 안내 중인 게임 id
-  let resetArm = 0;                 // 도움말 초기화 버튼 1차 탭 시각(G.time), 5초 안에 2차 탭해야 초기화
+  let resetArm = 0;                 // 도움말 초기화 버튼 1차 탭 시각(G.time), 10초 안에 2차 탭해야 초기화
   const bot = { t: 0, wait: 0.8, next: null, acts: 0, entered: 0, shop: 0 };
   let celeb = null;                 // 성장 축하 연출 {title, sub, before, after, rows, p0, p1, t, col}
   let powLast = 0, powPunch = 0;
@@ -9868,7 +9868,7 @@ try {
       try { G.audio.setVol(s.sfx, s.music); } catch (e) { /* 무음 */ }
       G.touch();
     }
-    const armed = resetArm > 0 && G.time - resetArm < 5;
+    const armed = resetArm > 0 && G.time - resetArm < 10;
     if (ui.button(260, 1076, 200, 66, armed ? '정말 지울까요?' : '처음부터', { col: armed ? P.red : 0xb8b0a8, size: 26 })) {
       if (armed) {
         resetArm = 0; helpOn = false;
