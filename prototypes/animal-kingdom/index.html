@@ -8537,6 +8537,7 @@ try {
   let obPick = 'fox', nameEl = null;
   let tutK = 0;
   let coachId = null;               // 첫 플레이 코치 안내 중인 게임 id
+  let resetArm = 0;                 // 도움말 초기화 버튼 1차 탭 시각(G.time), 5초 안에 2차 탭해야 초기화
   const bot = { t: 0, wait: 0.8, next: null, acts: 0, entered: 0, shop: 0 };
   let celeb = null;                 // 성장 축하 연출 {title, sub, before, after, rows, p0, p1, t, col}
   let powLast = 0, powPunch = 0;
@@ -9862,12 +9863,20 @@ try {
       g.text(r[3], 378, y + 26, 22, P.line, { align: 'left', outline: null, maxW: 290 });
     }
     const s = st().settings, on = s.sfx > 0 || s.music > 0;
-    if (ui.button(44, 1076, 300, 66, on ? '소리 켜짐' : '소리 꺼짐', { col: on ? P.purple : 0xb8b0a8, size: 26, icon: on ? 'speaker' : 'speaker_off' })) {
+    if (ui.button(44, 1076, 200, 66, on ? '소리 켜짐' : '소리 꺼짐', { col: on ? P.purple : 0xb8b0a8, size: 26, icon: on ? 'speaker' : 'speaker_off' })) {
       s.sfx = on ? 0 : 1; s.music = on ? 0 : 1;
       try { G.audio.setVol(s.sfx, s.music); } catch (e) { /* 무음 */ }
       G.touch();
     }
-    if (ui.button(376, 1076, 300, 66, '닫기', { col: P.blue, size: 28 })) helpOn = false;
+    const armed = resetArm > 0 && G.time - resetArm < 5;
+    if (ui.button(260, 1076, 200, 66, armed ? '정말 지울까요?' : '처음부터', { col: armed ? P.red : 0xb8b0a8, size: 26 })) {
+      if (armed) {
+        resetArm = 0; helpOn = false;
+        G.resetState(); setTab('village'); sel = null; camY = 0; goalT = 0;
+        ui.toast('처음부터 다시 시작해요'); sfx('build');
+      } else { resetArm = G.time; sfx('tap'); ui.toast('한 번 더 누르면 저장 데이터가 지워져요'); }
+    }
+    if (ui.button(476, 1076, 200, 66, '닫기', { col: P.blue, size: 28 })) { resetArm = 0; helpOn = false; }
     g.pop();
   }
 
