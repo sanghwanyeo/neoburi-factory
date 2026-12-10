@@ -363,24 +363,98 @@ function makeDaily(ds){
   hero.ban=ban;
   return {hero,mod,ban,entry};
 }
+/* ===== 연습 퍼즐용 솔버 (아이디어 4·6) =====
+   생성한 퍼즐이 기본 7종으로 클리어 가능한지 확인한다. 데일리 90일 조합은 이미
+   검증됐지만, 연습은 풀·모디파이어·금지를 각각 무작위로 뽑아 검증되지 않은
+   조합(예: 화염 저항+철벽+흡혈검에 가시 금지)이 나올 수 있기 때문이다. */
+const SOLVER_LAYOUTS=[[1,2,3,4,5],[1,3,5,7,9],[1,2,8,9,7],[3,1,2,5,9],[2,1,4,6,8],[5,4,3,2,1]];
+function solverMultisets(ids,k){
+  if(k===0)return[[]];
+  const out=[];
+  (function rec(start,cur){
+    if(cur.length===k){out.push([...cur]);return}
+    for(let i=start;i<ids.length;i++){cur.push(ids[i]);rec(i,cur);cur.pop()}
+  })(0,[]);
+  return out;
+}
+function findWinningPlacement(hero,unitMap,ban){
+  const MON_IDS=Object.keys(MONSTERS).filter(id=>id!==ban);
+  const TRAP_IDS=Object.keys(TRAPS).filter(id=>id!==ban);
+  const msets=[...solverMultisets(MON_IDS,3),...solverMultisets(MON_IDS,2),...solverMultisets(MON_IDS,1)];
+  const tsets=[...solverMultisets(TRAP_IDS,2),...solverMultisets(TRAP_IDS,1),[]];
+  for(const ms of msets)for(const ts of tsets){
+    const cost=[...ms,...ts].reduce((a,id)=>a+unitMap[id].cost,0);
+    if(cost>hero.budget||ms.length+ts.length===0)continue;
+    for(const ids of [[...ms,...ts],[...ts,...ms]]){
+      for(const lay of SOLVER_LAYOUTS){
+        const pl={};let bad=false;
+        ids.forEach((id,i)=>{if(lay[i]===9&&hero.guardian)bad=true;pl[lay[i]]=id});
+        if(bad)continue;
+        if(hero.guardian)pl[9]="golem";
+        if(simulate(hero,pl,unitMap).win)return pl;
+      }
+    }
+  }
+  return null;
+}
 /* ===== 연습 퍼즐 (아이디어 4) =====
    임의 시드로 만든 데일리형 퍼즐. 풀 항목·요일 모디파이어·금지 유닛을 각각 무작위로 뽑는다.
-   점수·스트릭·랭킹과 무관(연습 영혼 +5만). 날짜가 아니므로 일요일 보스 강화는 없음. */
+   점수·스트릭·랭킹과 무관(연습 영혼 +5만). 날짜가 아니므로 일요일 보스 강화는 없음.
+   클리어 불가 조합이면 다시 뽑는다 (최대 50회, 이후엔 검증된 데일리 정의를 폴백으로 사용). */
 function makePractice(){
-  const seed="practice:"+Date.now()+":"+Math.floor(Math.random()*1e9);
-  const r=rng(murmur(seed));
-  const entry=DAILY_POOL[Math.floor(r()*DAILY_POOL.length)];
-  const mod=WEEKDAY_MODS[Math.floor(r()*WEEKDAY_MODS.length)];
-  const hero=makeHero(seed,entry,mod);
-  hero.date="연습";
-  const ban=dailyBan(seed);
-  applyModToHero(hero,mod);
-  hero.ban=ban;
-  return {hero,mod,ban,entry,seed};
+  for(let attempt=0;attempt<50;attempt++){
+    const seed="practice:"+Date.now()+":"+Math.floor(Math.random()*1e9);
+    const r=rng(murmur(seed));
+    const entry=DAILY_POOL[Math.floor(r()*DAILY_POOL.length)];
+    const mod=WEEKDAY_MODS[Math.floor(r()*WEEKDAY_MODS.length)];
+    const hero=makeHero(seed,entry,mod);
+    hero.date="연습";
+    const ban=dailyBan(seed);
+    applyModToHero(hero,mod);
+    hero.ban=ban;
+    if(findWinningPlacement(hero,dailyUnitMap(mod),ban))return {hero,mod,ban,entry,seed};
+  }
+  const fallback=makeDaily(LAUNCH_DATE);
+  fallback.hero.date="연습";fallback.seed="practice:fallback";
+  return fallback;
 }
 function yesterdayStr(){
   const d=new Date(dateStr+"T00:00:00");d.setDate(d.getDate()-1);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+/* ===== 주간 챌린지 + 어센션 (아이디어 8) =====
+   주는 출시일(2026-12-10) 기준 7일 단위. 주간 퍼즐은 그 주의 첫날 데일리 정의에
+   주간 규칙(4종 순환) + 어센션 디버프(주 시작 시점 스냅샷)를 얹은 것. 전원 동일 조건.
+   승리(첫 시도)하면 어센션 +1 — 다음 주 주간 퍼즐에 디버프가 누적된다. */
+const WEEKLY_RULES=[
+  {id:"half-vault",name:"금고 절반",desc:"예산 -60G · 용사 HP -10%"},
+  {id:"boss-week",name:"보스 주간",desc:"용사 HP +5% · 공격력 +5%"},
+  {id:"trap-week",name:"함정 주간",desc:"함정 피해 +50% · 몬스터 비용 +10G"},
+  {id:"reversal",name:"역전",desc:"용사 공격력 +15% · 예산 +50G"}
+];
+function weekIndex(ds){return Math.floor(daysSinceLaunch(ds)/7)}
+function weekStartStr(w){
+  const d=new Date(LAUNCH_DATE+"T00:00:00");d.setDate(d.getDate()+w*7);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function weeklyRule(w){return WEEKLY_RULES[((w%4)+4)%4]}
+function makeWeekly(w,asc){
+  const ds=weekStartStr(w);
+  const base=makeDaily(ds);
+  const rule=weeklyRule(w);
+  const hero=base.hero;
+  // 주간에는 데일리 금지 유닛을 적용하지 않음 — 규칙+어센션이 난이도이며,
+  // 금지까지 겹치면 기본 7종으로 클리어 불가인 주가 생긴다 (솔버 검증).
+  hero.ban=null;
+  // 어센션 디버프 (주 시작 시점 스냅샷): HP +1%/랭크(최대 +10%). 공격력은 올리지 않음.
+  const hpMul=1+Math.min(0.1,0.01*(asc||0));
+  hero.maxHp=Math.round(hero.maxHp*hpMul);
+  // 금고 절반: 예산 -60G, 대신 보물이 적어 방심한 용사 HP -10% (트레이드오프)
+  if(rule.id==="half-vault"){hero.budget-=60;hero.maxHp=Math.round(hero.maxHp*0.9)}
+  if(rule.id==="boss-week"){hero.maxHp=Math.round(hero.maxHp*1.05);hero.atk=Math.round(hero.atk*1.05)}
+  if(rule.id==="reversal"){hero.atk=Math.round(hero.atk*1.15);hero.budget+=50}
+  hero.weeklyRule=rule.id;hero.week=w;hero.ascension=asc||0;
+  return {hero,mod:base.mod,ban:null,entry:base.entry,rule,w};
 }
 
 /* ===== 무한 스테이지 용사 (스테이지 시드 기반, +10%/스테이지) ===== */
@@ -456,13 +530,27 @@ function applyLeaderBuffs(map){
   else if(leader==="bat"){if(map.bat)map.bat.lifesteal=(map.bat.lifesteal||0)+6}
 }
 /* 데일리 유닛맵: 요일 모디파이어를 기본 7종에 반영 (화요일 함정 +10, 일요일 몬스터 공격력 +10%) */
-function dailyUnitMap(){
+function dailyUnitMap(mod){
+  mod=mod||currentMod;
   const map={};
   for(const id of Object.keys(BASE_UNITS)){
     const u={...BASE_UNITS[id]};
-    if(currentMod&&currentMod.id==="thorn-field"&&u.kind==="trap"&&u.dmg){u.dmg+=10;u.desc=u.desc+" · 오늘 +10"}
-    if(currentMod&&currentMod.id==="iron-will"&&u.kind==="monster"&&u.atk){u.atk=Math.round(u.atk*1.1);u.desc=u.desc+" · 오늘 공격력 +10%"}
+    if(mod&&mod.id==="thorn-field"&&u.kind==="trap"&&u.dmg){u.dmg+=10;u.desc=u.desc+" · 오늘 +10"}
+    if(mod&&mod.id==="iron-will"&&u.kind==="monster"&&u.atk){u.atk=Math.round(u.atk*1.1);u.desc=u.desc+" · 오늘 공격력 +10%"}
     map[id]=u;
+  }
+  return map;
+}
+/* 주간 유닛맵: 데일리 맵 + 함정 주간 규칙(함정 피해 +50%, 몬스터 비용 +10G) */
+function weeklyUnitMap(rule,mod){
+  const map=dailyUnitMap(mod);
+  rule=rule||currentWeeklyRule;
+  if(rule&&rule.id==="trap-week"){
+    for(const id of Object.keys(map)){
+      const u=map[id];
+      if(u.kind==="trap"&&u.dmg){u.dmg=Math.round(u.dmg*1.5);u.desc=u.desc+" · 주간 +50%"}
+      if(u.kind==="monster"){u.cost+=10;u.desc=u.desc+" · 주간 +10G"}
+    }
   }
   return map;
 }
@@ -685,6 +773,7 @@ const dailyCtx=makeDaily(dateStr);
 const dailyHero=dailyCtx.hero;
 /* 현재 퍼즐의 요일 모디파이어·금지 유닛 (데일리·아카이브·연습에서 설정, 무한·주간에서는 null) */
 let currentMod=dailyCtx.mod,currentBan=dailyCtx.ban;
+let currentWeeklyRule=null; // 주간 챌린지 규칙 (weekly 모드에서 설정)
 function scoreMult(){return currentMod&&currentMod.id==="glass-heart"?2:1}
 function effectiveMaxTrap(){return MAX_TRAP+(currentMod&&currentMod.id==="second-chance"?1:0)}
 let hero=dailyHero;
@@ -715,17 +804,23 @@ function hideFirstHint(markSeen){
 /* ===== 프로필: 영혼 재화·스트릭·해금 (v2 1단계) =====
    데일리 보스판은 기본 7종만 사용. 해금한 유닛은 무한 스테이지(2단계)에서만 사용.
    저장은 localStorage + Neoburi.save 연동. */
-let mode="daily"; // "daily" | "endless" | "archive" | "practice" | "weekly"(Batch C)
+let mode="daily"; // "daily" | "endless" | "archive" | "practice" | "weekly"
 let currentFirstAttempt=true;
 const PROFILE_KEY="reverse-labyrinth.profile.v2";
 function DEFAULT_PROFILE(){
-  return {souls:0,bossSouls:0,streak:0,bestStreak:0,wins:0,losses:0,totalClears:0,bestStage:0,perfects:0,
+  return {souls:0,bossSouls:0,streak:0,bestStreak:0,wins:0,losses:0,totalClears:0,bestStage:0,perfects:0,ascension:0,
     unlocked:{},levels:{},evolved:{},leader:null,
-    daily:{date:"",attempts:0,firstWin:false,firstScore:0}};
+    daily:{date:"",attempts:0,firstWin:false,firstScore:0},
+    weekly:{week:-1,attempts:0,firstWin:false,firstScore:0,best:0,ascension:0}};
+}
+/* 저장된 프로필 병합 (신규 필드 기본값 유지, daily/weekly는 깊은 병합) */
+function mergeProfileData(p){
+  const d=DEFAULT_PROFILE();
+  return {...d,...p,daily:{...d.daily,...(p.daily||{})},weekly:{...d.weekly,...(p.weekly||{})}};
 }
 let profile=DEFAULT_PROFILE();
 function loadProfile(){
-  try{const raw=localStorage.getItem(PROFILE_KEY);if(raw){const p=JSON.parse(raw);profile={...DEFAULT_PROFILE(),...p,daily:{...DEFAULT_PROFILE().daily,...(p.daily||{})}};return}}catch(e){}
+  try{const raw=localStorage.getItem(PROFILE_KEY);if(raw){profile=mergeProfileData(JSON.parse(raw));return}}catch(e){}
   profile=DEFAULT_PROFILE();
 }
 function saveProfile(){
@@ -735,7 +830,7 @@ function saveProfile(){
 function mergeProfile(){
   if(!window.Neoburi)return;
   try{const saved=window.Neoburi.loadLocal("default","reverse-labyrinth");
-    if(saved&&saved.profile)profile={...DEFAULT_PROFILE(),...saved.profile,daily:{...DEFAULT_PROFILE().daily,...(saved.profile.daily||{})}}}catch(e){console.warn("profile loadLocal 실패",e)}
+    if(saved&&saved.profile)profile=mergeProfileData(saved.profile)}catch(e){console.warn("profile loadLocal 실패",e)}
 }
 function renderProfile(){
   const st=$("soulText");if(st)st.textContent=profile.souls;
@@ -753,7 +848,7 @@ function recordDailyAttempt(){
   return currentFirstAttempt;
 }
 function deckUnits(){
-  if(mode==="daily"||mode==="archive"||mode==="practice")return Object.keys(BASE_UNITS);
+  if(mode==="daily"||mode==="archive"||mode==="practice"||mode==="weekly")return Object.keys(BASE_UNITS);
   const ids=Object.keys(BASE_UNITS).concat(Object.keys(NEW_UNITS).filter(id=>profile.unlocked[id]));
   return ids.map(id=>profile.evolved[id]?EVOLUTIONS[id].id:id);
 }
@@ -836,6 +931,31 @@ function startPractice(){
   $("sheet").hidden=true;
   $("dateChip").textContent="🎲 연습 퍼즐";
   resetRound();
+}
+/* ===== 주간 챌린지 (아이디어 8) =====
+   주간 기록은 주가 바뀌면 초기화하고, 그때의 어센션을 스냅샷으로 저장한다.
+   스냅샷 덕분에 이번 주 승리로 오른 어센션은 다음 주 퍼즐부터 적용된다. */
+function resetWeeklyRecord(w){
+  profile.weekly={week:w,attempts:0,firstWin:false,firstScore:0,best:0,ascension:profile.ascension};
+  saveProfile();
+}
+function startWeekly(){
+  mode="weekly";
+  const w=weekIndex(dateStr);
+  if(profile.weekly.week!==w)resetWeeklyRecord(w);
+  const ctx=makeWeekly(w,profile.weekly.ascension);
+  hero=ctx.hero;currentMod=ctx.mod;currentBan=ctx.ban;currentWeeklyRule=ctx.rule;currentFirstAttempt=false;
+  $("sheet").hidden=true;
+  $("dateChip").textContent=`📅 W${w+1} 주간 챌린지 · ${ctx.rule.name}`;
+  resetRound();
+}
+function recordWeeklyAttempt(){
+  if(mode!=="weekly")return false;
+  const w=weekIndex(dateStr);
+  if(profile.weekly.week!==w)resetWeeklyRecord(w);
+  profile.weekly.attempts++;
+  saveProfile();
+  return profile.weekly.attempts===1;
 }
 
 /* ===== 렌더링 ===== */
@@ -1108,6 +1228,7 @@ $("btnStart").onclick=()=>{
   if(!Object.keys(placement).length){logLine("먼저 유닛을 배치하세요.","bad");return}
   phase="sim";simResult=simulate(hero,fullPlacement(),effectiveUnitMap());
   recordDailyAttempt();
+  if(mode==="weekly")recordWeeklyAttempt();
   simEvents=simResult.events;simIdx=0;
   Sound.SFX.transition();
   logClear();setLogOpen(true);logLine("▶ 시뮬레이션 개시!","info");
@@ -1185,6 +1306,51 @@ function finishSim(){
     $("btnTitle").onclick=()=>{$("sheet").hidden=true;showTitle()};
     return;
   }
+  if(mode==="weekly"){
+    // 주간 챌린지: 첫 시도만 어센션·주간 최고 기록. 재도전은 연습(영혼 +5만).
+    // 주간 최고 점수는 첫 시도 점수 — 데일리 랭킹과 동일 원칙 (재도전으로 갱신 안 함).
+    const isFirst=profile.weekly.attempts===1;
+    let soulGain=0,ascGain=0;
+    if(isFirst){
+      profile.weekly.firstWin=r.win;profile.weekly.firstScore=score;profile.weekly.best=score;
+      if(r.win){profile.ascension++;ascGain=1;profile.totalClears++;soulGain=50}
+      else soulGain=5;
+      profile.souls+=soulGain;
+      saveProfile();renderProfile();
+    }else{
+      soulGain=5;profile.souls+=soulGain;saveProfile();renderProfile();
+    }
+    if(window.Neoburi){
+      try{window.Neoburi.save({best,date:hero.date,profile},"default",{silent:true})}catch(e){console.warn(e)}
+    }
+    const rule=currentWeeklyRule;
+    box.innerHTML=`
+      <small>W${hero.week+1} · WEEKLY 📅 · ${rule?rule.name:""} — ${rule?rule.desc:""}</small>
+      <h2>${r.win?"🏆 주간 챌린지 클리어!":"💎 주간 챌린지 함락…"}</h2>
+      <p class="big">${r.win?`주간 보스 ${hero.name}이(가) ${r.deathTile}번 칸에서 쓰러졌습니다.`:`주간 보스 ${hero.name}이(가) 보물상자에 도달했습니다.`}</p>
+      <p>사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
+      진행 턴 ${r.turns} · 용사에게 입힌 피해 ${r.damageDealt} · 용사 남은 회복약 ${r.potionsLeft}개</p>
+      <p class="big">점수 <b style="color:var(--gold)">${score}점</b>${r.win&&isFirst?" · 🎉 주간 최고 기록!":""}</p>
+      <p class="mini">${scoreBreakdownText(sb,r)}</p>
+      <p>📅 어센션 <b>${profile.ascension}</b>${ascGain?` (+1! 다음 주부터 용사 HP +5% · 공격력 +2%)`:""} · 주간 최고 <b>${profile.weekly.best}점</b> · 💠 영혼 <b>+${soulGain}</b>${isFirst?"":" · 연습 (어센션·주간 기록 미반영)"}</p>
+      <p class="mini">서버 리더보드가 없어 공유 그리드로 기록을 나눠요. 매주 새로운 규칙으로 도전!</p>
+      <div class="actions">
+        <button id="btnShare">📋 공유하기</button>
+        <button id="btnRetry" class="primary">↻ 다시 도전 (연습)</button>
+        <button id="btnShop2">🛒 상점</button>
+        <button id="btnTitle">처음으로</button>
+      </div>`;
+    $("sheet").hidden=false;
+    $("btnShare").onclick=()=>{
+      const txt=shareText(r,score);
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>setStatus("공유 문구를 복사했어요!",""),()=>{copyFallback(txt)})}
+      else copyFallback(txt);
+    };
+    $("btnRetry").onclick=()=>{$("sheet").hidden=true;resetRound()};
+    $("btnShop2").onclick=()=>{Sound.SFX.click();showShop()};
+    $("btnTitle").onclick=()=>{$("sheet").hidden=true;showTitle()};
+    return;
+  }
   // 첫 시도만 스트릭·랭킹·보스 영혼 기록. 연습은 영혼 +5만.
   let soulGain=0,bossSoulGain=0;
   if(currentFirstAttempt){
@@ -1252,6 +1418,10 @@ function shareText(r,score){
   const grid=[];
   for(let n=1;n<=9;n++)grid.push(r.win&&r.deathTile===n?"🟩":"⬛");
   const rows=[grid.slice(0,5).join(""),grid.slice(5).join("")+"💎"];
+  if(mode==="weekly"){
+    const rule=currentWeeklyRule;
+    return `🏰 거꾸로 미궁 주간 챌린지 W${hero.week+1} (${rule?rule.name:""}) · 어센션 ${profile.ascension}\n${rows.join("\n")}\n${r.win?`보스 처치! ${score}점`:`보스에게 함락… ${score}점`} · 주간 최고 ${profile.weekly.best}점\nhttps://neoburi.racoon.workers.dev/proto/reverse-labyrinth/`;
+  }
   return `🏰 거꾸로 미궁 ${hero.date}\n${rows.join("\n")}\n${r.win?`보스 처치! ${score}점`:`보스에게 함락… ${score}점`} · 🔥 ${profile.streak}일 연승\nhttps://neoburi.racoon.workers.dev/proto/reverse-labyrinth/`;
 }
 
@@ -1265,11 +1435,11 @@ function resetRound(){
     logLine(`스테이지 ${endlessStage} 용사${hero.isBoss?" 👑 보스":hero.isMiniBoss?" 😈 미니보스":""}: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})`,"info");
   }else{
     const modLabel=currentMod?` · 📅 ${currentMod.name} — ${currentMod.desc}`:"";
-    const chip=mode==="archive"?`📅 ${hero.date} 아카이브`:mode==="practice"?"🎲 연습 퍼즐":"👑 "+hero.date+" BOSS";
-    const who=mode==="archive"?"아카이브 보스 용사":mode==="practice"?"연습 용사":"오늘의 보스 용사";
+    const chip=mode==="archive"?`📅 ${hero.date} 아카이브`:mode==="practice"?"🎲 연습 퍼즐":mode==="weekly"?`📅 W${hero.week+1} 주간 챌린지 · ${currentWeeklyRule?currentWeeklyRule.name:""}`:"👑 "+hero.date+" BOSS";
+    const who=mode==="archive"?"아카이브 보스 용사":mode==="practice"?"연습 용사":mode==="weekly"?"주간 보스 용사":"오늘의 보스 용사";
     $("dateChip").textContent=chip;
     logLine(`${who}: ${hero.name} (HP ${hero.maxHp} · 공격력 ${hero.atk} · 회복약 ×${hero.potions})${modLabel}`,"info");
-    if(currentBan)logLine(`🔧 오늘 고장: ${unitDef(currentBan).name} — 오늘은 사용할 수 없어요.`,"info");
+    if(currentBan)logLine(`🔧 ${mode==="weekly"?"이번 주":"오늘"} 고장: ${unitDef(currentBan).name} — ${mode==="weekly"?"이번 주는":"오늘은"} 사용할 수 없어요.`,"info");
     if(hero.guardian)logLine("🛡️ 보물 수호자 골렘이 9번 칸을 무료로 지키고 있어요.","info");
   }
   logLine("특성: "+hero.traits.map(t=>TRAITS[t].label+" — "+TRAITS[t].desc).join(" / ")+(hero.bossTrait?" / 👑 "+BOSS_TRAITS[hero.bossTrait].label+" — "+BOSS_TRAITS[hero.bossTrait].desc:"")+(hero.isSunday?" / 🌞 "+BOSS_SUNDAY.label+" — "+BOSS_SUNDAY.desc:""),"info");
@@ -1378,6 +1548,8 @@ function buyShopItem(id){
 }
 function showTitle(){
   const box=$("sheetBox");
+  const w=weekIndex(dateStr),wr=weeklyRule(w);
+  const weeklyDone=profile.weekly.week===w;
   box.innerHTML=`
     <small>NEOBURI · REVERSE DEFENSE</small>
     <h2>🏰 거꾸로 미궁<br>괴물 시점</h2>
@@ -1394,11 +1566,13 @@ function showTitle(){
     <p>👑 오늘의 보스: <b>${dailyHero.name}</b> · HP ${dailyHero.maxHp} · 공격력 ${dailyHero.atk} · 회복약 ×${dailyHero.potions} · 예산 ${dailyHero.budget}G${dailyHero.isSunday?" · 🌞 일요 강림":""}</p>
     <p>💠 영혼 <b>${profile.souls}</b> · 👑 보스 영혼 <b>${profile.bossSouls}</b> · 🔥 스트릭 <b>${profile.streak}일</b> (최고 ${profile.bestStreak}일) · ♾️ 최고 스테이지 <b>${profile.bestStage}</b></p>
     <p>📊 데일리 승률 <b>${winRate()!=null?winRate()+"%":"—"}</b> (${profile.wins}승 ${profile.losses}패) · 💯 퍼펙트 <b>${profile.perfects}회</b></p>
+    <p>📅 주간 챌린지 <b>W${w+1} · ${wr.name}</b> — ${wr.desc} · 어센션 <b>${profile.ascension}</b>${weeklyDone?` · 주간 최고 <b>${profile.weekly.best}점</b> (${profile.weekly.firstWin?"클리어 ✅":"도전 중"})`:""}</p>
     <p>👑 키퍼 랭크 <b>${keeperRank()} (${RANK_TITLES[keeperRank()]})</b> · 누적 클리어 ${profile.totalClears}회 · 무한 예산 +${keeperRank()*10}G</p>
     <p class="mini">최고 점수: ${best>0?best+"점":"없음"} · 데일리 첫 시도만 스트릭·랭킹에 기록돼요. 데일리 승리 시 영혼 +30, 보스 영혼 +1!</p>
     <div class="actions">
       <button id="btnPlayDaily" class="primary">👑 데일리 보스</button>
       <button id="btnPlayEndless" class="primary">♾️ 무한 스테이지</button>
+      <button id="btnPlayWeekly" class="primary">📅 주간 챌린지</button>
       <button id="btnPlayPractice" class="primary">🎲 연습 모드</button>
       <button id="btnShopTitle">🛒 상점</button>
       <button id="btnCloseTitle">✕ 닫기</button>
@@ -1412,6 +1586,7 @@ function showTitle(){
   $("sheet").hidden=false;
   $("btnPlayDaily").onclick=()=>{Sound.SFX.click();startDaily()};
   $("btnPlayEndless").onclick=()=>{Sound.SFX.click();startEndless()};
+  $("btnPlayWeekly").onclick=()=>{Sound.SFX.click();startWeekly()};
   $("btnPlayPractice").onclick=()=>{Sound.SFX.click();startPractice()};
   $("btnPlayArchive").onclick=()=>{Sound.SFX.click();
     const ds=$("archiveDate").value;
@@ -1438,7 +1613,7 @@ if(window.Neoburi){
     onSaveReset:()=>{best=0;try{localStorage.removeItem("reverse-labyrinth.best")}catch(e){}profile=DEFAULT_PROFILE();saveProfile();renderProfile();renderBudget()}
   }).then(()=>window.Neoburi.load("default","reverse-labyrinth")).then(d=>{
     if(d&&Number.isFinite(d.best)&&d.best>best){best=d.best;renderBudget()}
-    if(d&&d.profile){profile={...DEFAULT_PROFILE(),...d.profile,daily:{...DEFAULT_PROFILE().daily,...(d.profile.daily||{})}};renderProfile()}
+    if(d&&d.profile){profile=mergeProfileData(d.profile);renderProfile()}
   }).catch(e=>console.warn("Neoburi init/load 실패",e));
 }
 
