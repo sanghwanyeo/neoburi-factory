@@ -2561,7 +2561,7 @@ try {
   G.GAME_IDS = Object.keys(G.ECON);
 
   G.BAL = {
-    startWallet: { mana: 560, food: 95, hourglass: 5, clover: 3, potion: 3, mats: 45, gems: 35 },
+    startWallet: { mana: 320, food: 120, hourglass: 3, clover: 2, potion: 3, mats: 30, gems: 30 },
     lvlMul: 0.25,
     minPerf: 0.25,
     maxPerf: 1.5,
@@ -2584,7 +2584,7 @@ try {
   const ELEMS = {
     forest:  { id: 'forest',  name: '숲',   habName: '요정 숲 서식지',   col: 0x5fd068, bg: 0xdcf7d6, fog: 0, build: null,                       atk: 0.04, hp: 0.16, spd: 0.03, luck: 0.04 },
     earth:   { id: 'earth',   name: '땅',   habName: '대지 바위 서식지', col: 0xc98f52, bg: 0xf7e7cf, fog: 0, build: null,                       atk: 0.08, hp: 0.12, spd: 0.01, luck: 0.03 },
-    fire:    { id: 'fire',    name: '불',   habName: '용암 화산 서식지', col: 0xff6b4a, bg: 0xffe0d6, fog: 0, build: { mana: 160 },              atk: 0.18, hp: 0.05, spd: 0.03, luck: 0.02 },
+    fire:    { id: 'fire',    name: '불',   habName: '용암 화산 서식지', col: 0xff6b4a, bg: 0xffe0d6, fog: 0, build: { mana: 120 },              atk: 0.18, hp: 0.05, spd: 0.03, luck: 0.02 },
     water:   { id: 'water',   name: '물',   habName: '산호 호수 서식지', col: 0x4fb7f0, bg: 0xd8f1ff, fog: 0, build: { mana: 200 },              atk: 0.05, hp: 0.10, spd: 0.06, luck: 0.08 },
     ice:     { id: 'ice',     name: '얼음', habName: '빙하 설원 서식지', col: 0x7fe3ff, bg: 0xe3f9ff, fog: 1, build: { mana: 340, mats: 12 },    atk: 0.10, hp: 0.08, spd: 0.09, luck: 0.04 },
     thunder: { id: 'thunder', name: '천둥', habName: '번개 제단 서식지', col: 0xffd93b, bg: 0xfff8cf, fog: 1, build: { mana: 420, mats: 16 },    atk: 0.14, hp: 0.04, spd: 0.10, luck: 0.06 },
@@ -2603,7 +2603,7 @@ try {
 
   // ---- 열매 농장 작물 3종 ----
   const CROPS = [
-    { id: 'berry',  name: '새콤 딸기',   sec: 12, cost: 35,  food: 22, col: 0xff5d7a },
+    { id: 'berry',  name: '새콤 딸기',   sec: 12, cost: 25,  food: 26, col: 0xff5d7a },
     { id: 'melon',  name: '달콤 수박',   sec: 28, cost: 90,  food: 62, col: 0x5fd068 },
     { id: 'golden', name: '황금 별열매', sec: 55, cost: 210, food: 155, col: 0xffd93b },
   ];
@@ -2717,7 +2717,7 @@ try {
       },
       buildings: buildings,
       games: games,
-      flags: { hubOb: 9, breedCount: 0, hatchCount: 2, feedCount: 0, farmCollects: 0, manaCollects: 0 },
+      flags: { hubOb: 9, breedCount: 0, hatchCount: 2, feedCount: 0, farmCollects: 0, manaCollects: 0, introSeen: 0 },
       settings: { sfx: 1, music: 1 },
       raidCharge: 2,
       idle: { t: now, s: {} },
@@ -3138,7 +3138,6 @@ try {
       const spc = SPECIES[rep ? rep.speciesId : 'leafbun'] || SPECIES.leafbun;
       const L = rep ? rep.level : 1;
       const stars = rep ? rep.stars : 0;
-      const gr = G.state.hero.gear;
       const bb = bondBuffs();
 
       let eAtk = 1, eHp = 1, eSpd = 1, eLuck = 1;
@@ -3151,9 +3150,10 @@ try {
       const starMul = 1 + stars * 0.18;
       const bondMul = 1 + bb.power;
 
-      const atk = Math.round((10 + 3.2 * (L - 1) + 6 * (gr.weapon || 0)) * eAtk * rarMul * starMul * bondMul);
-      const hp = Math.round((100 + 16 * (L - 1) + 28 * (gr.armor || 0)) * eHp * rarMul * starMul * bondMul);
-      const spd = G.clamp((1 + 0.025 * (L - 1) + 0.04 * (gr.helm || 0)) * eSpd * (1 + stars * 0.03), 1, 2.2);
+      // 원본 기획 §3.1: 시련 스탯은 대표 정령의 레벨·속성 패시브·희귀도·★승급·인연만으로 결정 (유물/장비 없음)
+      const atk = Math.round((10 + 3.2 * (L - 1)) * eAtk * rarMul * starMul * bondMul);
+      const hp = Math.round((100 + 16 * (L - 1)) * eHp * rarMul * starMul * bondMul);
+      const spd = G.clamp((1 + 0.025 * (L - 1)) * eSpd * (1 + stars * 0.03), 1, 2.2);
       const luck = G.clamp((1 + 0.025 * (L - 1)) * eLuck * (1 + bb.luck * 0.5), 1, 3.0);
 
       return { level: L, atk: atk, hp: hp, spd: spd, luck: luck };
@@ -3528,6 +3528,8 @@ try {
             if (!elemSet[spc.elems[k]]) { ok = false; break; }
           }
           if (!ok) continue;
+          // 원본 복원: 첫 교배는 부모 종 재등장 없이 2속성 이상 신종 확정 (우파루식 부모 되돌림 제외)
+          if ((G.state.flags.breedCount || 0) === 0 && spc.elems.length === 1) continue;
           let w = spc.rarity === 1 ? (spc.elems.length === 1 ? 18 : 34) : spc.rarity === 2 ? 22 : 9;
           if (spc.rarity === 2) w *= Math.min(2.6, Math.pow(luckMul, 0.55));
           if (spc.rarity === 3) w *= luckMul;
@@ -3874,7 +3876,7 @@ try {
   const QUESTS = [
     { id: 'q1',  title: '농장에서 자란 새콤 딸기 수확하기',     why: '성소 탭의 열매 농장을 탭해 먹이를 수확해요',     check: function () { return (G.state.flags.farmCollects || 0) >= 1; }, r: { food: 40, mana: 120 } },
     { id: 'q2',  title: '잎토끼에게 먹이를 주어 Lv.4 성장기 진화!', why: '정령 탭에서 잎토끼에게 먹이를 1번 주세요',       check: function () { const r = G.state.sp.roster; let c = 0; for (let i = 0; i < r.length; i++) if (r[i].level >= 4) c++; return c >= 2; }, r: { food: 50, clover: 2 } },
-    { id: 'q3',  title: '불 서식지를 건설하고 불여우 부화하기',  why: '불 서식지 건설 후 부화 제단에서 불여우 알을 부화시켜요', check: function () { return G.state.sp.habitats.fire.lvl >= 1 && (G.state.flags.hatchCount || 0) >= 3; }, r: { mana: 220, hourglass: 2 } },
+    { id: 'q3',  title: '불 서식지를 건설하고 불여우 부화하기',  why: '불 서식지(마나 120)를 지으면 쉼터의 불여우가 자동으로 이사해요. 제단의 불여우 알을 부화시켜요', check: function () { return G.state.sp.habitats.fire.lvl >= 1 && (G.state.flags.hatchCount || 0) >= 3; }, r: { mana: 220, hourglass: 2 } },
     { id: 'q4',  title: '정령 교배소에서 첫 교배 시작하기',    why: '교배 탭에서 Lv.4 정령 두 마리를 교배해요',   check: function () { return (G.state.flags.breedCount || 0) >= 1; }, r: { hourglass: 3, food: 60 } },
     { id: 'q5',  title: '대현자의 시련 미니게임 1판 플레이', why: '시련 탭에서 원하는 아케이드 게임을 즐겨 보세요!', check: function () { let n = 0; for (const k of G.GAME_IDS) n += (G.state.games[k].plays || 0); return n >= 1; }, r: { hourglass: 3, gems: 8 } },
     { id: 'q6',  title: '정령 도감 4종 이상 발견하기',         why: '새로 교배한 정령알을 제단에서 부화시켜요',       check: function () { return SP.discoveredCount() >= 4; }, r: { mana: 300, food: 80 } },
@@ -9674,7 +9676,7 @@ try {
 
   let selHab = null;
   let selUid = 1;
-  let spSub = 'grow';    // 'grow' | 'cave' | 'relic'
+  let spSub = 'grow';    // 'grow' | 'cave'
   let bondSub = 'bonds'; // 'bonds' | 'codex'
   let selCodex = 'leafbun';
 
@@ -9686,6 +9688,7 @@ try {
   let shopOpen = false;
   let farmModal = false;
   let helpOn = false;
+  let introOn = false;
 
   // 스크롤러들
   const scPick = { y: 0, v: 0, max: 0, drag: false, moved: 0 };
@@ -9706,7 +9709,9 @@ try {
   function st() { return G.state; }
   function sps() { return G.state.sp; }
   function pop(key, amt) { popAnim[key] = { t: 0, a: amt || 0.22 }; }
-  function hasTopModal() { return !!(celeb || helpOn || farmModal || pickSide > 0 || shopOpen); }
+  function hasTopModal() { return !!(celeb || helpOn || introOn || farmModal || pickSide > 0 || shopOpen); }
+
+  function closeIntro() { introOn = false; st().flags.introSeen = 1; G.touch(); }
 
   function fmtTime(sec) {
     sec = Math.max(0, Math.ceil(sec));
@@ -10745,7 +10750,7 @@ try {
   }
 
   // ============================================================
-  // TAB 3: 정령 육성 (먹이 진화 · 동심의 샘 · ★승급 · 대표 지정 · 쉼터 · 유물)
+  // TAB 3: 정령 육성 (먹이 진화 · 동심의 샘 · ★승급 · 대표 지정 · 쉼터)
   // ============================================================
   function drawSpiritTab() {
     const t = G.time;
@@ -10755,13 +10760,6 @@ try {
 
     if (ui.button(20, 172, 220, 54, '정령 육성 (' + sps().roster.length + ')', { col: spSub === 'grow' ? P.orange : 0x9e8b7c, size: 20 })) spSub = 'grow';
     if (ui.button(250, 172, 220, 54, '정령 쉼터 (' + SP.caveResidents().length + '/' + sps().caveCap + ')', { col: spSub === 'cave' ? P.purple : 0x9e8b7c, size: 20 })) spSub = 'cave';
-    if (ui.button(480, 172, 220, 54, '성령 유물 강화', { col: spSub === 'relic' ? P.blue : 0x9e8b7c, size: 20 })) spSub = 'relic';
-
-    if (spSub === 'relic') {
-      drawRelicSubTab();
-      g.pop();
-      return;
-    }
 
     let inst = SP.getByUid(selUid) || SP.getRep();
     if (inst) selUid = inst.uid;
@@ -10772,7 +10770,7 @@ try {
     ui.panel(18, 236, 684, 434);
     g.noStroke();
     g.circle(165, 425, 118, rar.badge, 0.55);
-    art.spirit(inst, 165, 515, 155, { pose: isRep ? 'cheer' : 'idle', t: t, withGear: isRep });
+    art.spirit(inst, 165, 515, 155, { pose: isRep ? 'cheer' : 'idle', t: t, withGear: false });
     drawElemBadges(spc.elems, 165, 552, 30);
     pill(165, 594, rar.name + (inst.stars > 0 ? ' ★' + inst.stars : ''), rar.col, 18);
 
@@ -10858,37 +10856,6 @@ try {
     }
 
     g.pop();
-  }
-
-  function drawRelicSubTab() {
-    const h = st().hero, s = G.hero.stats();
-    ui.panel(20, 240, 680, 210);
-    g.noStroke();
-    const rep = SP.getRep(), spc = SP.SPECIES[rep ? rep.speciesId : 'leafbun'];
-    art.spirit(rep, 118, 412, 110, { pose: 'attack', t: G.time, withGear: true, fixedScale: true });
-    g.text('대표 출전 스탯 (' + spc.name + ' Lv.' + s.level + ')', 228, 280, 24, P.line, { align: 'left', outline: null });
-    g.text('공격 ' + s.atk + '  ·  체력 ' + s.hp + '  ·  속도 x' + s.spd.toFixed(2) + '  ·  행운 x' + s.luck.toFixed(2), 228, 322, 20, 0x5a3fc0, { align: 'left', outline: null, maxW: 452 });
-    g.text('성령 유물은 어떤 정령을 대표로 바꿔도 모든 10종 시련에 영구 적용됩니다!', 228, 362, 17, BROWN, { align: 'left', outline: null, maxW: 452 });
-    pill(360, 412, '종합 시련 전투력  ' + Math.round(G.hero.power() * 100), 0x6a4fc0, 21);
-
-    const slots = [
-      ['weapon', '태양의 성검', 'sword',  '공격력 대폭 증가'],
-      ['armor',  '대지의 성갑', 'shield', '최대 체력 대폭 증가'],
-      ['helm',   '별빛의 왕관', 'crown',  '이동·공격 속도 증가'],
-    ];
-    for (let i = 0; i < 3; i++) {
-      const sl = slots[i], key = sl[0], tier = h.gear[key] || 0, y = 472 + i * 212;
-      ui.panel(20, y, 680, 196);
-      ui.icon(sl[2], 96, y + 98, 68);
-      g.noStroke();
-      g.text(sl[1] + '  (단계 ' + tier + '/' + G.BAL.maxGear + ')', 168, y + 54, 25, P.line, { align: 'left', outline: null });
-      g.text(art.GEAR[key][tier] + ' · ' + sl[3], 168, y + 92, 19, BROWN, { align: 'left', outline: null });
-      ui.bar(168, y + 118, 260, 24, tier / G.BAL.maxGear, P.blue);
-      const mx = tier >= G.BAL.maxGear, c = E.gearCost(key);
-      if (ui.button(456, y + 48, 220, 102, mx ? '전설 완성' : '유물 강화', { col: P.blue, size: 25, sub: mx ? '' : E.costText(c), disabled: mx || !E.canPay(c) })) {
-        if (E.gearUp(key)) { sfx('powerup'); fx.sparkle(96, y + 98, P.yellow); ui.toast(sl[1] + ' 강화 성공!'); }
-      }
-    }
   }
 
   // ============================================================
@@ -11030,7 +10997,7 @@ try {
 
     const rep = SP.getRep(), spc = SP.SPECIES[rep ? rep.speciesId : 'leafbun'];
     ui.panel(18, 172, 684, 118, { col: 0xf7f2ff });
-    art.spirit(rep, 72, 270, 74, { pose: 'cheer', t: G.time, withGear: true, fixedScale: true });
+    art.spirit(rep, 72, 270, 74, { pose: 'cheer', t: G.time, withGear: false, fixedScale: true });
     g.noStroke();
     g.text('출전 대표: ' + spc.name + ' Lv.' + rep.level + '  (전투력 ' + Math.round(G.hero.power() * 100) + ')', 132, 204, 22, P.line, { align: 'left', outline: null });
     g.text('★ 3성 승리 시 35% 확률로 「히든 정령알」 깜짝 발견!', 132, 236, 17.5, 0xc93b76, { align: 'left', outline: null, maxW: 556 });
@@ -11149,6 +11116,27 @@ try {
     g.pop();
   }
 
+  function drawIntroModal() {
+    // 원본 복원 v1.2: 첫 방문 3단계 인트로 — 마나/먹이 → Lv.4 교배 → 기다리는 동안 시련
+    g.push();
+    g.noStroke();
+    g.rect(0, 0, W, H, DIM, 0.72);
+    ui.panel(24, 190, 672, 920, { title: '하늘 산맥에 온 것을 환영해요!', titleCol: P.purple });
+    const steps = [
+      ['1. 마나를 모아 먹이를 길러요', '서식지에서 뛰어노는 정령들이 마나를 생산해요. 열매 농장에서 먹이를 수확하세요.'],
+      ['2. 먹이를 주면 Lv.4, 둘을 교배해요', '잎토끼가 Lv.4 성장기가 되면 돌곰이와 교배할 수 있어요. 부화시간을 보고 어떤 신종이 나올지 맞춰 보세요!'],
+      ['3. 기다리는 동안 10종 시련!', '교배·부화를 기다리는 동안 대표 정령으로 시련을 깨면 모래시계·먹이·클로버가 쏟아져 바로 부화할 수 있어요.'],
+    ];
+    for (let i = 0; i < steps.length; i++) {
+      const y = 264 + i * 190;
+      g.rrect(46, y, 628, 172, 18, P.white, 0.85);
+      g.text(steps[i][0], 68, y + 40, 23, 0x6a3fb5, { align: 'left', outline: null });
+      g.text(steps[i][1], 68, y + 96, 18, P.line, { align: 'left', outline: null, maxW: 586 });
+    }
+    if (ui.button(190, 880, 340, 102, '모험 시작하기', { col: P.green, size: 30 })) closeIntro();
+    g.pop();
+  }
+
   // ============================================================
   // 씬 수명주기
   // ============================================================
@@ -11156,6 +11144,7 @@ try {
     enter: function (params) {
       try { if (G.audio && G.audio.music) G.audio.music('hub'); } catch (e) { /* ignore */ }
       leaving = false;
+      introOn = !st().flags.introSeen;
       SP.tick();
       if (!clouds.length) {
         for (let i = 0; i < 6; i++) clouds.push({ x: i * 150, y: 220 + (i % 3) * 140, s: 110 + (i % 3) * 28, v: 8 + i * 2 });
@@ -11194,6 +11183,7 @@ try {
 
       if (I.keyPressed('Escape')) {
         if (celeb) celeb = null;
+        else if (introOn) closeIntro();
         else if (helpOn) helpOn = false;
         else if (farmModal) farmModal = false;
         else if (pickSide > 0) pickSide = 0;
@@ -11233,6 +11223,7 @@ try {
       if (bot.t < 0.9 || leaving) return;
       bot.t = 0;
       if (celeb) { celeb = null; return; }
+      if (introOn) { closeIntro(); return; }
       SP.collectAllMana();
       for (let i = 0; i < 3; i++) if (!SP.harvestFarm(i)) SP.plantFarm(i, 0);
       for (let i = 0; i < sps().altarSlots; i++) if (sps().altar[i] && G.now() >= sps().altar[i].endAt) { SP.hatchAltar(i); return; }
@@ -11260,6 +11251,7 @@ try {
 
       // 이제 활성화된 모달 하나만 단독으로 입력을 받는다!
       if (celeb) drawCelebration();
+      else if (introOn) drawIntroModal();
       else if (helpOn) drawHelpModal();
       else if (farmModal) drawFarmModal();
       else if (pickSide > 0) drawParentPickerModal();

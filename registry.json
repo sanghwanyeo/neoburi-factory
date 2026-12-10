@@ -294,14 +294,14 @@
       "createdAt": "2026-12-04",
       "parentIds": [],
       "ideaPath": "ideas/spirit-sanctuary.md",
-      "reviewPath": null,
+      "reviewPath": "reviews/spirit-sanctuary.md",
       "specPath": "specs/spirit-sanctuary.md",
       "protoPath": "prototypes/spirit-sanctuary/index.html",
       "protoUrl": "https://neoburi.racoon.workers.dev/proto/spirit-sanctuary/",
       "promotedRepo": null,
       "promotedWorker": null,
       "hubUrl": null,
-      "notes": "WebGL2 SDF 프로시저럴 엔진 + 10종 아케이드 시련과 다중 속성 정령 교배·부유섬 서식지 경영 SNG를 결합한 프로토타입"
+      "notes": "WebGL2 SDF 프로시저럴 엔진 + 10종 아케이드 시련과 다중 속성 정령 교배·부유섬 서식지 경영 SNG를 결합한 프로토타입. v1.2 원본 복원(2026-12-11): 인트로 가이드·초반 밸런스·첫 교배 신종 확정·유물 시스템 제거, 재평가 88/100 (reviews/spirit-sanctuary.md)"
     },
     {
       "id": "aether-isle",
