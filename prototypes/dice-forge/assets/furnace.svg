@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img" aria-label="용광로">
+  <style>
+    .flame{animation:flick .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+    .flame.f2{animation-duration:.6s;animation-delay:.12s}
+    @keyframes flick{from{transform:scaleY(1) scaleX(1)}to{transform:scaleY(1.14) scaleX(.93)}}
+  </style>
+  <!-- 화로 불빛 (의도된 광원) -->
+  <ellipse cx="160" cy="168" rx="130" ry="16" fill="#ff8c28" opacity="0.22"/>
+  <ellipse cx="160" cy="166" rx="90" ry="11" fill="#ff8c28" opacity="0.28"/>
+  <!-- 용광로 몸체 -->
+  <path d="M112 172 V84 Q112 46 160 46 Q208 46 208 172 Z" fill="#2a2115" stroke="#6b5426" stroke-width="3"/>
+  <!-- 벽돌 결 -->
+  <path d="M118 84 H202 M116 112 H204 M116 142 H204" stroke="#6b5426" stroke-width="2" opacity="0.55" fill="none"/>
+  <!-- 화구 -->
+  <path d="M134 172 V98 Q134 72 160 72 Q186 72 186 172 Z" fill="#3a1c08"/>
+  <!-- 불꽃 -->
+  <path class="flame" d="M160 170 C147 154 151 136 160 118 C169 136 173 154 160 170Z" fill="#ff8c28"/>
+  <path class="flame f2" d="M160 170 C153 158 155 146 160 134 C165 146 167 158 160 170Z" fill="#ffd23f"/>
+  <!-- 불씨 -->
+  <circle cx="132" cy="96" r="2.5" fill="#ffb347"/>
+  <circle cx="192" cy="108" r="2" fill="#ffb347"/>
+  <circle cx="176" cy="84" r="2" fill="#ffb347"/>
+  <!-- 받침 -->
+  <rect x="100" y="172" width="120" height="7" fill="#4a3a22" stroke="#6b5426" stroke-width="2"/>
+</svg>

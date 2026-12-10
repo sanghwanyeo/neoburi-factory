@@ -135,6 +135,12 @@ button.primary{box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 14px rgba(255,179,71,.25)}
 @keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,179,71,.35)}50%{box-shadow:0 0 0 5px rgba(255,179,71,0)}}
 .hint p{margin:0;flex:1;font-size:14px}
 .hint button{flex:none;min-height:36px;padding:6px 10px}
+/* 분리 SVG 에셋 */
+.title-art{width:100%;max-width:320px;height:auto}
+.title-gears{display:flex;justify-content:space-between;align-items:center;max-width:210px;margin:2px auto 0}
+.anvil-ic{vertical-align:-4px}
+.die-ic{display:block;margin:0 auto 2px}
+.die-ic.rolling{animation:shake .12s infinite}
 
 </style>
 <script src="/neoburi-sdk.js"></script>
@@ -171,34 +177,8 @@ button.primary{box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 14px rgba(255,179,71,.25)}
   <!-- 타이틀 -->
   <section id="screen-title" class="card sheet center">
     <h1>⚙️ 주사위 대장간</h1>
-    <svg class="title-art" viewBox="0 0 320 110" width="100%" height="110" aria-hidden="true">
-      <defs>
-        <radialGradient id="fgGlow" cx="50%" cy="88%" r="62%">
-          <stop offset="0%" stop-color="#ff8c28" stop-opacity=".85"/>
-          <stop offset="100%" stop-color="#ff8c28" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <ellipse cx="160" cy="98" rx="125" ry="16" fill="url(#fgGlow)"/>
-      <!-- 용광로 -->
-      <path d="M112 102 V58 Q112 32 160 32 Q208 32 208 102 Z" fill="#2a2115" stroke="#6b5426" stroke-width="2"/>
-      <path d="M134 102 V72 Q134 54 160 54 Q186 54 186 102 Z" fill="#3a1c08"/>
-      <path class="flame" d="M160 100 C147 86 151 71 160 56 C169 71 173 86 160 100Z" fill="#ff8c28"/>
-      <path class="flame f2" d="M160 100 C153 89 155 79 160 70 C165 79 167 89 160 100Z" fill="#ffd23f"/>
-      <!-- 모루 -->
-      <path d="M48 82 h44 l-5 9 H53 Z" fill="#4a3a22" stroke="#6b5426" stroke-width="1.5"/>
-      <rect x="64" y="91" width="12" height="11" fill="#4a3a22" stroke="#6b5426" stroke-width="1"/>
-      <rect x="56" y="102" width="28" height="4" fill="#4a3a22"/>
-      <!-- 톱니 (회전) -->
-      <g class="gear" transform="translate(262,58)">
-        <circle r="17" fill="none" stroke="#8a6d3b" stroke-width="9" stroke-dasharray="5.5 4.5"/>
-        <circle r="10" fill="#2a2115" stroke="#8a6d3b" stroke-width="2"/>
-        <circle r="3" fill="#8a6d3b"/>
-      </g>
-      <g class="gear rev" transform="translate(58,48)">
-        <circle r="12" fill="none" stroke="#8a6d3b" stroke-width="7" stroke-dasharray="4.5 3.8"/>
-        <circle r="7" fill="#2a2115" stroke="#8a6d3b" stroke-width="2"/>
-      </g>
-    </svg>
+    <div class="title-gears"><img src="./assets/gear.svg" class="gear" alt="" width="36" height="36"><img src="./assets/gear.svg" class="gear rev" alt="" width="28" height="28"></div>
+    <img src="./assets/furnace.svg" class="title-art" alt="대장간 용광로" width="320" height="180">
     <p class="big"><b>톱니 군단</b></p>
     <p>상점에서 주사위 면 부품을 사서<br>십자가 전개도에 장착하고,<br>인접 면 시너지로 봇 군단과 오토배틀!</p>
     <p class="muted">5라운드 단판 · 라이프 3개 · 최고 기록 저장</p>
@@ -222,7 +202,7 @@ button.primary{box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 14px rgba(255,179,71,.25)}
       <button id="hintClose" aria-label="힌트 닫기">✕</button>
     </div>
     <div class="card">
-      <h2>🔨 대장간 — 라운드 <span id="shopRound">1</span> 조립</h2>
+      <h2><img src="./assets/anvil.svg" class="anvil-ic" alt="" width="40" height="24"> 대장간 — 라운드 <span id="shopRound">1</span> 조립</h2>
       <div class="dietabs" role="tablist">
         <button id="tabDie0" class="sel">🎲 주사위 1</button>
         <button id="tabDie1">🎲 주사위 2</button>
@@ -252,6 +232,7 @@ button.primary{box-shadow:0 2px 0 rgba(0,0,0,.4),0 0 14px rgba(255,179,71,.25)}
       <div class="row" style="align-items:center"><span>독</span><b id="enemyPoison">0</b></div>
     </div>
     <div class="card center">
+      <img id="dieArt" src="./assets/die.svg" class="die-ic" alt="주사위" width="56" height="56">
       <div class="dicerow" id="diceRow"></div>
       <p id="battleStatus" class="big">전투 준비…</p>
       <div class="row">
@@ -643,6 +624,7 @@ function doTurn(){
   },delay);
 }
 function showDice(myRolls,botRolls,rolling){
+  $("dieArt").classList.toggle("rolling",rolling);
   const row=$("diceRow"); row.innerHTML="";
   const mk=(label,roll,die)=>{
     const d=document.createElement("div"); d.className="die"+(rolling?" rolling":"");
