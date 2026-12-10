@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03182e">
+<title>1분 수족관 — 심해 배달부</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#010a18;color:#dff3ff}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;justify-items:center;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:#dff3ff;background:rgba(6,42,66,.85);border:1px solid #4db8e8;border-radius:12px;
+  cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button:active{background:#1b6ea3}
+button[aria-pressed="true"],button.active{background:#7fd4ff;color:#01263e;border-color:#bfeaff;font-weight:700}
+button:focus-visible,canvas:focus-visible{outline:2px solid #bfeaff;outline-offset:2px}
+[hidden]{display:none!important}
+small,.micro{font:10px/1.35 ui-monospace,monospace;letter-spacing:.08em}
+.mono{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#cabinet{width:min(100%,480px);height:min(calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),940px);
+  min-height:560px;display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;
+  border-inline:1px solid #1d4b66;background:#03182e}
+#sea{position:relative;overflow:hidden;min-height:0}
+#ocean{display:block;width:100%;height:100%;touch-action:none}
+.chip{background:rgba(1,18,34,.72);border:1px solid rgba(125,212,255,.4);border-radius:10px;padding:4px 8px}
+.top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:stretch;pointer-events:none;z-index:2}
+.top .chip{pointer-events:auto}
+#timer{font:bold 20px/1.1 ui-monospace,monospace;text-align:center;min-width:64px}
+#timer small{display:block;font-size:9px;color:#9fd8f5}
+#timer.low{color:#ff8a8a;border-color:#ff8a8a;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.55}}
+.hudmid{flex:1;min-width:0;display:grid;gap:4px}
+.airbar{height:10px;border:1px solid #4db8e8;border-radius:6px;overflow:hidden;background:rgba(1,18,34,.8)}
+#airfill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#37b6ff,#7fe3ff);transition:width .2s linear}
+.hudrow{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#hearts{font-size:15px;letter-spacing:2px;color:#ff7d9c}
+#hearts .lost{color:#33506a}
+#score{font:bold 14px ui-monospace,monospace}
+.topbtns{display:flex;gap:6px}
+.topbtns button{min-width:44px;min-height:44px;padding:4px 8px;font-size:15px}
+#zone{position:absolute;left:8px;bottom:8px;z-index:2;font-size:11px}
+#speedo{position:absolute;right:8px;bottom:8px;z-index:2;font-size:11px;text-align:right}
+#speedo b{font-size:13px}
+#speedo .ok{color:#39d98a}#speedo .warn{color:#ffd23f}#speedo .bad{color:#ff5a5a}
+#toast{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:2;max-width:86%;
+  text-align:center;padding:6px 12px;border-radius:10px;background:rgba(1,18,34,.85);
+  border:1px solid #7fd4ff;opacity:0;transition:opacity .25s;pointer-events:none;font-size:13px}
+#toast.show{opacity:1}
+#controls{padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px;
+  border-top:1px solid #1d4b66;background:#02101f}
+.ctrl-label{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:#9fd8f5}
+.ctrl-label b{color:#dff3ff;font-size:12px}
+.valve-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.valve-row button{min-height:52px;font-size:16px;font-weight:700}
+.gate-row{display:grid;grid-template-columns:1.15fr 1fr 1fr 1.15fr;gap:6px}
+.gate-row button{min-height:62px;font-size:17px;font-weight:700}
+.gate-row button small{display:block;font-size:10px;font-weight:400;opacity:.85}
+#shade{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+  padding:14px;background:rgba(1,8,18,.62)}
+.sheet{background:#02182c;width:100%;max-height:100%;overflow:auto;border:1px solid #4db8e8;border-radius:14px;
+  padding:16px;box-shadow:0 0 0 3px #010a18,0 0 0 4px #1d4b66}
+.sheet h1{font-size:clamp(26px,7vw,36px);line-height:1.08;margin:8px 0 10px;letter-spacing:-.02em}
+.sheet h2{font-size:22px;margin:6px 0 8px}
+.sheet p{margin:7px 0}
+.sheet hr{border:0;border-top:1px dashed #4db8e8;margin:12px 0}
+.sheet ul{margin:6px 0;padding-left:18px}
+.sheet li{margin:3px 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.actions button{min-height:48px;padding:8px 14px;font-size:15px}
+.actions .primary{background:#7fd4ff;color:#01263e;border-color:#bfeaff;font-weight:700}
+.fishcard{border:1px solid #4db8e8;border-radius:10px;padding:10px;background:rgba(6,42,66,.5)}
+.fishcard b{color:#ffd23f}
+.breakdown{width:100%;border-collapse:collapse;margin:8px 0}
+.breakdown td{padding:3px 2px;border-bottom:1px dashed #1d4b66}
+.breakdown td:last-child{text-align:right;font-family:ui-monospace,monospace}
+@media(max-height:640px){.gate-row button{min-height:54px}.valve-row button{min-height:46px}}
+</style>
+<script src="/neoburi-sdk.js"></script>
+</head>
+<body>
+<main id="cabinet" aria-label="1분 수족관 심해 배달부">
+  <section id="sea" aria-label="배관">
+    <canvas id="ocean" tabindex="0" aria-label="배관 화면"></canvas>
+    <div class="top">
+      <div class="chip" id="timer"><small>남은 시간</small><span id="time">01:00</span></div>
+      <div class="hudmid">
+        <div class="hudrow">
+          <span id="hearts" aria-label="캡슐 내구도">♥♥♥</span>
+          <span class="micro">AIR <span id="airtext">100%</span></span>
+          <span id="score" aria-label="점수">0점</span>
+        </div>
+        <div class="airbar" aria-label="잔여 공기"><span id="airfill"></span></div>
+        <div class="hudrow micro"><span id="depth">수심 0m</span><span id="best">최고 0점</span></div>
+      </div>
+      <div class="topbtns">
+        <button id="mute" aria-pressed="false" aria-label="음소거 전환">🔊</button>
+        <button id="pause" aria-label="일시정지">Ⅱ</button>
+      </div>
+    </div>
+    <div class="chip" id="zone">표층 수역 · 저압</div>
+    <div class="chip" id="speedo">속도 <b class="ok" id="speed">0</b><br><span class="micro">안전 <span id="safelimit">200</span> 이하</span></div>
+    <div id="toast" role="status"></div>
+  </section>
+
+  <section id="controls" aria-label="조작 패널">
+    <div>
+      <div class="ctrl-label"><span>🫧 부력 밸브 · 기포량</span><b id="valveLabel">25% · 천천히 하강</b></div>
+      <div class="valve-row" role="group" aria-label="부력 밸브 단계">
+        <button data-v="0" aria-pressed="false">0%</button>
+        <button data-v="0.25" aria-pressed="true" class="active">25%</button>
+        <button data-v="0.5" aria-pressed="false">50%</button>
+        <button data-v="0.75" aria-pressed="false">75%</button>
+        <button data-v="1" aria-pressed="false">100%</button>
+      </div>
+    </div>
+    <div class="gate-row">
+      <button id="gateL" aria-label="왼쪽 수류 게이트">◀<small>수류 좌</small></button>
+      <button id="hoverBtn" aria-label="호버: 누르고 있으면 중립 부력">호버<small>꾹 누르기</small></button>
+      <button id="brakeBtn" aria-label="수류 브레이크: 누르고 있으면 감속">브레이크<small>꾹 누르기</small></button>
+      <button id="gateR" aria-label="오른쪽 수류 게이트">▶<small>수류 우</small></button>
+    </div>
+  </section>
+
+  <div id="shade"><section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="메뉴"></section></div>
+</main>
+<script>
+"use strict";
+/* ============================================================
+   1분 수족관: 심해 배달부 — proto
+   Canvas 2D 직접 구현 유체 물리 (외부 라이브러리 없음).
+   기획서 수식: a_y = ((F_buoyancy - F_gravity) - F_drag) / m
+   F_buoyancy ∝ 기포량(밸브), F_drag = 0.5*Cd*A*rho*v^2 (2차 항력)
+   v_max_safe = v_base * (1 - 0.15 * DepthLevel)
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
+const lerp = (a,b,t) => a+(b-a)*t;
+const set = (id,text) => { const el=$(id); if(el && el.textContent!==String(text)) el.textContent=text; };
+const timecode = t => {
+  const n=Math.max(0,Math.ceil(t));
+  return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+};
+const store = {
+  get(k,d){ try{ return JSON.parse(localStorage.getItem("aquarium.v1."+k)) ?? d; }catch{ return d; } },
+  put(k,v){ try{ localStorage.setItem("aquarium.v1."+k, JSON.stringify(v)); }catch{} }
+};
+
+/* ---- 월드 상수 ---- */
+const WORLD_W=420, WORLD_H=2400, START_Y=70, DEST_Y=2280, CAP_R=16;
+const G=70;            // 중력 가속 (하강 +)
+const BUOY=175;        // 밸브 100%일 때 부력 가속 (상승 -)
+const DRAG=0.0045;     // 2차 항력 계수 (v|v|)
+const GATE_ACC=340;    // 수류 게이트 가속
+const HOVER_VALVE=0.40;// 중립 부력 밸브 (0.40*175 = 70 = G)
+const TIME_LIMIT=60;
+const AIR_DRAIN=1.8;   // 밸브 100% 기준 초당 공기 소모 (%p)
+const MAX_SPEED=320;
+const VALVE_STEPS=[0,0.25,0.5,0.75,1];
+const VALVE_DESC=["0% · 자유 낙하","25% · 천천히 하강","50% · 살짝 상승","75% · 빠르게 상승","100% · 급상승"];
+const ZONE_NAMES=["표층 수역 · 저압","중층 수역 · 고압","심층 수역 · 초고압"];
+const safeSpeed = level => 200*(1-0.15*level);
+const depthLevel = y => y<800 ? 0 : y<1600 ? 1 : 2;
+
+/* ---- 배관 형상 ---- */
+function tubeCenter(y){ return 210 + 85*Math.sin(y*0.0038) + 35*Math.sin(y*0.0105+1.7); }
+function narrow(y,c,half,wide,nar){
+  const d=Math.abs(y-c);
+  if(d>=half+60) return wide;
+  if(d<=half-60) return nar;
+  const t=(d-(half-60))/120, s=t*t*(3-2*t);
+  return nar+(wide-nar)*s;
+}
+function halfWidth(y){ return Math.min(narrow(y,1050,100,92,62), narrow(y,1850,100,92,58)); }
+
+const CURRENTS=[
+  {y0:300, y1:520,  v:119},
+  {y0:620, y1:820,  v:-144},
+  {y0:1200,y1:1450, v:156},
+  {y0:1600,y1:1750, v:-119},
+  {y0:2000,y1:2200, v:131}
+];
+function currentAt(y){
+  for(const c of CURRENTS) if(y>=c.y0 && y<=c.y1) return c.v;
+  return 0;
+}
+const ROCKS=[
+  {y:420,  side:-1, r:26},
+  {y:700,  side:1,  r:24},
+  {y:1050, side:1,  r:28},
+  {y:1300, side:-1, r:24},
+  {y:1500, side:1,  r:26},
+  {y:1850, side:-1, r:28},
+  {y:2100, side:1,  r:24}
+];
+function rockX(rk){
+  const cx=tubeCenter(rk.y), hw=halfWidth(rk.y);
+  return cx + rk.side*(hw - rk.r*0.15);
+}
+const CHECKPOINTS_Y=[800,1600];
+const DEST={ x:tubeCenter(DEST_Y), y:DEST_Y };
+
+/* ---- 상태 / 물리 ---- */
+function createState(){
+  return {
+    t:0, score:0, air:100, hearts:3, over:false, cleared:false, reason:"",
+    cpBonus:0, checkpoints:CHECKPOINTS_Y.map(y=>({y, done:false})),
+    invuln:0, shake:0, flash:0,
+    cap:{ x:tubeCenter(START_Y), y:START_Y, vx:0, vy:0 },
+    events:[]
+  };
+}
+function finish(st, cleared, reason){
+  if(st.over) return;
+  st.over=true; st.cleared=cleared; st.reason=reason||"";
+  const timeLeft=Math.max(0, TIME_LIMIT-st.t);
+  if(cleared){
+    st.score = 400 + Math.ceil(timeLeft)*15 + st.hearts*250 + Math.round(st.air)*4 + st.cpBonus;
+  }else{
+    const prog=clamp((st.cap.y-START_Y)/(DEST_Y-START_Y),0,1);
+    st.score = Math.round(prog*300) + st.cpBonus;
+  }
+  st.events.push({kind: cleared?"clear":"fail", text:""});
+}
+function damage(st, impact){
+  if(st.invuln>0 || st.over) return;
+  st.hearts--; st.invuln=1.2; st.shake=0.45; st.flash=0.5;
+  st.events.push({kind:"damage", text:"💥 충돌! 캡슐 균열 (충격 "+Math.round(impact)+")"});
+  if(st.hearts<=0) finish(st,false,"break");
+}
+function collideWalls(st, vSafe){
+  const p=st.cap;
+  const cx=tubeCenter(p.y), hw=halfWidth(p.y);
+  const slope=(tubeCenter(p.y+3)-tubeCenter(p.y-3))/6;
+  const inv=1/Math.hypot(1,slope);
+  const minX=cx-hw+CAP_R, maxX=cx+hw-CAP_R;
+  if(p.x<minX){
+    const nx=inv, ny=-slope*inv, vn=p.vx*nx+p.vy*ny;
+    if(vn<0){
+      // 판정 속도 = 접촉 순간의 총 속도 (HUD 속도 링과 동일한 기준)
+      const spd=Math.hypot(p.vx,p.vy);
+      if(spd>vSafe) damage(st,spd);
+      // 약한 접촉은 미끄러지듯 흘러가게 하고, 강한 충격만 튕긴다
+      const e=-vn>60?0.25:0;
+      p.vx-=(1+e)*vn*nx; p.vy-=(1+e)*vn*ny;
+      if(-vn>60){ p.vx*=0.95; p.vy*=0.95; }
+    }
+    p.x=minX;
+  }else if(p.x>maxX){
+    const nx=-inv, ny=slope*inv, vn=p.vx*nx+p.vy*ny;
+    if(vn<0){
+      const spd=Math.hypot(p.vx,p.vy);
+      if(spd>vSafe) damage(st,spd);
+      const e=-vn>60?0.25:0;
+      p.vx-=(1+e)*vn*nx; p.vy-=(1+e)*vn*ny;
+      if(-vn>60){ p.vx*=0.95; p.vy*=0.95; }
+    }
+    p.x=maxX;
+  }
+}
+function collideRocks(st, vSafe){
+  const p=st.cap;
+  for(const rk of ROCKS){
+    if(Math.abs(p.y-rk.y)>rk.r+CAP_R+4) continue;
+    const rx=rockX(rk), ry=rk.y;
+    const dx=p.x-rx, dy=p.y-ry, d=Math.hypot(dx,dy), min=rk.r+CAP_R;
+    if(d<min && d>0.001){
+      const nx=dx/d, ny=dy/d, vn=p.vx*nx+p.vy*ny;
+      if(vn<0){
+        const spd=Math.hypot(p.vx,p.vy);
+        if(spd>vSafe) damage(st,spd);
+        const e=-vn>60?0.25:0;
+        p.vx-=(1+e)*vn*nx; p.vy-=(1+e)*vn*ny;
+        if(-vn>60){ p.vx*=0.95; p.vy*=0.95; }
+      }
+      p.x=rx+nx*min; p.y=ry+ny*min;
+    }
+  }
+}
+/* inp: {valve 0..1, gate -1|0|1, hover bool, brake bool} */
+function stepState(st, inp, dt){
+  if(st.over || !(dt>0)) return;
+  st.t+=dt;
+  const p=st.cap;
+  const level=depthLevel(p.y), vSafe=safeSpeed(level);
+  let valve = inp.hover ? HOVER_VALVE : inp.valve;
+  if(st.air<=0) valve=0;
+  if(valve>0) st.air=Math.max(0, st.air - valve*AIR_DRAIN*dt);
+  // 수직 가속: (부력 - 중력) - 항력  (기획서 수식)
+  let ax=0, ay=G - valve*BUOY;
+  ax += inp.gate*GATE_ACC;
+  const flow=currentAt(p.y);
+  if(flow) ax += flow*0.8;
+  ax -= DRAG*p.vx*Math.abs(p.vx);
+  ay -= DRAG*p.vy*Math.abs(p.vy);
+  if(inp.brake){ ax -= 2.2*p.vx; ay -= 2.2*p.vy; }
+  p.vx+=ax*dt; p.vy+=ay*dt;
+  const sp=Math.hypot(p.vx,p.vy);
+  if(sp>MAX_SPEED){ p.vx*=MAX_SPEED/sp; p.vy*=MAX_SPEED/sp; }
+  p.x+=p.vx*dt; p.y+=p.vy*dt;
+  if(p.y<30){ p.y=30; if(p.vy<0) p.vy=0; }
+  if(p.y>2340){ p.y=2340; if(p.vy>0) p.vy*=-0.3; }
+  collideWalls(st, vSafe);
+  collideRocks(st, vSafe);
+  for(const cp of st.checkpoints){
+    if(!cp.done && p.y>=cp.y){
+      cp.done=true; st.cpBonus+=150; st.air=Math.min(100, st.air+8);
+      st.events.push({kind:"checkpoint", text:"📍 체크포인트 통과! +150점 · 공기 +8%"});
+    }
+  }
+  if(Math.hypot(p.x-DEST.x, p.y-DEST.y) < 50){ finish(st,true,""); return; }
+  if(st.t>=TIME_LIMIT){ finish(st,false,"time"); return; }
+  if(st.invuln>0) st.invuln-=dt;
+  if(st.shake>0) st.shake-=dt;
+  if(st.flash>0) st.flash-=dt;
+}
+
+/* ---- 오디오 (Web Audio 합성음만, 입력 후 활성화) ---- */
+class Sound{
+  constructor(){ this.ctx=null; this.muted=!!store.get("mute",false); }
+  open(){
+    if(this.ctx){ if(this.ctx.state==="suspended") this.ctx.resume().catch(()=>{}); return; }
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      this.ctx=new AC();
+    }catch(e){ /* 오디오 미지원이어도 게임은 진행 */ }
+  }
+  beep(hz,dur=0.12,vol=0.12,type="sine",slide=1){
+    if(!this.ctx || this.muted) return;
+    try{
+      const c=this.ctx, t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+      o.type=type; o.frequency.setValueAtTime(hz,t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(20,hz*slide), t+dur);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(vol,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t+dur+0.02);
+      o.onended=()=>{ o.disconnect(); g.disconnect(); };
+    }catch(e){}
+  }
+  fx(kind){
+    if(kind==="damage"){ this.beep(90,0.35,0.22,"sawtooth",0.4); }
+    else if(kind==="checkpoint"){ this.beep(660,0.12,0.12); setTimeout(()=>this.beep(880,0.16,0.12),90); }
+    else if(kind==="clear"){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.beep(f,0.22,0.13),i*110)); }
+    else if(kind==="fail"){ this.beep(220,0.4,0.14,"triangle",0.5); }
+    else if(kind==="click"){ this.beep(440,0.06,0.07,"square"); }
+  }
+}
+const sound=new Sound();
+
+/* ---- 렌더링 (Canvas 2D) ---- */
+const canvas=$("ocean"), ctx=canvas.getContext("2d");
+let viewW=0, viewH=0, dpr=1, camY=0;
+function resize(){
+  const r=canvas.getBoundingClientRect();
+  dpr=Math.min(window.devicePixelRatio||1, 2);
+  viewW=Math.max(1, r.width); viewH=Math.max(1, r.height);
+  canvas.width=Math.round(viewW*dpr); canvas.height=Math.round(viewH*dpr);
+}
+window.addEventListener("resize", resize);
+
+let bubbles=[], snow=[];
+function hash(n){ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+function initSnow(){
+  snow=[];
+  for(let i=0;i<70;i++) snow.push({x:hash(i)*WORLD_W, y:hash(i+1000)*WORLD_H, r:0.8+hash(i+2000)*1.6, s:4+hash(i+3000)*8});
+}
+initSnow();
+function spawnBubbles(st, dt, valveEff){
+  if(valveEff>0.05 && Math.random()<valveEff*dt*22){
+    bubbles.push({x:st.cap.x+(Math.random()-0.5)*14, y:st.cap.y+CAP_R*0.6,
+      r:1.5+Math.random()*3, vy:-(40+Math.random()*50), w:Math.random()*6.28, life:2.2});
+  }
+  for(const b of bubbles){ b.y+=b.vy*dt; b.x+=Math.sin(b.w+=dt*3)*8*dt; b.life-=dt; }
+  bubbles=bubbles.filter(b=>b.life>0 && b.y>camY-30);
+}
+function wallJitter(y, side){
+  return (hash(Math.floor(y/14)*2 + (side<0?0:1))-0.5)*7;
+}
+function paint(st, dt, time){
+  if(!ctx) return;
+  if(!viewW) resize();
+  const scale=viewW/WORLD_W, vh=viewH/scale;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // 카메라
+  if(st){
+    const target=clamp(st.cap.y - vh*0.42, 0, Math.max(0, WORLD_H-vh));
+    camY += (target-camY)*Math.min(1, dt*5);
+  }
+  let shX=0, shY=0;
+  if(st && st.shake>0){ shX=(Math.random()-0.5)*st.shake*22; shY=(Math.random()-0.5)*st.shake*22; }
+  ctx.save();
+  ctx.translate(shX, shY);
+  // 배경: 수심별 그라데이션
+  const bg=ctx.createLinearGradient(0,0,0,viewH);
+  const dep=clamp(camY/WORLD_H,0,1);
+  bg.addColorStop(0, dep<0.33 ? "#0a3a5c" : dep<0.66 ? "#062544" : "#03142a");
+  bg.addColorStop(1, dep<0.33 ? "#062544" : dep<0.66 ? "#03142a" : "#01081a");
+  ctx.fillStyle=bg; ctx.fillRect(-20,-20,viewW+40,viewH+40);
+  // 수면 빛 (얕은 곳)
+  if(camY<260){
+    ctx.save(); ctx.globalAlpha=0.10*(1-camY/260);
+    ctx.fillStyle="#bfeaff";
+    for(let i=0;i<4;i++){
+      const x=((i*137+time*12)%(viewW+160))-80;
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+46,0); ctx.lineTo(x+120,viewH*0.5); ctx.lineTo(x+40,viewH*0.5); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.scale(scale, scale);
+  ctx.translate(0, -camY);
+  const y0=camY-60, y1=camY+vh+60;
+  // 해류 구간
+  for(const c of CURRENTS){
+    if(c.y1<y0 || c.y0>y1) continue;
+    const cx0=tubeCenter((c.y0+c.y1)/2), hw=halfWidth((c.y0+c.y1)/2);
+    ctx.save(); ctx.globalAlpha=0.10; ctx.fillStyle="#7fd4ff";
+    ctx.fillRect(cx0-hw, c.y0, hw*2, c.y1-c.y0); ctx.restore();
+    ctx.save(); ctx.globalAlpha=0.55; ctx.strokeStyle="#9fe0ff"; ctx.lineWidth=3;
+    ctx.fillStyle="#9fe0ff"; ctx.font="bold 15px system-ui"; ctx.textAlign="center";
+    const dir=c.v>0?1:-1;
+    for(let yy=c.y0+24; yy<c.y1-10; yy+=46){
+      const off=((time*44 + yy)%92)-46;
+      const ax=cx0+off*dir*0.5;
+      ctx.beginPath(); ctx.moveTo(ax-9*dir, yy); ctx.lineTo(ax+9*dir, yy);
+      ctx.moveTo(ax+9*dir, yy); ctx.lineTo(ax+2*dir, yy-5); ctx.moveTo(ax+9*dir, yy); ctx.lineTo(ax+2*dir, yy+5);
+      ctx.stroke();
+    }
+    ctx.fillText(dir>0 ? "해류 →" : "← 해류", cx0, c.y0+18);
+    ctx.restore();
+  }
+  // 배관 벽 (암석)
+  for(const side of [-1,1]){
+    ctx.beginPath();
+    for(let y=y0; y<=y1; y+=14){
+      const cx=tubeCenter(y)+side*halfWidth(y)+side*wallJitter(y,side);
+      if(y===y0) ctx.moveTo(cx,y); else ctx.lineTo(cx,y);
+    }
+    for(let y=y1; y>=y0; y-=14){
+      const cx=tubeCenter(y)+side*(halfWidth(y)+34)+side*wallJitter(y,side);
+      ctx.lineTo(cx,y);
+    }
+    ctx.closePath();
+    ctx.fillStyle="#1d3a52"; ctx.fill();
+    ctx.beginPath();
+    for(let y=y0; y<=y1; y+=14){
+      const cx=tubeCenter(y)+side*halfWidth(y)+side*wallJitter(y,side);
+      if(y===y0) ctx.moveTo(cx,y); else ctx.lineTo(cx,y);
+    }
+    ctx.strokeStyle="#5fb7e6"; ctx.lineWidth=2.5; ctx.stroke();
+  }
+  // 암석 장애물
+  for(const rk of ROCKS){
+    if(rk.y<y0-60 || rk.y>y1+60) continue;
+    const rx=rockX(rk);
+    const g=ctx.createRadialGradient(rx-rk.r*0.3, rk.y-rk.r*0.3, 2, rx, rk.y, rk.r);
+    g.addColorStop(0,"#7d94a8"); g.addColorStop(1,"#33475c");
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(rx, rk.y, rk.r, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle="#9fc3d8"; ctx.lineWidth=2; ctx.stroke();
+  }
+  // 체크포인트
+  for(const cp of (st?st.checkpoints:CHECKPOINTS_Y.map(y=>({y,done:false})))){
+    if(cp.y<y0-60 || cp.y>y1+60) continue;
+    const cx=tubeCenter(cp.y), hw=halfWidth(cp.y);
+    ctx.save();
+    ctx.strokeStyle=cp.done?"#39d98a":"#ffd23f"; ctx.lineWidth=3; ctx.setLineDash([10,8]);
+    ctx.beginPath(); ctx.moveTo(cx-hw, cp.y); ctx.lineTo(cx+hw, cp.y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=cp.done?"#39d98a":"#ffd23f"; ctx.font="bold 14px system-ui"; ctx.textAlign="center";
+    ctx.fillText(cp.done?"✓ 체크포인트":"◆ 체크포인트", cx, cp.y-12);
+    ctx.restore();
+  }
+  // 목적지
+  {
+    const pulse=1+Math.sin(time*3)*0.08;
+    const g=ctx.createRadialGradient(DEST.x, DEST.y, 4, DEST.x, DEST.y, 74*pulse);
+    g.addColorStop(0,"rgba(255,210,63,0.85)"); g.addColorStop(0.45,"rgba(255,210,63,0.22)"); g.addColorStop(1,"rgba(255,210,63,0)");
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(DEST.x, DEST.y, 74*pulse, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle="#ffd23f"; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.arc(DEST.x, DEST.y, 40*pulse, 0, 6.2832); ctx.stroke();
+    ctx.fillStyle="#ffd23f"; ctx.font="bold 15px system-ui"; ctx.textAlign="center";
+    ctx.fillText("◎ 목적지", DEST.x, DEST.y-52);
+  }
+  // 해양눈 (플랑크톤)
+  ctx.save(); ctx.fillStyle="rgba(220,240,255,0.5)";
+  for(const s of snow){
+    if(s.y<y0 || s.y>y1) continue;
+    ctx.beginPath(); ctx.arc(s.x+Math.sin(time*0.4+s.y)*4, s.y, s.r, 0, 6.2832); ctx.fill();
+  }
+  ctx.restore();
+  // 기포
+  ctx.save(); ctx.strokeStyle="rgba(190,230,255,0.75)"; ctx.lineWidth=1.2;
+  for(const b of bubbles){
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.2832); ctx.stroke();
+  }
+  ctx.restore();
+  // 캡슐 + 심해어
+  if(st){
+    const p=st.cap, spd=Math.hypot(p.vx,p.vy), vSafe=safeSpeed(depthLevel(p.y));
+    const ratio=spd/vSafe;
+    const ringCol = ratio<0.6 ? "#39d98a" : ratio<0.85 ? "#ffd23f" : "#ff5a5a";
+    const blink = ratio>=1 && Math.floor(time*6)%2===0;
+    ctx.save(); ctx.translate(p.x, p.y);
+    // 속도 링
+    ctx.strokeStyle="rgba(255,255,255,0.18)"; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.arc(0,0,CAP_R+8,0,6.2832); ctx.stroke();
+    if(!blink){
+      ctx.strokeStyle=ringCol; ctx.lineWidth=4; ctx.lineCap="round";
+      ctx.beginPath(); ctx.arc(0,0,CAP_R+8,-Math.PI/2,-Math.PI/2+Math.min(1,ratio)*6.2832); ctx.stroke();
+    }
+    // 유리 캡슐
+    const gg=ctx.createRadialGradient(-5,-6,2,0,0,CAP_R+2);
+    gg.addColorStop(0,"rgba(210,240,255,0.55)"); gg.addColorStop(1,"rgba(120,190,235,0.16)");
+    ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(0,0,CAP_R,0,6.2832); ctx.fill();
+    ctx.strokeStyle="rgba(230,248,255,0.9)"; ctx.lineWidth=1.6; ctx.stroke();
+    // 초롱아귀
+    const wig=Math.sin(time*6)*2, face=p.vx>=0?1:-1;
+    ctx.save(); ctx.scale(face,1); ctx.translate(wig*0.3, Math.sin(time*4)*1.2);
+    ctx.fillStyle="#ff9a3d";
+    ctx.beginPath(); ctx.ellipse(0,0,8.5,6,0,0,6.2832); ctx.fill();           // 몸
+    ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(-13,-4.5); ctx.lineTo(-13,4.5); ctx.closePath(); ctx.fill(); // 꼬리
+    ctx.fillStyle="#e07b1f";
+    ctx.beginPath(); ctx.ellipse(1.5,3.5,4.5,2.4,0.2,0,6.2832); ctx.fill();  // 배
+    ctx.strokeStyle="#7a3c00"; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(2,-6); ctx.quadraticCurveTo(6,-12,9,-11); ctx.stroke(); // 미끼 줄기
+    ctx.fillStyle="#ffe27a"; ctx.beginPath(); ctx.arc(9.5,-11,2.6,0,6.2832); ctx.fill(); // 미끼 불빛
+    ctx.fillStyle="#10202e"; ctx.beginPath(); ctx.arc(4.5,-1.5,1.5,0,6.2832); ctx.fill(); // 눈
+    ctx.restore();
+    // 균열 표시
+    if(st.hearts<3){
+      ctx.strokeStyle="rgba(255,90,90,0.9)"; ctx.lineWidth=1.4;
+      for(let i=0;i<3-st.hearts;i++){
+        ctx.beginPath(); ctx.moveTo(-8+i*7,-9); ctx.lineTo(-4+i*7,0); ctx.lineTo(-8+i*7,9); ctx.stroke();
+      }
+    }
+    // 무적 깜빡임
+    if(st.invuln>0 && Math.floor(time*10)%2===0){
+      ctx.strokeStyle="rgba(255,255,255,0.7)"; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(0,0,CAP_R+13,0,6.2832); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  // 수심 눈금 (오른쪽)
+  ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle="rgba(190,225,245,0.65)"; ctx.font="10px ui-monospace,monospace"; ctx.textAlign="right";
+  const step=200;
+  for(let y=Math.floor(y0/step)*step; y<=y1; y+=step){
+    const sy=(y-camY)*scale;
+    if(sy<14||sy>viewH-6) continue;
+    ctx.fillText(Math.round(y*0.5)+"m", viewW-6, sy);
+    ctx.fillRect(viewW-26, sy-0.5, 20, 1);
+  }
+  ctx.restore();
+  // 파손 플래시
+  if(st && st.flash>0){
+    ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle="rgba(255,40,40,"+(st.flash*0.28)+")"; ctx.fillRect(0,0,viewW,viewH);
+    ctx.restore();
+  }
+}
+
+/* ---- UI 상태 ---- */
+let mode="title", st=null;
+let valve=0.25, gateDir=0, hoverHeld=false, brakeHeld=false;
+let best=Number(store.get("best",0))||0;
+let lastFrame=performance.now(), visualTime=0, toastTimer=null;
+
+function show(html){
+  $("sheet").innerHTML=html; $("shade").hidden=false;
+  const b=$("sheet").querySelector("button"); if(b) b.focus();
+}
+function hide(){ $("shade").hidden=true; canvas.focus({preventScroll:true}); }
+function bind(id,fn){ const n=$(id); if(n) n.onclick=fn; }
+const buttons=rows=>'<div class="actions">'+rows.map(([id,label,primary])=>
+  '<button id="'+id+'"'+(primary?' class="primary"':"")+'>'+label+'</button>').join("")+'</div>';
+function toast(msg, ms=2200){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), ms);
+}
+
+function title(){
+  mode="title"; st=null; camY=0; bubbles=[];
+  show('<small>NEOBURI · 1분 수족관</small>'
+    +'<h1>1분 수족관<br>심해 배달부</h1>'
+    +'<p>유리 캡슐 속 심해어를 <b>직접 조종할 수 없습니다.</b><br>'
+    +'기포 노즐과 수류 게이트만으로 수압과 해류를 뚫고<br>60초 안에 목적지까지 배달하세요.</p><hr>'
+    +'<p>🐠 오늘의 화물: <b>초롱아귀</b> · 내구도 ♥♥♥ · 공기 100%</p>'
+    +'<p>🏆 최고 점수: <b class="mono">'+best+'점</b></p>'
+    +buttons([["start","배송 시작",1],["how","조작 안내"],["reset","기록 초기화"]]));
+  bind("start",()=>{ sound.open(); sound.fx("click"); brief(); });
+  bind("how",()=>help(title));
+  bind("reset",()=>{
+    best=0; store.put("best",0);
+    if(window.Neoburi && window.Neoburi.clearSave) window.Neoburi.clearSave();
+    title();
+  });
+}
+function help(back){
+  show('<small>조작 안내</small><h2>어떻게 배달하나요?</h2>'
+    +'<ul><li><b>부력 밸브 (0~100%)</b>: 기포량을 5단계로 조절합니다. 0%면 가라앉고, 100%면 떠오릅니다. 40% 부근이 중립(호버)입니다.</li>'
+    +'<li><b>호버 (꾹)</b>: 누르고 있는 동안 부력과 중력이 상쇄돼 제자리에서 떠 있습니다.</li>'
+    +'<li><b>수류 게이트 ◀ ▶ (꾹)</b>: 누른 방향으로 물살을 불어 캡슐을 밉니다. 배관 벽과 암석을 피하세요.</li>'
+    +'<li><b>브레이크 (꾹)</b>: 물의 저항을 키워 속도를 줄입니다. 고압 구간 진입 전에 쓰세요.</li></ul>'
+    +'<p>⚠️ <b>속도 링</b>이 캡슐 주위에 뜹니다. 초록 안전 → 노랑 주의 → <b>빨강 점멸은 위험</b>. '
+    +'수심이 깊어질수록 안전 속도가 낮아집니다. 안전 속도보다 빠르게 벽·암석에 부딪히면 캡슐이 깨집니다(♥ −1).</p>'
+    +'<p>💨 공기는 밸브를 열수록 빨리 닳습니다. 공기가 바닥나면 부력을 쓸 수 없습니다. 체크포인트를 지나면 공기가 조금 찹니다.</p>'
+    +'<p class="mono">키보드: 1~5 밸브 · ← → 게이트 · Space 호버 · B 브레이크 · P 일시정지</p>'
+    +buttons([["back","돌아가기",1]]));
+  bind("back",back);
+}
+function brief(){
+  mode="brief"; st=createState(); camY=0; bubbles=[];
+  show('<small>배송 브리핑 · 오늘의 화물</small><h2>초롱아귀 배송</h2>'
+    +'<div class="fishcard">🐠 <b>초롱아귀</b> (angler_09)<br>'
+    +'질량 1.25 · 캡슐 내구도 ♥♥♥ · 산소 소모율 보통<br>'
+    +'깊은 바닷속에서만 사는 빛나는 물고기. 충격에 약하니 부드럽게 다뤄주세요.</div>'
+    +'<p>📍 경로: 표층(저압) → 중층(고압) → 심층(초고압) · 총 수심 약 1,140m</p>'
+    +'<p>🌊 해류 구간 5곳 · 암석 7개 · 체크포인트 2곳 · 제한 시간 <b>60초</b></p>'
+    +'<p>점수 = 기본 400 + 남은 시간 + 내구도 보너스 + 잔여 공기 + 체크포인트</p>'
+    +buttons([["go","출발!",1],["back2","처음으로"]]));
+  bind("go",()=>{
+    sound.open(); mode="play"; lastFrame=performance.now(); hide();
+    toast("🫧 밸브로 뜨고 가라앉고, 게이트로 방향을 잡으세요!");
+  });
+  bind("back2",title);
+}
+function pauseGame(){
+  if(mode!=="play") return;
+  mode="pause";
+  show('<small>일시정지 · '+timecode(TIME_LIMIT-(st?st.t:0))+' 남음</small><h2>배송 대기 중</h2>'
+    +'<p>캡슐은 그 자리에서 멈춰 있습니다.</p>'
+    +buttons([["resume","계속 배송",1],["retry","처음부터 다시"],["quit","처음으로"]]));
+  bind("resume",()=>{ sound.open(); mode="play"; lastFrame=performance.now(); hide(); });
+  bind("retry",brief);
+  bind("quit",title);
+}
+function endGame(){
+  mode="result";
+  const timeLeft=Math.max(0, TIME_LIMIT-st.t);
+  const timeUsed=st.cleared ? (TIME_LIMIT-timeLeft) : st.t;
+  const isBest=st.score>best;
+  if(isBest){
+    best=st.score; store.put("best",best);
+    if(window.Neoburi) window.Neoburi.save({best},"default",{silent:true});
+  }
+  if(window.Neoburi){
+    window.Neoburi.submitScore(st.score,{
+      cleared:st.cleared, timeMs:Math.round(timeUsed*1000),
+      durability:st.hearts, air:Math.round(st.air), reason:st.reason||undefined
+    });
+  }
+  const reasonText = st.cleared ? "배송 완료! 초롱아귀가 무사히 새 집에 도착했습니다. 🐠 도감에 등록되었습니다."
+    : st.reason==="time" ? "시간 초과 — 산소가 다 떨어지기 전에 도착하지 못했습니다."
+    : st.reason==="break" ? "캡슐 파손 — 심해 수압을 이기지 못하고 유리가 깨졌습니다."
+    : "배송 실패";
+  const rows = st.cleared
+    ? [["기본 점수","400"],["남은 시간 보너스 (+15/초)",Math.ceil(timeLeft)*15+"  ("+timecode(timeLeft)+" 남음)"],
+       ["내구도 보너스 (+250/♥)",st.hearts*250+"  (♥".repeat(st.hearts)+")"],
+       ["잔여 공기 보너스 (+4/%)",Math.round(st.air)*4+"  ("+Math.round(st.air)+"%)"],
+       ["체크포인트",st.cpBonus]]
+    : [["도달 진행도",Math.round(clamp((st.cap.y-START_Y)/(DEST_Y-START_Y),0,1)*300)+"  (수심 "+Math.round(st.cap.y*0.5)+"m까지)"],
+       ["체크포인트",st.cpBonus]];
+  show('<small>'+(st.cleared?"배송 완료":"배송 실패")+' · '+(st.cleared?timecode(timeUsed)+" 소요":timecode(st.t)+" 경과")+'</small>'
+    +'<h2>'+(st.cleared?"배달 성공! 🎉":"아쉽네요…")+'</h2>'
+    +'<p>'+reasonText+'</p>'
+    +'<table class="breakdown">'+rows.map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join("")+'</table>'
+    +'<p><b class="mono" style="font-size:20px">'+st.score+'점</b>'
+    +(isBest?' <span style="color:#ffd23f">★ 새 최고 기록!</span>':"")
+    +' · 최고 '+best+'점</p>'
+    +buttons([["again","다시 배송",1],["leave","처음으로"]]));
+  bind("again",brief); bind("leave",title);
+}
+
+/* ---- HUD 동기화 ---- */
+function syncHUD(){
+  const tLeft=st?Math.max(0,TIME_LIMIT-st.t):TIME_LIMIT;
+  set("time", timecode(tLeft));
+  $("timer").classList.toggle("low", !!st && tLeft<=10 && mode==="play");
+  const air=st?st.air:100;
+  $("airfill").style.width=clamp(air,0,100)+"%";
+  set("airtext", Math.round(air)+"%");
+  const hearts=st?st.hearts:3;
+  $("hearts").innerHTML=Array.from({length:3},(_,i)=>'<span class="'+(i<hearts?"":"lost")+'">♥</span>').join("");
+  set("score", (st?st.score:0)+"점");
+  set("best", "최고 "+best+"점");
+  if(st){
+    const lvl=depthLevel(st.cap.y);
+    set("zone", ZONE_NAMES[lvl]);
+    set("depth", "수심 "+Math.round(st.cap.y*0.5)+"m");
+    const spd=Math.round(Math.hypot(st.cap.vx,st.cap.vy)), vSafe=safeSpeed(lvl);
+    const el=$("speed"); set("speed", spd);
+    el.className = spd<vSafe*0.6 ? "ok" : spd<vSafe*0.85 ? "warn" : "bad";
+    set("safelimit", Math.round(vSafe));
+  }else{
+    set("zone", ZONE_NAMES[0]); set("depth","수심 0m");
+    set("speed","0"); $("speed").className="ok"; set("safelimit","200");
+  }
+  set("mute", sound.muted?"🔇":"🔊");
+  $("mute").setAttribute("aria-pressed", String(sound.muted));
+  // 밸브 버튼 상태
+  document.querySelectorAll(".valve-row button").forEach(b=>{
+    const v=parseFloat(b.dataset.v), on=v===valve;
+    b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on));
+  });
+  set("valveLabel", VALVE_DESC[VALVE_STEPS.indexOf(valve)] || "");
+}
+
+/* ---- 입력 ---- */
+function setValve(v){
+  valve=v; sound.open(); sound.fx("click");
+}
+document.querySelectorAll(".valve-row button").forEach(b=>{
+  b.addEventListener("click", ()=>setValve(parseFloat(b.dataset.v)));
+});
+function holdButton(el, on, off){
+  const start=e=>{ e.preventDefault(); sound.open(); el.setPointerCapture&&el.setPointerCapture(e.pointerId); on(); };
+  const end=e=>{ e.preventDefault(); off(); };
+  el.addEventListener("pointerdown", start);
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+  el.addEventListener("lostpointercapture", off);
+}
+holdButton($("gateL"), ()=>{ gateDir=-1; }, ()=>{ if(gateDir===-1) gateDir=0; });
+holdButton($("gateR"), ()=>{ gateDir=1; }, ()=>{ if(gateDir===1) gateDir=0; });
+holdButton($("hoverBtn"), ()=>{ hoverHeld=true; }, ()=>{ hoverHeld=false; });
+holdButton($("brakeBtn"), ()=>{ brakeHeld=true; }, ()=>{ brakeHeld=false; });
+bind("pause", ()=>{ if(mode==="play") pauseGame(); else if(mode==="pause"){ mode="play"; lastFrame=performance.now(); hide(); } });
+bind("mute", ()=>{ sound.open(); sound.muted=!sound.muted; store.put("mute", sound.muted); syncHUD(); });
+document.addEventListener("keydown", e=>{
+  if(e.repeat) return;
+  const k=e.key.toLowerCase();
+  if(k==="p" || k==="escape"){
+    if(mode==="play") pauseGame();
+    else if(mode==="pause"){ mode="play"; lastFrame=performance.now(); hide(); }
+    return;
+  }
+  if(mode!=="play") return;
+  if(["1","2","3","4","5"].includes(k)){ setValve(VALVE_STEPS[+k-1]); }
+  else if(k==="arrowleft"){ gateDir=-1; e.preventDefault(); }
+  else if(k==="arrowright"){ gateDir=1; e.preventDefault(); }
+  else if(k===" "){ hoverHeld=true; e.preventDefault(); }
+  else if(k==="b"){ brakeHeld=true; }
+});
+document.addEventListener("keyup", e=>{
+  const k=e.key.toLowerCase();
+  if(k==="arrowleft" && gateDir===-1) gateDir=0;
+  if(k==="arrowright" && gateDir===1) gateDir=0;
+  if(k===" ") hoverHeld=false;
+  if(k==="b") brakeHeld=false;
+});
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden && mode==="play") pauseGame();
+});
+window.addEventListener("pagehide", ()=>{ if(sound.ctx) sound.ctx.close().catch(()=>{}); });
+
+/* ---- 메인 루프 ---- */
+function frame(now){
+  const dt=clamp((now-lastFrame)/1000, 0, 0.05); lastFrame=now; visualTime+=dt;
+  if(mode==="play" && st){
+    const inp={valve, gate:gateDir, hover:hoverHeld, brake:brakeHeld};
+    const valveEff = hoverHeld ? HOVER_VALVE : (st.air<=0 ? 0 : valve);
+    stepState(st, inp, dt);
+    spawnBubbles(st, dt, valveEff);
+    while(st.events.length){
+      const ev=st.events.shift();
+      if(ev.text) toast(ev.text);
+      sound.fx(ev.kind);
+    }
+    if(st.over) endGame();
+  }
+  paint(st, dt, visualTime);
+  syncHUD();
+  requestAnimationFrame(frame);
+}
+
+/* ---- Neoburi SDK ---- */
+if(typeof window!=="undefined" && window.Neoburi){
+  const cloud=window.Neoburi.loadLocal("default","aquarium-courier");
+  if(cloud && Number.isFinite(cloud.best)) best=Math.max(best, cloud.best);
+  window.Neoburi.init({
+    gameId:"aquarium-courier",
+    position:"top-right",
+    onSaveReset:()=>{ best=0; store.put("best",0); if(mode==="title") title(); }
+  }).then(()=>window.Neoburi.load("default","aquarium-courier")).then(d=>{
+    if(d && Number.isFinite(d.best)){ best=Math.max(best, d.best); store.put("best",best); }
+    if(mode==="title") title();
+  }).catch(()=>{});
+}
+
+resize();
+if(typeof window==="undefined" || !window.__BOT__){
+  title();
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
