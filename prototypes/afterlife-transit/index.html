@@ -36,7 +36,7 @@ p{margin:6px 0}
 .platforms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .plat{background:#1d1738;border:2px solid #4a3a86;border-radius:12px;padding:8px;text-align:center}
 .plat.full{border-color:#ff7a90}
-.plat h3{margin:0 0 2px;font-size:15px}
+.plat h3{margin:0 0 2px;font-size:15px;word-break:keep-all}
 .plat .eta{font-size:22px;font-weight:700}
 .plat .dots{font-size:15px;letter-spacing:2px;min-height:22px}
 .plat button{min-height:40px;width:100%;padding:4px 6px;font-size:13px;margin-top:4px}
@@ -72,6 +72,7 @@ p{margin:6px 0}
 .rulebox b{color:#ffd166}
 .result-big{font-size:44px;font-weight:900;text-align:center;margin:4px 0}
 .grade{font-size:64px;text-align:center;margin:0}
+@media(max-width:820px){#app{padding-top:56px}}
 @media(max-width:420px){.platforms{gap:5px}.plat .eta{font-size:18px}.plat h3{font-size:13px}.plat button{font-size:12px;min-height:36px}.topbar .stat{font-size:12px;padding:3px 7px}.spirit-art{display:none}}
 /* ===== 연출: 역사 조명·안개·영혼 불빛 (플랫 퍼플 정체성 유지) ===== */
 .bg-scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
