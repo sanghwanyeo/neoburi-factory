@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="검을 든 용사 실루엣">
+  <defs>
+    <linearGradient id="hsteel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4a63"/>
+      <stop offset=".55" stop-color="#23233a"/>
+      <stop offset="1" stop-color="#0d0d1c"/>
+    </linearGradient>
+    <linearGradient id="hblade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8f8fb0"/>
+      <stop offset=".5" stop-color="#f2eaff"/>
+      <stop offset="1" stop-color="#8f8fb0"/>
+    </linearGradient>
+    <linearGradient id="hgold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe98a"/>
+      <stop offset="1" stop-color="#d9a400"/>
+    </linearGradient>
+    <radialGradient id="hglow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ff5d6c" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ff5d6c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- 핏빛 잔광 후광 -->
+  <circle cx="100" cy="100" r="88" fill="url(#hglow)"/>
+  <!-- 검 (오른쪽 위로 치켜듦) -->
+  <path d="M138 96 L176 22 L182 27 L150 104 Z" fill="url(#hblade)" stroke="#c9c9e0" stroke-width="1"/>
+  <path d="M176 22 L186 10 L190 16 L182 27 Z" fill="#f2eaff"/>
+  <path d="M132 100 L152 108 L148 116 L128 108 Z" fill="url(#hgold)"/>
+  <!-- 투구 -->
+  <path d="M100 26
+    C84 26 74 38 74 54
+    C74 64 78 72 84 76
+    L84 88 L116 88 L116 76
+    C122 72 126 64 126 54
+    C126 38 116 26 100 26 Z" fill="url(#hsteel)" stroke="#5b5b7d" stroke-width="1.5"/>
+  <!-- 투구 볏 (핏빛) -->
+  <path d="M100 20 C88 12 76 14 70 22 C80 22 90 26 100 26 C110 26 120 22 130 22 C124 14 112 12 100 20 Z" fill="#ff5d6c"/>
+  <path d="M100 22 L100 30" stroke="#ff5d6c" stroke-width="4" stroke-linecap="round"/>
+  <!-- 시야 틈 -->
+  <rect x="82" y="56" width="36" height="4" rx="2" fill="#0a0518"/>
+  <!-- 어깨 갑주 -->
+  <path d="M62 96 C66 86 80 84 92 88 L92 108 C78 110 64 106 62 96 Z" fill="url(#hsteel)" stroke="#5b5b7d" stroke-width="1.5"/>
+  <path d="M138 96 C134 86 120 84 108 88 L108 108 C122 110 136 106 138 96 Z" fill="url(#hsteel)" stroke="#5b5b7d" stroke-width="1.5"/>
+  <!-- 몸통 갑주 -->
+  <path d="M84 90 L116 90 L122 132 C124 152 120 172 112 194 L88 194 C80 172 76 152 78 132 Z" fill="url(#hsteel)" stroke="#5b5b7d" stroke-width="1.5"/>
+  <!-- 가슴 금장 -->
+  <path d="M100 96 L108 108 L100 132 L92 108 Z" fill="url(#hgold)" opacity=".9"/>
+  <!-- 방패 (왼팔) -->
+  <path d="M52 118 L78 112 L84 146 C84 164 72 178 62 182 C52 178 42 164 42 146 Z" fill="url(#hsteel)" stroke="url(#hgold)" stroke-width="2.5"/>
+  <circle cx="62" cy="144" r="9" fill="url(#hgold)"/>
+  <circle cx="62" cy="144" r="4" fill="#8a2b00"/>
+  <!-- 다리 -->
+  <path d="M88 194 L86 178 L96 178 L96 194 Z" fill="#17172a"/>
+  <path d="M104 194 L104 178 L114 178 L112 194 Z" fill="#17172a"/>
+</svg>

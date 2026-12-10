@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="뿔 달린 미궁 괴물 실루엣">
+  <defs>
+    <linearGradient id="mbody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1650"/>
+      <stop offset=".55" stop-color="#150a2b"/>
+      <stop offset="1" stop-color="#05030a"/>
+    </linearGradient>
+    <radialGradient id="mglow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff3c4"/>
+      <stop offset=".45" stop-color="#ffb13d"/>
+      <stop offset="1" stop-color="#8a2b00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="meyes" cx=".5" cy=".42" r=".55">
+      <stop offset="0" stop-color="#fff3c4"/>
+      <stop offset=".5" stop-color="#ffb13d"/>
+      <stop offset="1" stop-color="#8a2b00"/>
+    </radialGradient>
+  </defs>
+  <!-- 횃불빛 후광 -->
+  <circle cx="100" cy="96" r="86" fill="#ff9a3d" opacity=".08"/>
+  <circle cx="100" cy="96" r="62" fill="#ff9a3d" opacity=".07"/>
+  <!-- 뿔 -->
+  <path d="M58 62 C38 44 30 22 36 6 C48 20 58 34 66 52 Z" fill="url(#mbody)" stroke="#3d2470" stroke-width="1.5"/>
+  <path d="M142 62 C162 44 170 22 164 6 C152 20 142 34 134 52 Z" fill="url(#mbody)" stroke="#3d2470" stroke-width="1.5"/>
+  <!-- 몸통 실루엣 -->
+  <path d="M100 22
+    C84 22 72 30 66 44
+    C60 58 58 74 52 92
+    C44 112 30 138 26 168
+    C24 184 34 194 48 194
+    C60 194 66 186 70 178
+    C76 190 88 196 100 196
+    C112 196 124 190 130 178
+    C134 186 140 194 152 194
+    C166 194 176 184 174 168
+    C170 138 156 112 148 92
+    C142 74 140 58 134 44
+    C128 30 116 22 100 22 Z" fill="url(#mbody)" stroke="#3d2470" stroke-width="1.5"/>
+  <!-- 어깨 가시 -->
+  <path d="M56 96 L40 84 L54 108 Z" fill="#1a0e33" stroke="#3d2470" stroke-width="1"/>
+  <path d="M144 96 L160 84 L146 108 Z" fill="#1a0e33" stroke="#3d2470" stroke-width="1"/>
+  <!-- 눈빛 -->
+  <ellipse cx="79" cy="66" rx="13" ry="7.5" fill="url(#mglow)"/>
+  <ellipse cx="121" cy="66" rx="13" ry="7.5" fill="url(#mglow)"/>
+  <ellipse cx="79" cy="66" rx="8.5" ry="5" fill="url(#meyes)"/>
+  <ellipse cx="121" cy="66" rx="8.5" ry="5" fill="url(#meyes)"/>
+  <circle cx="81" cy="65" r="1.8" fill="#fff8dc"/>
+  <circle cx="123" cy="65" r="1.8" fill="#fff8dc"/>
+  <!-- 이빨 -->
+  <path d="M82 108 L88 118 L94 108 Z" fill="#f2eaff"/>
+  <path d="M106 108 L112 118 L118 108 Z" fill="#f2eaff"/>
+  <path d="M78 106 Q100 116 122 106" fill="none" stroke="#0a0518" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 독기 자국 -->
+  <circle cx="66" cy="140" r="3" fill="#b6ff4d" opacity=".55"/>
+  <circle cx="140" cy="152" r="2.4" fill="#b6ff4d" opacity=".45"/>
+  <circle cx="100" cy="168" r="2" fill="#b6ff4d" opacity=".4"/>
+</svg>

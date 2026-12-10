@@ -143,20 +143,41 @@ h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400;letter-
 #firstHint b{color:var(--gold)}
 #firstHint button{flex:none;min-height:36px;padding:6px 10px;font-size:12px}
 @media(max-width:400px){#deck{grid-template-columns:repeat(4,1fr)} .tile .ico{font-size:22px}}
+/* ===== SVG 에셋 장식 (assets/ 상대 경로 참조) ===== */
+.title-wrap{display:flex;align-items:center;gap:6px;min-width:0}
+.torch-img{width:24px;height:40px;flex:none;filter:drop-shadow(0 0 6px rgba(255,154,61,.55))}
+.torch-img.flip{transform:scaleX(-1)}
+.head-right{display:flex;align-items:center;gap:6px}
+#btnMute{min-height:36px;padding:6px 10px;font-size:12px;white-space:nowrap}
+.hero-fig{width:52px;height:52px;flex:none;border-radius:10px;background:radial-gradient(circle at 50% 38%,#2b0d12,#14092b 78%);border:1px solid var(--line)}
+.hero-top .hero-id{flex:1;min-width:0}
+.rune-divider{height:18px;background:url("./assets/maze-rune.svg") repeat-x center/240px 18px;opacity:.55}
+.monster-foot{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:4px}
+.monster-foot img{width:110px;height:110px;opacity:.92;filter:drop-shadow(0 0 14px rgba(42,22,80,.9))}
+.monster-foot span{font-size:11px;color:var(--muted);letter-spacing:.08em}
+.tile .chest-img{width:34px;height:34px;filter:drop-shadow(0 0 8px rgba(255,211,77,.45))}
 </style>
 </head>
 <body>
 <div class="embers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <main id="app" aria-label="거꾸로 미궁">
   <header>
-    <h1>🏰 거꾸로 미궁<small>REVERSE LABYRINTH · 괴물 시점</small></h1>
-    <span id="dateChip">—</span>
+    <div class="title-wrap">
+      <img class="torch-img" src="./assets/torch.svg" alt="" aria-hidden="true">
+      <h1>🏰 거꾸로 미궁<small>REVERSE LABYRINTH · 괴물 시점</small></h1>
+      <img class="torch-img flip" src="./assets/torch.svg" alt="" aria-hidden="true">
+    </div>
+    <div class="head-right">
+      <button id="btnMute" type="button" aria-pressed="false" title="소리 켜기/끄기">🔇 음소거</button>
+      <span id="dateChip">—</span>
+    </div>
   </header>
   <div class="gaze" aria-hidden="true"><span class="eye"></span><span class="eye"></span></div>
 
   <section class="card" aria-label="오늘의 용사">
     <div class="hero-top">
-      <div><b id="heroName">용사 불러오는 중…</b><div class="sub" id="heroSub"></div></div>
+      <img class="hero-fig" src="./assets/hero-silhouette.svg" alt="오늘의 용사">
+      <div class="hero-id"><b id="heroName">용사 불러오는 중…</b><div class="sub" id="heroSub"></div></div>
       <div style="text-align:right"><div class="sub">공격력 <b id="heroAtk" style="color:var(--ink)">—</b></div>
       <div class="sub">회복약 <b id="heroPot" style="color:var(--ink)">—</b></div></div>
     </div>
@@ -193,6 +214,11 @@ h1 small{display:block;font-size:12px;color:var(--muted);font-weight:400;letter-
 
   <section id="log" aria-live="polite" aria-label="전투 기록"></section>
   <p class="mini">최고 점수: <b id="bestText">—</b> · 매일 자정 새로운 용사가 침공합니다. 같은 날짜에는 같은 용사입니다.</p>
+  <div class="rune-divider" aria-hidden="true"></div>
+  <footer class="monster-foot" aria-hidden="true">
+    <img src="./assets/monster-silhouette.svg" alt="">
+    <span>미궁의 주인이 어둠 속에서 지켜보고 있다</span>
+  </footer>
 </main>
 
 <div id="sheet" hidden><div class="sheet-box" id="sheetBox" role="dialog" aria-modal="true"></div></div>
@@ -213,6 +239,130 @@ function rng(seed){return()=>{seed=(seed+0x6d2b79f5)|0;
   let z=Math.imul(seed^(seed>>>15),1|seed);z^=z+Math.imul(z^(z>>>7),61|z);
   return((z^(z>>>14))>>>0)/4294967296}}
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+
+/* ===== 사운드: Web Audio API만 사용 (외부 오디오 파일 없음) =====
+   자동재생 정책: AudioContext는 첫 사용자 조작(pointerdown/keydown) 이후에만
+   생성·재개하고, 그 전까지는 어떤 소리도 내지 않는다. */
+const Sound=(()=>{
+  let ctx=null,master=null,bgOsc=[],bgTimer=null;
+  let muted=false;
+  try{muted=localStorage.getItem("reverse-labyrinth.muted")==="1"}catch(e){muted=false}
+  function ensure(){
+    if(!ctx){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return false;
+      ctx=new AC();
+      master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);
+    }
+    if(ctx.state==="suspended")ctx.resume().catch(()=>{});
+    return true;
+  }
+  function tone(o){
+    if(muted||!ensure())return;
+    const t0=ctx.currentTime+(o.delay||0);
+    const osc=ctx.createOscillator(),g=ctx.createGain();
+    osc.type=o.type||"sine";
+    osc.frequency.setValueAtTime(o.freq,t0);
+    if(o.freqEnd)osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.freqEnd),t0+(o.dur||.15));
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(o.vol||.12,t0+(o.attack||.008));
+    g.gain.exponentialRampToValueAtTime(.0001,t0+(o.dur||.15));
+    osc.connect(g);g.connect(master);
+    osc.start(t0);osc.stop(t0+(o.dur||.15)+.05);
+  }
+  function noise(o){
+    if(muted||!ensure())return;
+    const t0=ctx.currentTime+(o.delay||0);
+    const dur=o.dur||.2,len=Math.max(1,Math.floor(ctx.sampleRate*dur));
+    const buf=ctx.createBuffer(1,len,ctx.sampleRate),ch=buf.getChannelData(0);
+    for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+    const src=ctx.createBufferSource();src.buffer=buf;
+    const f=ctx.createBiquadFilter();f.type=o.filterType||"lowpass";
+    f.frequency.setValueAtTime(o.filterFreq||800,t0);
+    if(o.filterEnd)f.frequency.exponentialRampToValueAtTime(Math.max(40,o.filterEnd),t0+dur);
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(o.vol||.15,t0);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    src.connect(f);f.connect(g);g.connect(master);
+    src.start(t0);src.stop(t0+dur+.02);
+  }
+  const SFX={
+    click(){tone({freq:660,freqEnd:520,dur:.06,type:"square",vol:.06})},
+    select(){tone({freq:520,dur:.07,vol:.1});tone({freq:780,dur:.06,delay:.05,vol:.07})},
+    place(){tone({freq:180,freqEnd:85,dur:.14,type:"triangle",vol:.22});noise({dur:.09,vol:.1,filterFreq:500})},
+    refund(){tone({freq:420,freqEnd:640,dur:.1,type:"triangle",vol:.12})},
+    error(){tone({freq:150,freqEnd:110,dur:.16,type:"sawtooth",vol:.08})},
+    step(){tone({freq:300,freqEnd:240,dur:.05,vol:.05});noise({dur:.04,vol:.03,filterFreq:900})},
+    trap(){tone({freq:220,freqEnd:110,dur:.18,type:"square",vol:.12});noise({dur:.16,vol:.14,filterFreq:2400,filterType:"highpass"})},
+    hit(){noise({dur:.12,vol:.18,filterFreq:600});tone({freq:130,freqEnd:60,dur:.14,type:"triangle",vol:.2})},
+    monsterAtk(){tone({freq:90,freqEnd:50,dur:.2,type:"sawtooth",vol:.14});noise({dur:.1,vol:.1,filterFreq:400})},
+    poison(){tone({freq:320,freqEnd:140,dur:.3,type:"sawtooth",vol:.07});tone({freq:340,freqEnd:150,dur:.3,delay:.06,type:"sine",vol:.06})},
+    potion(){[523,659,784].forEach((f,i)=>tone({freq:f,dur:.12,delay:i*.07,vol:.1}))},
+    good(){tone({freq:587,dur:.1,vol:.11});tone({freq:880,dur:.16,delay:.09,vol:.11})},
+    bad(){tone({freq:82,dur:.45,type:"sawtooth",vol:.12});tone({freq:77,dur:.5,delay:.05,type:"triangle",vol:.1})},
+    whoosh(){noise({dur:.35,vol:.12,filterFreq:1800,filterEnd:200})},
+    transition(){tone({freq:220,freqEnd:660,dur:.28,type:"triangle",vol:.12});tone({freq:440,freqEnd:880,dur:.28,delay:.08,vol:.06})},
+    win(){[523,659,784,1047].forEach((f,i)=>tone({freq:f,dur:.22,delay:i*.11,vol:.13}));tone({freq:1319,dur:.5,delay:.48,vol:.1})},
+    lose(){[392,330,262,196].forEach((f,i)=>tone({freq:f,dur:.3,delay:i*.16,type:"triangle",vol:.12}))},
+  };
+  function playEvent(e){
+    if(!e)return;
+    const t=e.text||"";
+    if(t.includes("중독"))return SFX.poison();
+    if(t.includes("회복약"))return SFX.potion();
+    if(t.includes("넉백"))return SFX.whoosh();
+    if(t.includes("회피"))return SFX.select();
+    if(e.type==="enter")return SFX.step();
+    if(e.type==="dmg")return t.includes("반격")?SFX.monsterAtk():SFX.hit();
+    if(e.type==="good")return SFX.good();
+    if(e.type==="bad")return SFX.bad();
+    if(e.type==="info")return SFX.click();
+  }
+  /* 배경음: 낮은 드론(55Hz 디튠 2음) + 심장박동 톤 */
+  function startBg(){
+    if(muted||!ensure()||bgOsc.length)return;
+    const g=ctx.createGain();g.gain.value=0;g.connect(master);
+    g.gain.linearRampToValueAtTime(.035,ctx.currentTime+2);
+    const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=220;
+    f.connect(g);
+    [55,55.7,110.3].forEach(fr=>{
+      const o=ctx.createOscillator();o.type="sine";o.frequency.value=fr;
+      o.connect(f);o.start();bgOsc.push(o);
+    });
+    bgOsc.push(g,f);
+    const beat=()=>{
+      if(muted||!ctx)return;
+      tone({freq:52,freqEnd:38,dur:.16,type:"sine",vol:.16});
+      tone({freq:48,freqEnd:36,dur:.13,delay:.18,type:"sine",vol:.1});
+    };
+    beat();bgTimer=setInterval(beat,1150);
+  }
+  function stopBg(){
+    if(bgTimer){clearInterval(bgTimer);bgTimer=null}
+    bgOsc.forEach(n=>{try{n.stop?n.stop():n.disconnect()}catch(e){}});
+    bgOsc=[];
+  }
+  function initOnGesture(){
+    if(!ensure())return;
+    if(!muted)startBg();
+  }
+  function setMuted(m){
+    muted=m;
+    try{localStorage.setItem("reverse-labyrinth.muted",m?"1":"0")}catch(e){}
+    const b=document.getElementById("btnMute");
+    if(b){b.textContent=m?"🔇 음소거":"🔊 소리 켬";b.setAttribute("aria-pressed",String(!m))}
+    if(m){stopBg();if(ctx)ctx.suspend().catch(()=>{})}
+    else{if(ensure()){ctx.resume().catch(()=>{});startBg();SFX.select()}}
+  }
+  function syncButton(){
+    const b=document.getElementById("btnMute");
+    if(b){b.textContent=muted?"🔇 음소거":"🔊 소리 켬";b.setAttribute("aria-pressed",String(!muted))}
+  }
+  return {SFX,playEvent,initOnGesture,setMuted,syncButton,isMuted:()=>muted};
+})();
+/* 첫 조작 이후에만 오디오 시작 */
+window.addEventListener("pointerdown",()=>Sound.initOnGesture(),{once:true});
+window.addEventListener("keydown",()=>Sound.initOnGesture(),{once:true});
 
 /* ===== 데이터 ===== */
 const MONSTERS={
@@ -398,7 +548,7 @@ function renderBoard(heroPos){
       (placement[n]&&UNITS[placement[n]].kind==="monster"?" monster":"");
     d.setAttribute("role","gridcell");
     if(n===10){
-      d.innerHTML=`<span class="num">10</span><span class="ico">💎</span><span class="nm">보물상자</span>`;
+      d.innerHTML=`<span class="num">10</span><img class="chest-img" src="./assets/treasure-chest.svg" alt="보물상자"><span class="nm">보물상자</span>`;
       d.disabled=true;d.style.cursor="default";
     }else{
       const id=placement[n];
@@ -424,7 +574,7 @@ function renderDeck(){
     d.setAttribute("aria-pressed",String(selectedUnit===id));
     d.disabled=phase!=="place"||(used>=limit&&!placedCount)||sp+u.cost>hero.budget;
     d.innerHTML=`<span class="ico">${u.icon}</span><b>${u.name}</b><small>${u.desc}</small><span class="cost">${u.cost}G${placedCount?` · 배치 ${placedCount}`:""}</span>`;
-    d.onclick=()=>{selectedUnit=selectedUnit===id?null:id;renderAll()};
+    d.onclick=()=>{selectedUnit=selectedUnit===id?null:id;Sound.SFX.select();renderAll()};
     deck.append(d);
   }
 }
@@ -446,19 +596,21 @@ function onTile(n){
   if(phase!=="place")return;
   if(placement[n]){ // 회수
     delete placement[n];selectedTile=null;
+    Sound.SFX.refund();
     logLine(`${n}번 칸 유닛 회수 (환불)`,"info");renderAll();return;
   }
   if(selectedUnit){
     const u=UNITS[selectedUnit],c=counts();
-    if(u.kind==="monster"&&c.m>=MAX_MONSTER){logLine("몬스터는 최대 3기까지!","bad");return}
-    if(u.kind==="trap"&&c.t>=MAX_TRAP){logLine("함정은 최대 2개까지!","bad");return}
-    if(spent()+u.cost>hero.budget){logLine("예산 부족!","bad");return}
+    if(u.kind==="monster"&&c.m>=MAX_MONSTER){Sound.SFX.error();logLine("몬스터는 최대 3기까지!","bad");return}
+    if(u.kind==="trap"&&c.t>=MAX_TRAP){Sound.SFX.error();logLine("함정은 최대 2개까지!","bad");return}
+    if(spent()+u.cost>hero.budget){Sound.SFX.error();logLine("예산 부족!","bad");return}
     placement[n]=selectedUnit;
+    Sound.SFX.place();
     logLine(`${n}번 칸에 ${u.icon} ${u.name} 배치 (${u.cost}G)`,"good");
     hideFirstHint(true); // 첫 배치 완료 → 맥락 힌트 종료
     selectedUnit=null;selectedTile=null;renderAll();return;
   }
-  selectedTile=selectedTile===n?null:n;renderAll();
+  selectedTile=selectedTile===n?null:n;Sound.SFX.select();renderAll();
 }
 
 /* ===== 예측 시뮬레이터 (1회) ===== */
@@ -467,6 +619,7 @@ $("btnPredict").onclick=()=>{
   if(predictUsed){logLine("예측은 판당 1회만 가능합니다.","bad");return}
   if(!Object.keys(placement).length){logLine("먼저 유닛을 배치하세요.","bad");return}
   predictUsed=true;
+  Sound.SFX.transition();
   const r=simulate(hero,placement);
   logLine(`🔮 예측: ${r.win?`승리! 용사가 ${r.deathTile}번 칸에서 쓰러집니다 (용사 남은 HP ${r.hpLeft})`:`패배 예상 — 용사가 보물상자에 도달합니다 (입힌 피해 ${r.damageDealt})`}`,r.win?"good":"bad");
   renderAll();
@@ -476,6 +629,7 @@ $("btnPredict").onclick=()=>{
 $("btnReset").onclick=()=>{
   if(phase!=="place")return;
   placement={};selectedUnit=null;selectedTile=null;
+  Sound.SFX.click();
   logLine("배치를 초기화했습니다.","info");renderAll();
 };
 
@@ -485,6 +639,7 @@ $("btnStart").onclick=()=>{
   if(!Object.keys(placement).length){logLine("먼저 유닛을 배치하세요.","bad");return}
   phase="sim";simResult=simulate(hero,placement);
   simEvents=simResult.events;simIdx=0;
+  Sound.SFX.transition();
   logClear();logLine("▶ 시뮬레이션 개시!","info");
   $("board").classList.add("shudder","glow");
   setTimeout(()=>$("board").classList.remove("shudder"),600);
@@ -496,6 +651,7 @@ $("btnStart").onclick=()=>{
     if(simIdx>=simEvents.length){finishSim();return}
     const e=simEvents[simIdx++];
     logLine(e.text,e.type);
+    Sound.playEvent(e);
     if(e.pos!=null)renderBoard(e.pos);
     if(e.hp!=null)renderHero(e.hp,e.potions,e.type==="enter"?`${e.pos}번 칸` :undefined);
     simTimer=setTimeout(step,stepMs());
@@ -503,7 +659,7 @@ $("btnStart").onclick=()=>{
   step();
 };
 document.querySelectorAll("#speedRow button").forEach(b=>{
-  b.onclick=()=>{speed=Number(b.dataset.speed);
+  b.onclick=()=>{speed=Number(b.dataset.speed);Sound.SFX.click();
     document.querySelectorAll("#speedRow button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))};
 });
 
@@ -512,6 +668,7 @@ function finishSim(){
   $("board").classList.remove("glow");
   const r=simResult;
   const score=calcScore(hero,placement,r);
+  if(r.win)Sound.SFX.win();else Sound.SFX.lose();
   const isBest=score>best;
   if(isBest){best=score;try{localStorage.setItem("reverse-labyrinth.best",JSON.stringify(best))}catch(e){}}
   renderBoard(r.win?r.deathTile:10);
@@ -568,8 +725,8 @@ function showTitle(){
       <button id="btnCloseTitle">✕ 닫기</button>
     </div>`;
   $("sheet").hidden=false;
-  $("btnPlay").onclick=()=>{$("sheet").hidden=true;resetRound()};
-  $("btnCloseTitle").onclick=()=>{$("sheet").hidden=true;resetRound()};
+  $("btnPlay").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;resetRound()};
+  $("btnCloseTitle").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;resetRound()};
 }
 
 /* ===== SDK 연동 (가드 포함) ===== */
@@ -591,7 +748,9 @@ if(window.Neoburi){
 
 /* ===== 시작 ===== */
 $("dateChip").textContent="📅 "+dateStr+" DAILY";
-$("btnHintClose").onclick=()=>hideFirstHint(true);
+$("btnMute").onclick=()=>Sound.setMuted(!Sound.isMuted());
+Sound.syncButton();
+$("btnHintClose").onclick=()=>{Sound.SFX.click();hideFirstHint(true)};
 renderAll();
 showTitle();
 </script>

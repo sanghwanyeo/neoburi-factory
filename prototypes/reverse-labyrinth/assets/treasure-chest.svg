@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="금화가 가득한 보물상자">
+  <defs>
+    <linearGradient id="cwood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a3a1e"/>
+      <stop offset=".55" stop-color="#3a2410"/>
+      <stop offset="1" stop-color="#1e1206"/>
+    </linearGradient>
+    <linearGradient id="cgold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe98a"/>
+      <stop offset=".55" stop-color="#ffd34d"/>
+      <stop offset="1" stop-color="#b8860b"/>
+    </linearGradient>
+    <radialGradient id="cglow" cx=".5" cy=".35" r=".65">
+      <stop offset="0" stop-color="#ffd34d" stop-opacity=".55"/>
+      <stop offset=".6" stop-color="#ff9a3d" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="100" cy="172" rx="72" ry="12" fill="#000" opacity=".45"/>
+  <circle cx="100" cy="82" r="78" fill="url(#cglow)"/>
+  <!-- 열린 뚜껑 -->
+  <path d="M34 84 L34 62 C34 38 64 22 100 22 C136 22 166 38 166 62 L166 84 L152 84 L152 64 C152 48 128 36 100 36 C72 36 48 48 48 64 L48 84 Z" fill="url(#cwood)" stroke="#2a1a08" stroke-width="2"/>
+  <path d="M48 64 C48 48 72 36 100 36 C128 36 152 48 152 64" fill="none" stroke="url(#cgold)" stroke-width="3"/>
+  <!-- 금화 더미 -->
+  <circle cx="70" cy="80" r="11" fill="url(#cgold)" stroke="#8a6508" stroke-width="1.5"/>
+  <circle cx="92" cy="72" r="12" fill="url(#cgold)" stroke="#8a6508" stroke-width="1.5"/>
+  <circle cx="116" cy="78" r="11" fill="url(#cgold)" stroke="#8a6508" stroke-width="1.5"/>
+  <circle cx="136" cy="84" r="9" fill="url(#cgold)" stroke="#8a6508" stroke-width="1.5"/>
+  <circle cx="100" cy="84" r="10" fill="url(#cgold)" stroke="#8a6508" stroke-width="1.5"/>
+  <path d="M100 78 L103 82 L108 82 L104 85 L105 90 L100 87 L95 90 L96 85 L92 82 L97 82 Z" fill="#fff3c4"/>
+  <!-- 상자 몸통 -->
+  <path d="M30 84 L170 84 L170 152 C170 164 160 172 148 172 L52 172 C40 172 30 164 30 152 Z" fill="url(#cwood)" stroke="#2a1a08" stroke-width="2"/>
+  <!-- 나무 결 -->
+  <path d="M30 104 L170 104 M30 128 L170 128" stroke="#000" stroke-opacity=".3" stroke-width="2"/>
+  <path d="M62 84 L62 172 M138 84 L138 172" stroke="#000" stroke-opacity=".25" stroke-width="2"/>
+  <!-- 금속 테두리 -->
+  <path d="M30 84 L170 84 L170 94 L30 94 Z" fill="url(#cgold)" opacity=".95"/>
+  <path d="M58 94 L74 94 L74 172 L58 172 Z" fill="url(#cgold)" opacity=".9"/>
+  <path d="M126 94 L142 94 L142 172 L126 172 Z" fill="url(#cgold)" opacity=".9"/>
+  <!-- 자물쇠 -->
+  <rect x="88" y="96" width="24" height="28" rx="5" fill="url(#cgold)" stroke="#8a6508" stroke-width="1.5"/>
+  <circle cx="100" cy="108" r="4" fill="#3a2410"/>
+  <path d="M100 108 L100 118" stroke="#3a2410" stroke-width="3" stroke-linecap="round"/>
+  <!-- 보석 -->
+  <path d="M150 76 L156 84 L150 92 L144 84 Z" fill="#ff5d6c"/>
+  <path d="M52 74 L57 81 L52 88 L47 81 Z" fill="#6db3ff"/>
+</svg>
