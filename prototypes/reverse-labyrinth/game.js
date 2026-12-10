@@ -1,6 +1,12 @@
 "use strict";
 /* ===== 유틸: 결정론적 날짜 시드 ===== */
 const $=id=>document.getElementById(id);
+/* 조사 헬퍼: 마지막 글자 받침 유무로 조사 선택 (예: 베디비어→가, 랜슬롯→이) */
+function josa(word,withFinal,withoutFinal){
+  const code=word.charCodeAt(word.length-1);
+  const hasFinal=(code>=0xAC00&&code<=0xD7A3)?((code-0xAC00)%28!==0):false;
+  return hasFinal?withFinal:withoutFinal;
+}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function murmur(s){let h=0,i=0;
   function mix(k){k=Math.imul(k,0xcc9e2d51);k=(k<<15)|(k>>>17);return Math.imul(k,0x1b873593)}
@@ -631,24 +637,24 @@ function simulate(hero,placement,unitMap){
       const unitId=placement[pos];
       // 비행: 지면 함정(가시·되돌림)은 무시. 화염은 위로 치솟아 닿고, 토템·저주 거울도 통함.
       if(hero.traits.includes("FLYING")&&["spike","rewind"].includes(unitId)){
-        log("info",`🪽 ${hero.name}이(가) 날아서 ${unit.name}을(를) 무시하고 지나감`);
+        log("info",`🪽 ${hero.name}${josa(hero.name,"이","가")} 날아서 ${unit.name}${josa(unit.name,"을","를")} 무시하고 지나감`);
         ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
         continue;
       }
       if(unit.once&&usedOnce[pos]){
-        log("info",`🗿 ${unit.name}은(는) 이미 소진됨 — 그냥 지나간다`);
+        log("info",`🗿 ${unit.name}${josa(unit.name,"은","는")} 이미 소진됨 — 그냥 지나간다`);
         ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
         continue;
       }
       if(hero.traits.includes("ROGUE")&&!rogueDodged){
         rogueDodged=true;
-        log("info",`🥷 ${hero.name}이(가) ${unit.name}을(를) 그림자처럼 피했다! (도적 — 함정은 그대로 남음)`);
+        log("info",`🥷 ${hero.name}${josa(hero.name,"이","가")} ${unit.name}${josa(unit.name,"을","를")} 그림자처럼 피했다! (도적 — 함정은 그대로 남음)`);
         ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
         continue;
       }
       if(cautiousArmed){
         cautiousArmed=false;
-        log("info",`👀 ${hero.name}이(가) ${unit.name}을(를) 보고 점프 회피! (신중함)`);
+        log("info",`👀 ${hero.name}${josa(hero.name,"이","가")} ${unit.name}${josa(unit.name,"을","를")} 보고 점프 회피! (신중함)`);
         ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
         continue;
       }
@@ -701,7 +707,7 @@ function simulate(hero,placement,unitMap){
           }
           if(hero.traits.includes("VAMPIRIC_BLADE")&&hp>0){
             const h=Math.round(hero.maxHp*.02);hp=Math.min(hero.maxHp,hp+h);
-            log("good",`🩸 흡혈검: ${hero.name}이(가) +${h} 회복`);
+            log("good",`🩸 흡혈검: ${hero.name}${josa(hero.name,"이","가")} +${h} 회복`);
             ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
           }
           break;
@@ -757,14 +763,17 @@ function winRate(){const g=profile.wins+profile.losses;return g?Math.round(profi
 /* 점수 내역 문구 (결과 시트 표시용) */
 function scoreBreakdownText(sb,r){
   if(r.win){
-    const parts=[`기본 1000`,`남은 골드 ${sb.remaining}G ×10 = ${sb.goldPts}`,`멈춘 타일 (10−${r.deathTile}) ×20 = ${sb.tilePts}`];
-    if(sb.perfectPts)parts.push(`퍼펙트 +${sb.perfectPts}`);
+    const parts=[`기본 1000`,`골드 ${sb.goldPts}`,`타일 ${sb.tilePts}`];
+    if(sb.perfectPts)parts.push(`퍼펙트 ${sb.perfectPts}`);
+    const sub=1000+sb.goldPts+sb.tilePts+sb.perfectPts;
     let t="내역: "+parts.join(" + ");
-    if(sb.mult>1)t+=` → ×${sb.mult} = <b>${sb.total}점</b>`;
-    else t+=` = <b>${sb.total}점</b>`;
+    if(sb.mult>1)t+=` = ${sub} ×${sb.mult} = <b>총 ${sb.total}점</b>`;
+    else t+=` = <b>총 ${sb.total}점</b>`;
     return t;
   }
-  return `내역: 입힌 피해 ${r.damageDealt} + 진행 턴 ${r.turns} ×20 = <b>${sb.total}점</b> (최대 999)`;
+  const turnPts=r.turns*20;
+  const capped=(r.damageDealt+turnPts)>999;
+  return `내역: 입힌 피해 ${r.damageDealt} + 턴 ${turnPts} = <b>총 ${sb.total}점</b>${capped?" (최대 999점)":""}`;
 }
 
 /* ===== 상태 ===== */
@@ -877,7 +886,7 @@ function enhanceUnit(id){
 function evolveUnit(id){
   const ev=EVOLUTIONS[id];
   if(!ev||profile.evolved[id])return false;
-  if((profile.levels[id]||0)<ev.reqLevel){Sound.SFX.error();setStatus(`${unitDef(id).name}은(는) Lv ${ev.reqLevel} 이상이어야 진화할 수 있어요.`,true);return false}
+  if((profile.levels[id]||0)<ev.reqLevel){Sound.SFX.error();setStatus(`${unitDef(id).name}${josa(unitDef(id).name,"은","는")} Lv ${ev.reqLevel} 이상이어야 진화할 수 있어요.`,true);return false}
   if(profile.bossSouls<ev.bossSouls){Sound.SFX.error();setStatus(`보스 영혼이 부족해요. 보유 ${profile.bossSouls} / 필요 ${ev.bossSouls}.`,true);return false}
   if(profile.souls<ev.souls){Sound.SFX.error();setStatus(`영혼이 부족해요. 보유 ${profile.souls} / 필요 ${ev.souls}.`,true);return false}
   profile.bossSouls-=ev.bossSouls;profile.souls-=ev.souls;profile.evolved[id]=true;
@@ -1020,7 +1029,7 @@ function unitBlockReason(id){
   const u=effectiveUnit(id),c=counts();
   if(u.kind==="monster"&&c.m>=MAX_MONSTER)return "몬스터는 최대 3기까지예요.";
   if(u.kind==="trap"&&c.t>=effectiveMaxTrap())return `함정은 최대 ${effectiveMaxTrap()}개까지예요.`;
-  if(spent()+u.cost>hero.budget)return `예산 부족: ${u.name}은(는) ${u.cost}G인데 남은 예산은 ${hero.budget-spent()}G예요.`;
+  if(spent()+u.cost>hero.budget)return `예산 부족: ${u.name}${josa(u.name,"은","는")} ${u.cost}G인데 남은 예산은 ${hero.budget-spent()}G예요.`;
   return null;
 }
 function failPlace(msg){Sound.SFX.error();logLine(msg,"bad");setStatus(msg,true)}
@@ -1087,7 +1096,7 @@ function onUnitTap(id){
 /* 배치 시도 (탭-탭 / 드래그 공용). 성공 시 true */
 function tryPlace(n,unitId){
   if(hero.guardian&&n===9){failPlace("9번 칸은 보물 수호자 골렘이 지키고 있어요.");return false}
-  if(placement[n]){failPlace(`${n}번 칸에는 이미 ${unitDef(placement[n]).name}이(가) 있어요 — 탭하면 회수할 수 있어요.`);return false}
+  if(placement[n]){failPlace(`${n}번 칸에는 이미 ${unitDef(placement[n]).name}${josa(unitDef(placement[n]).name,"이","가")} 있어요 — 탭하면 회수할 수 있어요.`);return false}
   const reason=unitBlockReason(unitId);
   if(reason){failPlace(reason);return false}
   const u=unitDef(unitId);
@@ -1136,7 +1145,7 @@ function dragMove(e){
     g.hidden=false;
     $("board").classList.add("dragging");
     markDropTiles();
-    setStatus(`${u.name}을(를) 드래그 중 — 빈 칸 위에 놓으세요.`,false);
+    setStatus(`${u.name}${josa(u.name,"을","를")} 드래그 중 — 빈 칸 위에 놓으세요.`,false);
   }
   const g=$("dragGhost");
   if(g){g.style.left=e.clientX+"px";g.style.top=e.clientY+"px"}
@@ -1191,7 +1200,7 @@ function onTile(n){
     Sound.SFX.refund();
     logLine(`${n}번 칸 ${u.name} 회수 (환불)`,"info");
     renderAll();
-    setStatus(`${n}번 칸 ${u.name}을(를) 회수했어요 — 남은 예산 ${hero.budget-spent()}G.`,false);
+    setStatus(`${n}번 칸 ${u.name}${josa(u.name,"을","를")} 회수했어요 — 남은 예산 ${hero.budget-spent()}G.`,false);
     return;
   }
   if(selectedUnit){tryPlace(n,selectedUnit);return}
@@ -1287,7 +1296,7 @@ function finishSim(){
     box.innerHTML=`
       <small>${hero.date} · ENDLESS · 스테이지 ${endlessStage} ${stageTag}</small>
       <h2>${r.win?`🏆 스테이지 ${endlessStage} 클리어!`:`💎 스테이지 ${endlessStage}에서 함락…`}</h2>
-      <p class="big">${r.win?`용사 ${hero.name}이(가) ${r.deathTile}번 칸에서 쓰러졌습니다.`:`용사 ${hero.name}이(가) 보물상자에 도달했습니다.`}</p>
+      <p class="big">${r.win?`용사 ${hero.name}${josa(hero.name,"이","가")} ${r.deathTile}번 칸에서 쓰러졌습니다.`:`용사 ${hero.name}${josa(hero.name,"이","가")} 보물상자에 도달했습니다.`}</p>
       <p>사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
       진행 턴 ${r.turns} · 용사에게 입힌 피해 ${r.damageDealt} · 용사 남은 회복약 ${r.potionsLeft}개</p>
       <p class="big">점수 <b style="color:var(--gold)">${score}점</b>${isBest?" · 🎉 최고 기록!":""}</p>
@@ -1327,7 +1336,7 @@ function finishSim(){
     box.innerHTML=`
       <small>W${hero.week+1} · WEEKLY 📅 · ${rule?rule.name:""} — ${rule?rule.desc:""}</small>
       <h2>${r.win?"🏆 주간 챌린지 클리어!":"💎 주간 챌린지 함락…"}</h2>
-      <p class="big">${r.win?`주간 보스 ${hero.name}이(가) ${r.deathTile}번 칸에서 쓰러졌습니다.`:`주간 보스 ${hero.name}이(가) 보물상자에 도달했습니다.`}</p>
+      <p class="big">${r.win?`주간 보스 ${hero.name}${josa(hero.name,"이","가")} ${r.deathTile}번 칸에서 쓰러졌습니다.`:`주간 보스 ${hero.name}${josa(hero.name,"이","가")} 보물상자에 도달했습니다.`}</p>
       <p>사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
       진행 턴 ${r.turns} · 용사에게 입힌 피해 ${r.damageDealt} · 용사 남은 회복약 ${r.potionsLeft}개</p>
       <p class="big">점수 <b style="color:var(--gold)">${score}점</b>${r.win&&isFirst?" · 🎉 주간 최고 기록!":""}</p>
@@ -1380,7 +1389,7 @@ function finishSim(){
   box.innerHTML=`
     <small>${modeTag}</small>
     <h2>${r.win?"🏆 보스 방어 성공!":"💎 보물상자 함락…"}</h2>
-    <p class="big">${r.win?`보스 용사 ${hero.name}이(가) ${r.deathTile}번 칸에서 쓰러졌습니다.`:`보스 용사 ${hero.name}이(가) 보물상자에 도달했습니다.`}</p>
+    <p class="big">${r.win?`보스 용사 ${hero.name}${josa(hero.name,"이","가")} ${r.deathTile}번 칸에서 쓰러졌습니다.`:`보스 용사 ${hero.name}${josa(hero.name,"이","가")} 보물상자에 도달했습니다.`}</p>
     <p>사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
     진행 턴 ${r.turns} · 용사에게 입힌 피해 ${r.damageDealt} · 용사 남은 회복약 ${r.potionsLeft}개</p>
     <p class="big">점수 <b style="color:var(--gold)">${score}점</b>${isBest?" · 🎉 최고 기록!":""}</p>
@@ -1597,6 +1606,15 @@ function showTitle(){
   $("btnShopTitle").onclick=()=>{Sound.SFX.click();showShop()};
   $("btnCloseTitle").onclick=()=>{Sound.SFX.click();$("sheet").hidden=true;resetRound()};
 }
+
+/* 시트가 열려 있을 때 하단 액션바 숨김 (결과 시트와 겹침 방지) */
+(function(){
+  const sheet=$("sheet"),bar=$("actionBar");
+  if(!sheet||!bar)return;
+  const sync=()=>document.body.classList.toggle("sheet-open",!sheet.hidden);
+  new MutationObserver(sync).observe(sheet,{attributes:true,attributeFilter:["hidden"]});
+  sync();
+})();
 
 /* ===== SDK 연동 (가드 포함) ===== */
 if(window.Neoburi){
