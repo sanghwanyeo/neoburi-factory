@@ -2558,20 +2558,20 @@ try {
   //  순환: 물약→농장→식량→훈련장→병력→마탑→열쇠→보물굴→금화→광산→광석→대장간→빈 병→공방→물약
   G.ECON = {
     farm:     { name: '농장',        cost: { potion: 1 },  reward: { food: 24 },            build: null, col: P.green },
-    runner:   { name: '훈련장',      cost: { food: 34 },   reward: { troops: 24 },          build: null, col: P.blue },
-    tower:    { name: '마탑',        cost: { troops: 34 }, reward: { keys: 5 },             build: null, col: P.purple },
-    pin:      { name: '보물굴',      cost: { keys: 7 },    reward: { gold: 60 },            build: null, col: P.gold },
+    runner:   { name: '훈련장',      cost: { food: 34 },   reward: { troops: 24 },          build: { gold: 30 }, col: P.blue },
+    tower:    { name: '마탑',        cost: { troops: 34 }, reward: { keys: 5 },             build: { gold: 50 }, col: P.purple },
+    pin:      { name: '보물굴',      cost: { keys: 7 },    reward: { gold: 60 },            build: { gold: 60 }, col: P.gold },
     match3:   { name: '광산',        cost: { gold: 85 },   reward: { ore: 24 },             build: { gold: 100 }, col: 0x8f9bb3 },
     forge:    { name: '대장간',      cost: { ore: 34 },    reward: { gear: 4, bottles: 3 }, build: { gold: 150 }, col: P.orange },
     potion:   { name: '연금술 공방', cost: { bottles: 4 }, reward: { potion: 2 },           build: { gold: 200 }, col: P.pink },
     mergedef: { name: '성벽',        cost: { troops: 34 }, reward: { mats: 15 },            build: { gold: 250 }, col: P.wood },
     survivor: { name: '어둠숲',      cost: { potion: 1 },  reward: { souls: 20 },           build: { gold: 80 }, col: 0x6f7fd8 },
-    raid:     { name: '성문',        cost: {},             reward: { gems: 3, gold: 25 },   build: null, raid: true, col: P.red },
+    raid:     { name: '성문',        cost: {},             reward: { gems: 3, gold: 25 },   build: { gold: 120 }, raid: true, col: P.red },
   };
   G.GAME_IDS = Object.keys(G.ECON);
 
   G.BAL = {
-    startWallet: { food: 60, troops: 60, keys: 12, gold: 100, bottles: 3, potion: 4 },
+    startWallet: { food: 0, troops: 0, keys: 0, gold: 40, bottles: 0, potion: 3 },
     lvlMul: 0.25,        // 보상 배수 = 1 + lvlMul*(lvl-1)
     minPerf: 0.2,        // 보상 계산 시 perf 하한
     maxPerf: 1.5,
@@ -2900,12 +2900,16 @@ try {
   //  k: build(건설) play(그 게임 n판, id 'any' = 아무 게임) hero(주인공 레벨) gear(장비 단계 합) lvl(건물 c곳 이상이 Lv.n) collect(수확 n회)
   const Q = function (k, id, n, r, c) { return { k: k, id: id, n: n, c: c || 0, r: r }; };
   G.QUESTS = [
-    Q('build', 'survivor', 1, { potion: 3, gold: 60 }),
+    Q('play', 'farm', 1, { food: 40, potion: 1 }),
+    Q('build', 'runner', 1, { troops: 20, gold: 20 }),
+    Q('play', 'runner', 1, { troops: 30, food: 20 }),
+    Q('build', 'tower', 1, { keys: 4, gold: 30 }),
+    Q('play', 'tower', 1, { keys: 6, troops: 20 }),
+    Q('build', 'pin', 1, { gold: 40, keys: 4 }),
+    Q('play', 'pin', 1, { gold: 80, keys: 4 }),
+    Q('build', 'survivor', 1, { potion: 3, gold: 40 }),
     Q('play', 'survivor', 1, { souls: 20, potion: 2 }),
     Q('hero', null, 2, { food: 40, potion: 2 }),
-    Q('play', 'farm', 1, { food: 40, troops: 30 }),
-    Q('play', 'runner', 1, { troops: 40, food: 30 }),
-    Q('play', 'tower', 1, { keys: 8, troops: 30 }),
     Q('play', 'pin', 2, { gold: 120, keys: 6 }),
     Q('build', 'match3', 1, { gold: 100 }),
     Q('play', 'match3', 1, { ore: 40, gold: 60 }),
@@ -2918,6 +2922,7 @@ try {
     Q('build', 'mergedef', 1, { troops: 50, mats: 20 }),
     Q('play', 'mergedef', 1, { mats: 40, gold: 120 }),
     Q('lvl', null, 2, { mats: 40, gold: 120, food: 40 }, 1),
+    Q('build', 'raid', 1, { gold: 60, souls: 40 }),
     Q('play', 'raid', 1, { gems: 6, gold: 120 }),
     Q('lvl', null, 2, { mats: 80, gold: 200, keys: 10 }, 4),
     Q('collect', null, 1, { potion: 3, souls: 40 }),
@@ -8471,7 +8476,7 @@ try {
     farm:     { x: 360, y: 1100 },
   };
   const IDS = G.GAME_IDS;
-  const BUILD_ORDER = ['survivor', 'match3', 'forge', 'potion', 'mergedef'];   // 라운드 2: 주인공 성장(영혼석)을 가장 먼저
+  const BUILD_ORDER = ['runner', 'tower', 'pin', 'survivor', 'match3', 'forge', 'potion', 'mergedef'];   // 사슬 순서대로 짓는다
   const PROD = { food: 'farm', troops: 'runner', keys: 'tower', gold: 'pin', ore: 'match3', gear: 'forge', bottles: 'forge', potion: 'potion', mats: 'mergedef', souls: 'survivor', gems: 'raid' };
   const VERB = {
     farm: '농장에서 식량 기르기', runner: '훈련장에서 병력 모으기', tower: '마탑에서 열쇠 얻기', pin: '보물굴에서 금화 찾기',
@@ -8492,10 +8497,23 @@ try {
   const GEAR_SLOTS = [['weapon', '무기', 'sword', '공격 +5'], ['armor', '갑옷', 'shield', '체력 +25'], ['helm', '투구', 'crown', '속도 +0.04']];
   const TABS = [['village', '왕국', 'home'], ['hero', '주인공', 'sword'], ['animal', '변신소', 'star'], ['cos', '의상실', 'crown']];
   const TUT = [
-    { id: 'runner', msg: '식량을 들고 훈련장에 가면\n병력 친구들이 모여요!' },
-    { id: 'pin', msg: '병력으로 마탑에서 열쇠를,\n열쇠로 보물굴에서 금화를 얻어요.' },
-    { id: 'survivor', msg: '어둠숲을 지으면 영혼석으로\n주인공이 강해져요! 「다음 목표」를 따라가요.' },
+    { id: 'farm', msg: '물약 1개로 농장에서 식량을 길러요!\n식량이 모이면 다음 건물을 지을 수 있어요.' },
+    { id: 'runner', msg: '훈련장을 지으면 식량으로 병력을 모아요.\n병력으로 마탑에서 열쇠를 얻어요.' },
+    { id: 'survivor', msg: '열쇠로 보물굴에서 금화를 얻고,\n어둠숲을 지으면 영혼석으로 주인공이 강해져요!' },
   ];
+  // 첫 플레이 코치 안내: 각 게임 첫 진입 시 조작·목표·보상을 한 장으로 (doEnter에서 가로챈다)
+  const COACH = {
+    farm:     { how: '드래그로 이동해요. 낫이 자동으로 작물을 베어요.\n머리 위 작물을 수레에 가져가면 납품!', goal: '60초 안에 목표량을 수레에 납품', rw: '식량 24' },
+    runner:   { how: '좌우로 드래그해 문을 골라요.\n+문은 친구를 늘리고, ×문은 곱해요!', goal: '결승 보스 처치', rw: '병력 24' },
+    tower:    { how: '방을 탭해 들어가요.\n내 전투력이 적 숫자보다 크면 이겨요!', goal: '탑 3개 정복', rw: '열쇠 5' },
+    pin:      { how: '핀을 당겨 금화를 흘려보내요.\n용암이 닿지 않게 순서를 잘 골라요!', goal: '퍼즐 3개 해결', rw: '금화 60' },
+    match3:   { how: '보석을 밀어 3개 이상 맞추면 캐져요.\n목표 색을 필요량만큼 모아봐요!', goal: '이동 안에 목표 달성', rw: '광석 24' },
+    forge:    { how: '용광로를 탭해 재료를 뽑고,\n같은 물건을 합쳐 손님 주문에 배달해요!', goal: '75초 안에 목표 별 달성', rw: '장비조각 4 + 빈 병 3' },
+    potion:   { how: '병을 탭해 들고 다른 병에 부어요.\n한 병에 한 색만 모으면 완성!', goal: '주문 2~3개 완성', rw: '물약 2' },
+    mergedef: { how: '소환 버튼으로 친구를 불러\n같은 친구끼리 합쳐요. 적이 성벽에 닿지 않게!', goal: '8웨이브 방어', rw: '자재 15' },
+    survivor: { how: '드래그로 이동만 해요. 무기는 자동으로 싸워요.\n보스를 잡으면 승리!', goal: '70초 생존 + 보스 격파', rw: '영혼석 20' },
+    raid:     { how: '들판을 꾹 눌러 화살을 쏴요.\n버튼으로 바위와 물약 폭탄을 써요!', goal: '5웨이브 + 보스 격파', rw: '보석 3 + 금화 25' },
+  };
   const LANE_L = [242, 436, 234, 560, 248, 700, 236, 850, 247, 1000, 240, 1140, 242, 1700];
   const LANE_R = [478, 436, 486, 560, 472, 700, 484, 850, 473, 1000, 480, 1140, 478, 1700];
 
@@ -8518,6 +8536,7 @@ try {
   const scC = { y: 0, v: 0, max: 0, drag: false, moved: 0 };
   let obPick = 'fox', nameEl = null;
   let tutK = 0;
+  let coachId = null;               // 첫 플레이 코치 안내 중인 게임 id
   const bot = { t: 0, wait: 0.8, next: null, acts: 0, entered: 0, shop: 0 };
   let celeb = null;                 // 성장 축하 연출 {title, sub, before, after, rows, p0, p1, t, col}
   let powLast = 0, powPunch = 0;
@@ -8797,6 +8816,7 @@ try {
   }
   function doEnter(id) {
     if (leaving) return false;
+    if (ob() >= 9 && st().games[id].plays === 0 && !st().flags['coach_' + id]) { coachId = id; sfx('pop'); return false; }
     const why = enterWhy(id);
     if (why) {
       const e = G.ECON[id];
@@ -9341,7 +9361,7 @@ try {
       N(); g.tri(f.x, f.y, f.x - fl, f.y - 7, f.x - fl, f.y + 5, f.col); g.tri(f.x, f.y, f.x + fl, f.y - 7, f.x + fl, f.y + 5, f.col);
       g.line(f.x, f.y - 3, f.x, f.y + 4, 2.5, P.line);
     }
-    for (let i = 0; i < IDS.length; i++) drawLabel(IDS[i], gl.id === IDS[i] && (ob() >= 9), t);
+    for (let i = 0; i < IDS.length; i++) drawLabel(IDS[i], (gl.id === IDS[i] && ob() >= 9) || (ob() >= 1 && ob() <= 3 && TUT[ob() - 1].id === IDS[i]), t);
     // 주인공 이름표(항상 맨 위, 전투력 포함)
     {
       const nm = heroName(), ps = String(pw()), nw = g.textW(nm, 19), w2 = nw + g.textW(ps, 19) + 46;
@@ -9419,8 +9439,21 @@ try {
     g.push(); N();
     if (tab === 'village') { const k = G.clamp(-camY / 80, 0, 1); if (k > 0) { g.rect(0, 0, W, 166, 0x79c8f8, k); g.rect(0, 166, W, 6, 0x79c8f8, k * 0.6); g.rect(0, 172, W, 6, 0x79c8f8, k * 0.3); } }
     g.rect(0, 0, W, 96, 0x3d2f4a, 0.28);
+    // 현재 퀘스트가 가리키는 재화 칩을 반짝이게 (가이드와 자원 바 연결)
+    let goalRes = null;
+    {
+      const q0 = G.quest.current();
+      if (q0) {
+        if (q0.k === 'build') goalRes = Object.keys(E.buildCost(q0.id))[0] || null;
+        else if (q0.k === 'play') goalRes = Object.keys(E.cost(q0.id))[0] || null;
+        else if (q0.k === 'hero') goalRes = 'souls';
+        else if (q0.k === 'gear') goalRes = 'gear';
+        else if (q0.k === 'lvl') goalRes = E.lacking(E.upgradeCost(lowestBuilding() || 'farm'));
+      }
+    }
     for (let i = 0; i < G.RES_IDS.length; i++) {
       const x = i < 6 ? 6 + i * 118 : 65 + (i - 6) * 118, y = i < 6 ? 8 : 52;
+      if (G.RES_IDS[i] === goalRes) g.glow(x + 56, y + 20, 66, P.yellow, 0.35 + 0.2 * sin(G.time * 5));
       ui.chip(G.RES_IDS[i], x, y, { size: 40, w: 112 });
     }
     // 다음 목표
@@ -9893,6 +9926,24 @@ try {
     if (ui.button(470, 1040, 204, 86, o >= 3 ? '시작!' : '다음', { col: P.green, size: 32, icon: 'arrow_r' })) tutNext();
     g.pop();
   }
+  function drawCoach() {
+    const id = coachId, c = COACH[id], e = G.ECON[id];
+    if (!c) { coachId = null; return; }
+    g.push(); N();
+    g.rect(0, 0, W, H, DIM, 0.55);
+    ui.panel(40, 300, 640, 620, { title: e.name + ' — 처음이에요!', titleCol: e.col });
+    g.text(c.how, 360, 430, 27, P.line, { outline: null, maxW: 560 });
+    S(); g.rrect(80, 530, 560, 56, 18, 0xfff6c8); N();
+    g.text('목표: ' + c.goal, 360, 559, 24, P.line, { outline: null });
+    g.text('입장: ' + E.costText(E.cost(id)) + '   보상: ' + c.rw, 360, 620, 24, BROWN, { outline: null });
+    if (ui.button(150, 670, 420, 100, '시작하기', { col: P.green, size: 38 })) {
+      st().flags['coach_' + id] = 1; coachId = null; G.touch(); doEnter(id);
+    }
+    if (ui.button(270, 790, 180, 64, '닫기', { col: 0x9a948f, size: 28 })) {
+      st().flags['coach_' + id] = 1; coachId = null; G.touch(); sfx('tap');
+    }
+    g.pop();
+  }
   // 이름 입력용 임시 DOM <input>
   function placeName() {            // 창 크기가 바뀌어도 입력창이 제자리에 있도록 매 프레임 확인
     if (!nameEl || !nameRect) return;
@@ -10119,7 +10170,7 @@ try {
     },
     draw: function () {
       const o = ob();
-      const modal = helpK > 0.01 || o < 9 || !!celeb;
+      const modal = helpK > 0.01 || o < 9 || !!celeb || !!coachId;
       placeName();
       if (modal) block(true);
       if (tab === 'village') { drawVillage(); if (!modal) villageInput(); }
@@ -10139,6 +10190,7 @@ try {
           if (I.released && I.y < 870 && abs(I.x - b.x) < 100 && abs(I.y - camY - b.y + 60) < 110) tutNext();
         }
       }
+      if (coachId) drawCoach();
       if (helpK > 0.01) { if (!helpOn) block(true); drawHelp(); if (!helpOn) block(false); }
     },
 
@@ -10153,6 +10205,7 @@ try {
       if (o < 9) { tutNext(); bot.wait = 0.5; return; }
       if (helpOn) { helpOn = false; return; }
       if (celeb) { if (celeb.t > 1.3) closeCeleb(); bot.wait = 0.3; return; }
+      if (coachId) { st().flags['coach_' + coachId] = 1; coachId = null; bot.wait = 0.3; return; }
       if (bot.next) { const f = bot.next; bot.next = null; f(); bot.acts++; return; }
       const gl = computeGoal(); goalC = gl;
       if (gl.kind === 'quest') { doQuest(); bot.wait = 0.6; return; }
