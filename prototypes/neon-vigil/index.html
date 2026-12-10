@@ -36,12 +36,16 @@ button.primary{color:#161d0c;background:var(--lime);border-color:var(--lime);fon
 .track{height:8px;border:1px solid #ffffff55;border-radius:20px;background:#151523;overflow:hidden}
 .track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff477e,#ff9f9e)}
 .track.xp{height:5px;margin-top:5px}.track.xp i{background:#dbff84}
+.track.boss{height:12px}
 .track.boss i{background:linear-gradient(90deg,#a944ff,#ff6586)}
 #bossHud{width:min(330px,62vw);margin:18px auto 0;text-align:center;color:#ffacdd;
  font-size:.72rem;letter-spacing:.15em;font-weight:800}
 #banner{position:absolute;left:50%;top:27%;transform:translateX(-50%);text-align:center;
  width:min(90%,550px);font-weight:850;color:#ffbcdf;letter-spacing:.09em;
  text-shadow:0 2px 10px #08040a,0 0 16px #62074a}
+#combo{position:absolute;left:50%;top:33%;transform:translateX(-50%);text-align:center;
+ font-weight:900;color:var(--lime);letter-spacing:.12em;font-size:.95rem;
+ text-shadow:0 2px 10px #000,0 0 14px #2a4d00}
 #dash{display:none;position:absolute;right:14px;bottom:max(50px,env(safe-area-inset-bottom));
  pointer-events:auto;touch-action:none;border-color:#b4ffb877;background:#1b2c2de8}
 #stick{position:absolute;width:88px;height:88px;margin:-44px;border:1px solid #ffffff70;
@@ -97,6 +101,7 @@ QA: 규칙 테스트 → 3개 시드의 고정 스텝 자동 플레이 → 시�
  </div>
  <div id="bossHud" hidden>공허의 종지기<div class="track boss"><i id="bossBar"></i></div></div>
  <div id="banner"></div>
+ <div id="combo"></div>
  <div id="bars"><div class="caption"><span id="hpText"></span><span id="dashText"></span></div>
   <div class="track"><i id="hpBar"></i></div>
   <div class="track xp"><i id="xpBar"></i></div>
@@ -131,13 +136,17 @@ const UP = [
  ['초전도 자석','경험치 흡수 반경 +1.55','magnet',5],
  ['장막 장화','이동 속도 +0.55','speed',5],
  ['심장 예비분','최대 체력 +18, 체력 34 회복','hp'],
- ['자가 수복','초당 체력 회복 +0.48','regen',5]
+ ['자가 수복','초당 체력 회복 +0.48','regen',5],
+ ['연쇄 번개','처치 시 25% 확률로 근처 적에게 피해 20','chain',3],
+ ['폭발 탄환','탄환 명중 시 반경 1.2 폭발 피해 12','boom',3],
+ ['위기 반격','체력 35% 이하: 공격 간격 30% 감소 · 이속 +0.8','crisis',1]
 ];
 function newRun(seed){
  return {
   seed:(seed>>>0)||1,t:0,mode:'play',wave:.45,id:0,kills:0,bossSeen:false,bossDead:false,
+  combo:0,comboUntil:0,eliteAt:45,
   p:{x:0,z:0,dx:0,dz:-1,hp:100,max:100,lv:1,xp:0,need:7,cd:.2,dash:0,burst:0,
-     inv:0,pulse:1.2,kit:UP.map(()=>0)},
+     inv:0,pulse:1.2,kit:UP.map(()=>0),buffUntil:0,trail:0},
   enemies:[],shots:[],gems:[],fx:[],haz:[],ev:[],offers:[],note:'',noteUntil:0
  };
 }
@@ -147,8 +156,8 @@ function rnd(s){
 }
 const kit = (p,i) => p.kit[i];
 function msg(s,text){s.note=text;s.noteUntil=s.t+3.1}
-function fx(s,x,z,c,size=.9,life=.4,y=.05){
- if(s.fx.length<220)s.fx.push({x,z,c,size,life,left:life,y});
+function fx(s,x,z,c,size=.9,life=.4,y=.05,k='ring'){
+ if(s.fx.length<220)s.fx.push({x,z,c,size,life,left:life,y,k});
 }
 function xp(s){
  const p=s.p;
@@ -196,6 +205,9 @@ function step(s,input,dt){
  const p=s.p;s.t+=dt;
  p.inv=Math.max(0,p.inv-dt);p.dash=Math.max(0,p.dash-dt);
  p.burst=Math.max(0,p.burst-dt);p.hp=Math.min(p.max,p.hp+kit(p,9)*.48*dt);
+ if(s.combo&&s.t>s.comboUntil)s.combo=0;
+ const crisis=kit(p,12)>0&&p.hp<=p.max*.35;
+ const dmgMul=s.t<p.buffUntil?1.25:1;
  let {x,z}=input,d=dist(x,z);
  if(d>1){x/=d;z/=d}
  if(p.burst<=0 && d>.06){p.dx=x/d*(d>1?d:1);p.dz=z/d*(d>1?d:1)}
@@ -203,9 +215,13 @@ function step(s,input,dt){
   p.dash=2.65;p.burst=.19;p.inv=Math.max(.24,p.inv);
   s.ev.push('dash');fx(s,p.x,p.z,K.ice,1.5,.32);
  }
- const v=p.burst>0?19:5.25+kit(p,7)*.55;
+ const v=p.burst>0?19:5.25+kit(p,7)*.55+(crisis?.8:0);
  p.x=clamp(p.x+(p.burst>0?p.dx:x)*v*dt,-EDGE+.35,EDGE-.35);
  p.z=clamp(p.z+(p.burst>0?p.dz:z)*v*dt,-EDGE+.35,EDGE-.35);
+ if(p.burst>0){
+  p.trail-=dt;
+  if(p.trail<=0){p.trail=.05;fx(s,p.x-p.dx*.6,p.z-p.dz*.6,K.ice,.7,.18)}
+ }
 
  if(s.t>=BOSS_AT&&!s.bossSeen){
   s.bossSeen=true;spawn(s,4,...place(s,11));msg(s,'경보 · 공허의 종지기가 도착했다');s.ev.push('boss');
@@ -215,13 +231,21 @@ function step(s,input,dt){
  }
  s.wave-=dt;
  if(s.wave<=0 && s.enemies.length<185){
-  s.wave=Math.max(.19,.91-s.t*.0028);
-  const count=1+(s.t>105&&rnd(s)<.38?1:0)+(s.t>170&&rnd(s)<.26?1:0);
+  s.wave=Math.max(.19,(s.t<30?.62:.91)-s.t*.0028);
+  const count=Math.max(s.t<30?2:1,1+(s.t>105&&rnd(s)<.38?1:0)+(s.t>170&&rnd(s)<.26?1:0));
   for(let j=0;j<count;j++){
    const u=rnd(s);
    const type=s.t>145&&u<.105?3:s.t>45&&u<.29?2:s.t>18&&u<.56?1:0;
    spawn(s,type,...place(s,12+rnd(s)*5));
   }
+ }
+ if(s.t>=s.eliteAt&&s.enemies.length<180){
+  s.eliteAt=s.t+45;
+  const u=rnd(s);
+  const type=s.t>145&&u<.105?3:s.t>45&&u<.29?2:s.t>18&&u<.56?1:0;
+  const e=spawn(s,type,...place(s,12+rnd(s)*5));
+  e.elite=true;e.r*=1.6;e.hp=e.max*=6;e.hurt+=4;e.drop=12;
+  msg(s,'엘리트 출현 · 처치하면 체력 8 회복');s.ev.push('warn');
  }
 
  let target=null,best=18*18;
@@ -234,12 +258,12 @@ function step(s,input,dt){
  }
  p.cd-=dt;
  if(target&&p.cd<=0){
-  p.cd=Math.max(.14,.57*Math.pow(.81,kit(p,2)));
+  p.cd=Math.max(.14,.57*Math.pow(.81,kit(p,2))*(crisis?.7:1));
   const base=Math.atan2(target.z-p.z,target.x-p.x),n=1+kit(p,1);
   for(let j=0;j<n;j++){
    const a=base+(j-(n-1)/2)*.127;
    s.shots.push({x:p.x+Math.cos(a)*.45,z:p.z+Math.sin(a)*.45,
-    dx:Math.cos(a),dz:Math.sin(a),life:.83,dmg:22+kit(p,0)*9,left:1+kit(p,3),hit:[]});
+    dx:Math.cos(a),dz:Math.sin(a),life:.83,dmg:(22+kit(p,0)*9)*dmgMul,left:1+kit(p,3),hit:[]});
   }
   s.ev.push('shot');
  }
@@ -247,7 +271,7 @@ function step(s,input,dt){
  if(pulse && (p.pulse-=dt)<=0){
   p.pulse=Math.max(1.1,3.05-pulse*.38);
   const r=3.35+pulse*.52;
-  for(const e of s.enemies)if(dist(e.x-p.x,e.z-p.z)<r+e.r)damage(s,e,12+pulse*11);
+  for(const e of s.enemies)if(dist(e.x-p.x,e.z-p.z)<r+e.r)damage(s,e,(12+pulse*11)*dmgMul);
   fx(s,p.x,p.z,K.ice,r,.52);s.ev.push('pulse');
  }
  for(const b of s.shots){
@@ -256,6 +280,13 @@ function step(s,input,dt){
    if(e.hp<=0||b.hit.includes(e.id)||dist(b.x-e.x,b.z-e.z)>e.r+.21)continue;
    damage(s,e,b.dmg);b.hit.push(e.id);b.left--;
    fx(s,b.x,b.z,K.gold,.48,.19,.4);
+   if(kit(p,11)){
+    for(const o of s.enemies){
+     if(o.hp<=0||o===e)continue;
+     if(dist(o.x-b.x,o.z-b.z)<1.2+o.r)damage(s,o,12*dmgMul);
+    }
+    fx(s,b.x,b.z,K.pink,1.2,.22,.4);
+   }
    if(b.left<=0){b.life=0;break}
   }
  }
@@ -274,7 +305,7 @@ function step(s,input,dt){
   if(e.orb<=0)for(let i=0;i<kit(p,4);i++){
    const [bx,bz]=blades(s,i);
    if(dist(bx-e.x,bz-e.z)<e.r+.51){
-    damage(s,e,15+kit(p,4)*3);e.orb=.25;break;
+    damage(s,e,(15+kit(p,4)*3)*dmgMul);e.orb=.25;break;
    }
   }
   if(e.hp<=0)continue;
@@ -283,6 +314,9 @@ function step(s,input,dt){
    s.haz.push({x:clamp(p.x+p.dx*1.0,-EDGE,EDGE),z:clamp(p.z+p.dz*1.0,-EDGE,EDGE),
      r:3.45,fuse:1.02});
    s.ev.push('warn');
+  }
+  if(p.burst>0&&s.t>=p.buffUntil&&dist(e.x-p.x,e.z-p.z)<.9+e.r){
+   p.buffUntil=s.t+1.5;fx(s,p.x,p.z,K.gold,1.15,.3);
   }
   if(dist(e.x-p.x,e.z-p.z)<e.r+.33)hurt(s,e.hurt);
  }
@@ -294,12 +328,33 @@ function step(s,input,dt){
   }
  }
  s.haz=s.haz.filter(h=>h.fuse>0);
+ const chain=[];
  for(const e of s.enemies)if(e.hp<=0){
-  s.kills++;fx(s,e.x,e.z,[K.violet,K.pink,K.red,K.gold,K.white][e.type],e.r*2.6,.36);
+  s.kills++;
+  const kc=[K.violet,K.pink,K.red,K.gold,K.white][e.type];
+  fx(s,e.x,e.z,kc,e.r*2.6,.36);
+  fx(s,e.x+e.r*.5,e.z,kc,e.r*.85,.3,.3,'gem');
+  fx(s,e.x-e.r*.5,e.z,kc,e.r*.85,.3,.3,'gem');
+  if(e.type===4)fx(s,e.x,e.z,K.white,6.5,.7);
+  const prevCombo=s.combo;
+  if(s.t<=s.comboUntil)s.combo++;else s.combo=1;
+  s.comboUntil=s.t+3;
+  for(const m of [10,25,50])if(prevCombo<m&&s.combo>=m)p.xp+=2;
+  if(s.combo>50&&Math.floor(s.combo/25)>Math.floor(prevCombo/25))p.xp+=2;
+  if(e.elite)p.hp=Math.min(p.max,p.hp+8);
+  if(kit(p,10)&&rnd(s)<.25)chain.push([e.x,e.z]);
   s.gems.push({x:e.x,z:e.z,n:e.drop});
   if(e.type===4){s.bossDead=true;msg(s,'종지기 격파 · 마지막까지 살아남아라');s.ev.push('bossDown')}
  }
  s.enemies=s.enemies.filter(e=>e.hp>0);
+ for(const [cx,cz] of chain){
+  let near=null,nd=36;
+  for(const o of s.enemies){
+   const d2=(o.x-cx)**2+(o.z-cz)**2;
+   if(d2<nd){nd=d2;near=o}
+  }
+  if(near){damage(s,near,20);fx(s,near.x,near.z,K.ice,.9,.25,.5)}
+ }
  if(s.gems.length>480){
   const overflow=s.gems.splice(0,s.gems.length-480);
   s.gems[0].n+=overflow.reduce((n,g)=>n+g.n,0);
@@ -448,7 +503,8 @@ function draw(s,snap=false){
  if(G.width!==w||G.height!==h){G.width=w;G.height=h}
  const p=s.p,t=s.t,aspect=w/h,zoom=aspect<1?clamp(1/Math.sqrt(aspect),1,1.43):1;
  camX=snap?p.x:mix(camX,p.x,.16);camZ=snap?p.z:mix(camZ,p.z,.16);
- const eye=[camX,13.2*zoom,camZ+10.8*zoom],at=[camX,0,camZ-.7];
+ const sh=p.inv>.38?(p.inv-.38)*.9:0;
+ const eye=[camX+Math.sin(t*91)*sh,13.2*zoom,camZ+10.8*zoom+Math.cos(t*83)*sh],at=[camX,0,camZ-.7];
  const f=1/Math.tan(.86/2),near=.15,far=110;
  const proj=[f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -465,7 +521,8 @@ function draw(s,snap=false){
   for(const [x,z] of [[i,sign*32.6],[sign*32.6,i]]){
    if(dist(x-p.x,z-p.z)>27)continue;
    put('cube',x,.65,z,.27,.69,.27,.25,[.24,.17,.35]);
-   put('gem',x,1.57,z,.22,.39,.22,t*.7+i,K.violet,.64);
+   const bp=.22*(1+.45*Math.sin(t*3.2+i));
+   put('gem',x,1.57,z,bp,.39,bp,t*.7+i,K.violet,.64);
   }
  }
  for(const h of s.haz){
@@ -484,12 +541,18 @@ function draw(s,snap=false){
   const r=e.r, bob=Math.sin(t*(e.type===1?13:8)+e.id)*.075*r;
   const c=e.flash>0?K.white:[K.violet,K.pink,K.red,K.gold,[.58,.12,.57]][e.type];
   shadow(e.x,e.z,r*1.24);
-  put('gem',e.x,r*.92+bob,e.z,r,r*1.01,r,e.yaw,c,.22);
+  const flat=e.type===1?.7:1;
+  put('gem',e.x,r*.92+bob,e.z,r*1.12,r*1.01*flat,r*1.12,e.yaw,c,.22);
   put('cube',e.x,r*1.57+bob,e.z,r*.55,r*.26,r*.52,e.yaw,[.14,.095,.23]);
   const si=Math.sin(e.yaw),co=Math.cos(e.yaw);
+  const eyeS=e.type===2?1.7:1,eyeC=e.type===4||e.type===2?K.gold:K.pink;
   for(const k of [-1,1]){
    const ex=e.x+k*co*r*.24-si*r*.49,ez=e.z-k*si*r*.24-co*r*.49;
-   put('cube',ex,r*1.64+bob,ez,r*.10,r*.08,r*.064,e.yaw,e.type===4?K.gold:K.pink,1);
+   put('cube',ex,r*1.64+bob,ez,r*.10*eyeS,r*.08*eyeS,r*.064*eyeS,e.yaw,eyeC,1);
+  }
+  if(e.elite){
+   put('ring',e.x,.05,e.z,r*1.5,1,r*1.5,0,K.violet,.85);
+   put('ring',e.x,.062,e.z,r*1.78,1,r*1.78,0,K.gold,.6);
   }
   if(e.type===4||e.type===3){
    for(let k=0;k<(e.type===4?6:3);k++){
@@ -498,6 +561,7 @@ function draw(s,snap=false){
      r*.14,r*.34,r*.14,a,c,.93);
    }
    put('ring',e.x,.044,e.z,r*1.37,1,r*1.37,0,c,.7);
+   if(e.type===4)put('ring',e.x,.058,e.z,r*1.72,1,r*1.72,0,K.gold,.55);
   }
  }
  const a=Math.atan2(-p.dx,-p.dz),bob=Math.sin(t*11)*.038;
@@ -514,7 +578,8 @@ function draw(s,snap=false){
  for(const b of s.shots)put('gem',b.x,.72,b.z,.1,.1,.43,Math.atan2(b.dx,b.dz),K.gold,1.2);
  for(const q of s.fx){
   const u=1-q.left/q.life,r=q.size*(.23+.77*u);
-  put('ring',q.x,.066+q.y,q.z,r,1,r,0,q.c.map(v=>v*(1-u*.67)),1-u);
+  if(q.k==='gem')put('gem',q.x,.3+q.y,q.z,r*.42,r*.62,r*.42,t*3+q.x,q.c.map(v=>v*(1-u*.5)),1-u);
+  else put('ring',q.x,.066+q.y,q.z,r,1,r,0,q.c.map(v=>v*(1-u*.67)),1-u);
  }
  for(const [key,m] of Object.entries(mesh)){
   if(!m.count)continue;
@@ -580,7 +645,9 @@ function show(name){
  if(name==='title')panel.innerHTML=`<div class="eyebrow">단일 HTML · 절차 생성 3D 아레나</div>
   <h1>네온 철야</h1><p>폐허를 달리며 망령을 쓰러뜨리고, 빛 조각으로 무장을 강화하세요.
   <strong>4분 30초를 버티고 공허의 종지기를 격파</strong>하면 승리합니다.
-  시간이 지나도 보스가 남아 있으면 전투는 계속됩니다.</p>
+  시간이 지나도 보스가 남아 있으면 전투는 계속됩니다.
+  45초마다 나타나는 엘리트를 잡으면 체력이 회복되고, 연속 처치 콤보와
+  연쇄 번개·폭발 탄환·위기 반격 강화가 새로 추가됐습니다.</p>
   <div class="row"><button class="primary" data-act="start">철야 시작</button>
   <button data-act="demo">자동 플레이 보기</button><button data-act="qa">자동 검증</button></div>
   <p>WASD / 방향키 · Space 대시 · 자동 공격<br>터치: 드래그 이동 · 대시 버튼</p>`;
@@ -623,6 +690,7 @@ function hud(){
  $('dash').textContent=p.dash>0?p.dash.toFixed(1)+'s':'대시';
  $('hpBar').style.width=100*p.hp/p.max+'%';$('xpBar').style.width=100*clamp(p.xp/p.need,0,1)+'%';
  $('banner').textContent=run.t<run.noteUntil?run.note:'';
+ $('combo').textContent=run.combo>=10?`콤보 ×${run.combo}`:'';
  $('bossHud').hidden=!b;
  if(b)$('bossBar').style.width=100*b.hp/b.max+'%';
 }
@@ -712,7 +780,7 @@ function autopilot(s){
  return {x:x/n,z:z/n,dash:danger||near<.63};
 }
 function autoPick(s){
- const p=s.p,rank=[8,9,8,7,12,10,6,5,3,4];
+ const p=s.p,rank=[8,9,8,7,12,10,6,5,3,4,11,9,7];
  const value=i=>rank[i]-p.kit[i]*1.63+(i===8?(1-p.hp/p.max)*15:0);
  return s.offers.reduce((a,b)=>value(a)>=value(b)?a:b);
 }
@@ -887,7 +955,7 @@ function frame(now){
   ];
 
   // UP의 능력치 인덱스. 적용할 때 정확히 한 칸만 1로 시작한다.
-  const perks = [0,1,4,5,6,7,8,9];
+  const perks = [0,1,4,5,6,7,8,9,10];
 
   function campaign(seed) {
     return {
@@ -1115,6 +1183,8 @@ function frame(now){
         uniform int uWorld;
         uniform vec3 uWorldTint;
         uniform vec3 uBossTint;`)
+      .replace('vec3 fog=vec3(.048,.040,.098);',
+        'vec3 fog=uWorld>=0?mix(vec3(.048,.040,.098),uWorldTint*.16,.3):vec3(.048,.040,.098);')
       .replace('c+=line*vec3(.041,.035,.073);',`
         c+=line*vec3(.041,.035,.073);
         float pattern=0.;
@@ -1123,7 +1193,7 @@ function frame(now){
         if(uWorld==2) pattern=1.-smoothstep(.08,.22,abs(fract(p.y*.25)-.5));
         if(uWorld==3) pattern=1.-smoothstep(.025,.11,abs(fract(length(p)*.34)-.5));
         if(uWorld==4) pattern=1.-smoothstep(.06,.18,abs(sin(p.x*.49)*cos(p.y*.49)));
-        if(uWorld>=0) c=c*uWorldTint+pattern*.043*uWorldTint;
+        if(uWorld>=0) c=c*uWorldTint+pattern*.08*uWorldTint;
       `)
       .replace('c=tint.rgb*(',`vec3 ink=tint.rgb;
         if(uWorld>=0 && distance(ink,vec3(.58,.12,.57))<.005) ink=uBossTint;
@@ -1200,7 +1270,7 @@ function frame(now){
       const c=run.camp,next=offerNext(run);
       screen='between'; clearInput(); veil.hidden=false; HUD.hidden=false;
       if(botOn){
-        const priority=[1,5,4,0,6,7,8,9];
+        const priority=[1,5,4,0,6,7,8,9,10];
         advance(priority.find(i=>c.choices.includes(i)));
         return;
       }
@@ -1229,7 +1299,8 @@ function frame(now){
       panel.querySelector('p').innerHTML=
         '보스를 쓰러뜨리고 제한 시간까지 생존하면 다음 구역이 열립니다. '+
         '<strong>첫 구역 4:30, 이후 1:50~2:20.</strong> '+
-        '구역을 넘어갈 때는 모든 강화를 초기화하고 시작 특전 하나만 선택합니다.';
+        '구역을 넘어갈 때는 모든 강화를 초기화하고 시작 특전 하나만 선택합니다. '+
+        '엘리트 처치·콤보 보너스·연쇄 번개 등 새 요소도 추가됐습니다.';
       const button=document.createElement('button');
       button.textContent='캠페인 검사'; button.onclick=campaignQA;
       panel.querySelector('.row').append(button);
