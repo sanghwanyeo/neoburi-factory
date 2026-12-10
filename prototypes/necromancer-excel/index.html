@@ -210,7 +210,7 @@ body.boss .deco,body.boss .deco-foot{display:none!important}
   <section class="guide-sheet">
     <div class="guide-tab">신입_팀장_매뉴얼.xlsx — [사후 인사과]</div>
     <h2>사후 인사과 · 첫 출근 안내</h2>
-    <p class="guide-goal"><b>목표</b> — 엑셀 수식과 매크로로 언데드 부대원을 배치해 <b>5개 챕터(총 15웨이브) 캠페인</b>을 완결하세요. 챕터마다 보스가 있고, 마지막 감찰 총괄을 쓰러뜨리면 엔딩 + 엔드리스가 열립니다. <b>생존율 60%↑ · 마나 잔액 200↑ · 손실 3명↓</b> KPI 3개를 달성하세요. <b>🎯 스팀 타겟</b> — 패배해도 마나 결정을 받고 상점에서 영구 업그레이드를 삽니다.</p>
+    <p class="guide-goal"><b>목표</b> — 엑셀 수식과 매크로로 언데드 부대원을 배치해 <b>5개 챕터(총 15웨이브) 캠페인</b>을 완결하세요. 챕터마다 보스가 있고, 마지막 감찰 총괄을 쓰러뜨리면 엔딩 + 엔드리스가 열립니다. <b>생존율 60%↑ · 마나 잔액 200↑ · 손실 3명↓</b> KPI 3개를 달성하세요. 패배해도 마나 결정을 받고 상점에서 영구 업그레이드를 삽니다.</p>
     <ol class="guide-steps">
       <li><b>배치하기</b> — 명부 행을 눌러 사원을 고르고, 구역 버튼으로 <b>1층 로비 / 2층 함정실 / 휴게실</b>에 배치하세요.</li>
       <li><b>수식 쓰기</b> — fx 입력창에 <code>=IF(피로도&gt;=80,"휴게실","1층 로비")</code> 를 쓰고 <b>[수식 적용]</b>을 누르면, 피로도 높은 사원이 자동으로 휴게실로 교대합니다.</li>
@@ -235,9 +235,8 @@ body.boss .deco,body.boss .deco-foot{display:none!important}
 <div class="wrap" id="app">
   <header>
     <img class="deco deco-mascot" src="./assets/mascot-skull.svg" alt="해골 마스코트" width="46" height="46">
-    <h1 id="apptitle">💀 네크로맨서의 엑셀 <small>사후 인사과 · 캠페인 5챕터 (15웨이브) · 🎯 스팀 타겟 PROTO</small></h1>
+    <h1 id="apptitle">💀 네크로맨서의 엑셀 <small>사후 인사과 · 캠페인 5챕터 (15웨이브)</small></h1>
     <div>
-      <span class="pill steam">🎯 스팀 타겟 · PC</span>
       <span class="pill">마나 예산 <b id="budget">1,000</b></span>
       <span class="pill">생존 <b id="surv">10/10</b></span>
       <span class="pill">💎 마나 결정 <b id="crystals">0</b></span>
@@ -332,7 +331,7 @@ body.boss .deco,body.boss .deco-foot{display:none!important}
 
   <div class="logwrap"><h2><img class="deco deco-wisp" src="./assets/soul-wisp.svg" alt="" width="20" height="20">📜 결산 로그 (Phase 3 실시간 출력)</h2><div id="log" role="log">결산 실행을 누르면 침공 시뮬레이션이 시작됩니다.</div></div>
 
-  <footer>PROTO 범위: 🎯 스팀 타겟 · 캠페인 5챕터 × 3웨이브(총 15웨이브) + 엔딩 + 엔드리스 · 영구 업그레이드 상점 · 패배 보상/포기 정산 · 웨이브 예측 + 수식 미리보기 · 웨이브 사이 정비 교대 · 수식 IF/SUMIF 계열 · 보스 키 위장 포함.
+  <footer>PROTO 범위: 캠페인 5챕터 × 3웨이브(총 15웨이브) + 엔딩 + 엔드리스 · 영구 업그레이드 상점 · 패배 보상/포기 정산 · 웨이브 예측 + 수식 미리보기 · 웨이브 사이 정비 교대 · 수식 IF/SUMIF 계열 · 보스 키 위장 포함.
   생략: 3택1 보상, 노조 파업 선택지, 임프 인턴, 매크로 합병, 메신저 이벤트 20종.
   <span class="deco-foot">
     <figure><img class="deco" src="./assets/lamp.svg" alt="야간 사무실 램프" width="120" height="90"><figcaption>야간 당직 — 램프빛 아래 결산 중</figcaption></figure>
@@ -347,7 +346,7 @@ body.boss .deco,body.boss .deco-foot{display:none!important}
 
 <script>
 "use strict";
-/* 네크로맨서의 엑셀 proto — 캠페인 5챕터 × 3웨이브 + 엔딩 + 메타 상점 (스팀 타겟 v2)
+/* 네크로맨서의 엑셀 proto — 캠페인 5챕터 × 3웨이브 + 엔딩 + 메타 상점 v2
    내부 기준 체크리스트 적용: 캠페인+엔딩, 패배 보상, 메타 성장, 수치 투명성(예측/미리보기),
    꽝 없는 런(연구 포인트), 전략 변별력(전방 압박 분산·함정 정원·웨이브 사이 교대 정비). */
 const $=id=>document.getElementById(id);
@@ -948,7 +947,7 @@ function toggleBoss(){
   const on=document.body.classList.toggle("boss");
   $("apptitle").innerHTML=on
     ?`2026년도 자산관리 결산표 <small>자산관리팀 · 분기 결산 (내부용)</small>`
-    :`💀 네크로맨서의 엑셀 <small>사후 인사과 · 캠페인 5챕터 (15웨이브) · 🎯 스팀 타겟 PROTO</small>`;
+    :`💀 네크로맨서의 엑셀 <small>사후 인사과 · 캠페인 5챕터 (15웨이브)</small>`;
   $("bosskey").textContent=on?"🕶️ 위장 해제":"🕶️ 보스 키 (위장 모드)";
   log(on?"[보스 키] 위장 모드 ON — 2026년도 자산관리 결산표로 전환":"[보스 키] 위장 모드 OFF");
 }
