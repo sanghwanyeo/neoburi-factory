@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 140" width="220" height="140" role="img" aria-label="미끼 불빛을 단 초롱아귀">
+  <defs>
+    <radialGradient id="lureGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe27a" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#ffe27a" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ffe27a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="belly" cx="42%" cy="62%" r="65%">
+      <stop offset="0%" stop-color="#ff9a3d"/>
+      <stop offset="100%" stop-color="#e07b1f"/>
+    </radialGradient>
+  </defs>
+  <!-- 배경 기포 -->
+  <g fill="none" stroke="#bfe6ff" stroke-width="1.4" opacity="0.7">
+    <circle cx="28" cy="118" r="4"/>
+    <circle cx="40" cy="104" r="2.6"/>
+    <circle cx="196" cy="112" r="3.4"/>
+    <circle cx="206" cy="96" r="2.2"/>
+    <circle cx="18" cy="88" r="2"/>
+  </g>
+  <!-- 미끼 불빛 후광 -->
+  <circle cx="172" cy="30" r="34" fill="url(#lureGlow)"/>
+  <!-- 꼬리 -->
+  <path d="M62 70 L34 52 L40 70 L34 88 Z" fill="#e07b1f"/>
+  <!-- 몸통 -->
+  <ellipse cx="110" cy="72" rx="52" ry="36" fill="url(#belly)"/>
+  <!-- 등지느러미 -->
+  <path d="M96 40 L110 16 L126 40 Z" fill="#ff9a3d"/>
+  <!-- 배 -->
+  <ellipse cx="116" cy="92" rx="28" ry="13" fill="#e07b1f" opacity="0.8"/>
+  <!-- 지느러미 줄무늬 -->
+  <path d="M84 52 q10 20 0 40" fill="none" stroke="#7a3c00" stroke-width="2" opacity="0.55"/>
+  <path d="M104 46 q12 26 0 52" fill="none" stroke="#7a3c00" stroke-width="2" opacity="0.55"/>
+  <!-- 미끼 줄기 + 불빛 -->
+  <path d="M138 42 Q158 22 170 30" fill="none" stroke="#7a3c00" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="172" cy="30" r="7" fill="#ffe27a"/>
+  <circle cx="172" cy="30" r="3.2" fill="#fff6c8"/>
+  <!-- 눈 -->
+  <circle cx="146" cy="62" r="6.5" fill="#10202e"/>
+  <circle cx="148" cy="60" r="2" fill="#dff3ff"/>
+  <!-- 입 -->
+  <path d="M150 84 q10 6 20 -2" fill="none" stroke="#7a3c00" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- 이빨 -->
+  <path d="M154 86 l3 5 3 -5 M164 85 l3 5 3 -5" fill="none" stroke="#fff6c8" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" width="120" height="160" role="img" aria-label="위로 떠오르는 기포들">
+  <defs>
+    <radialGradient id="bubHi" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#bfeaff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#bfeaff" stop-opacity="0.08"/>
+    </radialGradient>
+  </defs>
+  <g fill="url(#bubHi)" stroke="#dff3ff" stroke-width="1.6">
+    <circle cx="60" cy="128" r="20"/>
+    <circle cx="34" cy="98" r="13"/>
+    <circle cx="84" cy="88" r="15"/>
+    <circle cx="58" cy="58" r="10"/>
+    <circle cx="86" cy="44" r="7"/>
+    <circle cx="38" cy="30" r="8"/>
+    <circle cx="62" cy="16" r="5"/>
+  </g>
+  <g fill="#ffffff" opacity="0.85">
+    <circle cx="54" cy="122" r="4"/>
+    <circle cx="30" cy="94" r="2.6"/>
+    <circle cx="79" cy="83" r="3"/>
+    <circle cx="55" cy="55" r="2"/>
+  </g>
+</svg>

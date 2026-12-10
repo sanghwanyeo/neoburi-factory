@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 200" width="120" height="200" role="img" aria-label="심해 해초">
+  <defs>
+    <linearGradient id="kelpGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0e4d3a"/>
+      <stop offset="60%" stop-color="#1b7a5c"/>
+      <stop offset="100%" stop-color="#3ec98f"/>
+    </linearGradient>
+    <linearGradient id="kelpGrad2" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0a3a5c"/>
+      <stop offset="60%" stop-color="#14608a"/>
+      <stop offset="100%" stop-color="#4db8e8"/>
+    </linearGradient>
+  </defs>
+  <!-- 바위 바닥 -->
+  <ellipse cx="60" cy="192" rx="52" ry="8" fill="#1d3a52"/>
+  <!-- 해초 줄기들 -->
+  <path d="M34 192 C26 150 44 120 32 84 C24 58 36 40 30 18" fill="none" stroke="url(#kelpGrad)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M60 192 C66 148 48 118 62 80 C70 54 56 34 64 10" fill="none" stroke="url(#kelpGrad)" stroke-width="11" stroke-linecap="round"/>
+  <path d="M88 192 C82 158 98 132 86 100 C78 76 92 58 84 34" fill="none" stroke="url(#kelpGrad2)" stroke-width="8" stroke-linecap="round"/>
+  <!-- 잎 -->
+  <ellipse cx="30" cy="66" rx="7" ry="14" fill="#3ec98f" opacity="0.85" transform="rotate(-24 30 66)"/>
+  <ellipse cx="62" cy="56" rx="7" ry="15" fill="#3ec98f" opacity="0.85" transform="rotate(18 62 56)"/>
+  <ellipse cx="86" cy="86" rx="6" ry="12" fill="#4db8e8" opacity="0.85" transform="rotate(-18 86 86)"/>
+  <!-- 기포 -->
+  <g fill="none" stroke="#bfe6ff" stroke-width="1.3" opacity="0.75">
+    <circle cx="100" cy="30" r="3"/>
+    <circle cx="108" cy="16" r="2"/>
+    <circle cx="14" cy="40" r="2.4"/>
+  </g>
+</svg>

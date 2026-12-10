@@ -76,6 +76,10 @@ small,.micro{font:10px/1.35 ui-monospace,monospace;letter-spacing:.08em}
 .guide>b{color:#ffd23f}
 .guide ol{margin:6px 0 0;padding-left:18px}
 .guide li{margin:4px 0}
+.hero-art{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:2px 0 4px}
+.hero-art img{display:block;max-width:100%;height:auto}
+.sheet-art{display:block;margin:4px auto;max-width:100%;height:auto}
+.flow-art{display:block;margin:6px auto;max-width:100%;height:auto}
 .breakdown{width:100%;border-collapse:collapse;margin:8px 0}
 .breakdown td{padding:3px 2px;border-bottom:1px dashed #1d4b66}
 .breakdown td:last-child{text-align:right;font-family:ui-monospace,monospace}
@@ -320,16 +324,58 @@ function stepState(st, inp, dt){
   if(st.flash>0) st.flash-=dt;
 }
 
-/* ---- 오디오 (Web Audio 합성음만, 입력 후 활성화) ---- */
+/* ---- 오디오 (Web Audio 합성음만, 입력 후 활성화) ----
+   외부 오디오 파일 없음. 모든 소리는 AudioContext에서 직접 합성한다.
+   배경음(물속 드론 + 파도 노이즈)은 첫 사용자 조작 이후에만 시작한다
+   (자동재생 정책 준수). 음소거는 HUD 🔊/🔇 버튼이 담당한다. */
 class Sound{
-  constructor(){ this.ctx=null; this.muted=!!store.get("mute",false); }
+  constructor(){ this.ctx=null; this.muted=!!store.get("mute",false); this.master=null; this.ambient=null; }
   open(){
     if(this.ctx){ if(this.ctx.state==="suspended") this.ctx.resume().catch(()=>{}); return; }
     try{
       const AC=window.AudioContext||window.webkitAudioContext;
       if(!AC) return;
       this.ctx=new AC();
+      this.master=this.ctx.createGain();
+      this.master.gain.value=this.muted?0:1;
+      this.master.connect(this.ctx.destination);
+      this.startAmbient();
     }catch(e){ /* 오디오 미지원이어도 게임은 진행 */ }
+  }
+  applyMute(){
+    if(this.master) this.master.gain.setTargetAtTime(this.muted?0:1, this.ctx.currentTime, 0.05);
+  }
+  /* 물속 드론: 저음 사인 2개 + 천천히 흔들리는 파도 노이즈 */
+  startAmbient(){
+    if(!this.ctx || this.ambient) return;
+    try{
+      const c=this.ctx;
+      const bus=c.createGain(); bus.gain.value=0.0; bus.connect(this.master);
+      bus.gain.setTargetAtTime(0.05, c.currentTime, 2.0);
+      // 드론: 55Hz + 82.5Hz, 살짝 디튠
+      const o1=c.createOscillator(), o2=c.createOscillator();
+      o1.type="sine"; o1.frequency.value=55;
+      o2.type="sine"; o2.frequency.value=82.5; o2.detune.value=6;
+      const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=220; lp.Q.value=0.6;
+      const og=c.createGain(); og.gain.value=0.5;
+      o1.connect(lp); o2.connect(lp); lp.connect(og); og.connect(bus);
+      // 필터 흔들림 LFO (0.07Hz)
+      const lfo=c.createOscillator(), lg=c.createGain();
+      lfo.type="sine"; lfo.frequency.value=0.07; lg.gain.value=90;
+      lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+      // 파도 노이즈: 2초 버퍼 루프 → 밴드패스 → 느린 게인 LFO
+      const len=c.sampleRate*2, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+      for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+      const noise=c.createBufferSource(); noise.buffer=buf; noise.loop=true;
+      const bp=c.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=320; bp.Q.value=0.8;
+      const ng=c.createGain(); ng.gain.value=0.05;
+      const nlfo=c.createOscillator(), nlg=c.createGain();
+      nlfo.type="sine"; nlfo.frequency.value=0.11; nlg.gain.value=0.035;
+      nlfo.connect(nlg); nlg.connect(ng.gain); nlfo.start();
+      noise.connect(bp); bp.connect(ng); ng.connect(bus); noise.start();
+      o1.start(); o2.start();
+      this.ambient={bus,o1,o2,lfo,noise,nlfo};
+    }catch(e){}
   }
   beep(hz,dur=0.12,vol=0.12,type="sine",slide=1){
     if(!this.ctx || this.muted) return;
@@ -340,15 +386,32 @@ class Sound{
       g.gain.setValueAtTime(0.0001,t);
       g.gain.exponentialRampToValueAtTime(vol,t+0.012);
       g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-      o.connect(g); g.connect(c.destination);
+      o.connect(g); g.connect(this.master||c.destination);
       o.start(t); o.stop(t+dur+0.02);
       o.onended=()=>{ o.disconnect(); g.disconnect(); };
     }catch(e){}
   }
+  /* 짧은 노이즈 버스트 (충돌 둔탁음·수류 바람 소리용) */
+  noiseBurst(dur=0.2, vol=0.15, freq=400){
+    if(!this.ctx || this.muted) return;
+    try{
+      const c=this.ctx, t=c.currentTime, len=Math.ceil(c.sampleRate*dur);
+      const buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+      for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+      const src=c.createBufferSource(); src.buffer=buf;
+      const f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=freq;
+      const g=c.createGain(); g.gain.value=vol;
+      src.connect(f); f.connect(g); g.connect(this.master||c.destination);
+      src.start(t);
+    }catch(e){}
+  }
   fx(kind){
-    if(kind==="damage"){ this.beep(90,0.35,0.22,"sawtooth",0.4); }
-    else if(kind==="checkpoint"){ this.beep(660,0.12,0.12); setTimeout(()=>this.beep(880,0.16,0.12),90); }
-    else if(kind==="clear"){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.beep(f,0.22,0.13),i*110)); }
+    if(kind==="damage"){ this.beep(90,0.35,0.22,"sawtooth",0.4); this.noiseBurst(0.25,0.2,300); }
+    else if(kind==="checkpoint"){ this.beep(660,0.12,0.12); setTimeout(()=>this.beep(880,0.16,0.12),90); setTimeout(()=>this.beep(1174,0.2,0.09),180); }
+    else if(kind==="collect"){ this.beep(880,0.1,0.1); setTimeout(()=>this.beep(1318,0.18,0.1),80); }
+    else if(kind==="bubble"){ this.beep(520+Math.random()*480,0.09,0.045,"sine",1.9); }
+    else if(kind==="whoosh"){ this.noiseBurst(0.18,0.08,900); }
+    else if(kind==="clear"){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.beep(f,0.22,0.13),i*110)); setTimeout(()=>this.fx("collect"),480); }
     else if(kind==="fail"){ this.beep(220,0.4,0.14,"triangle",0.5); }
     else if(kind==="click"){ this.beep(440,0.06,0.07,"square"); }
   }
@@ -620,6 +683,7 @@ function title(){
   mode="title"; st=null; camY=0; bubbles=[];
   show('<small>NEOBURI · 1분 수족관</small>'
     +'<h1>1분 수족관<br>심해 배달부</h1>'
+    +'<div class="hero-art"><img src="./assets/anglerfish.svg" alt="미끼 불빛을 단 초롱아귀" width="220" height="140"><img src="./assets/bubbles.svg" alt="" width="48" height="64"></div>'
     +'<div class="guide"><b>🎯 목표</b> — 60초 안에 초롱아귀를 심해 1,140m 아래 목적지까지 무사히 배달하세요.'
     +'<ol><li><b>부력 밸브</b>: 0%면 가라앉고, 100%면 떠올라요. 뜨고 가라앉는 것만으로 이동합니다.</li>'
     +'<li><b>수류 게이트 ◀ ▶</b>: 꾹 눌러 좌우로 미세요. 해류(→)를 타면 빠르게 이동해요.</li>'
@@ -639,6 +703,7 @@ function title(){
 }
 function help(back){
   show('<small>조작 안내</small><h2>어떻게 배달하나요?</h2>'
+    +'<img src="./assets/current.svg" class="flow-art" alt="흐르는 수류" width="220" height="80">'
     +'<ul><li><b>부력 밸브 (0~100%)</b>: 기포량을 5단계로 조절합니다. 0%면 가라앉고, 100%면 떠오릅니다. 40% 부근이 중립(호버)입니다.</li>'
     +'<li><b>호버 (꾹)</b>: 누르고 있는 동안 부력과 중력이 상쇄돼 제자리에서 떠 있습니다.</li>'
     +'<li><b>수류 게이트 ◀ ▶ (꾹)</b>: 누른 방향으로 물살을 불어 캡슐을 밉니다. 배관 벽과 암석을 피하세요.</li>'
@@ -653,6 +718,7 @@ function help(back){
 function brief(){
   mode="brief"; st=createState(); camY=0; bubbles=[];
   show('<small>배송 브리핑 · 오늘의 화물</small><h2>초롱아귀 배송</h2>'
+    +'<img src="./assets/treasure.svg" class="sheet-art" alt="심해 보물상자 — 목적지" width="200" height="160">'
     +'<div class="fishcard">🐠 <b>초롱아귀</b> (angler_09)<br>'
     +'질량 1.25 · 캡슐 내구도 ♥♥♥ · 산소 소모율 보통<br>'
     +'깊은 바닷속에서만 사는 빛나는 물고기. 충격에 약하니 부드럽게 다뤄주세요.</div>'
@@ -707,8 +773,12 @@ function endGame(){
        ["체크포인트",st.cpBonus]]
     : [["도달 진행도",Math.round(clamp((st.cap.y-START_Y)/(DEST_Y-START_Y),0,1)*300)+"  (수심 "+Math.round(st.cap.y*0.5)+"m까지)"],
        ["체크포인트",st.cpBonus]];
+  const endArt = st.cleared
+    ? '<img src="./assets/treasure.svg" class="sheet-art" alt="심해 보물상자" width="200" height="160">'
+    : '<img src="./assets/kelp.svg" class="sheet-art" alt="심해 해초" width="90" height="150">';
   show('<small>'+(st.cleared?"배송 완료":"배송 실패")+' · '+(st.cleared?timecode(timeUsed)+" 소요":timecode(st.t)+" 경과")+'</small>'
     +'<h2>'+(st.cleared?"배달 성공! 🎉":"아쉽네요…")+'</h2>'
+    +endArt
     +'<p>'+reasonText+'</p>'
     +'<table class="breakdown">'+rows.map(([k,v])=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>').join("")+'</table>'
     +'<p><b class="mono" style="font-size:20px">'+st.score+'점</b>'
@@ -767,12 +837,12 @@ function holdButton(el, on, off){
   el.addEventListener("pointercancel", end);
   el.addEventListener("lostpointercapture", off);
 }
-holdButton($("gateL"), ()=>{ gateDir=-1; }, ()=>{ if(gateDir===-1) gateDir=0; });
-holdButton($("gateR"), ()=>{ gateDir=1; }, ()=>{ if(gateDir===1) gateDir=0; });
+holdButton($("gateL"), ()=>{ gateDir=-1; sound.fx("whoosh"); }, ()=>{ if(gateDir===-1) gateDir=0; });
+holdButton($("gateR"), ()=>{ gateDir=1; sound.fx("whoosh"); }, ()=>{ if(gateDir===1) gateDir=0; });
 holdButton($("hoverBtn"), ()=>{ hoverHeld=true; }, ()=>{ hoverHeld=false; });
 holdButton($("brakeBtn"), ()=>{ brakeHeld=true; }, ()=>{ brakeHeld=false; });
 bind("pause", ()=>{ if(mode==="play") pauseGame(); else if(mode==="pause"){ mode="play"; lastFrame=performance.now(); hide(); } });
-bind("mute", ()=>{ sound.open(); sound.muted=!sound.muted; store.put("mute", sound.muted); syncHUD(); });
+bind("mute", ()=>{ sound.open(); sound.muted=!sound.muted; sound.applyMute(); store.put("mute", sound.muted); syncHUD(); });
 document.addEventListener("keydown", e=>{
   if(e.repeat) return;
   const k=e.key.toLowerCase();
@@ -808,6 +878,8 @@ function frame(now){
     const valveEff = hoverHeld ? HOVER_VALVE : (st.air<=0 ? 0 : valve);
     stepState(st, inp, dt);
     spawnBubbles(st, dt, valveEff);
+    // 밸브가 열려 기포가 나올 때 가끔 기포 소리 (사운드 전용, 물리 미변경)
+    if(valveEff>0.05 && Math.random()<dt*1.6) sound.fx("bubble");
     while(st.events.length){
       const ev=st.events.shift();
       if(ev.text) toast(ev.text);
