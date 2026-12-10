@@ -71,9 +71,18 @@ h1{font-size:20px;margin:0;letter-spacing:-.02em}
 h1 small{display:block;font-size:14px;color:var(--muted);font-weight:400;letter-spacing:.06em}
 #dateChip{font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:8px 12px;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.hero-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.hero-top b{font-size:17px}
-.hero-top .sub{font-size:14px;color:var(--muted)}
+/* F3: 허브 화면에서 #app 오른쪽 여유 60px — 고정 아이콘 레일(48px+간격)이 보스 카드 우측·덱 상점 버튼·아카이브 버튼을 덮지 않게 */
+body.hub #app{padding-right:60px}
+/* F4: 허브 화면 카드 패널 반투명 — 고정 던전 배경 장면이 비치게. 결과 시트·상점 패널(.sheet-box/.shop-item)은 .card가 아니므로 불투명 유지 */
+body.hub .card{background:rgba(30,18,56,.82)}
+.hero-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.hero-top b{font-size:17px;word-break:keep-all}
+.hero-top .sub{font-size:14px;color:var(--muted);word-break:keep-all}
+/* F2: 보스 카드 hero-top — 이름은 최소 '용사 / 랜슬롯' 두 줄 이내, 공격력·회복약은 필요 시 이름 아래 별도 행으로 */
+.hero-stats{flex:1 1 160px;text-align:right}
+.hero-stats .sub{white-space:nowrap}
+#heroName,#heroSub{word-break:keep-all}
+#heroAtk,#heroPot,#heroHpText{white-space:nowrap}
 .hpbar{height:14px;background:#00000055;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:8px 0 4px}
 .hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff5d6c,#ffd34d 60%,#57e389);width:100%;transition:width .25s}
 .hptext{font-size:14px;color:var(--muted);display:flex;justify-content:space-between}
@@ -266,9 +275,12 @@ body.sheet-open #actionBar{display:none}
 .shop-buybar button{flex:none;min-height:52px;font-size:16px;padding:10px 18px}
 /* 한글 단어 중간 줄바꿈 방지(예: 배치 → 배/치) + 마지막 카드가 고정 구매 바에 가려지지 않게 여백 */
 .shop-item b,.shop-item small,.shop-buybar small,.unit small{word-break:keep-all}
+/* F5: 단어 중간 꺾임 방지 — 요소별 keep-all (body 전역 금지). 점수 내역 숫자는 b nowrap으로 절대 안 끊기게 */
+.sheet-box h2,.sheet-box p,.score-details p,#heroMod,#heroName,#heroSub,#dateChip,.place-status{word-break:keep-all}
+.score-details b{white-space:nowrap}
 .shop-sec{padding-bottom:12px}
 .hero-fig{width:52px;height:52px;flex:none;border-radius:10px;background:radial-gradient(circle at 50% 38%,#2b0d12,#14092b 78%);border:1px solid var(--line)}
-.hero-top .hero-id{flex:1;min-width:0}
+.hero-top .hero-id{flex:1 1 160px;min-width:0}
 .rune-divider{height:18px;background:url("./assets/maze-rune.svg") repeat-x center/240px 18px;opacity:.55}
 .monster-foot{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:4px}
 .monster-foot img{width:110px;height:110px;opacity:.92;filter:drop-shadow(0 0 14px rgba(42,22,80,.9))}
@@ -387,7 +399,7 @@ body.battle #deckLabel::before{content:"◆ ";color:var(--gold)}
     <div class="hero-top">
       <img class="hero-fig" src="./assets/hero-bedivere.svg" alt="오늘의 용사">
       <div class="hero-id"><b id="heroName">용사 불러오는 중…</b><div class="sub" id="heroSub"></div></div>
-      <div style="text-align:right"><div class="sub">공격력 <b id="heroAtk" style="color:var(--ink)">—</b></div>
+      <div class="hero-stats" style="text-align:right"><div class="sub">공격력 <b id="heroAtk" style="color:var(--ink)">—</b></div>
       <div class="sub">회복약 <b id="heroPot" style="color:var(--ink)">—</b></div></div>
     </div>
     <div class="hpbar" aria-label="용사 체력"><i id="heroHpFill"></i></div>
