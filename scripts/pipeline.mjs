@@ -119,7 +119,7 @@ ${existingSummary}
 요구사항:
 1. 기존 게임들과 컨셉·메카닉이 겹치지 않는 참신한 1인 개발용 게임 아이디어 2개를 만드세요.
 2. 제약 조건:
-   - 순수 HTML/JS/CSS 단일 프로토타입으로 핵심 루프를 1차 검증할 수 있는 규모
+   - 정적 파일 프로토타입(index.html 진입점 + 상대 경로 에셋)으로 핵심 루프를 1차 검증할 수 있는 규모
    - 서버 유지비 0원~최소화 (100% 로컬 싱글 또는 무료 티어 비동기)
    - NEOBURI 허브(웹/모바일 브라우저)에서 즉시 플레이 가능하거나 스팀 직행 가능한 구조
 3. 각 아이디어마다 고유한 kebab-case ID (예: signal-mirror)를 정하고, ideas/<id>.md 파일을 작성하세요.
@@ -224,7 +224,7 @@ async function cmdSpec(targetId) {
 1. specs/${id}.md에 다음을 포함한 상세 기획서를 작성하세요:
    - 코어 게임 루프 & 조작 명세 (데스크톱/모바일 모두 대응)
    - 화면/UI 구성 및 상태 전환
-   - 단일 정적 HTML 프로토타입 아키텍처 (빌드 도구 없이 index.html로 실행 가능)
+   - 정적 파일 프로토타입 아키텍처 (빌드 도구 없이 index.html 진입점으로 실행 가능; CSS/JS/이미지 분리 가능, 상대 경로 참조, 생성 이미지는 prototypes/<id>/assets/ 권장)
    - 저장소 네임스페이스 규칙: localStorage/IndexedDB 키는 반드시 'neoburi:${id}:' 접두사 사용
    - MVP 검증 체크리스트
 2. registry.json에서 id === "${id}" 항목의 specPath를 "specs/${id}.md"로, status를 (이미 proto_ready/promoted가 아니면) "spec_ready"로 업데이트하세요.`;
@@ -247,7 +247,7 @@ async function cmdProto(targetId) {
 기획서: ${item.specPath || item.ideaPath}
 
 필수 규칙 (NEOBURI 호환 + 1GB RAM 서버 친화):
-1. prototypes/${id}/index.html 단일 파일(또는 최소 정적 파일)로 구현하세요. npm/Vite 등 무거운 빌드 도구는 사용하지 마세요.
+1. prototypes/${id}/index.html을 진입점으로 구현하세요. CSS/JS/이미지는 필요하면 분리해 상대 경로(./...)로 불러오고, 생성 이미지는 prototypes/${id}/assets/에 두세요. 단일 HTML 파일을 고집하지 않아도 됩니다. npm/Vite 등 무거운 빌드 도구는 사용하지 마세요.
 2. 게임 자체 에셋·링크 경로는 반드시 상대 경로(./...)만 사용하세요. 단, NEOBURI 공용 저장·랭킹 SDK는 <script src="/neoburi-sdk.js"></script> 로 불러오고, window.Neoburi가 존재할 때만 옵셔널하게 호출하세요(독립 실행·앱 패키징 호환 유지).
 3. window.Neoburi 연동:
    - 초기화: window.Neoburi?.init({ gameId: "${id}", position: "bottom-right" })

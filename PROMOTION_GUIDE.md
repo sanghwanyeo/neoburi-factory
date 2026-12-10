@@ -20,13 +20,16 @@
 ## 2. Proto → NEOBURI 정식 승격 기준 (Promotion Gate)
 
 ### A. 자동 검증 항목 (`check-promote`로 자동 검사)
-- **[필수]** `prototypes/<id>/index.html` 존재
-- **[필수]** 인라인 JavaScript 문법 오류 없음
+- **[필수]** `prototypes/<id>/index.html` 존재 (진입점)
+- **[필수]** JavaScript 문법 오류 없음 — 인라인 스크립트와 분리된 JS 파일(`<script src="...">`로 불러오는 상대 경로 파일)까지 검사
+- **[필수]** CSS 문법 오류 없음 — 인라인 `<style>`과 분리된 CSS 파일(`<link href="...">`로 불러오는 상대 경로 파일)까지 검사
 - **[필수]** 모바일 반응형 `<meta name="viewport">` 포함
-- **[필수]** 리버스 프록시 호환 상대 경로 사용 (게임 에셋에 `/assets/...` 같은 루트 절대 경로 금지; `/neoburi-sdk.js` 제외)
-- **[필수]** `/neoburi-sdk.js` 로드 + `Neoburi.init()` + `Neoburi.submitScore()` 연동
+- **[필수]** 리버스 프록시 호환 상대 경로 사용 (게임 에셋에 `/assets/...` 같은 루트 절대 경로 금지; `/neoburi-sdk.js` 제외. 분리된 CSS 안의 `url(...)`도 동일 규칙 적용)
+- **[필수]** `/neoburi-sdk.js` 로드 + `Neoburi.init()` + `Neoburi.submitScore()` 연동 (호출 위치는 `index.html` 인라인 스크립트든 분리된 JS 파일이든 무관)
 - **[필수]** `registry.json` 메타데이터(`title`, `genre`, `summary`) 완성
 - **[권장]** `Neoburi.save()` / `Neoburi.load()` 진행도 저장 연동 (단판 아케이드는 생략 가능)
+
+> **다파일 구조 허용**: 프로토타입은 `prototypes/<id>/index.html`을 진입점으로 두고, CSS/JS/이미지를 필요하면 분리할 수 있습니다. 분리된 파일은 반드시 상대 경로(`./...`)로 불러오세요. 생성 이미지 에셋은 `prototypes/<id>/assets/`에 두는 것을 권장합니다. 단일 HTML 파일을 고집하지 않아도 됩니다.
 
 ### B. 플레이테스트 정성 기준 (운영자 판단)
 - 타이틀 → 플레이 → 결과/재도전 루프가 치명적 버그 없이 완결되는가
