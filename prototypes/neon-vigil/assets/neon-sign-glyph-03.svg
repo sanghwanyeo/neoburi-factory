@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" role="img" aria-label="네온 간판 기호 3: 떠오르는 새벽 해와 파도">
+  <defs><filter id="g" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter></defs>
+  <rect width="120" height="240" fill="#070711"/>
+  <rect x="6" y="6" width="108" height="228" fill="none" stroke="#FBBF24" stroke-width="3" filter="url(#g)"/>
+  <circle cx="60" cy="86" r="26" fill="none" stroke="#FBBF24" stroke-width="4" filter="url(#g)"/>
+  <circle cx="60" cy="86" r="12" fill="#FBBF24" filter="url(#g)"/>
+  <g stroke="#FBBF24" stroke-width="3" filter="url(#g)">
+    <line x1="60" y1="46" x2="60" y2="34"/><line x1="60" y1="126" x2="60" y2="138"/>
+    <line x1="20" y1="86" x2="8" y2="86"/><line x1="100" y1="86" x2="112" y2="86"/>
+    <line x1="32" y1="58" x2="24" y2="50"/><line x1="88" y1="58" x2="96" y2="50"/>
+  </g>
+  <g stroke="#2DE2E6" stroke-width="4" fill="none" filter="url(#g)">
+    <path d="M28 158 q8 -10 16 0 t16 0 t16 0 t16 0"/>
+    <path d="M28 182 q8 -10 16 0 t16 0 t16 0 t16 0"/>
+  </g>
+  <text x="60" y="222" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#FBBF24" letter-spacing="2">새벽</text>
+</svg>

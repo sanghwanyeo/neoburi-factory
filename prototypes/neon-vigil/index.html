@@ -3,17 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0b17">
+<meta name="theme-color" content="#070711">
 <title>네온 철야 — Neon Vigil</title>
 <style>
 :root{color-scheme:dark;--ink:#f2eeff;--dim:#aba7c2;--lime:#d9ff87;
- --pink:#ff759d;--gold:#fbbf24;--line:#ffffff26;--panel:#131321}
+ --pink:#ff759d;--gold:#fbbf24;--line:#ffffff26;--panel:#131321;
+ --night:#070711;--stone:#1a1b2e;--cyan:#2de2e6;--magenta:#ff2e88;
+ --display:'Black Han Sans','Noto Sans KR',system-ui,sans-serif;
+ --body:'Noto Sans KR',system-ui,sans-serif;
+ --mono:'IBM Plex Mono',ui-monospace,system-ui,monospace}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0b17;
- color:var(--ink);font-family:system-ui,sans-serif;overscroll-behavior:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070711;
+ color:var(--ink);font-family:var(--body);overscroll-behavior:none}
+h1,.brand,.eyebrow{font-family:var(--display)}
+.clock,.elite,#focusCdText,.comboVal,.stats b{font-family:var(--mono)}
+/* Art: arena-edge skyline strip (assets/skyline-backdrop.svg, repeat-x) */
+#skyline{position:absolute;left:0;right:0;bottom:0;height:64px;pointer-events:none;
+ background:url(assets/skyline-backdrop.svg) repeat-x left bottom/auto 64px;opacity:.9;
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000 45%);mask-image:linear-gradient(180deg,transparent,#000 45%)}
+/* Art: neon-sign glyphs mounted on the arena-edge pillars (play only: inside #hud).
+   Side columns, pointer-events none, clear of the centre playfield and the
+   fix1 touch buttons (bottom 88px) / bottom bars. */
+#glyphEdge{position:absolute;inset:0;pointer-events:none}
+.geCol{position:absolute;top:50%;transform:translateY(-50%);display:flex;
+ flex-direction:column;gap:10px}
+.geLeft{left:8px}.geRight{right:8px}
+.geCol img{width:26px;height:auto;display:block;border-radius:6px;
+ border:1px solid #ffffff22;background:#070711;opacity:.88}
+@media(max-width:530px){.geCol img{width:22px}.geCol{gap:8px}}
+/* Art: HUD icons (inline SVG, never emoji as chrome) */
+.ic{display:inline-flex;vertical-align:-3px}.ic svg{width:15px;height:15px;display:block}
+#dash .ic svg,#focusBtn .ic svg{width:17px;height:17px}
+.actions .ic svg{width:16px;height:16px}
+#bossCard{position:absolute;left:50%;top:16%;transform:translateX(-50%);z-index:5;
+ width:min(300px,82vw);text-align:center;pointer-events:none;
+ border:1px solid #fbbf2488;border-radius:16px;background:#070711d9;
+ padding:12px 12px 10px;box-shadow:0 12px 50px #000c}
+#bossCard img{width:min(180px,52vw);height:auto;border-radius:10px;display:block;margin:0 auto 8px}
+#bossCard b{display:block;font-family:var(--display);color:var(--gold);letter-spacing:.08em}
+#bossCard span{display:block;font-size:.72rem;color:var(--dim);margin-top:4px}
+/* Art: title key art + glyph signs (procedural gradient fallback behind the img) */
+.keyart{display:block;width:100%;height:auto;border-radius:14px;margin-bottom:12px;
+ background:linear-gradient(180deg,#070711 0%,#3a1c4d 70%,#ff2e88 88%,#fbbf24 100%);
+ border:1px solid #2de2e655}
+.glyphRow{display:flex;gap:10px;justify-content:center;margin:4px 0 12px}
+.glyphRow img{width:56px;height:auto;border-radius:8px;border:1px solid #ffffff22;background:#070711}
+.panel.dawn{background-image:url(assets/dawn-result-bg.svg);background-size:cover;background-position:center}
 button,a{font:inherit}
 button{cursor:pointer;border:1px solid var(--line);color:var(--ink);
- background:#24233a;border-radius:10px;padding:.65rem .85rem}
+ background:#1e2036;border-radius:10px;padding:.65rem .85rem}
 button:hover,button:focus-visible{border-color:var(--lime);outline:none}
 button:disabled{opacity:.45;cursor:default}
 button.primary{color:#161d0c;background:var(--lime);border-color:var(--lime);font-weight:850}
@@ -36,8 +74,10 @@ button.primary{color:#161d0c;background:var(--lime);border-color:var(--lime);fon
  transform:translateX(-50%);width:min(430px,65vw)}
 .caption{display:flex;justify-content:space-between;font-size:.72rem;font-weight:800;
  margin:4px 1px;text-shadow:0 1px 4px #000}
+.eliteWrap{display:flex;justify-content:center;align-items:center;gap:4px}
+.xpRow{display:flex;align-items:center;gap:6px}.xpRow .track{flex:1}
 .track{height:8px;border:1px solid #ffffff55;border-radius:20px;background:#151523;overflow:hidden}
-.track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff477e,#ff9f9e)}
+.track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff2e88,#ff9f9e)}
 .track.xp{height:5px;margin-top:5px}.track.xp i{background:#dbff84}
 .track.boss{height:12px}
 .track.focus{height:5px;margin-top:5px}.track.focus i{background:var(--gold)}
@@ -45,7 +85,7 @@ button.primary{color:#161d0c;background:var(--lime);border-color:var(--lime);fon
  font-size:.68rem;font-weight:800;color:var(--dim)}
 .focusRow .track{flex:1}
 #focusCdText{min-width:52px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
-.track.boss i{background:linear-gradient(90deg,#a944ff,#ff6586)}
+.track.boss i{background:linear-gradient(90deg,#ff2e88,#fbbf24)}
 #bossHud{width:min(330px,62vw);margin:18px auto 0;text-align:center;color:#ffacdd;
  font-size:.72rem;letter-spacing:.15em;font-weight:800}
 #banner{position:absolute;left:50%;top:27%;transform:translateX(-50%);text-align:center;
@@ -78,8 +118,8 @@ button.primary{color:#161d0c;background:var(--lime);border-color:var(--lime);fon
  background:#070711ad;backdrop-filter:blur(7px)}
 [hidden]{display:none!important}
 .panel{width:min(690px,100%);max-height:92dvh;overflow:auto;padding:clamp(18px,5vw,38px);
- border:1px solid #d2abff48;border-radius:22px;background:
- linear-gradient(140deg,#251d3c,#131321 55%);box-shadow:0 20px 100px #000a}
+ border:1px solid #2de2e655;border-radius:22px;background:
+ linear-gradient(140deg,#232038,#1a1b2e 55%);background-image:var(--basalt,none),linear-gradient(140deg,#232038,#1a1b2e 55%);background-size:256px 256px,cover;box-shadow:0 20px 100px #000a}
 .eyebrow{color:var(--lime);font-size:.7rem;font-weight:900;letter-spacing:.2em}
 h1,h2{margin:.25em 0;line-height:1.06}h1{font-size:clamp(2.6rem,11vw,6rem);letter-spacing:-.08em}
 h2{font-size:clamp(1.6rem,6vw,2.7rem)}
@@ -121,32 +161,38 @@ QA: 규칙 테스트 → 3개 시드의 고정 스텝 자동 플레이 → 시�
 -->
 <canvas id="world" aria-label="네온 철야 3D 게임 영역"></canvas>
 <div id="vignette"></div>
+<div id="skyline" aria-hidden="true"></div>
+<div id="bossCard" hidden><img src="assets/boss-portrait.svg" alt="공허의 종지기 초상" onerror="this.style.display='none'"><b>종지기 출현</b><span>보스가 도착했다 — 살아남아라</span></div>
 <div id="hud" hidden>
+ <div id="glyphEdge" aria-hidden="true">
+  <div class="geCol geLeft"><img src="assets/neon-sign-glyph-01.svg" alt=""><img src="assets/neon-sign-glyph-03.svg" alt=""></div>
+  <div class="geCol geRight"><img src="assets/neon-sign-glyph-02.svg" alt=""></div>
+ </div>
  <div class="top">
   <div><div class="brand">NEON VIGIL</div><div class="sub" id="kills"></div></div>
-  <div class="clock"><span id="clock"></span><small id="phase"></small><div class="elite" id="eliteLine"></div></div>
+  <div class="clock"><span id="clock"></span><small id="phase"></small><div class="eliteWrap"><span class="ic"><svg viewBox="0 0 16 16" fill="#fbbf24"><path d="M2 11 1 4l4 3 3-4 3 4 4-3-1 7H2z"/><rect x="2" y="12" width="12" height="2"/></svg></span><div class="elite" id="eliteLine"></div></div></div>
   <div class="actions">
-   <button id="sound" title="음소거 (M)" aria-label="음소거">♪</button>
-   <button id="photo" title="PNG 캡처 (H)" aria-label="스크린샷">▣</button>
-   <button id="pause" title="일시정지 (P)" aria-label="일시정지">Ⅱ</button>
+   <button id="sound" title="음소거 (M)" aria-label="음소거"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6v4h3l4 3V3L5 6H2z" fill="currentColor" stroke="none"/><path d="M11 5.5a4 4 0 0 1 0 5M13 3.5a7 7 0 0 1 0 9"/></svg></span></button>
+   <button id="photo" title="PNG 캡처 (H)" aria-label="스크린샷"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="3.5" width="13" height="10" rx="2"/><circle cx="8" cy="8.5" r="3"/><path d="M5.5 3.5 6.5 1.5h3L10.5 3.5"/></svg></span></button>
+   <button id="pause" title="일시정지 (P)" aria-label="일시정지"><span class="ic"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg></span></button>
   </div>
  </div>
  <div id="bossHud" hidden>공허의 종지기<div class="track boss"><i id="bossBar"></i></div></div>
  <div id="banner"></div>
  <div id="combo" hidden>
-  <div class="comboVal">콤보 ×<span id="comboNum">0</span></div>
+  <div class="comboVal"><span class="ic"><svg viewBox="0 0 16 16" fill="#ff2e88"><path d="M8 1c1 3-4 4.5-4 8a4.5 4.5 0 0 0 9 0c0-2-1.5-3-2.5-4.5C10 6 9.5 6.5 9 6.5 9.5 4.5 9 2.5 8 1z"/></svg></span>콤보 ×<span id="comboNum">0</span></div>
   <div class="comboFeed">대시 스침 · 근접 처치 · 집중 사격</div>
   <div class="comboTrack"><i id="comboBar"></i></div>
   <div class="comboBonus" id="comboBonus"></div>
  </div>
- <div id="bars"><div class="caption"><span id="hpText"></span><span id="focusText"></span><span id="dashText"></span></div>
+ <div id="bars"><div class="caption"><span><span class="ic"><svg viewBox="0 0 16 16" fill="#ff759d"><path d="M8 14S2 10.5 2 6.5A3.5 3.5 0 0 1 8 4a3.5 3.5 0 0 1 6 2.5C14 10.5 8 14 8 14z"/></svg></span> <span id="hpText"></span></span><span id="focusText"></span><span id="dashText"></span></div>
   <div class="track"><i id="hpBar"></i></div>
-  <div class="track xp"><i id="xpBar"></i></div>
+  <div class="xpRow"><span class="ic"><svg viewBox="0 0 16 16" fill="#d9ff87"><path d="M8 1 13 8 8 15 3 8z"/></svg></span><div class="track xp"><i id="xpBar"></i></div></div>
   <div class="focusRow"><span>집중 사격 · J</span><div class="track focus"><i id="focusBar"></i></div><span id="focusCdText"></span></div>
  </div>
  <div id="stick" hidden><i id="knob"></i></div>
- <button id="dash" aria-label="대시">대시</button>
- <button id="focusBtn" aria-label="집중 사격"><span class="fbFill" id="focusFill"></span><span class="fbLabel" id="focusBtnLabel">집중 사격</span></button>
+ <button id="dash" aria-label="대시"><span class="ic"><svg viewBox="0 0 16 16" fill="#2de2e6"><path d="M9 1 2 9h4l-1 6 8-9H9l0-5z"/></svg></span> <span id="dashLabel">대시</span></button>
+ <button id="focusBtn" aria-label="집중 사격"><span class="fbFill" id="focusFill"></span><span class="fbLabel"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="#fbbf24" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.4" fill="#fbbf24" stroke="none"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></svg></span> <span id="focusBtnLabel">집중 사격</span></span></button>
 </div>
 <div id="veil"><section class="panel" id="panel"></section></div>
 <div id="toast" role="status" hidden></div>
@@ -491,6 +537,12 @@ void main(){
    c+=line*vec3(.041,.035,.073);
    c=mix(c,vec3(.48,.18,.51),.76*(1.-smoothstep(.04,.17,abs(edge-32.))));
    c=mix(c,vec3(.037,.032,.069),smoothstep(32.2,36.,edge));
+   // Art: basalt veins — deterministic hash veins, no RNG state, SIM untouched.
+   vec2 vp=p*1.7;
+   float vein=0.;
+   vein+=1.-smoothstep(.0,.09,abs(fract(vp.x*.5+sin(vp.y*.9)*.35)-.5));
+   vein+=1.-smoothstep(.0,.07,abs(fract(vp.y*.5+sin(vp.x*.7)*.3)-.5));
+   c+=vec3(.18,.89,.90)*clamp(vein,0.,1.)*.10*(.6+.4*sin(uTime*.7+p.x*.4+p.y*.3));
    c+=vec3(.05,.16,.13)*exp(-length(p-uPlayer.xz)*.30);
  }else{
    vec3 N=normalize(n),L=normalize(vec3(-.6,.85,.43));
@@ -778,6 +830,35 @@ function draw(s,snap=false){
 }
 
 /* IO — 합성음, 인터페이스, 입력 */
+/* Art: floor-basalt-veins — deterministic seeded canvas-procedural texture.
+   Own mulberry-style PRNG (seed 0xBADA55); never touches rnd(s) or SIM state. */
+function basaltTexture(){
+ let a=0xBADA55>>>0;
+ const rng=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const c=document.createElement('canvas');c.width=c.height=256;
+ const x=c.getContext('2d');
+ x.fillStyle='#0a0b17';x.fillRect(0,0,256,256);
+ for(let i=0;i<48;i++){
+  const w=26+rng()*30,h=20+rng()*26,px=rng()*256,py=rng()*256,an=rng()*Math.PI;
+  x.save();x.translate(px,py);x.rotate(an);
+  x.fillStyle=`rgba(${24+rng()*16|0},${25+rng()*14|0},${44+rng()*18|0},.9)`;
+  x.fillRect(-w/2,-h/2,w,h);
+  x.strokeStyle='rgba(7,7,17,.9)';x.lineWidth=2;x.strokeRect(-w/2,-h/2,w,h);
+  x.restore();
+ }
+ x.lineCap='round';
+ for(let i=0;i<9;i++){
+  let px=rng()*256,py=rng()*256;
+  x.strokeStyle=i%3?'rgba(45,226,230,.75)':'rgba(217,255,135,.6)';
+  x.lineWidth=1+rng()*1.6;x.shadowColor='#2de2e6';x.shadowBlur=6;
+  x.beginPath();x.moveTo(px,py);
+  for(let j=0;j<5;j++){px+=(rng()-.5)*90;py+=(rng()-.5)*90;x.lineTo(px,py)}
+  x.stroke();
+ }
+ x.shadowBlur=0;
+ return c;
+}
+try{document.documentElement.style.setProperty('--basalt',`url(${basaltTexture().toDataURL()})`)}catch(e){}
 let ac,bus,muted=false,shotAt=0,gemAt=0,beat=-1;
 function audio(){
  try{
@@ -800,10 +881,16 @@ function consume(s){
   if(e==='focus')tone(880,220,.18,.16,'square');
   if(e==='hurt')tone(95,34,.21,.21,'sawtooth');
   if(e==='pulse')tone(126,48,.27,.14,'triangle');
-  if(e==='warn')tone(330,220,.22,.17,'triangle');
+  if(e==='warn'){tone(330,220,.22,.17,'triangle');
+   // Art: elite horn — low brass-like swell (view/audio only).
+   tone(110,98,.55,.14,'sawtooth');tone(165,147,.55,.10,'sawtooth',.06)}
   if(e==='boss')tone(85,40,1.15,.24,'triangle');
   if(e==='level'||e==='won'||e==='bossDown')
    [392,494,587,784].forEach((f,i)=>tone(f,f,.29,.13,'triangle',i*.075));
+  if(e==='won'){
+   // Art: dawn chime — high bell tones over the win arpeggio.
+   [1046,1318,1568,2093].forEach((f,i)=>tone(f,f*.995,.9,.08,'sine',.15+i*.16));
+  }
   if(e==='lost')tone(145,37,.8,.19,'triangle');
  }
  s.ev.length=0;
@@ -818,7 +905,7 @@ function consume(s){
  }
 }
 let run=newRun(0x534f4c),screen='title',acc=0,last=0,botOn=false,testing=false;
-let toastTimer=0,holds=new Set(),joy=null,dashTap=false,focusTap=false,tapT=0,tapX=0,tapY=0;
+let toastTimer=0,bossCardUntil=0,holds=new Set(),joy=null,dashTap=false,focusTap=false,tapT=0,tapX=0,tapY=0;
 function toast(text){
  $('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>$('toast').hidden=true,1800);
@@ -828,9 +915,12 @@ function clearInput(){
 }
 function show(name){
  screen=name;clearInput();veil.hidden=name==='play';HUD.hidden=name==='title'||name==='qa'||name==='error';
+ panel.classList.toggle('dawn',name==='won');
  if(name==='play')return;
  const wrap=(label,title,body)=>`<div class="eyebrow">${label}</div><h2>${title}</h2>${body}`;
  if(name==='title')panel.innerHTML=`<div class="eyebrow">단일 HTML · 절차 생성 3D 아레나</div>
+  <img class="keyart" src="assets/key-art-title.svg" alt="비에 젖은 네온 폐허와 새벽 키아트" onerror="this.style.display='none'">
+  <div class="glyphRow" aria-hidden="true"><img src="assets/neon-sign-glyph-01.svg" alt=""><img src="assets/neon-sign-glyph-02.svg" alt=""><img src="assets/neon-sign-glyph-03.svg" alt=""></div>
   <h1>네온 철야</h1><p>폐허를 달리며 망령을 쓰러뜨리고, 빛 조각으로 무장을 강화하세요.
   <strong>4분 30초를 버티고 공허의 종지기를 격파</strong>하면 승리합니다.
   시간이 지나도 보스가 남아 있으면 전투는 계속됩니다.
@@ -882,7 +972,7 @@ function hud(){
  $('hpText').textContent=`체력 ${Math.ceil(p.hp)} / ${p.max}`;
  $('focusText').textContent=p.focusCd>0?`집중 ${p.focusCd.toFixed(1)}s`:'집중 사격 준비';
  $('dashText').textContent=p.dash>0?`대시 ${p.dash.toFixed(1)}s`:'대시 준비';
- $('dash').textContent=p.dash>0?p.dash.toFixed(1)+'s':'대시';
+ $('dashLabel').textContent=p.dash>0?p.dash.toFixed(1)+'s':'대시';
  $('focusBtnLabel').textContent=p.focusCd>0?`집중 ${p.focusCd.toFixed(1)}s`:'집중 사격';
  $('focusBtn').classList.toggle('cooling',p.focusCd>0);
  $('focusFill').style.width=100*clamp(1-p.focusCd/6,0,1)+'%';
@@ -904,11 +994,16 @@ function hud(){
  }else comboEl.hidden=true;
  $('bossHud').hidden=!b;
  if(b)$('bossBar').style.width=100*b.hp/b.max+'%';
+ // Art (view-only): boss intro card with the framed portrait, ~4.2s after first sighting.
+ if(b&&screen==='play'&&!bossCardUntil){bossCardUntil=performance.now()+4200;$('bossCard').hidden=false}
+ if(!b||screen!=='play'){bossCardUntil=0;$('bossCard').hidden=true}
+ else if(performance.now()>bossCardUntil)$('bossCard').hidden=true;
 }
 function togglePause(){if(screen==='play')show('pause');else if(screen==='pause')show('play')}
 function mute(){
  audio();muted=!muted;if(bus)bus.gain.value=muted?0:.38;
- $('sound').textContent=muted?'×':'♪';toast(muted?'음소거':'소리 켜짐');
+ $('sound').innerHTML=muted?'<span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6v4h3l4 3V3L5 6H2z" fill="currentColor" stroke="none"/><path d="M11 5l4 6M15 5l-4 6"/></svg></span>':'<span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6v4h3l4 3V3L5 6H2z" fill="currentColor" stroke="none"/><path d="M11 5.5a4 4 0 0 1 0 5M13 3.5a7 7 0 0 1 0 9"/></svg></span>';
+ toast(muted?'음소거':'소리 켜짐');
  if(screen==='pause')show('pause');
 }
 function upgrade(i){if(choose(run,i)){consume(run);show(run.mode)}}
@@ -1513,6 +1608,7 @@ function frame(now){
     if(name==='won' && run.camp){
       const c=run.camp,next=offerNext(run);
       screen='between'; clearInput(); veil.hidden=false; HUD.hidden=false;
+      panel.classList.add('dawn');
       if(botOn){
         const priority=[1,5,4,0,6,7,8,9,10];
         advance(priority.find(i=>c.choices.includes(i)));

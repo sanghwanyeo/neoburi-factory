@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" role="img" aria-label="네온 간판 기호 1: 초승달과 망루">
+  <defs><filter id="g" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter></defs>
+  <rect width="120" height="240" fill="#070711"/>
+  <rect x="6" y="6" width="108" height="228" fill="none" stroke="#2DE2E6" stroke-width="3" filter="url(#g)"/>
+  <path d="M60 42 a34 34 0 1 0 22 58 a27 27 0 1 1 -22 -58 Z" fill="#2DE2E6" filter="url(#g)"/>
+  <g stroke="#2DE2E6" stroke-width="4" fill="none" filter="url(#g)">
+    <path d="M46 150 h28 M50 132 v36 M70 132 v36 M42 168 h36"/>
+    <path d="M60 168 v18 M48 186 h24"/>
+  </g>
+  <circle cx="60" cy="118" r="5" fill="#FBBF24" filter="url(#g)"/>
+  <text x="60" y="222" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#2DE2E6" letter-spacing="2">철야</text>
+</svg>
