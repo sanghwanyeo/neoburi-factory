@@ -433,6 +433,132 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
   #screen-ending.poster-ending .ending-receipt{width:100%;min-width:0}
   .desk-grid{grid-template-columns:1fr}
 }
+/* ===== 방향 B 프레임 fix4 (D1/B1/T1/P1) — CSS/표시만, 로직·수치 불변 ===== */
+/* D1: 책상 전체를 1920x959에 스크롤 없이 — 상단·호출줄·승강장·유리·레일 압축 +
+   aside 4종 카드(벽 안내문·수칙서·장부·관객) 슬림화. 서류(dossier)는 손대지 않음. */
+#app{padding:6px 12px 8px}
+#screen-game{padding:6px 10px 6px}
+/* 상단바: 한 줄 목표 — 스탯·버튼 폰트/여백 축소 (전 스탯 유지) */
+.topbar{padding:4px 6px;gap:4px}
+.topbar .stat{font-size:12px;padding:2px 7px}
+.topbar .stat b{font-size:14px}
+.topbar .stat .small{font-size:10.5px}
+#slowmo{padding:2px 8px;font-size:12px}
+.topbar-actions button{min-height:28px;padding:1px 8px;font-size:12px}
+/* 호출줄 */
+.call-strip{padding:4px 6px}
+.call-strip img{height:40px}
+.call-strip .board-number{font-size:18px}
+.call-strip .waiting{font-size:12.5px}
+/* 승강장: 카드 여백·ETA·점·버튼 축소 (라벨·ETA·전조등·출발 버튼 유지) */
+.platforms{gap:6px}
+.plat{padding:5px 6px}
+.plat h3{margin:-5px -6px 3px;padding:3px 6px;font-size:14px}
+.plat .eta{font-size:18px;line-height:1.15}
+.plat .dots{font-size:13px;letter-spacing:1px;min-height:17px}
+.plat .small{font-size:11px;line-height:1.3}
+.plat button{min-height:30px;font-size:12.5px;padding:2px 6px;margin-top:3px}
+.plat .leakbar{height:9px;margin-top:2px}
+.plat .leakbar>div{height:9px}
+/* 유리 칸막이 */
+.glass-partition{height:20px}
+.glass-label{font-size:12px;padding:2px 12px}
+/* 책상 틀: aside 340px, 간격 축소 */
+.desk-grid{grid-template-columns:1fr 340px;gap:8px}
+.desk-side{gap:6px}
+#desk{padding:8px}
+/* 벽 안내문: 4개 공지를 한 줄씩 나열하는 쪽지 목록으로 (4개 공지 + 푸터 유지) */
+.wall-notices{padding:8px 10px}
+.wall-notices>b{font-size:13px}
+.wall-notices .clues.two-col{display:grid;grid-template-columns:1fr;gap:2px;margin-top:4px}
+.wall-notices .clue{display:flex;gap:6px;align-items:baseline;padding:2px 6px;min-height:0}
+.wall-notices .clue .cname{white-space:nowrap;font-size:12px}
+.wall-notices .clue .cdesc{margin-top:0;font-size:11px;line-height:1.35}
+.wall-notices p.small{margin:3px 0 0;font-size:11px}
+.wall-notices p.small img{width:16px;height:20px;vertical-align:-5px}
+/* 수칙서: 가로 줄무늬 — 작은 바인더 + 설명 한 줄 + 번호표 기계 한 줄 (바인더 아트 유지) */
+.rulebook-card{padding:8px 10px;min-height:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.binder-card .binder-art{position:static;width:38px;height:48px;flex:none}
+.rulebook-card>b{font-size:13px}
+.rulebook-card p.small{margin:0;flex:1 1 180px;font-size:11px;line-height:1.35}
+.rulebook-card img[alt="번호표 기계"]{width:26px;height:32px;flex:none}
+.rulebook-card span.small{flex:1 1 200px;font-size:11px;line-height:1.35}
+/* 장부: 최근 4행(로직이 이미 4행으로 자름) + 집계를 한 줄 요약으로 */
+.ledger-card{padding:8px 10px}
+.ledger-card>b{font-size:13px}
+#log th{padding:1px 4px;font-size:11px}
+#log td{padding:1px 4px;font-size:11.5px;line-height:1.35}
+.ledger-table tfoot .ledger-tally{margin-top:4px;padding-top:4px}
+.ledger-tally{display:block}
+.tally-line{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11.5px;white-space:nowrap}
+/* 관객: 투표 버튼 3개를 한 줄로 + 행선지별 막대를 라벨·수치와 한 행으로 + 일치율 한 줄 */
+.audience-board{padding:8px 10px}
+.audience-head{font-size:13px}
+.vote-row{display:flex;gap:6px;margin-top:4px}
+.vote-row .vote-btn{flex:1}
+.desk-side .audience-board .vote-btn{min-height:30px;font-size:13px;padding:2px 4px}
+.aud-row{display:flex;align-items:center;gap:6px;margin:2px 0;position:relative}
+.aud-row .aud-full{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.aud-row .vote-bar{flex:1;height:10px;margin:0}
+.aud-row .vote-bar>div{height:10px}
+.aud-label{font-size:12px;white-space:nowrap;font-family:"Noto Serif KR",serif}
+.aud-num{font-size:11.5px;white-space:nowrap;font-family:"IBM Plex Mono",ui-monospace,monospace}
+.audience-board p.small{margin:2px 0 0;font-size:11.5px}
+/* 스탬프 레일 */
+.stamp-rail{padding:5px 6px}
+.stamp-rail .stamps button{min-height:52px;font-size:16px}
+.stamp-rail .stamps button .small{font-size:11px}
+/* ===== 방향 B 프레임 fix4 round 2 — 실측 반복 (D1) ===== */
+/* 상단바 한 줄: 스탯 줄바꿈 금지 + '(정산 시 입금)' 괄호 설명은 좁은 책상에서만 숨김 (수당 값·스탯 유지) */
+.topbar{flex-wrap:nowrap;padding:3px 6px;gap:3px}
+.topbar .stat{font-size:11.5px;padding:2px 6px;white-space:nowrap}
+.topbar .stat b{font-size:13px}
+.topbar .stat .small{display:none}
+.topbar .day-pill{font-size:12px;padding:1px 7px}
+.topbar-actions{flex:none}
+.topbar-actions button{min-height:26px;padding:1px 7px;font-size:11.5px}
+@media(max-width:820px){.topbar{flex-wrap:wrap}.topbar .stat .small{display:inline}}
+/* 호출줄: 번호판 이미지를 블록으로 (인라인 기준선 여백 제거) */
+.call-strip img{display:block}
+/* 승강장: 제목·ETA·점·버튼 한 단계 더 축소 */
+.plat h3{font-size:13px;padding:2px 6px}
+.plat .eta{font-size:17px}
+.plat .dots{font-size:12px;min-height:16px}
+.plat button{min-height:28px}
+/* 스탬프 레일: 버튼 여백·도장 아이콘 축소 (버튼 내용 높이가 레일을 결정) */
+.stamp-rail .stamps button{padding:3px 6px;font-size:15px;line-height:1.25}
+.stamp-rail .stamp-ic{width:24px;height:24px;vertical-align:-5px}
+/* 벽 안내문: 제목+푸터를 한 줄로, 4개 공지는 제목·본문이 이어지는 쪽지 줄로 */
+.wall-notices{padding:6px 10px}
+.wall-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wall-head p.small{margin:0;font-size:11px;white-space:nowrap}
+.wall-head p.small img{width:14px;height:18px;vertical-align:-4px}
+.wall-notices .clue{display:block;padding:1px 6px}
+.wall-notices .clue .cname{display:inline;font-size:11px}
+.wall-notices .clue .cdesc{display:inline;font-size:11px;line-height:1.35}
+/* 장부: 행 높이·제목 아이콘·집계 줄 축소 (최근 4행 유지) */
+.ledger-card{padding:6px 10px}
+.ledger-card img.mini-art{width:20px;height:20px}
+#log td{font-size:11px;line-height:1.3}
+.tally-line{font-size:11px}
+/* 관객: 여백·버튼·막대 행 축소 (버튼 3개·막대 3개·일치율 유지) */
+.audience-board{padding:6px 10px}
+.audience-head{font-size:12.5px}
+.audience-head .faction-ic{width:15px;height:15px}
+.desk-side .audience-board .vote-btn{min-height:26px;font-size:12.5px}
+.aud-row{margin:1px 0}
+.aud-row .vote-bar{height:9px}
+.aud-row .vote-bar>div{height:9px}
+.aud-label{font-size:11px;line-height:1.2}
+.aud-num{font-size:11px;line-height:1.2}
+.audience-board p.small{margin:1px 0 0;font-size:11px}
+/* ===== 방향 B 프레임 fix4 round 3 — 실측 반복 (D1 여유 확보) ===== */
+/* 벽 안내문: 쪽지 줄 자체의 줄높이를 11px 본문에 맞춤 (상속된 15px 스트럿이 줄마다 22.5px를 만들던 원인) */
+.wall-notices .clue{line-height:1.35;font-size:11px;padding:0 6px}
+/* 장부: 제목 아이콘·표 머리·행 줄높이 한 단계 더 축소 */
+.ledger-card img.mini-art{width:18px;height:18px}
+#log th{font-size:10.5px;padding:0 4px}
+#log td{line-height:1.25}
 </style>
 <script src="/neoburi-sdk.js"></script>
 </head>
@@ -551,7 +677,7 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
       <span class="stat">호출 <b class="mono" id="hud-call">001</b> · 대기 <b class="mono" id="hud-waiting">001-009</b></span>
       <span class="stat"><b id="hud-date">1일차 · 밤 11:00</b></span>
       <span id="slowmo">집중 모드 · 열차 0.3배속</span>
-      <span class="topbar-actions"><button id="btn-pause" class="ghost">Ⅱ 일시정지</button><button id="btn-giveup" class="ghost">중도 퇴근 (지금까지 번 수당의 절반 정산)</button></span>
+      <span class="topbar-actions"><button id="btn-pause" class="ghost">Ⅱ 일시정지</button><button id="btn-giveup" class="ghost" title="중도 퇴근 (지금까지 번 수당의 절반 정산)">중도 퇴근</button></span>
     </div>
     <div id="rush-banner">러시아워 — 승객이 몰려듭니다! 플랫폼이 차기 전에 출발시키세요.</div>
 
@@ -580,14 +706,13 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
       <div class="rulecheck" id="rulecheck" hidden></div>
     </div>
     <aside class="desk-side">
-      <div class="card wall-notices notice-board"><b>벽 안내문</b>
+      <div class="card wall-notices notice-board"><div class="wall-head"><b>벽 안내문</b><p class="small"><img src="./assets/tex-tape-mark.svg" alt="테이프 자국이 남은 안내문" width="20" height="26" style="vertical-align:-6px;margin-right:4px">벽 안내문 · 테이프 자국</p></div>
         <div class="clues two-col">
           <div class="clue"><div class="cname">번호표</div><div class="cdesc">번호표를 뽑고 차례를 기다리세요.</div></div>
           <div class="clue"><div class="cname">오늘의 공지</div><div class="cdesc">환생 창구가 혼잡합니다. 덕행 90 이상은 천국 심사로 바로 올려 주세요.</div></div>
           <div class="clue"><div class="cname">서류</div><div class="cdesc">서류는 원본만 받습니다.</div></div>
           <div class="clue"><div class="cname">02번 창구</div><div class="cdesc">02번 창구는 오늘 쉽니다.</div></div>
         </div>
-        <p class="small"><img src="./assets/tex-tape-mark.svg" alt="테이프 자국이 남은 안내문" width="20" height="26" style="vertical-align:-6px;margin-right:4px">벽 안내문 · 테이프 자국</p>
       </div>
       <div class="card rulebook-card binder-card"><img src="./assets/prop-binder-v2.svg" class="binder-art" alt="수칙서 바인더" width="72" height="120"><b>수칙서</b><i class="page-flip" aria-hidden="true"></i><p class="small">판정 기준은 일일 지침과 근무 수칙 화면에서 확인하세요.</p><img src="./assets/prop-ticket-machine.svg" alt="번호표 기계" width="40" height="50"><span class="small">번호표 기계 — 다음 승객은 번호표를 뽑고 기다립니다.</span></div>
       <div class="card ledger-card ruled-ledger"><img src="./assets/prop-ledger.svg" class="mini-art" alt="" width="26" height="26"><b>장부 — 본부 전보</b>
@@ -705,7 +830,7 @@ const $=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const fmt=t=>{t=Math.max(0,Math.ceil(t));return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
 
-const DEST={heaven:"천국행",rebirth:"환생행",hell:"지옥행"};
+const DEST={heaven:"천국행",rebirth:"환생행",hell:"지옥행",return:"반려"};
 const PLATFORMS=[
   {key:"heaven",name:"1번 · 천국행",cap:4,interval:45},
   {key:"rebirth",name:"2·3번 · 환생행",cap:12,interval:30},
@@ -1507,9 +1632,9 @@ function renderAudience(){
   const hic=document.createElement("img");hic.src="./assets/ico-audience.svg";hic.className="faction-ic";hic.setAttribute("alt","");
   head.appendChild(hic);
   const title=document.createElement("b");title.textContent="관객 투표 — 참고용";head.appendChild(title);
+  head.title="채팅 다수결을 보고 눌러주세요 — 백엔드 없이 스트리머가 직접 집계합니다";
   wrap.appendChild(head);
-  const note=document.createElement("span");note.className="small";note.textContent=" 채팅 다수결을 보고 눌러주세요 — 백엔드 없이 스트리머가 직접 집계합니다";wrap.appendChild(note);
-  const row=document.createElement("div");row.className="actions";
+  const row=document.createElement("div");row.className="vote-row";
   for(const k of ["heaven","rebirth","hell"]){
     const b=document.createElement("button");
     b.textContent=label[k];
@@ -1523,12 +1648,13 @@ function renderAudience(){
   wrap.appendChild(row);
   for(const k of ["heaven","rebirth","hell"]){
     const n=v[k]||0,pct=tot?Math.round(n/tot*100):0;
-    const line=document.createElement("div");line.className="small";
-    line.textContent=label[k]+" "+n+"표 ("+pct+"%)";
-    wrap.appendChild(line);
+    const line=document.createElement("div");line.className="aud-row";
+    const lab=document.createElement("span");lab.className="aud-label";lab.textContent=label[k];line.appendChild(lab);
     const bar=document.createElement("div");bar.className="vote-bar";
-    const fill=document.createElement("div");fill.style.width=pct+"%";bar.appendChild(fill);
-    wrap.appendChild(bar);
+    const fill=document.createElement("div");fill.style.width=pct+"%";bar.appendChild(fill);line.appendChild(bar);
+    const num=document.createElement("span");num.className="aud-num";num.textContent=n+"표 ("+pct+"%)";line.appendChild(num);
+    const full=document.createElement("span");full.className="aud-full";full.textContent=label[k]+" "+n+"표 ("+pct+"%)";line.appendChild(full);
+    wrap.appendChild(line);
   }
   const sum=document.createElement("p");sum.className="small";
   const rate=audienceMatchRate();
@@ -1663,8 +1789,9 @@ function renderPlatforms(){
     div.className="plat"+(p.cap!==Infinity&&n>=p.cap?" full":"")+(departing?" departing":"");
     const ICO={heaven:"ico-heaven.svg",rebirth:"ico-rebirth.svg",hell:"ico-hell.svg"};
     div.innerHTML="<h3>"+"<img src='./assets/"+ICO[p.key]+"' class='faction-ic' alt=''>"+p.name+"</h3><div class='eta mono'>"+fmt(st.eta)+(departing?"<span class='headlight' aria-hidden='true'></span>":"")+"</div>"+
-      "<div class='dots' aria-label='탑승 "+n+"명'>"+dots+"</div><div class='small'>대기 "+capTxt+"</div>"+
-      (p.key==="hell"?"<div class='small leak'>악령 유출 "+G.hellLeak+"/10</div><div class='leakbar ruled-gauge'><div style='width:"+(G.hellLeak*10)+"%'></div></div>":"");
+      "<div class='dots' aria-label='탑승 "+n+"명'>"+dots+"</div><div class='small'>대기 "+capTxt+(p.key==="hell"?" · <span class='leak'>악령 유출 "+G.hellLeak+"/10</span>":"")+"</div>"+
+      (p.key==="hell"?"<div class='leakbar ruled-gauge'><div style='width:"+(G.hellLeak*10)+"%'></div></div>":"");
+    if(n===0&&st.eta<=0)div.innerHTML=div.innerHTML.replace(fmt(st.eta),"대기 중"); // P1: 빈 승강장 만료 ETA는 '대기 중'으로 표시 (출발 타이밍·로직 불변)
     const btn=document.createElement("button");
     btn.textContent=n===0?"지금 출발":(st.eta<=5.5?"정시 출발 (+25)":"지금 출발 (−10)");
     btn.disabled=n===0||G.over;
@@ -1868,11 +1995,7 @@ function updateLedgerTally(){
   const el=$("ledger-tally");if(!el)return;
   const j=campaign.judgements||[];
   const n=k=>j.filter(x=>x.chosen===k).length;
-  el.innerHTML="<div class='small'><b>근무 장부 — 누적 배정</b></div>"+
-    "<div class='tally-row'>천국 "+pad3(n("heaven"))+"</div>"+
-    "<div class='tally-row'>환생 "+pad3(n("rebirth"))+"</div>"+
-    "<div class='tally-row'>지옥 "+pad3(n("hell"))+"</div>"+
-    "<div class='tally-row'>반려 "+pad3(n("return"))+"</div>";
+  el.innerHTML="<div class='tally-line'><b>누적</b> 천국 "+pad3(n("heaven"))+" · 환생 "+pad3(n("rebirth"))+" · 지옥 "+pad3(n("hell"))+" · 반려 "+pad3(n("return"))+"</div>";
 }
 function fortuneLabel(f){return f>=70?"좋음":f>=40?"보통":"나쁨";}
 function renderHud(){
@@ -2577,9 +2700,10 @@ function updateTitle(){
   const owned=UPGRADES.filter(u=>hasUp(u.id)).length;
   const totalUp=UPGRADES.length;
   const endings="<span style='white-space:nowrap'>엔딩 8종 중 "+(campaign.endingsSeen||[]).length+"종 달성</span>";
-  $("campaign-line").innerHTML=(campaign.endlessUnlocked?
-    "<b>캠페인 클리어!</b> 14일 근무 완료 · 보유 수당 <b>"+campaign.allowance+"</b> · 업그레이드 "+owned+"/"+totalUp+" · "+endings+" · 엔드리스 야근 해금됨":
-    "<b>"+campaign.day+"일차 / 14일</b> ("+DAYS[campaign.day-1].name+" · "+DAYS[campaign.day-1].theme+") · 보유 수당 <b>"+campaign.allowance+"</b> · 업그레이드 "+owned+"/"+totalUp+" · 클리어 "+campaign.daysCleared+"일 · "+endings)+factionBarsHtml();
+  const inProgress=(campaign.day>=1&&campaign.day<=14&&(campaign.daysCleared||0)<14);
+  const progressLine="<b>"+campaign.day+"일차 / 14일</b> ("+DAYS[campaign.day-1].name+" · "+DAYS[campaign.day-1].theme+") · 보유 수당 <b>"+campaign.allowance+"</b> · 업그레이드 "+owned+"/"+totalUp+" · 클리어 "+campaign.daysCleared+"일 · "+endings+(campaign.endlessUnlocked?" · 엔드리스 야근 해금됨":"");
+  $("campaign-line").innerHTML=(inProgress?progressLine:
+    "<b>캠페인 클리어!</b> 14일 근무 완료 · 보유 수당 <b>"+campaign.allowance+"</b> · 업그레이드 "+owned+"/"+totalUp+" · "+endings+" · 엔드리스 야근 해금됨")+factionBarsHtml();
   const dc=DAYS[campaign.day-1];
   $("day-line").textContent="다음 근무 단속령: "+dc.crackdownLabel+" · 승객 "+dc.pax+"명 · 러시아워 있음";
   $("secrets-line").textContent="역의 비밀 "+secretsCount()+"/7장";
