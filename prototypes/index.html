@@ -93,6 +93,61 @@
       flex-wrap: wrap;
       font-size: var(--text-ui);
     }
+    .lang-select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      font-size: var(--text-ui);
+      cursor: pointer;
+      outline: none;
+      transition: border-color var(--duration) var(--ease);
+    }
+    .lang-select:hover,
+    .lang-select:focus {
+      border-color: var(--accent-border);
+    }
+    .lang-select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .auth-status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      cursor: pointer;
+      transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+    }
+    .auth-status:hover {
+      border-color: var(--accent);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .btn-login {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      font-size: var(--text-ui);
+      cursor: pointer;
+      transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+    }
+    .btn-login:hover {
+      color: var(--text);
+      border-color: var(--accent-border);
+    }
     .nav-proto {
       display: inline-flex;
       align-items: center;
@@ -137,6 +192,38 @@
       }
       .nav-proto {
         padding: var(--space-2) var(--space-2);
+        flex-shrink: 0;
+      }
+      #protoNavLabel {
+        display: none;
+      }
+      .nav-proto[aria-current="page"] {
+        display: none;
+      }
+      .nav-proto[href="/"] {
+        display: none;
+      }
+      .lang-select {
+        padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2);
+        font-size: var(--text-pill);
+        max-width: 92px;
+        min-width: 0;
+      }
+      .auth-status {
+        padding: var(--space-1) var(--space-2);
+        gap: var(--space-1);
+        flex-shrink: 0;
+      }
+      #authUserLabel {
+        max-width: 52px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .btn-login {
+        padding: var(--space-2) var(--space-2);
+        font-size: var(--text-meta);
+        white-space: nowrap;
         flex-shrink: 0;
       }
     }
@@ -374,8 +461,20 @@
         <span class="brand-accent">NEOBURI</span>
       </a>
       <div class="header-controls">
-        <a class="nav-proto" href="/">허브</a>
-        <a class="nav-proto" href="/proto/" aria-current="page">Proto Lab</a>
+        <a class="nav-proto" href="/"><span id="hubNavLabel">허브</span></a>
+        <a class="nav-proto" href="/proto/" aria-current="page"><span id="protoNavLabel">Proto Lab</span></a>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="ko">한국어</option>
+          <option value="ja">日本語</option>
+          <option value="zh">中文</option>
+          <option value="es">Español</option>
+        </select>
+        <span class="auth-status" id="authStatus">
+          <span class="status-dot"></span>
+          <span id="authUserLabel">Guest Mode</span>
+        </span>
+        <button class="btn-login" id="authActionBtn" type="button">Google Login</button>
       </div>
     </div>
   </header>
@@ -383,14 +482,14 @@
   <main class="wrap">
     <section class="hero">
       <h1>NEOBURI Proto Lab</h1>
-      <p>정식 출시 전 프로토타입을 바로 플레이하고 저장·랭킹으로 게임성을 검증하는 실험실</p>
+      <p id="heroSubtitle">정식 출시 전 프로토타입을 바로 플레이하고 저장·랭킹으로 게임성을 검증하는 실험실</p>
     </section>
 
     <div class="meta-bar">
       <span id="count-label">프로토타입 목록을 불러오는 중...</span>
       <span id="updated-label"></span>
     </div>
-    <p class="steam-legend">스팀 타겟: 내부 기준을 통과해 스팀 출시를 목표로 발전시키는 프로토타입입니다.</p>
+    <p class="steam-legend" id="steamLegend">스팀 타겟: 내부 기준을 통과해 스팀 출시를 목표로 발전시키는 프로토타입입니다.</p>
     <div id="genreFilters" class="tag-filters" role="group" aria-label="장르 필터"></div>
 
     <div id="grid" class="grid"></div>
@@ -401,12 +500,252 @@
   </footer>
 
   <script>
+    const TRANSLATIONS = {
+      en: {
+        heroSubtitle: "Play prototypes before official release — test gameplay with saves and rankings in the lab.",
+        countLoading: "Loading the prototype list...",
+        countRegistered: "{n} registered prototypes",
+        countLoadFailed: "Failed to load the list.",
+        updatedPrefix: "Updated: ",
+        steamLegend: "Steam target: prototypes that passed our internal bar and are being developed toward a Steam release.",
+        tagAll: "All",
+        emptyNoMatch: "No prototypes match the current filters.",
+        emptyNoItems: "No prototypes registered yet.",
+        manifestLoadFailed: "Failed to load manifest.json",
+        scorePoints: "{n} pts",
+        steamTarget: "Steam Target",
+        myBestLabel: "My Best",
+        rankingBtn: "Ranking",
+        playNow: "Play Now",
+        guestMode: "Guest Mode",
+        loggedIn: "Signed In",
+        loginSoon: "Google Login",
+        loginShort: "Login",
+        logout: "Sign Out",
+        logoutShort: "Logout",
+        nicknamePrompt: "Enter your player nickname (1–16 chars):",
+        hubNav: "Hub",
+        protoNav: "Proto Lab",
+      },
+      ko: {
+        heroSubtitle: "정식 출시 전 프로토타입을 바로 플레이하고 저장·랭킹으로 게임성을 검증하는 실험실",
+        countLoading: "프로토타입 목록을 불러오는 중...",
+        countRegistered: "등록된 프로토타입 {n}개",
+        countLoadFailed: "목록을 불러오지 못했습니다.",
+        updatedPrefix: "업데이트: ",
+        steamLegend: "스팀 타겟: 내부 기준을 통과해 스팀 출시를 목표로 발전시키는 프로토타입입니다.",
+        tagAll: "전체",
+        emptyNoMatch: "조건에 맞는 프로토타입이 없습니다.",
+        emptyNoItems: "아직 등록된 프로토타입이 없습니다.",
+        manifestLoadFailed: "manifest.json 로드 실패",
+        scorePoints: "{n}점",
+        steamTarget: "스팀 타겟",
+        myBestLabel: "내 최고",
+        rankingBtn: "랭킹",
+        playNow: "플레이하기",
+        guestMode: "게스트 모드",
+        loggedIn: "로그인됨",
+        loginSoon: "Google로 로그인",
+        loginShort: "로그인",
+        logout: "로그아웃",
+        logoutShort: "로그아웃",
+        nicknamePrompt: "랭킹에 표시할 닉네임을 입력하세요 (1~16자):",
+        hubNav: "허브",
+        protoNav: "Proto Lab",
+      },
+      ja: {
+        heroSubtitle: "正式リリース前のプロトタイプをプレイし、セーブとランキングでゲーム性を検証する実験室",
+        countLoading: "プロトタイプ一覧を読み込み中...",
+        countRegistered: "登録済みプロトタイプ {n}件",
+        countLoadFailed: "一覧を読み込めませんでした。",
+        updatedPrefix: "更新: ",
+        steamLegend: "Steamターゲット: 社内基準を通過し、Steamでのリリースを目指して開発中のプロトタイプです。",
+        tagAll: "すべて",
+        emptyNoMatch: "条件に一致するプロトタイプがありません。",
+        emptyNoItems: "まだ登録されたプロトタイプがありません。",
+        manifestLoadFailed: "manifest.json の読み込みに失敗",
+        scorePoints: "{n}点",
+        steamTarget: "Steamターゲット",
+        myBestLabel: "自己ベスト",
+        rankingBtn: "ランキング",
+        playNow: "プレイする",
+        guestMode: "ゲストモード",
+        loggedIn: "ログイン中",
+        loginSoon: "Googleログイン",
+        loginShort: "ログイン",
+        logout: "ログアウト",
+        logoutShort: "ログアウト",
+        nicknamePrompt: "ランキング用のニックネームを入力してください (1〜16文字):",
+        hubNav: "ハブ",
+        protoNav: "Proto Lab",
+      },
+      zh: {
+        heroSubtitle: "在正式发布前试玩原型，通过存档与排行榜验证游戏性。",
+        countLoading: "正在加载原型列表...",
+        countRegistered: "已注册原型 {n} 个",
+        countLoadFailed: "无法加载列表。",
+        updatedPrefix: "更新时间: ",
+        steamLegend: "Steam 目标：通过内部标准、正朝着 Steam 发布开发的原型。",
+        tagAll: "全部",
+        emptyNoMatch: "没有符合条件的原型。",
+        emptyNoItems: "暂无已注册的原型。",
+        manifestLoadFailed: "manifest.json 加载失败",
+        scorePoints: "{n}分",
+        steamTarget: "Steam 目标",
+        myBestLabel: "我的最高",
+        rankingBtn: "排行榜",
+        playNow: "立即游玩",
+        guestMode: "游客模式",
+        loggedIn: "已登录",
+        loginSoon: "Google登录",
+        loginShort: "登录",
+        logout: "退出登录",
+        logoutShort: "退出",
+        nicknamePrompt: "请输入排行榜昵称 (1~16字):",
+        hubNav: "中心",
+        protoNav: "Proto Lab",
+      },
+      es: {
+        heroSubtitle: "Juega prototipos antes del lanzamiento oficial y valida su jugabilidad con guardados y rankings.",
+        countLoading: "Cargando la lista de prototipos...",
+        countRegistered: "{n} prototipos registrados",
+        countLoadFailed: "No se pudo cargar la lista.",
+        updatedPrefix: "Actualizado: ",
+        steamLegend: "Objetivo Steam: prototipos que superaron nuestro criterio interno y se desarrollan para lanzarse en Steam.",
+        tagAll: "Todos",
+        emptyNoMatch: "Ningún prototipo coincide con los filtros.",
+        emptyNoItems: "Aún no hay prototipos registrados.",
+        manifestLoadFailed: "Error al cargar manifest.json",
+        scorePoints: "{n} pts",
+        steamTarget: "Objetivo Steam",
+        myBestLabel: "Mi récord",
+        rankingBtn: "Ranking",
+        playNow: "Jugar ahora",
+        guestMode: "Modo Invitado",
+        loggedIn: "Conectado",
+        loginSoon: "Login Google",
+        loginShort: "Entrar",
+        logout: "Cerrar sesión",
+        logoutShort: "Salir",
+        nicknamePrompt: "Ingresa tu apodo para el ranking (1-16 caracteres):",
+        hubNav: "Hub",
+        protoNav: "Proto Lab",
+      },
+    };
+
+    const LOCALES = { en: "en-US", ko: "ko-KR", ja: "ja-JP", zh: "zh-CN", es: "es-ES" };
+    const savedLang = localStorage.getItem("neoburi_lang");
+
     const ALL_GENRE = "__ALL__";
     const state = {
+      lang: TRANSLATIONS[savedLang] ? savedLang : "ko",
       items: [],
       leaderboardMap: {},
       selectedGenre: ALL_GENRE,
+      updatedAt: null,
+      loadFailed: false,
+      user: null,
+      nickname: localStorage.getItem("neoburi:nickname") || "",
     };
+
+    function t(key) {
+      return (TRANSLATIONS[state.lang] && TRANSLATIONS[state.lang][key]) || TRANSLATIONS.ko[key] || key;
+    }
+
+    function locale() {
+      return LOCALES[state.lang] || "ko-KR";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function applyStaticTranslations() {
+      document.documentElement.lang = state.lang;
+      document.getElementById("heroSubtitle").textContent = t("heroSubtitle");
+      document.getElementById("steamLegend").textContent = t("steamLegend");
+      document.getElementById("hubNavLabel").textContent = t("hubNav");
+      document.getElementById("protoNavLabel").textContent = t("protoNav");
+      updateAuthUI();
+      renderMeta();
+    }
+
+    function renderMeta() {
+      const countLabel = document.getElementById("count-label");
+      const updatedLabel = document.getElementById("updated-label");
+      if (state.loadFailed) {
+        countLabel.textContent = t("countLoadFailed");
+      } else if (state.items.length > 0) {
+        countLabel.textContent = t("countRegistered").replace("{n}", String(state.items.length));
+      } else {
+        countLabel.textContent = t("countLoading");
+      }
+      if (state.updatedAt) {
+        updatedLabel.textContent = t("updatedPrefix") + new Date(state.updatedAt).toLocaleString(locale());
+      }
+    }
+
+    function updateAuthUI() {
+      const labelEl = document.getElementById("authUserLabel");
+      const btnEl = document.getElementById("authActionBtn");
+      const narrow = window.matchMedia("(max-width: 640px)").matches;
+      if (state.user && state.user.authenticated) {
+        labelEl.textContent = state.nickname || state.user.name || t("loggedIn");
+        btnEl.textContent = narrow ? t("logoutShort") : t("logout");
+      } else {
+        labelEl.textContent = state.nickname ? state.nickname : t("guestMode");
+        btnEl.textContent = narrow ? t("loginShort") : t("loginSoon");
+      }
+    }
+
+    async function initAuthSession() {
+      const authPill = document.getElementById("authStatus");
+      authPill.addEventListener("click", async () => {
+        const next = window.prompt(t("nicknamePrompt"), state.nickname || "");
+        if (!next || !next.trim()) return;
+        const clean = next.trim().slice(0, 16);
+        state.nickname = clean;
+        if (window.Neoburi) {
+          await window.Neoburi.setNickname(clean);
+        } else {
+          localStorage.setItem("neoburi:nickname", clean);
+        }
+        updateAuthUI();
+        renderCards();
+      });
+
+      const btnEl = document.getElementById("authActionBtn");
+      btnEl.addEventListener("click", () => {
+        if (state.user && state.user.authenticated) {
+          window.location.href = "/api/auth/logout";
+        } else {
+          window.location.href = "/api/auth/google";
+        }
+      });
+
+      try {
+        const res = await fetch("/api/me", { credentials: "same-origin" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data) {
+          if (data.player && data.player.nickname) {
+            state.nickname = data.player.nickname;
+            localStorage.setItem("neoburi:nickname", state.nickname);
+          }
+          if (data.authenticated) {
+            state.user = data;
+          }
+          updateAuthUI();
+        }
+      } catch (_) {
+        // /api/me 미연동 시 게스트 모드 유지
+      }
+    }
 
     async function loadLeaderboardMap() {
       try {
@@ -423,7 +762,7 @@
       const container = document.getElementById("genreFilters");
       const uniqueGenres = [...new Set(state.items.map((item) => item.genre).filter(Boolean))];
       const buttons = [
-        { value: ALL_GENRE, label: "전체" },
+        { value: ALL_GENRE, label: t("tagAll") },
         ...uniqueGenres.map((genre) => ({ value: genre, label: genre })),
       ];
       container.innerHTML = "";
@@ -450,7 +789,7 @@
       );
 
       if (items.length === 0) {
-        grid.innerHTML = `<div class="empty">조건에 맞는 프로토타입이 없습니다.</div>`;
+        grid.innerHTML = `<div class="empty">${escapeHtml(t("emptyNoMatch"))}</div>`;
         return;
       }
 
@@ -468,14 +807,14 @@
         if (item.grade || item.score !== null) {
           const badge = document.createElement("span");
           badge.className = "badge grade";
-          badge.textContent = [item.grade, item.score != null ? `${item.score}점` : ""].filter(Boolean).join(" · ");
+          badge.textContent = [item.grade, item.score != null ? t("scorePoints").replace("{n}", String(item.score)) : ""].filter(Boolean).join(" · ");
           top.appendChild(badge);
         }
 
         if (item.steamTarget) {
           const steamBadge = document.createElement("span");
           steamBadge.className = "badge steam";
-          steamBadge.textContent = "스팀 타겟";
+          steamBadge.textContent = t("steamTarget");
           top.appendChild(steamBadge);
         }
 
@@ -500,13 +839,13 @@
           if (cloud && cloud.topScore > 0 && cloud.topNickname) {
             const p1 = document.createElement("span");
             p1.className = "stat-pill";
-            p1.textContent = `#1 ${cloud.topNickname} · ${cloud.topScore.toLocaleString()}`;
+            p1.textContent = `#1 ${cloud.topNickname} · ${cloud.topScore.toLocaleString(locale())}`;
             statsRow.appendChild(p1);
           }
           if (myBest >= 0) {
             const p2 = document.createElement("span");
             p2.className = "stat-pill mine";
-            p2.textContent = `내 최고 ${myBest.toLocaleString()}`;
+            p2.textContent = `${t("myBestLabel")} ${myBest.toLocaleString(locale())}`;
             statsRow.appendChild(p2);
           }
         }
@@ -516,7 +855,7 @@
 
         const dateSpan = document.createElement("span");
         dateSpan.className = "date";
-        dateSpan.textContent = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString("ko-KR") : item.id;
+        dateSpan.textContent = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString(locale()) : item.id;
 
         const actions = document.createElement("div");
         actions.className = "footer-actions";
@@ -525,7 +864,7 @@
           const rankBtn = document.createElement("button");
           rankBtn.type = "button";
           rankBtn.className = "btn rank";
-          rankBtn.textContent = "랭킹";
+          rankBtn.textContent = t("rankingBtn");
           rankBtn.addEventListener("click", () => {
             window.Neoburi.openLeaderboard(item.id, item.title);
           });
@@ -535,7 +874,7 @@
         const playLink = document.createElement("a");
         playLink.className = "btn primary";
         playLink.href = item.path || `./${item.id}/`;
-        playLink.textContent = "플레이하기";
+        playLink.textContent = t("playNow");
         actions.appendChild(playLink);
 
         footer.appendChild(dateSpan);
@@ -553,7 +892,6 @@
     async function loadManifest() {
       const grid = document.getElementById("grid");
       const countLabel = document.getElementById("count-label");
-      const updatedLabel = document.getElementById("updated-label");
 
       if (window.Neoburi) {
         window.Neoburi.init({ mountBar: false });
@@ -570,25 +908,39 @@
 
         state.items = items;
         state.leaderboardMap = leaderboardMap;
+        state.updatedAt = data.updatedAt || null;
+        state.loadFailed = false;
 
-        countLabel.textContent = `등록된 프로토타입 ${items.length}개`;
-        if (data.updatedAt) {
-          updatedLabel.textContent = `업데이트: ${new Date(data.updatedAt).toLocaleString("ko-KR")}`;
-        }
+        renderMeta();
 
         if (items.length === 0) {
-          grid.innerHTML = `<div class="empty">아직 등록된 프로토타입이 없습니다.</div>`;
+          grid.innerHTML = `<div class="empty">${escapeHtml(t("emptyNoItems"))}</div>`;
           return;
         }
 
         renderGenreFilters();
         renderCards();
       } catch (err) {
-        countLabel.textContent = "목록을 불러오지 못했습니다.";
-        grid.innerHTML = `<div class="empty">manifest.json 로드 실패: ${String(err)}</div>`;
+        state.loadFailed = true;
+        countLabel.textContent = t("countLoadFailed");
+        grid.innerHTML = `<div class="empty">${escapeHtml(t("manifestLoadFailed"))}: ${escapeHtml(String(err))}</div>`;
       }
     }
 
+    const langSelect = document.getElementById("langSelect");
+    langSelect.value = state.lang;
+    langSelect.addEventListener("change", (e) => {
+      state.lang = e.target.value;
+      localStorage.setItem("neoburi_lang", state.lang);
+      state.selectedGenre = ALL_GENRE;
+      applyStaticTranslations();
+      renderGenreFilters();
+      renderCards();
+    });
+
+    applyStaticTranslations();
+    window.addEventListener("resize", updateAuthUI);
+    initAuthSession();
     loadManifest();
   </script>
 </body>
