@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 280" width="280" height="280" role="img" aria-label="ruled paper overlay tile">
+  <defs>
+    <filter id="ink-bleed" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.15"/>
+    </filter>
+  </defs>
+  <g filter="url(#ink-bleed)">
+    <g stroke="#B9A98A" stroke-width="1.5">
+      <path d="M0 28 H280"/><path d="M0 56 H280"/><path d="M0 84 H280"/>
+      <path d="M0 112 H280"/><path d="M0 140 H280"/><path d="M0 168 H280"/>
+      <path d="M0 196 H280"/><path d="M0 224 H280"/><path d="M0 252 H280"/>
+    </g>
+    <path d="M28 0 V280" stroke="#A84A3F" stroke-width="1.5" opacity="0.55"/>
+  </g>
+</svg>

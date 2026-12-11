@@ -111,3 +111,23 @@ Live playtest (1920×959, day 3, 10/10 correct, S 1150) of the parity build foun
 - **F7 승객 사이 빈 서류 칸:** `#desk`에 점선 테두리의 muted placeholder 카드(`#waiting-card`, '다음 승객을 기다리는 중') 추가. `renderPassenger()`에서 승객이 없을 때만 보이고 승객이 오면 숨김. 새 로직 없음.
 - **F8 지옥 플랫폼 타이머 00:00 (진단만, 변경 없음):** idle-behavior. tick은 승강장에 승객이 없어도 eta를 계속 감소시키고, eta≤0에서 `dispatch()`는 탑승자 없음으로 조기 반환하면서 eta를 리셋하지 않아 `fmt()`가 00:00으로 고정 표시되고 버튼은 `n===0`이라 비활성화됨. 지옥 승객이 없어서 출발할 열차가 없는 상태가 정상이며, 지옥 승객이 탑승하면 다음 틱에 자동 출발하므로 사이클이 멈춘 것은 아님(다만 그 경우 40초 카운트다운 없이 즉시 출발한다는 표시상의 한계가 남음).
 - **F9 엔딩 접수증:** 손대지 않음. `#screen-ending` 마크업·CSS·`ending-grade` 그대로.
+
+## Frame round — mockup parity (2026-12-11, workflow afterlife-transit-art-b-frame, apply stage)
+Structural round only: title + desk FRAMES rebuilt, settlement/ending only the listed fixes. CSS/HTML/표시만 — 로직·점수·경제·날짜 게이팅(반려 8일차부터, 엔드리스 제외)·플랫폼 사이클·정산 설계 불변. 모든 기존 id·버튼 핸들러 유지, v2 기능(상점·수칙·비밀·기록·엔드리스·도전과제·관객) 삭제 없이 재표현. `node --check` 통과, id 중복 0건, 신규 리소스 12종 전부 연결·파일 존재 확인.
+- **R1 타이틀 포스터:** `#screen-title`에서 `.card/.sheet` 제거 → `.poster`; 타이틀 화면에서 `#app` 전폭(1120px 제한 해제)이라 title-office.webp 가장자리까지. 크림 박스 제거, 스크롤 컬럼 해제.
+- **R2 타이틀 구성:** 번호판 우상단 오버레이, 큰 세리프 로고 사진 위, '출근하기'는 나무 명판(`prop-wood-plaque.svg` 배경) 단일 주버튼, '상점' 종이 태그, 진영 태그 x3·캠페인 라인은 포스터 하단 종이 쪽지. 긴 소개·일/비밀/최고기록·도전과제 목록은 `<details class="title-details">` 안으로 이동(업데이트 함수 그대로 동작).
+- **R3 타이틀 서체/여백:** 로고 Noto Serif KR 대형·사진 위 직접(박스 없음), 포스터 여백 확대, 숫자 Black Han Sans.
+- **R4 상단 HUD:** `.topbar`를 나무 공지판(`tex-wood-counter.jpg`) + 종이 쪽지 `.stat`로 재구성. 호출번호 Black Han Sans, 수치 IBM Plex Mono.
+- **R5 책상 배경:** `#screen-game`을 석고 벽(`tex-wall-plaster.jpg` 상단) + 나무 카운터(`tex-wood-counter.jpg` 하단 320px) 실재질로 교체. 하단 패딩 120px→56px(스탬프 레일 아래 여유 유지, 프레임 바닥에 붙지 않음).
+- **R6 승객 서류:** `.passenger`를 줄 친 민원 서식(`tex-ruled-paper.svg` + 종이 섬유)으로 재구성 — 성명/표식/덕행 라벨 행, 사진함 `.photo-box` 테두리.
+- **R7 플랫폼:** 나무 머리띠 + 종이 티켓. 데스크톱(821px+)에서는 `prop-ticket-board.svg` 머리띠(종이 쪽지 위 잉크 글씨), 모바일은 나무 결 + 크림 글씨 유지. 유출 바는 눈금 게이지(`ruled-gauge`).
+- **R8 스탬프 레일:** 나무 레일 + 도장 모양 버튼 4개 — 행선지별 도장 SVG 배경(`stamp-heaven/rebirth/hell/return-accept.svg`), 이름 Black Han Sans, 지옥만 스탬프 잉크색 이름표. id·8일차 게이팅 그대로.
+- **R9 aside 3종:** 벽 안내문 = 나무 공지판 + 종이 쪽지(살짝 기울임, '오늘의 공지' 셀·'벽 안내문 · 테이프 자국' 푸터 유지); 수칙서 = 바인더(`prop-binder.svg` 등뼈+링, 페이지 넘김 유지); 장부 = 줄 친 장부(`tex-ruled-paper.svg`, 모노 집계). 단서 카드가 장부를 덮지 않음.
+- **R10 관객 투표:** 스탬프와 분리 — `ico-audience.svg` 헤더 + '관객 투표 — 참고용' 라벨, 점선 종이 투표 버튼(`.vote-btn`, primary/ghost 미사용), 이중선 구분자. 투표 버튼·막대·일치율 문구 그대로.
+- **R11 카드 크롬:** `.card` 점무늬·단단한 오프셋 그림자 폐기 → 종이 섬유(`tex-paper-fiber.jpg`) + 부드러운 그림자 1개. 판넬 재질은 종이/나무 2종만, 2px 잉크·6px 모서리.
+- **R12 책상 서체:** 서식/라벨/버튼 Noto Serif KR, 스탬프·호출번호·ETA Black Han Sans, 점수/시계/장부 집계 IBM Plex Mono, 짧은 본문만 Noto Sans KR.
+- **R13 정산 서식:** `#result-stats`의 `<p>` 나열을 줄 친 서식 표(`.form-table`, 모노, 행: 판정/배정/금전운/출발/관객/비밀/수당/생활비/최종 점수)로 교체 — 수치·문구 동일, 배정 행에 아이콘 x4. 등급 도장 안 글자·표 머리 가림 없음 유지. 손글씨 메모 `#result-review` 추가(등급에서 파생되는 표시 전용 문구).
+- **R14 엔딩 구성:** `#screen-ending`에서 `.card/.sheet` 제거 → 우측 영수증 패널 하나만(`.ending-receipt`, `prop-receipt-edge.svg` 하단). h2·등급·본문·통계·진영 태그 전부 영수증 안으로 이동, 사진 위 흰 글씨·별도 크림 박스 제거. 접수 도장은 엔딩 진영별 변경(`showEnding` 표시 전용 선택: 지하/그림자/방황→지옥, 환생/해방→환생, 그 외→천국).
+- **R15 엔딩 서체:** 영수증 안 모든 문구 Noto Serif KR(종이 위), 기록 라인은 모노. 사진 위 text-shadow h2·64px 등급 박스 제거.
+- **R16 유리 칸막이:** 40px 얇은 막대 → 84px 유리 스크린(서리 유리 + 나무틀 + '유리 칸막이 · 서류는 이쪽으로' 새김 라벨).
+- **의도적으로 남겨둔 것:** 반려 스탬프는 8일차부터 표시(기존 게이팅). 타이틀 번호판 숫자는 캠페인 누적 판정 기반 실제 호출 번호(014는 목업 예시). `btn-copy-summary`/`btn-guardian`은 런타임 생성 id라 정적 HTML에 없음(기존 코드가 `if(cb)`/`if(gb)`로 가드 — 변경 없음).

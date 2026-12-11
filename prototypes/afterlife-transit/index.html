@@ -262,6 +262,125 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
 /* D5: 누적 근무 장부 */
 .ledger-tally{margin-top:8px;border-top:1px dashed #8A6B4F;padding-top:6px;display:grid;gap:2px}
 .ledger-tally .tally-row{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px}
+
+/* ===== 방향 B 프레임 라운드 (R1-R16) — CSS/표시만, 로직·수치 불변 ===== */
+/* R11: 두 가지 판넬 재질만 — 종이(섬유) / 나무(결). 점무늬·단단한 오프셋 그림자 폐기 */
+.card{background:#F5EBD7 url(./assets/tex-paper-fiber.jpg);background-size:360px 360px;box-shadow:0 2px 8px rgba(35,43,51,.28)}
+.wood-panel,#desk,.topbar,.stamp-rail,.call-strip{background-color:#6B4E35;background-image:url(./assets/tex-wood-counter.jpg);background-size:cover}
+.topbar,.call-strip,.stamp-rail{background-size:cover}
+/* R1/R2/R3: 타이틀은 포스터 — #app이 뷰포트 전폭으로 벌어지고 사진이 가장자리까지 */
+body:has(#screen-title:not([hidden])) #app{width:100%;max-width:none;padding:0}
+body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
+#screen-title.poster{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;background:transparent;border:none;box-shadow:none;padding:28px clamp(20px,6vw,72px) 24px;color:#F5EBD7}
+#screen-title.poster .poster-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+#screen-title.poster .poster-kicker{margin:0;font-family:"Noto Serif KR",serif;font-size:14px;color:#F5EBD7;text-shadow:0 1px 4px rgba(35,43,51,.9)}
+#screen-title.poster .number-board-wrap{flex:none}
+#screen-title.poster .title-top .number-board,#screen-title.poster .number-board{margin:0;width:200px}
+#screen-title.poster .poster-hero{margin:8vh 0 4vh}
+#screen-title.poster h1{display:block;margin:0;background:none;border:none;padding:0;font-family:"Noto Serif KR",serif;font-size:clamp(40px,7vw,72px);line-height:1.08;color:#F5EBD7;text-shadow:0 2px 10px rgba(35,43,51,.85),0 0 2px rgba(35,43,51,.6)}
+#screen-title.poster .poster-line{margin:12px 0 0;font-family:"Noto Serif KR",serif;font-size:clamp(16px,2.4vw,22px);color:#F5EBD7;text-shadow:0 1px 6px rgba(35,43,51,.9)}
+#screen-title.poster .poster-foot{display:grid;gap:12px;align-content:end}
+#screen-title.poster .poster-actions{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+#screen-title.poster .poster-primary{flex:0 1 260px;min-height:64px;font-size:20px;font-family:"Noto Serif KR",serif;color:#3A3340;background:#8A6B4F url(./assets/prop-wood-plaque.svg) center/100% 100% no-repeat;border:2px solid #3A3340;border-radius:6px}
+#screen-title.poster .paper-tag{min-height:64px;font-size:18px}
+#screen-title.poster .faction-tags{margin:0}
+#screen-title.poster .ftag{background:#F5EBD7}
+#screen-title.poster .campaign-line{margin:0;background:#F5EBD7;color:#3A3340}
+#screen-title.poster .poster-secondary{margin-top:0}
+#screen-title.poster .poster-secondary button{background:rgba(245,235,215,.92)}
+#screen-title.poster .title-details{background:rgba(245,235,215,.94);color:#3A3340;border:2px solid #3A3340;border-radius:6px;padding:8px 12px;max-width:640px}
+#screen-title.poster .title-details summary{cursor:pointer;font-family:"Noto Serif KR",serif;font-weight:700}
+#screen-title.poster .title-details .title-intro,#screen-title.poster .title-details p.small,#screen-title.poster .title-details #achievements-box{background:none;border:none;padding:0;color:#3A3340}
+#screen-title.poster .title-details #achievements-box{margin-top:6px}
+#screen-title.poster .ledger-turn{width:96px;margin:0 0 0 auto;text-align:right}
+#screen-title.poster .ledger-turn img{width:96px}
+#screen-title.poster .ledger-turn .ledger-page{left:50%;top:5px;width:40px;height:44px}
+#screen-title.poster .ledger-turn .small{font-size:11.5px;line-height:1.35;background:rgba(245,235,215,.95);color:#3A3340;border:2px solid #3A3340;border-radius:6px;padding:2px 8px;display:inline-block}
+/* R4: 상단 HUD는 나무 공지판 + 종이 쪽지 */
+.topbar{background-color:#6B4E35;background-image:url(./assets/tex-wood-counter.jpg);background-size:cover;padding:10px}
+.topbar .stat{background:#F5EBD7 url(./assets/tex-paper-fiber.jpg);background-size:240px 240px;box-shadow:0 2px 5px rgba(35,43,51,.3);font-family:"Noto Serif KR",serif}
+.topbar .stat b{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.topbar .stat .board-number,.topbar .stat .day-pill{font-family:"Noto Serif KR",serif}
+#slowmo{background:#F5EBD7 url(./assets/tex-paper-fiber.jpg);color:#3A3340;box-shadow:0 2px 5px rgba(35,43,51,.3)}
+/* R5: 책상 배경 — 위 석고 벽, 아래 나무 카운터. 스탬프 레일 아래 여유 유지 */
+#screen-game{background:url(./assets/tex-wood-counter.jpg) left bottom/100% 320px no-repeat,url(./assets/tex-wall-plaster.jpg) left top/100% 68% no-repeat,#9DB8A4;padding-bottom:56px}
+#desk{background-color:#6B4E35;background-image:url(./assets/tex-wood-counter.jpg);background-size:cover}
+/* R6: 승객 서류는 줄 친 민원 서식 + 사진함 */
+.passenger{background:#F5EBD7 url(./assets/tex-ruled-paper.svg) left top/280px 280px repeat,#F5EBD7;font-family:"Noto Serif KR",serif}
+.passenger .photo-box{background:#E3D7BC;border:2px solid #3A3340;box-shadow:inset 0 0 0 4px #F5EBD7,0 2px 5px rgba(35,43,51,.3)}
+.form-fields{display:grid;gap:2px}
+.form-row{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:baseline;border-bottom:1px solid #B9A98A;padding:3px 0}
+.form-label{font-family:"Noto Serif KR",serif;font-size:12.5px;font-weight:700;color:#5A4A3A}
+.form-row .pname{font-size:19px}
+.form-row .small{font-family:"Noto Serif KR",serif;color:#3A3340}
+.clue{background:#F5EBD7 url(./assets/tex-paper-fiber.jpg);background-size:240px 240px;font-family:"Noto Serif KR",serif}
+.clue .cdesc{font-family:"Noto Sans KR",sans-serif}
+/* R7: 플랫폼은 나무 머리띠 + 종이 티켓 */
+.plat{background:#F5EBD7 url(./assets/tex-paper-fiber.jpg);background-size:240px 240px}
+.plat h3{margin:-8px -8px 6px;padding:7px 6px;background:#6B4E35 url(./assets/tex-wood-counter.jpg) center/cover;color:#F5EBD7;border-bottom:2px solid #3A3340;border-radius:4px 4px 0 0}
+@media(min-width:821px){.plat h3{background-image:url(./assets/prop-ticket-board.svg);background-size:100% 100%;background-position:center;background-repeat:no-repeat;color:#3A3340}
+.plat h3 .faction-ic{filter:none}}
+.plat h3 .faction-ic{filter:brightness(0) invert(1)}
+.plat .eta{font-family:"Black Han Sans",sans-serif}
+.plat .leakbar.ruled-gauge{background:repeating-linear-gradient(90deg,#E3D7BC 0 8px,#D8CBA8 8px 9px)}
+/* R8: 스탬프 레일은 나무 레일 + 도장 모양 버튼 */
+.stamp-rail{background-color:#6B4E35;background-image:url(./assets/tex-wood-counter.jpg);background-size:cover;padding:10px}
+.stamps button{min-height:72px;background-color:#F5EBD7;background-image:url(./assets/tex-paper-fiber.jpg);background-size:240px 240px;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(58,51,64,.15),0 2px 0 rgba(35,43,51,.35)}
+.stamps .heaven{background-image:url(./assets/stamp-heaven-accept.svg),url(./assets/tex-paper-fiber.jpg);background-size:44px 44px,240px 240px;background-position:right 6px top 6px,left top;background-repeat:no-repeat,repeat;border:2px solid #6E9E7C}
+.stamps .rebirth{background-image:url(./assets/stamp-rebirth-accept.svg),url(./assets/tex-paper-fiber.jpg);background-size:44px 44px,240px 240px;background-position:right 6px top 6px,left top;background-repeat:no-repeat,repeat;border:2px solid #6E8DB8}
+.stamps .hell{background-image:url(./assets/stamp-hell-accept.svg),url(./assets/tex-paper-fiber.jpg);background-size:44px 44px,240px 240px;background-position:right 6px top 6px,left top;background-repeat:no-repeat,repeat;border:2px solid #A84A3F}
+.stamps .return{background-image:url(./assets/stamp-return-accept.svg),url(./assets/tex-paper-fiber.jpg);background-size:44px 44px,240px 240px;background-position:right 6px top 6px,left top;background-repeat:no-repeat,repeat;border:2px solid #B8934A}
+/* R9: aside 3종 구분 — 공지판(나무+쪽지) / 바인더 / 줄 친 장부 */
+.notice-board{background-color:#6B4E35;background-image:url(./assets/tex-wood-counter.jpg);background-size:cover;color:#F5EBD7}
+.notice-board>b{color:#F5EBD7}
+.notice-board .clue{box-shadow:0 2px 5px rgba(35,43,51,.35)}
+.notice-board .clue:nth-child(odd){transform:rotate(-.6deg)}
+.notice-board .clue:nth-child(even){transform:rotate(.5deg)}
+.notice-board p.small{color:#F5EBD7}
+.binder-card{position:relative;padding-left:56px}
+.binder-card .binder-art{position:absolute;left:8px;top:10px;width:40px;height:50px}
+.ruled-ledger{background:#F5EBD7 url(./assets/tex-ruled-paper.svg) left top/280px 280px repeat,#F5EBD7}
+.ruled-ledger #log li{border-bottom:1px solid #B9A98A}
+/* R10: 관객 투표는 스탬프와 분리된 참고용 채팅판 */
+.audience-board{margin-top:18px;border-top:4px double #3A3340}
+.audience-head{display:flex;align-items:center;gap:6px;font-family:"Noto Serif KR",serif}
+.audience-board .vote-btn{background:#EFE6CF;border:2px dashed #8A6B4F;border-radius:6px;box-shadow:none;min-height:44px;font-size:14px}
+.audience-board .vote-btn.picked{background:#F5EBD7;border:2px solid #3A3340;box-shadow:0 2px 0 rgba(35,43,51,.35)}
+.audience-board .vote-bar{background:repeating-linear-gradient(45deg,#E3D7BC 0 6px,#D8CBA8 6px 7px)}
+.audience-board .vote-bar>div{background:#8A6B4F}
+/* R12: 책상 서체 체계 — 서식/라벨/버튼 세리프, 숫자 모노 */
+#desk,.passenger,.rulecheck,.ledger-card,.wall-notices{font-family:"Noto Serif KR",serif}
+#desk .small,.ledger-card .small,.wall-notices .small{font-family:"Noto Sans KR",sans-serif;color:#5A4A3A}
+.topbar .stat .mono,.ledger-tally .tally-row{font-family:"IBM Plex Mono",ui-monospace,monospace}
+/* R13: 정산 서식 표 + 손글씨 메모 */
+#screen-result .form-table{width:100%;border-collapse:collapse;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13.5px;margin:8px 0}
+#screen-result .form-table th,#screen-result .form-table td{border-bottom:1px solid #B9A98A;padding:6px 4px;text-align:left;vertical-align:top}
+#screen-result .form-table th{font-family:"Noto Serif KR",serif;white-space:nowrap;width:76px;color:#5A4A3A}
+#screen-result .form-table .assign{white-space:nowrap}
+#screen-result .form-table .assign img{width:16px;height:16px}
+.hand-review{margin:10px 0;padding:10px 12px;background:#F5EBD7 url(./assets/tex-ruled-paper.svg) left top/280px 280px repeat;border:2px solid #3A3340;border-radius:6px;font-family:"Noto Serif KR",serif;font-style:italic;transform:rotate(-.4deg)}
+/* R14/R15: 엔딩은 사진 + 우측 영수증 패널 하나만 */
+#screen-ending.poster-ending{position:relative;min-height:100svh;display:flex;justify-content:flex-end;align-items:stretch;background:transparent;border:none;box-shadow:none;padding:24px clamp(16px,4vw,48px)}
+#screen-ending.poster-ending .ending-receipt{float:none;width:min(44cqw,420px);min-width:320px;margin:0;background:#F5EBD7 url(./assets/tex-paper-fiber.jpg);background-size:360px 360px;box-shadow:0 4px 14px rgba(35,43,51,.4)}
+#screen-ending.poster-ending .receipt-head{margin:0 0 4px;font-family:"Noto Serif KR",serif}
+#screen-ending.poster-ending h2{margin:4px 0;color:#3A3340;text-shadow:none;font-family:"Noto Serif KR",serif;font-size:20px}
+#screen-ending.poster-ending .grade{display:block;margin:2px 0;background:none;font-family:"Noto Serif KR",serif;font-size:15px;font-weight:700;color:#3A3340;text-align:left}
+#screen-ending.poster-ending .ending-text{background:none;border:none;padding:0;font-family:"Noto Serif KR",serif}
+#screen-ending.poster-ending #ending-stats{background:none;border:none;padding:0;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12.5px}
+#screen-ending.poster-ending .receipt-edge{display:block;width:100%;height:auto;margin:8px 0 4px}
+#screen-ending.poster-ending .wax-seal{display:none}
+/* R16: 유리 칸막이는 나무틀 유리 스크린 */
+.glass-partition{height:84px;display:grid;place-items:center;background:#B9C4BE url(./assets/tex-frosted-glass.svg) repeat;background-size:auto 84px;border:3px solid #6B4E35;box-shadow:inset 0 0 18px rgba(62,74,92,.35)}
+.glass-label{font-family:"Noto Serif KR",serif;font-size:13px;color:#3A3340;background:rgba(245,235,215,.85);border:1px solid #3A3340;border-radius:6px;padding:2px 10px}
+@media(max-width:820px){
+  #screen-title.poster{min-height:100svh;padding:20px 16px}
+  #screen-title.poster .poster-hero{margin:5vh 0 3vh}
+  #screen-title.poster .number-board-wrap .number-board{width:150px}
+  #screen-title.poster .board-number{font-size:22px}
+  #screen-ending.poster-ending{justify-content:center}
+  #screen-ending.poster-ending .ending-receipt{width:100%;min-width:0}
+  .desk-grid{grid-template-columns:1fr}
+}
 </style>
 <script src="/neoburi-sdk.js"></script>
 </head>
@@ -275,36 +394,44 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
 </div>
 <main id="app" aria-label="사후세계 환승센터">
   <!-- 타이틀 -->
-  <section id="screen-title" class="card sheet">
-    <p class="small">저승 철도청 직영 · 중앙 환승역</p>
-    <div class="title-top">
+  <section id="screen-title" class="poster">
+    <div class="poster-top">
+      <p class="poster-kicker">저승 철도청 직영 · 중앙 환승역</p>
       <div class="number-board-wrap"><img src="./assets/prop-number-board.svg" class="number-board" alt="호출 번호판: 현재 호출 번호가 적힌 종이쪽지가 붙은 나무 게시판" width="240" height="120"><span class="board-number mono" id="title-board-number">001</span></div>
+    </div>
+    <div class="poster-hero">
       <h1>사후세계 환승센터</h1>
+      <p class="poster-line">서류를 대조하고, 맞는 열차에 태워라.</p>
     </div>
-    <p class="title-intro">당신은 저승 환승역의 신입 역무원입니다. 승객의 생전 기억 — 영수증, 티켓, 유품 — 을 대조해&nbsp;<b>천국행 / 환생행 / 지옥행</b> 플랫폼을 배정하세요. 오배정은 벌금, 플랫폼이 꽉 차면 대합실이 아수라장이 됩니다.</p>
-    <p class="small"><b>14일 근무 캠페인(월~일 2주) + 최종 심판의 날 엔딩 + 엔드리스 야근</b>. 날마다 명단이 바뀌고, 번 수당으로 영구 업그레이드를 삽니다.</p>
-    <p class="campaign-line" id="campaign-line"></p>
-    <p class="small" id="day-line"></p>
-    <p class="small" id="secrets-line"></p>
-    <div class="faction-tags" aria-label="행선지">
-      <span class="ftag"><img src="./assets/ico-heaven.svg" alt="" width="22" height="22"><span class="dot" aria-hidden="true"></span>천국행</span>
-      <span class="ftag"><img src="./assets/ico-rebirth.svg" alt="" width="22" height="22"><span class="dot" aria-hidden="true"></span>환생행</span>
-      <span class="ftag"><img src="./assets/ico-hell.svg" alt="" width="22" height="22"><span class="dot" aria-hidden="true"></span>지옥행</span>
+    <div class="poster-foot">
+      <div class="poster-actions">
+        <button id="btn-start" class="poster-primary">출근하기</button>
+        <button id="btn-shop" class="paper-tag">상점</button>
+      </div>
+      <div class="faction-tags" aria-label="행선지">
+        <span class="ftag"><img src="./assets/ico-heaven.svg" alt="" width="22" height="22"><span class="dot" aria-hidden="true"></span>천국행</span>
+        <span class="ftag"><img src="./assets/ico-rebirth.svg" alt="" width="22" height="22"><span class="dot" aria-hidden="true"></span>환생행</span>
+        <span class="ftag"><img src="./assets/ico-hell.svg" alt="" width="22" height="22"><span class="dot" aria-hidden="true"></span>지옥행</span>
+      </div>
+      <p class="campaign-line" id="campaign-line"></p>
+      <div class="poster-secondary actions">
+        <button id="btn-endless" class="ghost" hidden>엔드리스 야근</button>
+        <button id="btn-how" class="ghost">근무 수칙 보기</button>
+        <button id="btn-secrets" class="ghost">역의 비밀</button>
+        <button id="btn-record" class="ghost">심판의 기록</button>
+        <button id="btn-new-campaign" class="ghost">새 캠페인 (진행도 초기화)</button>
+      </div>
+      <details class="title-details">
+        <summary>근무 안내 · 기록 보기</summary>
+        <p class="title-intro">당신은 저승 환승역의 신입 역무원입니다. 승객의 생전 기억 — 영수증, 티켓, 유품 — 을 대조해&nbsp;<b>천국행 / 환생행 / 지옥행</b> 플랫폼을 배정하세요. 오배정은 벌금, 플랫폼이 꽉 차면 대합실이 아수라장이 됩니다.</p>
+        <p class="small"><b>14일 근무 캠페인(월~일 2주) + 최종 심판의 날 엔딩 + 엔드리스 야근</b>. 날마다 명단이 바뀌고, 번 수당으로 영구 업그레이드를 삽니다.</p>
+        <p class="small" id="day-line"></p>
+        <p class="small" id="secrets-line"></p>
+        <p class="small" id="best-line"></p>
+        <div id="achievements-box"></div>
+      </details>
+      <div class="ledger-turn" aria-hidden="true"><img src="./assets/prop-ledger.svg" alt="" width="96" height="60"><i class="ledger-page"></i><span class="small">장부가 스스로 페이지를 넘긴다</span></div>
     </div>
-    <div class="actions">
-      <button id="btn-start" class="primary">출근하기</button>
-      <button id="btn-shop" class="paper-tag">상점</button>
-      <button id="btn-endless" class="ghost" hidden>엔드리스 야근</button>
-      <button id="btn-how" class="ghost">근무 수칙 보기</button>
-      <button id="btn-secrets" class="ghost">역의 비밀</button>
-      <button id="btn-record" class="ghost">심판의 기록</button>
-    </div>
-    <div class="actions">
-      <button id="btn-new-campaign" class="ghost">새 캠페인 (진행도 초기화)</button>
-    </div>
-    <p class="small" id="best-line"></p>
-    <div id="achievements-box"></div>
-    <div class="ledger-turn" aria-hidden="true"><img src="./assets/prop-ledger.svg" alt="" width="96" height="60"><i class="ledger-page"></i><span class="small">장부가 스스로 페이지를 넘긴다</span></div>
   </section>
 
   <!-- 일일 지침 (모닝 불레틴) -->
@@ -376,7 +503,7 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
 
     <div class="call-strip"><div class="number-board-wrap"><img src="./assets/prop-number-board.svg" alt="호출 번호판" width="240" height="120"><span class="board-number mono" id="desk-board-number">001</span></div><div class="waiting" id="lobby-line"></div></div>
     <div class="platforms" id="platforms"></div>
-    <div class="glass-partition" aria-hidden="true"></div>
+    <div class="glass-partition" aria-hidden="true"><span class="glass-label">유리 칸막이 · 서류는 이쪽으로</span></div>
     <div id="first-hint" hidden>
       <span><b>첫 승객이에요!</b> 단서를 눌러 생전 기록을 확인하고, 맞는 행선지 스탬프를 누르세요. 덕행 80 이상·죄 없음 → 천국행, 중죄 → 지옥행, 나머지는 환생행!</span>
       <button id="btn-first-hint-close" class="ghost" aria-label="힌트 닫기">×</button>
@@ -386,11 +513,11 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
     <div class="card" id="desk">
       <img src="./assets/prop-bulb.svg" class="desk-bulb" alt="" aria-hidden="true" width="34" height="44">
       <div class="passenger">
-        <div class="avatar" id="p-avatar" aria-label="승객 초상"></div>
-        <div>
-          <div class="pname" id="p-name">승객 대기 중…</div>
-          <div id="p-tags"></div>
-          <div class="small" id="p-virtue"></div>
+        <div class="avatar photo-box" id="p-avatar" aria-label="승객 초상"></div>
+        <div class="form-fields">
+          <div class="form-row"><span class="form-label">성명</span><div class="pname" id="p-name">승객 대기 중…</div></div>
+          <div class="form-row"><span class="form-label">표식</span><div id="p-tags"></div></div>
+          <div class="form-row"><span class="form-label">덕행</span><div class="small" id="p-virtue"></div></div>
         </div>
       </div>
       <p class="small" id="p-quote"></p>
@@ -399,7 +526,7 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
       <div class="rulecheck" id="rulecheck" hidden></div>
     </div>
     <aside class="desk-side">
-      <div class="card wall-notices"><b>벽 안내문</b>
+      <div class="card wall-notices notice-board"><b>벽 안내문</b>
         <div class="clues two-col">
           <div class="clue"><div class="cname">번호표</div><div class="cdesc">번호표를 뽑고 차례를 기다리세요.</div></div>
           <div class="clue"><div class="cname">오늘의 공지</div><div class="cdesc">환생 창구가 혼잡합니다. 덕행 90 이상은 천국 심사로 바로 올려 주세요.</div></div>
@@ -408,8 +535,8 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
         </div>
         <p class="small"><img src="./assets/tex-tape-mark.svg" alt="테이프 자국이 남은 안내문" width="20" height="26" style="vertical-align:-6px;margin-right:4px">벽 안내문 · 테이프 자국</p>
       </div>
-      <div class="card rulebook-card"><img src="./assets/prop-rulebook.svg" class="mini-art" alt="" width="26" height="26"><b>수칙서</b><i class="page-flip" aria-hidden="true"></i><p class="small">판정 기준은 일일 지침과 근무 수칙 화면에서 확인하세요.</p><img src="./assets/prop-ticket-machine.svg" alt="번호표 기계" width="40" height="50"><span class="small">번호표 기계 — 다음 승객은 번호표를 뽑고 기다립니다.</span></div>
-      <div class="card ledger-card"><img src="./assets/prop-ledger.svg" class="mini-art" alt="" width="26" height="26"><b>장부 — 본부 전보</b>
+      <div class="card rulebook-card binder-card"><img src="./assets/prop-binder.svg" class="binder-art" alt="수칙서 바인더" width="40" height="50"><b>수칙서</b><i class="page-flip" aria-hidden="true"></i><p class="small">판정 기준은 일일 지침과 근무 수칙 화면에서 확인하세요.</p><img src="./assets/prop-ticket-machine.svg" alt="번호표 기계" width="40" height="50"><span class="small">번호표 기계 — 다음 승객은 번호표를 뽑고 기다립니다.</span></div>
+      <div class="card ledger-card ruled-ledger"><img src="./assets/prop-ledger.svg" class="mini-art" alt="" width="26" height="26"><b>장부 — 본부 전보</b>
       <ul id="log" aria-live="polite"></ul>
       <div class="ledger-tally" id="ledger-tally"></div></div>
     </aside>
@@ -425,7 +552,7 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
     <button class="smuggle ghost" id="btn-smuggle" hidden>비인가 환승 — 이 영혼을 몰래 천국행에 태운다 (+150, 평판 −10)</button>
     <button class="smuggle ghost" id="btn-bribe" hidden>노자돈 받기 (수당 +30)<br><span class="small">죽은 이와 함께 묻는 길삯 돈 — 받는다고 판정이 바뀌진 않는다</span></button>
 
-    <div class="card" id="audience-panel"></div>
+    <div class="card audience-board" id="audience-panel"></div>
 
     <div class="actions">
       <button id="btn-pause" class="ghost">Ⅱ 일시정지</button>
@@ -469,25 +596,25 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
   </section>
 
   <!-- 엔딩 -->
-  <section id="screen-ending" class="card sheet" hidden>
-    <h2 id="ending-title">대심판의 날 — 엔딩</h2>
-    <img src="./assets/ico-seal-receipt.svg" class="wax-seal" alt="접수 도장" width="64" height="64">
+  <section id="screen-ending" class="poster-ending" hidden>
     <div class="ending-receipt" id="ending-receipt">
-      <p><b>마지막 번호를 불렀습니다</b></p>
-      <img src="./assets/stamp-heaven-accept.svg" class="receipt-stamp" alt="천국 접수 도장" width="64" height="64">
+      <p class="receipt-head"><b>마지막 번호를 불렀습니다</b></p>
+      <img src="./assets/stamp-heaven-accept.svg" class="receipt-stamp" id="ending-receipt-stamp" alt="천국 접수 도장" width="64" height="64">
+      <h2 id="ending-title">대심판의 날 — 엔딩</h2>
+      <p class="grade" id="ending-grade">—</p>
       <p class="mono" id="ending-receipt-record">—일 / —건 / 최고 등급 —</p>
+      <div class="ending-text" id="ending-text"></div>
+      <p class="small" id="ending-stats"></p>
       <div class="faction-tags" aria-label="진영">
         <span class="ftag"><img src="./assets/ico-heaven.svg" alt="" width="22" height="22">천국행</span>
         <span class="ftag"><img src="./assets/ico-rebirth.svg" alt="" width="22" height="22">환생행</span>
         <span class="ftag"><img src="./assets/ico-hell.svg" alt="" width="22" height="22">지옥행</span>
       </div>
-    </div>
-    <p class="grade" id="ending-grade">—</p>
-    <div class="ending-text" id="ending-text"></div>
-    <p class="small" id="ending-stats"></p>
-    <div class="actions">
-      <button id="btn-ending-endless" class="primary">엔드리스 야근 시작</button>
-      <button id="btn-ending-title" class="ghost">처음으로</button>
+      <img src="./assets/prop-receipt-edge.svg" class="receipt-edge" alt="" aria-hidden="true">
+      <div class="actions">
+        <button id="btn-ending-endless" class="primary">엔드리스 야근 시작</button>
+        <button id="btn-ending-title" class="ghost">처음으로</button>
+      </div>
     </div>
   </section>
 
@@ -511,6 +638,7 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
     <p class="result-big"><span id="final-score">0</span>점</p>
     <p id="result-line"></p>
     <div class="rulebox" id="result-stats"></div>
+    <div class="hand-review" id="result-review" aria-label="손글씨 메모"></div>
     <div class="rulebox mistakes" id="result-mistakes" hidden></div>
     <div class="rulebox" id="fortune-box" hidden></div>
     <p class="small" id="best-result-line"></p>
@@ -1328,7 +1456,11 @@ function renderAudience(){
   const tot=(v.heaven||0)+(v.rebirth||0)+(v.hell||0);
   const label={heaven:"천국",rebirth:"환생",hell:"지옥"};
   const ICOA={heaven:"ico-heaven.svg",rebirth:"ico-rebirth.svg",hell:"ico-hell.svg"};
-  const title=document.createElement("b");title.textContent="관객 투표";wrap.appendChild(title);
+  const head=document.createElement("div");head.className="audience-head";
+  const hic=document.createElement("img");hic.src="./assets/ico-audience.svg";hic.className="faction-ic";hic.setAttribute("alt","");
+  head.appendChild(hic);
+  const title=document.createElement("b");title.textContent="관객 투표 — 참고용";head.appendChild(title);
+  wrap.appendChild(head);
   const note=document.createElement("span");note.className="small";note.textContent=" 채팅 다수결을 보고 눌러주세요 — 백엔드 없이 스트리머가 직접 집계합니다";wrap.appendChild(note);
   const row=document.createElement("div");row.className="actions";
   for(const k of ["heaven","rebirth","hell"]){
@@ -1337,7 +1469,7 @@ function renderAudience(){
     const ic=document.createElement("img");
     ic.src="./assets/"+ICOA[k];ic.className="faction-ic";ic.setAttribute("alt","");
     b.prepend(ic);
-    b.className=(G&&G.audiencePick===k)?"primary":"ghost";
+    b.className="vote-btn"+((G&&G.audiencePick===k)?" picked":"");
     b.onclick=()=>{castAudienceVote(k);sfxClick();};
     row.appendChild(b);
   }
@@ -1482,7 +1614,7 @@ function renderPlatforms(){
     const ICO={heaven:"ico-heaven.svg",rebirth:"ico-rebirth.svg",hell:"ico-hell.svg"};
     div.innerHTML="<h3>"+(departing?"<span class='headlight' aria-hidden='true'></span>":"")+"<img src='./assets/"+ICO[p.key]+"' class='faction-ic' alt=''>"+p.name+"</h3><div class='eta mono'>"+fmt(st.eta)+"</div>"+
       "<div class='dots' aria-label='탑승 "+n+"명'>"+dots+"</div><div class='small'>대기 "+capTxt+"</div>"+
-      (p.key==="hell"?"<div class='small leak'>악령 유출 "+G.hellLeak+"/10</div><div class='leakbar'><div style='width:"+(G.hellLeak*10)+"%'></div></div>":"");
+      (p.key==="hell"?"<div class='small leak'>악령 유출 "+G.hellLeak+"/10</div><div class='leakbar ruled-gauge'><div style='width:"+(G.hellLeak*10)+"%'></div></div>":"");
     const btn=document.createElement("button");
     btn.textContent=n===0?"지금 출발":(st.eta<=5.5?"정시 출발 (+25)":"지금 출발 (−10)");
     btn.disabled=n===0||G.over;
@@ -2039,15 +2171,17 @@ function endShift(reason,opts){
   const dayJ=(campaign.judgements||[]).filter(j=>j.day===G.day);
   const cntDest=k=>dayJ.filter(j=>j.chosen===k).length;
   let statsHtml=
-    "<p>정답 "+G.correct+"명 · 오배정 "+G.wrong+"명 · 밀수 "+G.smuggled+"명 · 반려 "+G.returned+"명</p>"+
-    "<p>배정 천국 "+cntDest("heaven")+" / 환생 "+cntDest("rebirth")+" / 지옥 "+cntDest("hell")+" / 반려 "+cntDest("return")+"</p>"+
-    "<p>금전운 "+fortuneLabel(campaign.familyFortune)+" "+campaign.familyFortune+"/100 (오늘 선택 전 · 미선택 시 "+(hasUp("fortune_charm")?"−5":"−10")+")</p>"+
-    "<p>수동 정시 출발 "+G.ontime+"회 · 자동 출발 "+G.ontimeAuto+"회 · 조기 출발 "+G.early+"회 · ⏰ 미처리 "+G.missed+"명</p>"+
-    ((campaign.audienceTotal||0)>0?"<p>관객과 일치율 "+audienceMatchRate()+"% ("+(campaign.audienceMatch||0)+"/"+campaign.audienceTotal+"명)</p>":"")+
-    (G.secretsToday>0?"<p>오늘 낡은 문서 "+G.secretsToday+"장을 찾았다 — 수집 "+secretsCount()+"/7장</p>":"")+
-    "<p>수당 정산 +"+settled+" (오늘 번 수당 "+G.allowanceEarned+(cleared?" 전액 + 일당 50":"의 절반")+") · 보유 수당 "+campaign.allowance+"</p>"+
-    (cleared?"<p>생활비 −"+upkeepPaid+" (월세 35 + 식비 25)"+(upkeepShort?" · [주의] 생활비 부족 — 가진 수당 "+upkeepPaid+"만 납부, 평판 −10 · 미납 "+campaign.missedUpkeep+"회":"")+"</p>":"")+
-    "<p>최종 점수 "+G.score+"점 · 최고 기록 "+best+"점</p>"+factionBarsHtml();
+    "<table class='form-table'><tbody>"+
+    "<tr><th>판정</th><td>정답 "+G.correct+"명 · 오배정 "+G.wrong+"명 · 밀수 "+G.smuggled+"명 · 반려 "+G.returned+"명</td></tr>"+
+    "<tr><th>배정</th><td><span class='assign'><img src='./assets/ico-heaven.svg' class='faction-ic' alt=''>천국 "+cntDest("heaven")+"</span> · <span class='assign'><img src='./assets/ico-rebirth.svg' class='faction-ic' alt=''>환생 "+cntDest("rebirth")+"</span> · <span class='assign'><img src='./assets/ico-hell.svg' class='faction-ic' alt=''>지옥 "+cntDest("hell")+"</span> · <span class='assign'><img src='./assets/ico-return.svg' class='faction-ic' alt=''>반려 "+cntDest("return")+"</span></td></tr>"+
+    "<tr><th>금전운</th><td>"+fortuneLabel(campaign.familyFortune)+" "+campaign.familyFortune+"/100 (오늘 선택 전 · 미선택 시 "+(hasUp("fortune_charm")?"−5":"−10")+")</td></tr>"+
+    "<tr><th>출발</th><td>수동 정시 출발 "+G.ontime+"회 · 자동 출발 "+G.ontimeAuto+"회 · 조기 출발 "+G.early+"회 · 미처리 "+G.missed+"명</td></tr>"+
+    ((campaign.audienceTotal||0)>0?"<tr><th>관객</th><td>관객과 일치율 "+audienceMatchRate()+"% ("+(campaign.audienceMatch||0)+"/"+campaign.audienceTotal+"명)</td></tr>":"")+
+    (G.secretsToday>0?"<tr><th>비밀</th><td>오늘 낡은 문서 "+G.secretsToday+"장을 찾았다 — 수집 "+secretsCount()+"/7장</td></tr>":"")+
+    "<tr><th>수당</th><td>수당 정산 +"+settled+" (오늘 번 수당 "+G.allowanceEarned+(cleared?" 전액 + 일당 50":"의 절반")+") · 보유 수당 "+campaign.allowance+"</td></tr>"+
+    (cleared?"<tr><th>생활비</th><td>생활비 −"+upkeepPaid+" (월세 35 + 식비 25)"+(upkeepShort?" · [주의] 생활비 부족 — 가진 수당 "+upkeepPaid+"만 납부, 평판 −10 · 미납 "+campaign.missedUpkeep+"회":"")+"</td></tr>":"")+
+    "<tr><th>최종 점수</th><td>"+G.score+"점 · 최고 기록 "+best+"점</td></tr>"+
+    "</tbody></table>"+factionBarsHtml();
   if(cleared&&!G.endless&&G.day===5){
     statsHtml+="<p><b>중간 결산</b> — 1~5일 총점 "+campaign.totalScore+" · 평판 "+G.rep+" · 생활비 미납 "+campaign.missedUpkeep+"회 · 지하 조직 관계 "+((campaign.helpedUnderground||(campaign.smuggledTotal||0)>0)?"쪽지 있음":"없음")+" · 다음 주 예고: 6일차부터 전생 기록부가 추가됩니다.</p>";
   }
@@ -2057,6 +2191,8 @@ function endShift(reason,opts){
     statsHtml+=summaryCardHtml(grade,endingName);
   }
   $("result-stats").innerHTML=statsHtml;
+  const rv=$("result-review");
+  if(rv){rv.textContent=grade==="S"?"손글씨 메모 — 수칙대로, 깔끔한 근무였다. 내일도 이렇게.":grade==="A"?"손글씨 메모 — 잘했다. 작은 실수만 줄이면 된다.":grade==="B"?"손글씨 메모 — 무난했다. 단속령만 다시 확인하자.":grade==="C"?"손글씨 메모 — 실수가 잦았다. 서류를 끝까지 대조하자.":"손글씨 메모 — 오배정이 많았다. 수칙서를 다시 펼쳐보자.";}
   const cb=$("btn-copy-summary");if(cb)cb.onclick=()=>copySummaryCard();
   const mk=$("result-mistakes");
   if(G.mistakes.length){
@@ -2436,6 +2572,8 @@ function showEnding(){
   saveCampaign();
   const e=ENDINGS[id];
   $("ending-title").textContent=e.title;
+  const rs=$("ending-receipt-stamp");
+  if(rs){const st=(id==="underground"||id==="shadow"||id==="wandering")?["stamp-hell-accept.svg","지옥 접수 도장"]:(id==="rebirth"||id==="liberation")?["stamp-rebirth-accept.svg","환생 접수 도장"]:["stamp-heaven-accept.svg","천국 접수 도장"];rs.src="./assets/"+st[0];rs.alt=st[1];}
   $("ending-grade").textContent=gradeFor(best,14)+"등급 · 14일 근무 완료";
   const lines=[e.text];
   if(campaign.rescuedFamily)lines.push("<p>어머니는 환생행으로 옮겨졌다. 지옥의 불길에서 벗어난 어머니가, 당신의 이름을 부른다.</p>");

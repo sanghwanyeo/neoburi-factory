@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="return acceptance stamp, return arrow icon">
+  <defs>
+    <filter id="ink-bleed" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.15"/>
+    </filter>
+  </defs>
+  <g filter="url(#ink-bleed)" fill="none" stroke="#B8934A" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="24" cy="24" r="21" stroke-width="2.5"/>
+    <circle cx="24" cy="24" r="17" stroke-width="1.5"/>
+    <path d="M32 17 L32 25 A8 8 0 0 1 16 25" stroke-width="2.5"/>
+    <path d="M26.5 13.5 L32 17 L27 21.5" fill="none" stroke="#3A3340" stroke-width="2.5"/>
+    <path d="M20 30 L28 30" stroke="#3A3340" stroke-width="2.5"/>
+  </g>
+</svg>
