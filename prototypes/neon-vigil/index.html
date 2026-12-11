@@ -495,7 +495,7 @@ function step(s,input,dt){
 /* VIEW — 절차적 메시, 조명·안개·바닥 격자, 인스턴싱 */
 const gl=G.getContext('webgl2',{alpha:false,antialias:true});
 let renderError='';
-let program, pv, eyeU, floorU, timeU, playerU, bossU, mesh, renderOK=false, camX=0,camZ=0;
+let program, pv, eyeU, floorU, timeU, playerU, bossU, dawnU, mesh, renderOK=false, camX=0,camZ=0;
 const vs=`#version 300 es
 precision highp float;
 layout(location=0) in vec3 aPos;
@@ -522,9 +522,13 @@ uniform int uFloor;
 uniform float uTime;
 uniform vec3 uPlayer;
 uniform vec4 uBoss;
+uniform vec4 uDawn;
 out vec4 outC;
 void main(){
  vec3 fog=vec3(.048,.040,.098);
+ // Dawn key light (deterministic: uDawn.xyz = dir to light, .w = violet->gold 0..1, from SIM time).
+ vec3 dawnCol=mix(vec3(.42,.36,1.),vec3(1.,.75,.14),uDawn.w);
+ fog=mix(fog,vec3(.98,.62,.20),uDawn.w*.25);
  float fogF=smoothstep(14.,39.,length(w-uEye));
  vec3 c;
  if(uFloor==1){
@@ -543,15 +547,31 @@ void main(){
    vein+=1.-smoothstep(.0,.09,abs(fract(vp.x*.5+sin(vp.y*.9)*.35)-.5));
    vein+=1.-smoothstep(.0,.07,abs(fract(vp.y*.5+sin(vp.x*.7)*.3)-.5));
    c+=vec3(.18,.89,.90)*clamp(vein,0.,1.)*.10*(.6+.4*sin(uTime*.7+p.x*.4+p.y*.3));
-   c+=vec3(.05,.16,.13)*exp(-length(p-uPlayer.xz)*.30);
+   // Floor lighting: dawn lambert + point pools (1/(1+d^2 k)) + vein sheen.
+   float fpd=length(p-uPlayer.xz);
+   c+=vec3(.05,.16,.13)/(1.+fpd*fpd*.08);
+   float fbd=length(p-uBoss.xz);
+   c+=vec3(.72,.25,.88)*uBoss.w/(1.+fbd*fbd*.05)*.28;
+   float dlam=max(0.,uDawn.y);
+   c*=.55+.45*dlam;
+   vec3 fV=normalize(uEye-w);
+   vec3 fR=vec3(-uDawn.x,uDawn.y,-uDawn.z);
+   float fsp=pow(max(dot(fR,fV),0.),24.);
+   c+=vec3(.18,.89,.90)*clamp(vein,0.,1.)*fsp*.35;
  }else{
-   vec3 N=normalize(n),L=normalize(vec3(-.6,.85,.43));
+   vec3 N=normalize(n),L=normalize(uDawn.xyz);
    float lam=max(0.,dot(N,L));
-   float rim=pow(1.-abs(dot(N,normalize(uEye-w))),2.);
+   vec3 V=normalize(uEye-w);
+   float rim=pow(1.-abs(dot(N,V)),2.);
    float pulse=.78+.22*sin(uTime*2.6+w.x*.35+w.z*.31);
-   float pl=exp(-length(w-uPlayer)*.42);
-   float bl=uBoss.w*exp(-length(w-uBoss.xyz)*.26);
-   c=tint.rgb*(.40+.58*lam+tint.a*pulse)+rim*tint.a*.15*vec3(.65,.59,1.);
+   float pd=length(w-uPlayer);
+   float pl=1./(1.+pd*pd*.10);
+   float bd=length(w-uBoss.xyz);
+   float bl=uBoss.w/(1.+bd*bd*.05);
+   vec3 H=normalize(L+V);
+   float spec=pow(max(dot(N,H),0.),24.)*(1.-tint.a);
+   c=tint.rgb*(.40+.58*lam+tint.a*pulse)+rim*tint.a*.15*mix(vec3(.65,.59,1.),dawnCol,.6);
+   c+=dawnCol*spec*.35;
    c+=vec3(.10,.55,.50)*pl*.20+vec3(.72,.25,.88)*bl*.28;
    c=c/(1.+.30*c);
  }
@@ -588,12 +608,34 @@ function tri(v,a,b,c,n){
  if(!n){n=unit(cross(sub(b,a),sub(c,a)));if(dot(a,n)<0)n=n.map(q=>-q)}
  v.push(...a,...n,...b,...n,...c,...n);
 }
+function quad(v,a,b,c,d){tri(v,a,b,c);tri(v,a,c,d)}
+// Square/octagonal frustum ring (y0,r0)->(y1,r1), optional centre offset per ring.
+function frustum(v,y0,y1,r0,r1,seg,off,x0,z0,x1,z1){
+ off=off||0;x0=x0||0;z0=z0||0;x1=x1||0;z1=z1||0;
+ for(let i=0;i<seg;i++){
+  const a0=i*TAU/seg+off,a1=(i+1)*TAU/seg+off;
+  const p0=[x0+Math.cos(a0)*r0,y0,z0+Math.sin(a0)*r0],p1=[x0+Math.cos(a1)*r0,y0,z0+Math.sin(a1)*r0];
+  const q0=[x1+Math.cos(a0)*r1,y1,z1+Math.sin(a0)*r1],q1=[x1+Math.cos(a1)*r1,y1,z1+Math.sin(a1)*r1];
+  quad(v,p0,p1,q1,q0);
+ }
+}
+function capQuad(v,y,r,off,x,z){
+ off=off||0;x=x||0;z=z||0;
+ const c=[];for(let k=0;k<4;k++){const a=off+k*Math.PI/2;c.push([x+Math.cos(a)*r,y,z+Math.sin(a)*r])}
+ tri(v,c[0],c[1],c[2],[0,1,0]);tri(v,c[0],c[2],c[3],[0,1,0]);
+}
+function capFan(v,y,r,seg,off){
+ off=off||0;
+ for(let i=0;i<seg;i++){const a0=i*TAU/seg+off,a1=(i+1)*TAU/seg+off;
+  tri(v,[0,y,0],[Math.cos(a0)*r,y,Math.sin(a0)*r],[Math.cos(a1)*r,y,Math.sin(a1)*r],[0,1,0]);}
+}
 function initGL(){
  if(!gl)throw Error('이 브라우저에서 WebGL2 컨텍스트를 만들 수 없습니다.');
  program=buildProgram();pv=gl.getUniformLocation(program,'uPV');
  eyeU=gl.getUniformLocation(program,'uEye');floorU=gl.getUniformLocation(program,'uFloor');
  timeU=gl.getUniformLocation(program,'uTime');playerU=gl.getUniformLocation(program,'uPlayer');
  bossU=gl.getUniformLocation(program,'uBoss');
+ dawnU=gl.getUniformLocation(program,'uDawn');
  const cube=[],gem=[],ring=[],disc=[],ground=[],pyr=[],up=[0,1,0];
  for(let ax=0;ax<3;ax++)for(const sign of [-1,1]){
   const p=(u,v)=>{const a=[];a[ax]=sign;a[(ax+1)%3]=u;a[(ax+2)%3]=v;return a};
@@ -612,7 +654,59 @@ function initGL(){
  const apex=[0,1,0],bc=[[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]];
  for(let i=0;i<4;i++)tri(pyr,apex,bc[i],bc[(i+1)%4]);
  tri(pyr,bc[0],bc[2],bc[1]);tri(pyr,bc[0],bc[3],bc[2]);
- mesh=Object.fromEntries(Object.entries({ground,disc,cube,gem,ring,pyr}).map(([k,v])=>[k,makeMesh(v)]));
+ // Authored forms (all via tri()/frustum(), same pipeline, no assets).
+ // Local -Z = facing direction (matches put() yaw math: local -Z -> forward).
+ const shamble=[],dart=[],fin=[],bulwark=[],spike=[],giant=[],horn=[],crown=[],bell=[],vigil=[],cape=[];
+ // type0 walker: squat tapered body + hunched head bump.
+ frustum(shamble,-.5,.45,.95,.6,4,Math.PI/4);capQuad(shamble,.45,.6,Math.PI/4);
+ frustum(shamble,.45,.78,.30,.20,4,Math.PI/4);capQuad(shamble,.78,.20,Math.PI/4);
+ // type1 fast: needle bipyramid, nose -Z, cross-section in XY at z=0.
+ const dRing=[[.5,0,0],[0,.55,0],[-.5,0,0],[0,-.55,0]];
+ for(let i=0;i<4;i++){
+  tri(dart,[0,0,-1.7],dRing[i],dRing[(i+1)%4]);
+  tri(dart,[0,0,1.1],dRing[(i+1)%4],dRing[i]);
+ }
+ // Twin swept tail fins (flat plates, top+bottom faces).
+ tri(fin,[0,0,-.55],[-.5,0,.85],[.5,0,.85],[0,1,0]);
+ tri(fin,[0,0,-.55],[.5,0,.85],[-.5,0,.85],[0,-1,0]);
+ // type2 armored: bevelled box, wide flat top.
+ frustum(bulwark,-.5,.5,1.0,.72,4,Math.PI/4);capQuad(bulwark,.5,.72,Math.PI/4);
+ // Crown spike: small pyramid (apex y=1, base y=-.6).
+ const spBase=[[-.45,-.6,-.45],[.45,-.6,-.45],[.45,-.6,.45],[-.45,-.6,.45]];
+ for(let i=0;i<4;i++)tri(spike,[0,1,0],spBase[i],spBase[(i+1)%4]);
+ // type3 giant: two-tier truncated pyramid, narrow waist, broad shoulders.
+ frustum(giant,-.9,0,1.0,.72,4,Math.PI/4);
+ frustum(giant,0,.9,.85,.55,4,Math.PI/4);capQuad(giant,.9,.55,Math.PI/4);
+ // Shoulder horn: two stacked frustum segments bending outward (+x).
+ frustum(horn,-.5,.1,.5,.34,4,Math.PI/4,0,0,.25,0);
+ frustum(horn,.1,.8,.34,.16,4,Math.PI/4,.25,0,.55,0);capQuad(horn,.8,.16,Math.PI/4,.55,0);
+ // Elite crown: thin annulus base + 6 gold spikes.
+ for(let i=0;i<8;i++){
+  const a=i*TAU/8,b=(i+1)*TAU/8;
+  tri(crown,polar(a,.95),polar(b,.95),polar(b,.6),up);
+  tri(crown,polar(a,.95),polar(b,.6),polar(a,.6),up);
+ }
+ for(let k=0;k<6;k++){
+  const a=k*TAU/6,cx=Math.cos(a)*.78,cz=Math.sin(a)*.78,s=.16;
+  const sb=[[cx-s,0,cz-s],[cx+s,0,cz-s],[cx+s,0,cz+s],[cx-s,0,cz+s]];
+  for(let i=0;i<4;i++)tri(crown,[cx,.55,cz],sb[i],sb[(i+1)%4]);
+ }
+ // Boss bell: 8-seg lathe, flared skirt -> narrow waist -> domed top.
+ frustum(bell,-1,-.35,1.15,.82,8,0);
+ frustum(bell,-.35,.35,.82,.58,8,0);
+ frustum(bell,.35,.8,.58,.42,8,0);
+ for(let i=0;i<8;i++){
+  const a=i*TAU/8,b=(i+1)*TAU/8;
+  tri(bell,[0,1.15,0],[Math.cos(a)*.42,.8,Math.sin(a)*.42],[Math.cos(b)*.42,.8,Math.sin(b)*.42]);
+ }
+ // Hero vigil: tapered torso (narrow waist, broad shoulders) + chest ridge.
+ frustum(vigil,-.8,0,.72,.55,4,Math.PI/4);
+ frustum(vigil,0,.8,.62,1.02,4,Math.PI/4);capQuad(vigil,.8,1.02,Math.PI/4);
+ quad(vigil,[-.28,.1,-.62],[.28,.1,-.62],[.28,.65,-.58],[-.28,.65,-.58]);
+ // Hero cape: wide flat trapezoid trailing behind (+Z local), sloping down.
+ quad(cape,[-.4,.35,-.1],[.4,.35,-.1],[.62,-.15,1.35],[-.62,-.15,1.35]);
+ quad(cape,[-.4,.35,-.1],[-.62,-.15,1.35],[.62,-.15,1.35],[.4,.35,-.1]);
+ mesh=Object.fromEntries(Object.entries({ground,disc,cube,gem,ring,pyr,shamble,dart,fin,bulwark,spike,giant,horn,crown,bell,vigil,cape}).map(([k,v])=>[k,makeMesh(v)]));
  gl.enable(gl.DEPTH_TEST);gl.clearColor(.048,.040,.098,1);renderOK=true;
 }
 function put(key,x,y,z,sx,sy,sz,ang,c,g=0){
@@ -689,6 +783,12 @@ function draw(s,snap=false){
  gl.uniform3f(playerU,p.x,.5,p.z);
  const boss=s.enemies.find(e=>e.type===4);
  gl.uniform4f(bossU,boss?boss.x:0,boss?1.2:0,boss?boss.z:0,boss?1:0);
+ // Dawn key light: pure function of SIM time t (deterministic, replays per seed).
+ // Azimuth drifts slowly, elevation falls toward the end; colour violet -> gold
+ // after boss spawn (t>=218), dawn breaking as the run ends.
+ const warm=t<BOSS_AT?.15*t/BOSS_AT:.15+.85*Math.min(1,(t-BOSS_AT)/52);
+ const az=-.6+t*.008, el=1.05-.60*Math.min(1,t/LIMIT);
+ gl.uniform4f(dawnU,Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el),warm);
  for(const m of Object.values(mesh))m.count=0;
  put('ground',0,-.025,0,70,1,70,0,K.dark);
  const shadow=(x,z,r)=>put('disc',x,-.009,z,r,1,r*.75,0,[.033,.027,.055]);
@@ -699,7 +799,7 @@ function draw(s,snap=false){
   if(pi%8===0){
    const pc=mapC||(pi%16===0?K.lime:K.violet);
    put('cube',x,.62,z,.16,1.24,.16,a,pc,.55);
-   put('gem',x,1.38,z,.13,.20,.13,t*1.3+pi,pc,.95);
+   put('spike',x,1.38,z,.13,.20,.13,t*1.3+pi,pc,.95);
   }else put('cube',x,.014,z,r,.023,r*.73,a,[.18,.14,.27]);
  }
  let bi=0;
@@ -729,36 +829,48 @@ function draw(s,snap=false){
   const r=e.r, bob=Math.sin(t*(e.type===1?13:8)+e.id)*.075*r;
   const c=e.flash>0?K.white:[K.violet,K.pink,K.red,K.gold,[.58,.12,.57]][e.type];
   shadow(e.x,e.z,r*1.24);
-  const flat=e.type===1?.7:1;
-  put('gem',e.x,r*.92+bob,e.z,r*1.12,r*1.01*flat,r*1.12,e.yaw,c,.22);
-  put('cube',e.x,r*1.57+bob,e.z,r*.55,r*.26,r*.52,e.yaw,[.14,.095,.23]);
   const si=Math.sin(e.yaw),co=Math.cos(e.yaw);
+  // Lateral unit (co,-si); forward is (-si,-co). Local -Z = facing (put() yaw math).
+  const lx=co,lz=-si,fx=-si,fz=-co;
+  // Authored body per type (replaces the generic body gem 1:1).
+  if(e.type===0)put('shamble',e.x,r*.85+bob,e.z,r*1.15,r*.95,r*1.15,e.yaw,c,.22);
+  else if(e.type===1)put('dart',e.x,r*1.0+bob,e.z,r*1.0,r*1.0,r*1.0,e.yaw,c,.22);
+  else if(e.type===2)put('bulwark',e.x,r*1.0+bob,e.z,r*1.15,r*1.1,r*1.15,e.yaw,c,.22);
+  else if(e.type===3)put('giant',e.x,r*1.1+bob,e.z,r*1.1,r*1.0,r*1.1,e.yaw,c,.22);
+  else put('bell',e.x,r*1.1+bob,e.z,r*1.15,r*1.15,r*1.15,e.yaw,c,.22);
+  put('cube',e.x,r*1.57+bob,e.z,r*.55,r*.26,r*.52,e.yaw,[.14,.095,.23]);
   const eyeS=e.type===2?1.7:1,eyeC=e.type===4||e.type===2?K.gold:K.pink;
   for(const k of [-1,1]){
    const ex=e.x+k*co*r*.24-si*r*.49,ez=e.z-k*si*r*.24-co*r*.49;
    put('cube',ex,r*1.64+bob,ez,r*.10*eyeS,r*.08*eyeS,r*.064*eyeS,e.yaw,eyeC,1);
   }
-  // Per-type silhouette kits (1 extra put each; boss/elite only a few):
-  // fast=dart nose, armored=spike crown, giant=crown, twin=second core.
-  if(e.type===1)put('gem',e.x-Math.sin(e.yaw)*r*.95,r*.95+bob,e.z-Math.cos(e.yaw)*r*.95,
-   r*.28,r*.28,r*.60,e.yaw,c,.6);
-  if(e.type===2)put('pyr',e.x,r*1.95+bob,e.z,r*.34,r*.5,r*.34,e.yaw,[.30,.22,.38],.5);
-  if(e.type===3)put('pyr',e.x,r*2.05+bob,e.z,r*.42,r*.62,r*.42,e.yaw,c,.7);
-  if(e.kind===4)put('gem',e.x+Math.cos(t*2+e.id)*r*.55,r*.9+bob,e.z+Math.sin(t*2+e.id)*r*.55,
-   r*.42,r*.5,r*.42,0,K.ice,.8);
+  // Per-type silhouette kits: fast=twin tail fins, armored=3 crown spikes,
+  // giant=shoulder horns, boss=clapper under the bell skirt.
+  if(e.type===1)for(const k of [-1,1])
+   put('fin',e.x+lx*k*r*.42+fx*r*.15,r*1.0+bob,e.z+lz*k*r*.42+fz*r*.15,
+    r*.6,r*.2,r*.9,e.yaw,c,.6);
+  if(e.type===2)for(const k of [-1,0,1])
+   put('spike',e.x+lx*k*r*.3,r*1.8+bob,e.z+lz*k*r*.3,r*.3,r*.5,r*.3,e.yaw,[.30,.22,.38],.5);
+  if(e.type===3){
+   put('pyr',e.x,r*2.05+bob,e.z,r*.42,r*.62,r*.42,e.yaw,c,.7);
+   for(const k of [-1,1])
+    put('horn',e.x+lx*k*r*.75,r*1.5+bob,e.z+lz*k*r*.75,r*.3,r*.6,r*.3,e.yaw+k*.4,c,.7);
+  }
   if(e.type===4){
    for(const k of [-1,1])put('pyr',e.x+k*Math.cos(e.yaw)*r*.7,r*1.9+bob,
     e.z-k*Math.sin(e.yaw)*r*.7,r*.3,r*.85,r*.3,e.yaw+k*.5,K.gold,.8);
    put('ring',e.x,.07,e.z,r*2.15,1,r*2.15,0,K.gold,.45+.25*Math.sin(t*2.4));
+   put('gem',e.x,r*.28,e.z,r*.3,r*.42,r*.3,t,K.gold,.9);
   }
   if(e.elite){
    put('ring',e.x,.05,e.z,r*1.5,1,r*1.5,0,K.violet,.85);
    put('ring',e.x,.062,e.z,r*1.78,1,r*1.78,0,K.gold,.6);
-   put('pyr',e.x,r*2.0+bob,e.z,r*.3,r*.55,r*.3,e.yaw,K.gold,.9);
+   const crownY=e.type===3?2.0:e.type===4?2.2:1.55;
+   put('crown',e.x,r*crownY+bob,e.z,r*.55,r*.5,r*.55,e.yaw,K.gold,.9);
   }
   if(e.type===4||e.type===3){
-   for(let k=0;k<(e.type===4?6:3);k++){
-    const a=t*1.1+k*TAU/(e.type===4?6:3);
+   for(let k=0;k<(e.type===4?4:3);k++){
+    const a=t*1.1+k*TAU/(e.type===4?4:3);
     put('gem',e.x+Math.cos(a)*r*.75,r*2.13,e.z+Math.sin(a)*r*.75,
      r*.14,r*.34,r*.14,a,c,.93);
    }
@@ -770,9 +882,12 @@ function draw(s,snap=false){
  const coat=p.inv>0&&Math.floor(t*24)%2?K.white:[.24,.58,.71];
  shadow(p.x,p.z,.62);
  put('ring',p.x,.054,p.z,.62,1,.62,0,p.dash>0?K.ice:K.lime,p.dash>0?.33:.9);
- put('gem',p.x-p.dx*.48,.62+bob,p.z-p.dz*.48,.34,.20,.44,a,[.13,.30,.38],.5);
- put('gem',p.x-p.dx*.85,.48+bob,p.z-p.dz*.85,.26,.15,.34,a,[.10,.22,.30],.4);
- put('gem',p.x,.43+bob,p.z,.42,.46,.35,a,coat,.22);
+ // Authored hero: tapered vigil torso + wide trailing cape + shoulder pauldrons.
+ put('vigil',p.x,.55+bob,p.z,.42,.5,.35,a,coat,.22);
+ put('cape',p.x-p.dx*.3,.5+bob,p.z-p.dz*.3,.4,.3,.45,a,[.10,.22,.30],.5);
+ const hco=Math.cos(a),hsi=Math.sin(a);
+ for(const k of [-1,1])
+  put('pyr',p.x+hco*k*.28,.95+bob,p.z-hsi*k*.28,.12,.12,.12,a,coat,.5);
  put('cube',p.x,.88+bob,p.z,.23,.235,.22,a,[.24,.27,.43]);
  put('cube',p.x+p.dx*.205,.88+bob,p.z+p.dz*.205,.21,.075,.07,a,K.white,1);
  put('gem',p.x-p.dx*.22,.5,p.z-p.dz*.22,.34,.29,.48,a,[.22,.18,.42]);
