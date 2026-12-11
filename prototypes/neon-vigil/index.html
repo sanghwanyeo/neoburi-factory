@@ -317,19 +317,19 @@ function step(s,input,dt){
  }
  s.wave-=dt;
  if(s.wave<=0 && s.enemies.length<185){
-  s.wave=Math.max(.19,(s.t<30?.62:.91)-s.t*.0028);
-  const count=Math.max(s.t<30?2:1,1+(s.t>105&&rnd(s)<.38?1:0)+(s.t>170&&rnd(s)<.26?1:0));
+  s.wave=Math.max(.19,(s.t<30?.75:.91)-s.t*.0028);
+  const count=Math.max(s.t<12?1:s.t<30?2:1,1+(s.t>105&&rnd(s)<.38?1:0)+(s.t>170&&rnd(s)<.26?1:0));
   for(let j=0;j<count;j++){
    const u=rnd(s);
    const type=s.t>145&&u<.105?3:s.t>45&&u<.29?2:s.t>18&&u<.56?1:0;
-   spawn(s,type,...place(s,12+rnd(s)*5));
+   spawn(s,type,...place(s,13+rnd(s)*5));
   }
  }
  if(s.t>=s.eliteAt&&s.enemies.length<180){
   s.eliteAt=s.t+45;
   const u=rnd(s);
   const type=s.t>145&&u<.105?3:s.t>45&&u<.29?2:s.t>18&&u<.56?1:0;
-  const e=spawn(s,type,...place(s,12+rnd(s)*5));
+  const e=spawn(s,type,...place(s,13+rnd(s)*5));
   e.elite=true;e.r*=1.6;e.hp=e.max*=6;e.hurt+=4;e.drop=12;
   msg(s,'엘리트 출현 · 처치하면 체력 8 회복');s.ev.push('warn');
  }
