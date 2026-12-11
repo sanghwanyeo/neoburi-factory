@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="평결 도장">
+  <g fill="none" stroke="#c0392b" stroke-width="4">
+    <circle cx="60" cy="60" r="52"/>
+    <circle cx="60" cy="60" r="40" stroke-width="2.5"/>
+  </g>
+  <g fill="none" stroke="#c0392b" stroke-width="3" stroke-linecap="round">
+    <path d="M42 60h36M60 42v36" opacity=".9"/>
+    <path d="M48 48l24 24M72 48L48 72" opacity=".55"/>
+  </g>
+  <circle cx="60" cy="60" r="52" fill="#c0392b" opacity=".06" stroke="none"/>
+</svg>

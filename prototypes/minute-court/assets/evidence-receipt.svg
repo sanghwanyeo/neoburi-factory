@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="영수증">
+  <g fill="none" stroke="#f5eeda" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 6h28v46l-4.5 4-4.5-4-4.5 4-4.5-4-4.5 4-4.5-4z"/>
+    <path d="M25 16h14M25 24h14M25 32h9"/>
+  </g>
+  <circle cx="44" cy="44" r="8" fill="none" stroke="#fbbf24" stroke-width="3"/>
+  <path d="M44 39v10M40.5 41.5h7M40.5 46.5h7" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
