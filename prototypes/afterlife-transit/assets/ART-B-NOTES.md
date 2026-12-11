@@ -4,8 +4,10 @@ Branch: `afterlife-transit-art-b`, worktree `~/workspace/neoburi-factory-at-art-
 Base: main `3266666`. index.html NOT edited in this step.
 
 ## Backgrounds (from approved mockup artifact `jeoseungyi-yagan-minweonsil-ateu-sian`, exported and extracted)
-- `title-office.webp` / `ending-office.webp` — originals 2048×1152 WebP (565,500 / 500,880 bytes, manifest match). Note: manifest §07 said PNG 1920×1080; the real files are WebP 2048×1152.
-- **Shipping form (user-approved 2026-12-11): embedded, not separate files.** The GitHub connector's push-files accepts UTF-8 text only and cannot push binaries, so the two backgrounds are embedded in index.html as 1280×720 JPEG q80 data URIs (title 181,361 B, ending 174,234 B; base64 241,816 + 232,312 chars). Same approach as the v2 backgrounds. Originals are backed up at `~/workspace/at-b-bg-originals/` (both WebPs + both 1280 JPEGs). If a file-form upload route is found later, the backgrounds can go back to `url(./assets/*.webp)` references. index.html is 649,283 bytes with the embeds (the old defective JPEG embeds were removed by the apply step, so the file barely grew vs the old 642,996).
+- `title-office.webp` — title screen. 565,500 bytes (manifest match), 2048×1152 px, WebP.
+  Note: manifest §07 said PNG 1920×1080; the real file is WebP 2048×1152.
+- `ending-office.webp` — ending screen. 500,880 bytes (manifest match), 2048×1152 px, WebP.
+- **Shipping form: separate files via GitHub website upload (user decision 2026-12-11).** The GitHub connector's push-files accepts UTF-8 text only and cannot push binaries, so the two WebP backgrounds are uploaded through github.com Add file → Upload files onto the branch (originals backed up in `~/workspace/at-b-bg-originals/`). index.html references them by relative path (`url(./assets/title-office.webp)`). Earlier the backgrounds were embedded as 1280×720 JPEG q80 data URIs (PR #30) as a stopgap; this branch restores the file form.
 - Desk and settlement screens have NO background image files — do not invent any.
   Desk = CSS gradient desk + paper panels; settlement = one paper settlement form.
 
