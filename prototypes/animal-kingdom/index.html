@@ -107,6 +107,7 @@ try {
     water: 0x4fb7f0, wood: 0xc98f52, stone: 0xa9b0bd,
     red: 0xff5d5d, orange: 0xff9f43, yellow: 0xffd93b, green: 0x5fd068, mint: 0x6fe3c4,
     blue: 0x4d9bff, purple: 0xa77bff, pink: 0xff8fc7,
+    teal: 0x0d9488, // §5: 글래스 마감 강조색 1개(틸) — 패널 테두리·칩·기본 타이틀에 사용
     white: 0xffffff, cream: 0xfff6e0, black: 0x2b2030,
     ui: 0xfff3d6, uiD: 0xe6c88f,
     good: 0x5fd068, bad: 0xff5d5d, gold: 0xffc93c,
@@ -2611,6 +2612,7 @@ try {
       buildings: buildings, games: games, flags: {}, settings: { sfx: 1, music: 1 }, raidCharge: 0,
       idle: { t: 0, s: {} },          // 자동 생산: t = 마지막 계산 시각(ms, 0 = 아직 없음), s = {건물id: {재화: 양(소수)}}
       quest: { i: 0, base: null },    // 초반 퀘스트: i = 현재 퀘스트 번호, base = 시작 시점의 판수 기록
+      attend: '',                     // §3: 출석 보상 받은 날짜 'YYYY-MM-DD' (빈 값 = 아직 안 받음)
     };
   }
   function isObj(o) { return o && typeof o === 'object' && !Array.isArray(o); }
@@ -2659,6 +2661,8 @@ try {
     } else if (src.games && Object.keys(src.games).length) {
       st.quest.i = 0;              // 이전 버전 저장: 처음부터(이미 이룬 퀘스트는 바로 받기)
     }
+    // §3: 출석 날짜 1개만 복원한다(형식이 맞을 때만).
+    if (typeof src.attend === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(src.attend)) st.attend = src.attend;
     return st;
   }
 
@@ -3138,31 +3142,33 @@ try {
     return tap;
   };
 
-  // ---- 패널 ----
+  // ---- 패널 ---- (§5 글래스 마감: 반투명 채움 + 얇은 틸 테두리 + 둥근 모서리.
+  // 과한 그라데이션·글로우는 쓰지 않는다 — 하이라이트는 옅은 흰 띠 한 줄만.
+  // o.col이 있으면 그 색을 반투명으로 쓰고, 없으면 크림색 유리를 쓴다.)
+  const GLASS_A = 0.88;
   ui.panel = function (x, y, w, h, o) {
     gfx();
     o = o || NO;
     const col = o.col != null ? o.col : P.ui;
-    const edge = o.col != null ? G.col.dark(col, 0.14) : P.uiD;
     const r = Math.min(30, w / 2, h / 2);
     g.push();
     g.noStroke();
-    g.rrect(x + 3, y + 10, w - 6, h, r, P.black, 0.22);
-    g.stroke(4, P.line);
-    g.rrect(x, y, w, h, r, edge);
+    g.rrect(x + 3, y + 10, w - 6, h, r, P.black, 0.16);
+    g.stroke(2, P.teal);
+    g.rrect(x, y, w, h, r, P.teal, 0.5);
     g.noStroke();
-    g.rrect(x + 9, y + 9, w - 18, h - 18, Math.max(4, r - 8), col);
-    g.rrect(x + 18, y + 15, w - 36, 10, 5, P.white, 0.45);
+    g.rrect(x + 3, y + 3, w - 6, h - 6, Math.max(4, r - 3), col, GLASS_A);
+    g.rrect(x + 18, y + 15, w - 36, 10, 5, P.white, 0.2);
     if (o.title) {
-      const tc = o.titleCol != null ? o.titleCol : P.orange;
+      const tc = o.titleCol != null ? o.titleCol : P.teal;
       const tw = G.clamp(g.textW(String(o.title), 38) + 110, 240, w - 30);
       const tx = x + (w - tw) / 2, ty = y - 34;
-      g.rrect(tx + 2, ty + 9, tw - 4, 66, 22, P.black, 0.22);
-      g.stroke(4, P.line);
-      g.rrect(tx, ty + 6, tw, 66, 22, G.col.dark(tc, 0.28));
-      g.rrect(tx, ty, tw, 66, 22, tc);
+      g.rrect(tx + 2, ty + 9, tw - 4, 66, 22, P.black, 0.16);
+      g.stroke(2, P.teal);
+      g.rrect(tx, ty + 6, tw, 66, 22, G.col.dark(tc, 0.28), 0.95);
+      g.rrect(tx, ty, tw, 66, 22, tc, 0.95);
       g.noStroke();
-      g.rrect(tx + 10, ty + 6, tw - 20, 22, 11, P.white, 0.28);
+      g.rrect(tx + 10, ty + 6, tw - 20, 22, 11, P.white, 0.2);
       g.text(String(o.title), x + w / 2, ty + 33, 38, P.white, { outline: P.line, ow: 6, maxW: tw - 40 });
     }
     g.pop();
@@ -3190,7 +3196,7 @@ try {
     g.pop();
   };
 
-  // ---- 재화 칩 ----
+  // ---- 재화 칩 ---- (§5 글래스 마감: 반투명 흰 알약 + 얇은 틸 테두리 + 짙은 글자. 불투명 갈색 알약을 버린다. 값 변동 펄스는 틸로.)
   const chipSeen = Object.create(null); // res → {n, t}
   ui.chip = function (res, x, y, o) {
     gfx();
@@ -3207,12 +3213,12 @@ try {
     const cy = y + size / 2;
     g.push();
     g.noStroke();
-    g.rrect(x + size * 0.3, y + size * 0.12 + 4, w - size * 0.3, size * 0.76, size * 0.38, P.black, 0.2);
-    g.stroke(3, P.line);
-    g.rrect(x + size * 0.3, y + size * 0.12, w - size * 0.3, size * 0.76, size * 0.38, 0x6b5142, 0.92);
+    g.rrect(x + size * 0.3, y + size * 0.12 + 4, w - size * 0.3, size * 0.76, size * 0.38, P.black, 0.16);
+    g.stroke(2, P.teal);
+    g.rrect(x + size * 0.3, y + size * 0.12, w - size * 0.3, size * 0.76, size * 0.38, 0xffffff, 0.88);
     g.noStroke();
     g.text(G.fmt(n), x + size * 0.95 + (w - size * 1.05) / 2, cy + 1, Math.round(size * 0.56 * (1 + (punch - 1) * 0.5)),
-      k < 1 && o.n == null ? P.yellow : P.white, { outline: P.line, ow: 4, maxW: w - size * 1.2 });
+      k < 1 && o.n == null ? P.teal : P.line, { outline: null, maxW: w - size * 1.2 });
     ui.icon(res, x + size * 0.5, cy, size * 1.02 * punch);
     g.pop();
     return w;
@@ -7003,7 +7009,8 @@ try {
 
   function drawHUD(t) {
     g.noStroke();
-    g.rrect(128, 10, 580, 96, 24, 0x3a2a22, 0.5);
+    g.rrect(130, 14, 580, 96, 24, P.black, 0.16);
+    g.stroke(2, P.teal); g.rrect(128, 10, 580, 96, 24, 0xffffff, 0.88); g.noStroke(); // §5 글래스 HUD 칩
     // 목표 게이지
     const frac = disp / goal;
     const sc = 1 + punch * 0.06;
@@ -7013,10 +7020,10 @@ try {
     G.ui.icon('food', 164, 44, 58 * (1 + punch * 0.15));
     g.pop();
     let sub = (stage + 1) + '번째 밭 · 싹쓸이 ' + Math.min(99, Math.floor(100 * sweptN / sweepNeed)) + '%';
-    let scol = P.cream;
-    if (behindNow) { sub = '황금 작물 확률 ×' + goldMul.toFixed(1) + ' · ' + sub; scol = P.yellow; }   // v1.6: 뒤처지면 황금 확률 상승(고무줄 아님)
-    if (golden) { sub = '황금 시간 2배! · ' + sub; scol = P.yellow; }
-    else if (goalHit) { sub = '목표 달성! · ' + sub; scol = P.yellow; }
+    let scol = P.line;
+    if (behindNow) { sub = '황금 작물 확률 ×' + goldMul.toFixed(1) + ' · ' + sub; scol = P.teal; }   // v1.6: 뒤처지면 황금 확률 상승(고무줄 아님)
+    if (golden) { sub = '황금 시간 2배! · ' + sub; scol = P.teal; }
+    else if (goalHit) { sub = '목표 달성! · ' + sub; scol = P.teal; }
     g.text(sub, 346, 86, 21, scol, { outline: P.line, maxW: 360 });
     // 타이머
     const urgent = left <= 10 && !over;
@@ -8639,15 +8646,15 @@ try {
   function drawHUD() {
     const t = G.time;
     g.noStroke(); g.rrect(134, 22, 572, 68, 30, P.black, 0.2);
-    g.stroke(3, LINE); g.rrect(132, 18, 572, 68, 30, 0x5a4336, 0.94); g.noStroke();
+    g.stroke(2, P.teal); g.rrect(132, 18, 572, 68, 30, 0xffffff, 0.88); g.noStroke(); // §5 글래스 HUD 칩
     const hs = 1 + 0.35 * hudPunch;
     art.icon('star', 172, 51, 46 * hs);
-    g.text(delivered + '/' + goal, 244, 53, 34 * hs, delivered >= goal ? 0xffe27a : WHITE, { outline: LINE, ow: 6, maxW: 100 });
-    g.text(goalHit ? '보너스' : '목표', 318, 58, 20, goalHit ? 0xffe27a : 0xe6c88f, T_PLAIN);
+    g.text(delivered + '/' + goal, 244, 53, 34 * hs, delivered >= goal ? P.teal : P.line, { outline: null, maxW: 100 });
+    g.text(goalHit ? '보너스' : '목표', 318, 58, 20, goalHit ? P.teal : P.line, T_PLAIN);
     const fr = G.clamp(timeLeft / TIME, 0, 1), low = timeLeft < 10 && phase === 'play';
     art.icon('clock', 366, 52, low ? 42 + 5 * Math.sin(t * 12) : 40);
     G.ui.bar(392, 36, 216, 34, fr, low ? P.red : fr < 0.4 ? P.orange : P.good, { label: Math.ceil(timeLeft) + '초' });
-    g.text('Lv.' + L, 654, 53, 24, 0xffe9c2, T_OUT4);
+    g.text('Lv.' + L, 654, 53, 24, P.line, T_OUT4);
     if (phase === 'play' && !stuck) {
       // v1.6 상태 줄: 보너스 러시 카운트다운·패널티, 평상시엔 집중 사슬
       if (rush) {
@@ -8739,14 +8746,17 @@ try {
   function sfx(n, o) { try { G.audio.sfx(n, o); } catch (e) { /* 무음 */ } }
 
   // ------------------------------------------------------------ 데이터
+  // §2: 마을 파노라마 — 앞쪽 큰 건물(농장·훈련장·마탑·보물굴)과
+  // 뒤쪽 언덕 작은 건물(성문·어둠숲·광산·대장간·연금술·성벽)로 나눈다.
+  // 같은 열은 218px 이상 띄워 터치 영역이 겹치지 않게 한다.
   const B = {
     raid:     { x: 360, y: 404 },
-    tower:    { x: 122, y: 520 }, survivor: { x: 598, y: 520 },
-    runner:   { x: 360, y: 640 },
+    potion:   { x: 122, y: 520 }, survivor: { x: 598, y: 520 },
+    forge:    { x: 360, y: 640 },
     match3:   { x: 122, y: 750 }, mergedef: { x: 598, y: 750 },
-    forge:    { x: 360, y: 858 },
-    pin:      { x: 122, y: 978 }, potion:   { x: 598, y: 978 },
-    farm:     { x: 360, y: 1100 },
+    farm:     { x: 360, y: 862 },
+    runner:   { x: 122, y: 978 }, pin:      { x: 598, y: 978 },
+    tower:    { x: 360, y: 1100 },
   };
   const IDS = G.GAME_IDS;
   const BUILD_ORDER = ['runner', 'tower', 'pin', 'survivor', 'match3', 'forge', 'potion', 'mergedef'];   // 사슬 순서대로 짓는다
@@ -8810,6 +8820,7 @@ try {
   let obPick = 'fox', nameEl = null;
   let tutK = 0;
   let coachId = null;               // 첫 플레이 코치 안내 중인 게임 id
+  let topSheetOpen = false;         // §1: 상단 재화 시트(열린 재화 목록) 열림 여부
   let resetArm = 0;                 // 도움말 초기화 버튼 1차 탭 시각(G.time), 10초 안에 2차 탭해야 초기화
   const bot = { t: 0, wait: 0.8, next: null, acts: 0, entered: 0, shop: 0 };
   let celeb = null;                 // 성장 축하 연출 {title, sub, before, after, rows, p0, p1, t, col}
@@ -9025,14 +9036,22 @@ try {
 
   // ------------------------------------------------------------ 행동
   function pop(id, amt) { popT[id] = { t: 0, a: amt || 0.22 }; }
-  function bScale(id) { const l = G.lvl(id); return l < 1 ? 0.9 : 0.82 + 0.033 * l; }
-  function bTop(id) {
-    const l = G.lvl(id);
-    if (l < 1) return 110;
-    let h = 150;
-    if (id === 'tower') h = 170 + 9 * l; else if (id === 'raid') h = 175 + 3 * l; else if (id === 'runner') h = 135;
-    else if (id === 'pin') h = 110 + 4 * l; else if (id === 'match3') h = 125 + 3 * l; else if (id === 'mergedef') h = 115 + 4 * l;
-    return h * bScale(id);
+  // §2: 앞줄 건물은 크게, 뒤 언덕 건물은 작게 그린다(원근 파노라마).
+  const FRONT_IDS = { farm: 1, runner: 1, tower: 1, pin: 1 };
+  function rowScale(id) { return FRONT_IDS[id] ? 1 : 0.62; }
+  function bScale(id) { const l = G.lvl(id); return (l < 1 ? 0.9 : 0.82 + 0.033 * l) * rowScale(id); }
+  function bH(id, l) {   // 레벨 l일 때 건물의 높이(스케일 전)
+    if (id === 'tower') return 170 + 9 * l; if (id === 'raid') return 175 + 3 * l; if (id === 'runner') return 135;
+    if (id === 'pin') return 110 + 4 * l; if (id === 'match3') return 125 + 3 * l; if (id === 'mergedef') return 115 + 4 * l; return 150;
+  }
+  function bTop(id) { const l = G.lvl(id); return bH(id, Math.max(l, 1)) * bScale(id); }
+  // §2: 건물 터치 영역(월드 좌표). 앞줄은 크게, 뒤 언덕은 작게 잡고
+  // 영역끼리 최소 8px 간격을 둔다(위쪽은 건물 높이만큼만 잡는다).
+  function tapRect(id) {
+    const b = B[id], front = !!FRONT_IDS[id];
+    const hw = front ? 100 : 78;
+    const top = Math.min(bTop(id), front ? 164 : 120);
+    return { x0: b.x - hw, y0: b.y - top - 6, x1: b.x + hw, y1: b.y + 46 };
   }
   function standPos(id) {
     const b = B[id];
@@ -9047,16 +9066,84 @@ try {
   }
   function setTab(t) {
     if (tab === t) return;
-    tab = t; sel = null;
+    tab = t; sel = null; topSheetOpen = false;
     if (t === 'animal') { animalSel = st().hero.animal; }
     if (t === 'cos') { cosSel = st().hero.cos[cosSlot] || 'none'; }
   }
+  // ---- §1: 상단 재화 바 — 골드+보석만, 탭하면 열린 재화 목록 시트 ----
+  // "열린 재화" = 지금까지 한 번이라도 보유한 적 있는 재화. flags의 res_<id>에
+  // 기록해 저장 구조를 바꾸지 않고 유지한다(시작 지갑 gold/potion은 처음부터 열림).
+  function resSeen(res) {
+    if ((G.BAL.startWallet[res] || 0) > 0) return true;
+    if (G.wallet.get(res) > 0) return true;
+    return !!st().flags['res_' + res];
+  }
+  function markResSeen() {
+    let changed = false;
+    for (let i = 0; i < G.RES_IDS.length; i++) {
+      const res = G.RES_IDS[i];
+      if (G.wallet.get(res) > 0 && !st().flags['res_' + res]) { st().flags['res_' + res] = 1; changed = true; }
+    }
+    if (changed) G.touch();
+  }
+  function unlockedRes() {
+    const out = [];
+    for (let i = 0; i < G.RES_IDS.length; i++) if (resSeen(G.RES_IDS[i])) out.push(G.RES_IDS[i]);
+    return out;
+  }
+  // 상단 바 큰 칩 위치(§1). gold 왼쪽, gems 오른쪽.
+  const TOP_CHIP = { gold: { x: 12, y: 14, w: 330 }, gems: { x: 378, y: 14, w: 330 } };
+  const TOP_CHIP_SIZE = 56;
+  function topChipCenter(res) {
+    const c = TOP_CHIP[res] || TOP_CHIP.gold;
+    return { x: c.x + TOP_CHIP_SIZE * 0.5, y: c.y + TOP_CHIP_SIZE / 2 };
+  }
+  // 재화 시트 행 위치(2열). 시트가 닫혀 있을 때의 보상 날아가기 목적지는
+  // chipPos()가 따로 정한다(닫혀 있으면 보이는 상단 칩으로).
+  const RES_SHEET = { x: 40, y: 176, w: 640, rowY: 232, rowH: 56, colX: [60, 370] };
+  function resSheetRows() { return Math.ceil(unlockedRes().length / 2); }
+  function resSheetH() {
+    const rows = Math.max(1, resSheetRows());
+    return (RES_SHEET.rowY - RES_SHEET.y) + rows * RES_SHEET.rowH + 76;
+  }
+  function resRowPos(res) {
+    const list = unlockedRes(), i = list.indexOf(res);
+    if (i < 0) return topChipCenter('gold');
+    const col = i % 2, row = (i / 2) | 0;
+    return { x: RES_SHEET.colX[col] + 22, y: RES_SHEET.rowY + row * RES_SHEET.rowH + 22 };
+  }
   function chipPos(res) {
-    const i = G.RES_IDS.indexOf(res);
-    return i < 6 ? { x: 6 + i * 118 + 20, y: 28 } : { x: 65 + (i - 6) * 118 + 20, y: 72 };
+    if (res === 'gold' || res === 'gems') return topChipCenter(res);
+    if (topSheetOpen) return resRowPos(res);
+    return topChipCenter('gold');   // 시트가 닫혀 있으면 보이는 상단 칩으로 날아간다
   }
   function flyCost(cost, x, y) {
     for (const k in cost) { const p = chipPos(k); try { fx.fly(k, p.x, p.y, x, y, 5); } catch (e) { /* 연출 생략 */ } }
+  }
+  // ---- §3: 출석 보상 → 퀘스트 카드 ----
+  // 하루 1회 금화 +20. 날짜는 저장 필드 attend 1개에만 기록한다(경제 수치·퀘스트 보상 동결).
+  const ATTEND_REWARD = 20;
+  function attendDay() {
+    const d = new Date(), m = d.getMonth() + 1, dd = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+  }
+  function attendClaimed() { return st().attend === attendDay(); }
+  function claimAttend() {
+    if (attendClaimed()) return false;
+    st().attend = attendDay();
+    G.wallet.add('gold', ATTEND_REWARD);
+    G.touch(); sfx('coin');
+    const cp = chipPos('gold');
+    try { fx.fly('gold', 300, 132, cp.x, cp.y, 4, function () { if (ui.bump) ui.bump('gold'); }); } catch (e) { /* 연출 생략 */ }
+    ui.toast('출석 보상 +20 금화!');
+    return true;
+  }
+  // 퀘스트 카드 바로가기: 입장 목표면 미니게임으로 바로 들어간다. 그 외는 기존 goGoal()과 같다.
+  function questGo() {
+    const gl = goal();
+    if (gl.kind === 'quest') { doQuest(); return; }
+    if (gl.kind === 'enter' && gl.id && doEnter(gl.id)) return;
+    goGoal();
   }
   function doBuild(id) {
     const l = G.lvl(id), e = G.ECON[id], b = B[id];
@@ -9484,27 +9571,29 @@ try {
     },
   };
 
+  // §2: 잠긴 건물 — 1레벨 실루엣을 회색 베일로 채도를 낮춰 보여주고
+  // 자물쇠 + 가격표만 얹는다(다음 해금은 건물 자체의 가격표로 보인다).
+  // drawBuilding이 g.scale(bScale) 뒤에 부르므로 좌표는 스케일 공간이다.
+  const LOCK_HW = { farm: 92, runner: 88, tower: 58, pin: 90, match3: 94, forge: 85, potion: 75, mergedef: 90, survivor: 85, raid: 116 };
   function drawPlot(id, t) {
     const e = G.ECON[id], can = E.canPay(E.buildCost(id));
-    N(); g.ellipse(0, -6, 82, 24, 0xc9a070); g.ellipse(-10, -9, 56, 14, 0xd9b488, 0.8);
-    const ps = [-74, -2, -40, -24, 40, -24, 74, -2];
-    for (let i = 0; i < 4; i++) { g.line(ps[i * 2], ps[i * 2 + 1], ps[i * 2], ps[i * 2 + 1] - 26, 8, P.line); g.line(ps[i * 2], ps[i * 2 + 1], ps[i * 2], ps[i * 2 + 1] - 26, 4, 0xe8b87a); }
-    for (let i = 0; i < 3; i++) g.line(ps[i * 2], ps[i * 2 + 1] - 20, ps[i * 2 + 2], ps[i * 2 + 3] - 20, 3, i % 2 ? P.red : P.yellow);
-    S(2.5); g.crect(20, -8, 60, 10, 3, 0xd9a066, 1, -0.12); g.crect(24, -17, 54, 10, 3, 0xe8b87a, 1, 0.1); N();
-    art.prop('crate', 52, 2, 34, { shadow: false });
-    g.push(); g.translate(-30, 4); g.rotate(sin(t * 2 + B[id].x) * 0.05);
-    art.prop('sign', 0, 0, 84, { shadow: false });
-    g.pop();
-    art.icon('lock', -30, -52, 32);
-    // 가격표
+    const top = bH(id, 1), hw = LOCK_HW[id] || 90;
+    DRAW[id](1, t);   // 잠겨도 건물 형태가 보이는 파노라마 실루엣
+    N(); g.rrect(-hw, -top - 8, hw * 2, top + 14, 18, 0x9aa0a8, 0.42);   // 채도 낮추는 베일
+    const ly = -top * 0.52;
+    S(); g.circle(0, ly, 27, P.white, 0.9); N();
+    art.icon('lock', 0, ly, 38);
+    // 가격표 — 실루엣 위에 띄운다. 마탑만 키가 커서 농장 라벨과
+    // 겹치므로 옆 빈 공간(+105)으로 옮긴다.
     const cost = E.buildCost(id), k = Object.keys(cost)[0];
-    const by = -98 + (can ? -abs(sin(t * 4)) * 8 : 0);
-    if (can) g.glow(0, by, 60, P.yellow, 0.35);
-    S(); g.rrect(-58, by - 22, 116, 44, 20, can ? 0xfff6c8 : P.white);
-    g.tri(-9, by + 20, 9, by + 20, 0, by + 33, can ? 0xfff6c8 : P.white);
-    N(); g.rect(-8, by + 16, 16, 6, can ? 0xfff6c8 : P.white);
-    art.icon(k, -32, by, 36);
-    g.text(G.fmt(cost[k]), 12, by + 1, 26, can ? 0x3d9a4a : 0xc0675a, { outline: null });
+    const bx = id === 'tower' ? 105 : 0;
+    const by = -top - 34 + (can ? -abs(sin(t * 4)) * 8 : 0);
+    if (can) g.glow(bx, by, 60, P.yellow, 0.35);
+    S(); g.rrect(bx - 58, by - 22, 116, 44, 20, can ? 0xfff6c8 : P.white);
+    g.tri(bx - 9, by + 20, bx + 9, by + 20, bx, by + 33, can ? 0xfff6c8 : P.white);
+    N(); g.rect(bx - 8, by + 16, 16, 6, can ? 0xfff6c8 : P.white);
+    art.icon(k, bx - 32, by, 36);
+    g.text(G.fmt(cost[k]), bx + 12, by + 1, 26, can ? 0x3d9a4a : 0xc0675a, { outline: null });
     void e;
   }
 
@@ -9545,6 +9634,11 @@ try {
     }
     if (isGoal && id !== sel && !(id === 'raid' && st().raidCharge > 0 && l > 0)) {
       const ay = b.y - bTop(id) - 22 - abs(sin(t * 5)) * 12;
+      // §2: 현재 퀘스트 대상 건물 위 "퀘스트!" 핑(튜토리얼 화살표는 별도 유지)
+      const qw = g.textW('퀘스트!', 20) + 26, qy = ay - 52;
+      N(); g.rrect(b.x - qw / 2 + 1, qy - 15, qw, 30, 15, P.black, 0.2);
+      S(); g.rrect(b.x - qw / 2, qy - 17, qw, 30, 15, 0xffc93c); N();
+      g.text('퀘스트!', b.x, qy - 1, 20, P.line, { outline: null });
       g.glow(b.x, ay, 34, P.yellow, 0.5);
       art.icon('arrow_d', b.x, ay, 50);
     }
@@ -9559,7 +9653,7 @@ try {
     g.push();
     g.translate(b.x, b.y);
     N();
-    if (id === sel) { const r = 1 + 0.05 * sin(t * 5); g.ellipse(0, 6, 108 * r, 30 * r, P.yellow, 0.55); g.ellipse(0, 6, 96 * r, 25 * r, 0xfff6c8, 0.5); }
+    if (id === sel) { const r = 1 + 0.05 * sin(t * 5); g.ellipse(0, 6, 108 * s * r, 30 * s * r, P.yellow, 0.55); g.ellipse(0, 6, 96 * s * r, 25 * s * r, 0xfff6c8, 0.5); }
     g.ellipse(0, 2, 92 * s, 17 * s, P.black, 0.13);
     g.scale(s * sx, s * sy);
     if (l < 1) drawPlot(id, t); else DRAW[id](l, t);
@@ -9586,6 +9680,8 @@ try {
     g.translate(0, camY);
     g.ellipse(80, 400, 280, 70, 0x7fcf63); g.ellipse(640, 404, 300, 76, 0x7fcf63);
     g.grad(0, 372, W, 500, 0x9be065, 0x8ad45a); g.rect(0, 870, W, 1000, 0x8ad45a);
+    // §2: 뒤쪽 언덕 마운드 — 뒤줄 건물들이 언덕 위에 선 파노라마 전경
+    g.ellipse(360, 555, 430, 165, 0x93dc6e);
     for (let i = 0; i < 9; i++) g.ellipse((i * 197 + 60) % W, 470 + i * 86, 70, 20, 0xa8e874, 0.55);
     // 뒤쪽 나무 줄
     for (let i = 0; i < 9; i++) {
@@ -9657,6 +9753,7 @@ try {
     g.pop();
   }
   function villageInput() {
+    if (topSheetOpen) return;   // §1: 재화 시트가 열려 있으면 마을 탭을 막는다
     if (!I.released || G.dist(I.x, I.y, I.startX, I.startY) > 18) return;
     const y = I.y;
     if (y < 166 || y > 1160) return;
@@ -9664,9 +9761,9 @@ try {
     const wy = y - camY;
     let best = null, bd = 1e9;
     for (let i = 0; i < IDS.length; i++) {
-      const id = IDS[i], b = B[id], top = bTop(id);
-      if (abs(I.x - b.x) < 100 && wy > b.y - top - 6 && wy < b.y + 46) {
-        const d = abs(I.x - b.x) + abs(wy - (b.y - top * 0.4)) * 0.5;
+      const id = IDS[i], b = B[id], r = tapRect(id);   // §2: 건물별 터치 영역
+      if (I.x >= r.x0 && I.x <= r.x1 && wy >= r.y0 && wy <= r.y1) {
+        const d = abs(I.x - b.x) + abs(wy - (b.y - (b.y - r.y0) * 0.4)) * 0.5;
         if (d < bd) { bd = d; best = id; }
       }
     }
@@ -9725,37 +9822,107 @@ try {
         else if (q0.k === 'lvl') goalRes = E.lacking(E.upgradeCost(lowestBuilding() || 'farm'));
       }
     }
-    for (let i = 0; i < G.RES_IDS.length; i++) {
-      const x = i < 6 ? 6 + i * 118 : 65 + (i - 6) * 118, y = i < 6 ? 8 : 52;
-      if (G.RES_IDS[i] === goalRes) g.glow(x + 56, y + 20, 66, P.yellow, 0.35 + 0.2 * sin(G.time * 5));
-      ui.chip(G.RES_IDS[i], x, y, { size: 40, w: 112 });
+    // §1: 상단 바에는 골드와 보석(다이아) 두 개만 크게 표시한다.
+    markResSeen();
+    const topIds = ['gold', 'gems'];
+    for (let i = 0; i < topIds.length; i++) {
+      const res = topIds[i], c = TOP_CHIP[res];
+      if (res === goalRes) g.glow(c.x + TOP_CHIP_SIZE * 0.5, c.y + TOP_CHIP_SIZE / 2, 150, P.yellow, 0.35 + 0.2 * sin(G.time * 5));
+      ui.chip(res, c.x, c.y, { size: TOP_CHIP_SIZE, w: c.w });
     }
-    // 다음 목표
+    // 현재 퀘스트 재화가 상단 바에 없으면(골드·보석 외) 시트 열림을 유도한다:
+    // 보석 칩에 펄스를 띄우고, 시트 안에서는 해당 재화 행에 펄스를 띄운다.
+    if (goalRes && goalRes !== 'gold' && goalRes !== 'gems') {
+      const gc = TOP_CHIP.gems;
+      g.glow(gc.x + TOP_CHIP_SIZE * 0.5, gc.y + TOP_CHIP_SIZE / 2, 120, P.yellow, 0.22 + 0.14 * sin(G.time * 5));
+    }
+    // 골드 또는 보석 칩 탭 → 열린 재화 목록 시트 토글
+    if (ui.tapped(TOP_CHIP.gold.x, TOP_CHIP.gold.y, TOP_CHIP.gold.w, 68) ||
+        ui.tapped(TOP_CHIP.gems.x, TOP_CHIP.gems.y, TOP_CHIP.gems.w, 68)) {
+      topSheetOpen = !topSheetOpen; sfx('click');
+    }
+    // §1: 열린 재화 목록 시트 — 지금까지 연 재화만 숫자까지 보여준다.
+    if (topSheetOpen) {
+      const list = unlockedRes();
+      const px = RES_SHEET.x, py = RES_SHEET.y, pw = RES_SHEET.w, ph = resSheetH();
+      g.push(); N();
+      g.rect(0, 96, W, G.H - 96, 0x1d1626, 0.45);   // 뒷배경 dim
+      g.pop();
+      ui.panel(px, py, pw, ph);
+      g.text('보유 재화', px + pw / 2, py + 34, 30, P.white, { outline: P.line, ow: 5 });
+      g.text('지금까지 연 재화만 보여요', px + pw / 2, py + 62, 20, BROWN, { outline: null });
+      for (let i = 0; i < list.length; i++) {
+        const res = list[i], col = i % 2, row = (i / 2) | 0;
+        const cx = RES_SHEET.colX[col], cy = RES_SHEET.rowY + row * RES_SHEET.rowH;
+        if (res === goalRes) g.glow(cx + 145, cy + 22, 150, P.yellow, 0.35 + 0.2 * sin(G.time * 5));
+        ui.chip(res, cx, cy, { size: 44, w: 290 });
+      }
+      if (!list.length) g.text('아직 연 재화가 없어요', px + pw / 2, RES_SHEET.rowY + 22, 24, BROWN, { outline: null });
+      if (ui.button(px + pw - 132, py + ph - 68, 108, 52, '닫기', { col: P.blue, size: 26 })) { topSheetOpen = false; }
+      // 시트 밖(배경) 탭 → 닫기. 패널 안 탭은 닫지 않는다.
+      if (I.released && I.y >= 96 &&
+          !(I.x >= px && I.x < px + pw && I.y >= py && I.y < py + ph) &&
+          !(I.startX >= px && I.startX < px + pw && I.startY >= py && I.startY < py + ph)) {
+        topSheetOpen = false;
+      }
+    }
+    // §3: 출석 스트립 / 퀘스트 카드 자리 (상단 바 아래, y 100-160).
+    // 튜토리얼 중(ob<9)에는 기존 목표 칩을 그대로 보여주고, 튜토리얼이 끝나면
+    // 출석을 안 받았으면 출석 스트립, 받았으면 퀘스트 카드를 보여준다.
+    // 퀘스트 표시는 이 자리 하나뿐이다(기존 퀘스트 칩은 이 카드로 통합).
     const gl = goal(), t = G.time;
     const qb = G.clamp(questBump, 0, 1);
     const pulse = 1 + 0.012 * sin(t * 4) + qb * 0.035 * (1 + sin(t * 10));
     g.push(); g.translate(304, 132); g.scale(pulse); g.translate(-304, -132);
     N(); g.rrect(10, 106, 590, 60, 22, P.black, 0.2);
     if (qb > 0) g.glow(304, 130, 330, P.yellow, 0.35 * qb);
-    S(); g.rrect(8, 100, 590, 60, 22, qb > 0 ? G.col.mix(P.cream, 0xfff0a0, qb) : P.cream); N();
+    g.stroke(2, P.teal); g.rrect(8, 100, 590, 60, 22, 0xffffff, 0.88); N(); // §5 글래스: 반투명 흰 카드 + 틸 테두리
     const qc = ob() >= 9 ? G.quest.current() : null, qDone = gl.kind === 'quest';
-    if (qDone) g.glow(68, 130, 90 + sin(t * 6) * 10, P.yellow, 0.6);
-    g.rrect(16, 106, 104, 48, 16, qDone ? P.green : qc ? 0x8a5cd6 : gl.kind === 'wait' ? 0x7a8aa0 : P.orange);
-    if (qc) {
+    if (ob() >= 9 && !attendClaimed()) {
+      // ---- 출석 스트립: 받으면 금화 +20, 스트립이 사라지고 그 자리에 퀘스트 카드가 나타난다 ----
+      g.rrect(16, 106, 104, 48, 16, P.green);
+      g.text('출석', 68, 130, 20, P.white, { outline: P.line, ow: 4 });
+      g.text('오늘 출석하고 금화 +20 받기', 130, 119, 23, P.line, { align: 'left', outline: null, maxW: 330 });
+      g.text('하루 1번 · 내일 다시 와요', 130, 144, 18, BROWN, { align: 'left', outline: null, maxW: 330 });
+      if (!topSheetOpen && ui.button(478, 106, 108, 48, '받기', { col: P.green, size: 24 })) { claimAttend(); }
+    } else if (ob() >= 9 && qc) {
+      // ---- 퀘스트 카드: 내용 + 진행률 바 + 보상 + 바로가기 ----
+      const pr = G.quest.progress(qc);
+      if (qDone) g.glow(68, 130, 90 + sin(t * 6) * 10, P.yellow, 0.6);
+      g.rrect(16, 106, 104, 48, 16, qDone ? P.green : 0x8a5cd6);
       g.text('퀘스트', 68, 120, 19, P.white, { outline: P.line, ow: 4 });
       g.text((G.quest.index() + 1) + '/' + G.QUESTS.length, 68, 142, 17, P.white, { outline: P.line, ow: 3.5 });
-    } else g.text(gl.kind === 'wait' ? '휴식' : '다음 목표', 68, 130, 20, P.white, { outline: P.line, ow: 4 });
-    let t1 = gl.text, t2 = gl.why;
-    if (qc && !qDone) { const pr = G.quest.progress(qc); t1 = G.quest.text(qc) + '  (' + pr[0] + '/' + pr[1] + ')'; t2 = '→ ' + gl.text; }
-    if (t2) {
-      g.text(t1, 130, 119, 23, qDone ? 0x2f8a3c : P.line, { align: 'left', outline: null, maxW: 420 });
-      g.text(t2, 130, 144, 18, BROWN, { align: 'left', outline: null, maxW: 420 });
-    } else g.text(t1, 130, 130, 24, P.line, { align: 'left', outline: null, maxW: 420 });
-    if (qDone) { const s2 = 1 + 0.12 * abs(sin(t * 5)); g.push(); g.translate(570, 130); g.scale(s2); ui.icon('gift', 0, 0, 40); g.pop(); }
-    else if (gl.kind !== 'none' && gl.kind !== 'wait') ui.icon('arrow_r', 572, 130 + 0, 34);
+      if (qDone) {
+        g.text('퀘스트 완료! 탭해서 보상 받기', 130, 119, 23, 0x2f8a3c, { align: 'left', outline: null, maxW: 330 });
+        g.text('보상: ' + costStr(qc.r), 130, 144, 18, BROWN, { align: 'left', outline: null, maxW: 330 });
+        const s2 = 1 + 0.12 * abs(sin(t * 5)); g.push(); g.translate(452, 130); g.scale(s2); ui.icon('gift', 0, 0, 40); g.pop();
+      } else {
+        g.text(G.quest.text(qc) + '  (' + pr[0] + '/' + pr[1] + ')', 130, 119, 23, P.line, { align: 'left', outline: null, maxW: 330 });
+        ui.bar(130, 138, 200, 16, pr[1] ? pr[0] / pr[1] : 0, P.green);
+        g.text('보상 ' + costStr(qc.r), 340, 146, 17, BROWN, { align: 'left', outline: null, maxW: 130 });
+      }
+      if (!topSheetOpen && ui.button(478, 106, 108, 48, qDone ? '보상 받기' : '바로가기', { col: P.orange, size: 20 })) { questGo(); }
+      else if (!topSheetOpen && ui.tapped(8, 100, 462, 60) && gl.kind !== 'none') { sfx('click'); questGo(); }
+    } else {
+      // ---- 튜토리얼 중 / 퀘스트 전부 완료: 기존 목표 칩 그대로 ----
+      if (qDone) g.glow(68, 130, 90 + sin(t * 6) * 10, P.yellow, 0.6);
+      g.rrect(16, 106, 104, 48, 16, qDone ? P.green : qc ? 0x8a5cd6 : gl.kind === 'wait' ? 0x7a8aa0 : P.orange);
+      if (qc) {
+        g.text('퀘스트', 68, 120, 19, P.white, { outline: P.line, ow: 4 });
+        g.text((G.quest.index() + 1) + '/' + G.QUESTS.length, 68, 142, 17, P.white, { outline: P.line, ow: 3.5 });
+      } else g.text(gl.kind === 'wait' ? '휴식' : '목표', 68, 130, 20, P.white, { outline: P.line, ow: 4 });
+      let t1 = gl.text, t2 = gl.why;
+      if (qc && !qDone) { const pr = G.quest.progress(qc); t1 = G.quest.text(qc) + '  (' + pr[0] + '/' + pr[1] + ')'; t2 = '→ ' + gl.text; }
+      if (t2) {
+        g.text(t1, 130, 119, 23, qDone ? 0x2f8a3c : P.line, { align: 'left', outline: null, maxW: 420 });
+        g.text(t2, 130, 144, 18, BROWN, { align: 'left', outline: null, maxW: 420 });
+      } else g.text(t1, 130, 130, 24, P.line, { align: 'left', outline: null, maxW: 420 });
+      if (qDone) { const s2 = 1 + 0.12 * abs(sin(t * 5)); g.push(); g.translate(570, 130); g.scale(s2); ui.icon('gift', 0, 0, 40); g.pop(); }
+      else if (gl.kind !== 'none' && gl.kind !== 'wait') ui.icon('arrow_r', 572, 130 + 0, 34);
+      if (!topSheetOpen && ui.tapped(8, 100, 590, 60) && gl.kind !== 'none') { sfx('click'); goGoal(); }
+    }
     g.pop();
-    if (ui.tapped(8, 100, 590, 60) && gl.kind !== 'none') { sfx('click'); goGoal(); }
-    if (ui.button(606, 100, 108, 62, '', { col: P.blue })) { helpOn = true; }
+    if (!topSheetOpen && ui.button(606, 100, 108, 62, '', { col: P.blue })) { helpOn = true; }
     ui.icon('info', 630, 127, 32); g.text('도움말', 648, 128, 19, P.white, { align: 'left', outline: P.line, ow: 4 });
     g.pop();
   }
@@ -10168,7 +10335,7 @@ try {
   function tutNext() {
     const o = ob();
     sfx('pop');
-    if (o >= 3) { setOb(9); ui.toast('모험 시작! 「다음 목표」를 따라가 보세요'); goalT = 0; select(goal().id || 'runner'); }
+    if (o >= 3) { setOb(9); ui.toast('모험 시작! 퀘스트를 따라가 보세요'); goalT = 0; select(goal().id || 'runner'); }
     else { setOb(o + 1); tutK = 0; }
   }
   function drawPick() {
@@ -10215,7 +10382,7 @@ try {
     g.rect(0, 0, W, H, DIM, 0.55);
     ui.panel(40, 300, 640, 620, { title: e.name + ' — 처음이에요!', titleCol: e.col });
     g.text(c.how, 360, 430, 27, P.line, { outline: null, maxW: 560 });
-    S(); g.rrect(80, 530, 560, 56, 18, 0xfff6c8); N();
+    g.stroke(2, P.teal); g.rrect(80, 530, 560, 56, 18, 0xffffff, 0.75); N(); // §5 글래스
     g.text('목표: ' + c.goal, 360, 559, 24, P.line, { outline: null });
     g.text('입장: ' + E.costText(E.cost(id)) + '   보상: ' + c.rw, 360, 620, 24, BROWN, { outline: null });
     if (ui.button(150, 670, 420, 100, '시작하기', { col: P.green, size: 38 })) {
@@ -10512,7 +10679,7 @@ try {
     debug: function () {
       const gl = goal(), h = st().hero;
       return {
-        tab: tab, sel: sel, onboarding: ob(), goal: gl.text, goalKind: gl.kind, quest: G.quest.index(), restH: st().flags.botRestH || 0, goalId: gl.id || null,
+        tab: tab, sel: sel, topSheet: topSheetOpen, attend: st().attend || '', attendClaimed: attendClaimed(), onboarding: ob(), goal: gl.text, goalKind: gl.kind, quest: G.quest.index(), restH: st().flags.botRestH || 0, goalId: gl.id || null,
         plays: totalPlays(), built: builtCount(), totalLvl: totalLvl(), heroLv: h.level, gear: h.gear.weapon + h.gear.armor + h.gear.helm,
         animals: h.ownedAnimals.length, cos: h.ownedCos.length, raidCharge: st().raidCharge, botActs: bot.acts, botEntered: bot.entered, help: helpOn,
       };
@@ -12494,8 +12661,8 @@ try {
     const t = G.time;
     g.noStroke();
     g.rrect(134, 22, 572, 80, 30, P.black, 0.2);
-    g.stroke(3, P.line);
-    g.rrect(132, 16, 572, 80, 30, 0x5a4336, 0.95);
+    g.stroke(2, P.teal);
+    g.rrect(132, 16, 572, 80, 30, 0xffffff, 0.88); // §5 글래스 HUD 칩
     g.noStroke();
     g.rrect(146, 22, 544, 8, 4, 0xffffff, 0.08);
     const n = S.goals.length, sw = n >= 3 ? 126 : 150;
@@ -14283,11 +14450,11 @@ try {
     // 처치 수
     if (kills !== vKills) { vKills = kills; sKills = String(kills); }
     g.noStroke();
-    g.rrect(544, 68, 158, 35, 17, P.black, 0.2);
-    g.stroke(3, P.line);
-    g.rrect(544, 64, 158, 35, 17, 0x6b5142, 0.92);
+    g.rrect(544, 68, 158, 35, 17, P.black, 0.16);
+    g.stroke(2, P.teal);
+    g.rrect(544, 64, 158, 35, 17, 0xffffff, 0.88); // §5 글래스 HUD 칩
     g.noStroke();
-    g.text(sKills, 636, 82, 26 * (1 + 0.2 * killPunch), 0xffffff, TS);
+    g.text(sKills, 636, 82, 26 * (1 + 0.2 * killPunch), P.line, TS);
     art.icon('sword', 553, 81, 46, IO);
     g.noStroke();
     // 웨이브 배너
@@ -15883,9 +16050,9 @@ try {
     }
     const pk = S.punch > 0 ? 1 + 0.22 * (S.punch / 0.18) : 1;
     g.noStroke(); g.rrect(278, 20, 190, 48, 24, 0x000000, 0.2);
-    g.stroke(3, P.line); g.rrect(276, 16, 190, 48, 24, 0x5a4336, 0.92); g.noStroke();
+    g.stroke(2, P.teal); g.rrect(276, 16, 190, 48, 24, 0xffffff, 0.88); g.noStroke(); // §5 글래스 HUD 칩
     G.art.icon('gold', HUDX, HUDY - 2, 50 * pk);
-    g.text(fmtN(Math.round(S.shown * S.mult)), 392, HUDY - 1, 31 * pk, S.punch > 0 ? P.yellow : P.white, { outline: P.line, ow: 5, maxW: 120 });
+    g.text(fmtN(Math.round(S.shown * S.mult)), 392, HUDY - 1, 31 * pk, S.punch > 0 ? P.teal : P.line, { outline: null, maxW: 120 });
     g.stroke(3, P.line); g.crect(510, HUDY - 2, 64, 34, 14, P.purple, 1, -0.06); g.noStroke();
     g.text('×' + S.mult.toFixed(1), 510, HUDY - 2, 22, P.white, { outline: P.line, ow: 4, rot: -0.06 });
     for (let i = 0; i < S.heartsMax; i++) G.art.icon('heart', 690 - i * 40, HUDY - 2, 40, i < S.hearts ? undefined : { tint: 0x333333, a: 0.45 });
@@ -17484,8 +17651,8 @@ try {
     const t = G.time;
     g.noStroke();
     g.rrect(134, 22, 572, 68, 30, P.black, 0.18);
-    g.stroke(3, P.line);
-    g.rrect(132, 18, 572, 68, 30, 0x5a4336, 0.92);
+    g.stroke(2, P.teal);
+    g.rrect(132, 18, 572, 68, 30, 0xffffff, 0.88); // §5 글래스 HUD 칩
     g.noStroke();
     for (let k = 0; k < specs.length; k++) {
       const x = 168 + k * 44, done = k < puzzlesDone, cur = k === pi && !done;
@@ -17494,14 +17661,14 @@ try {
       if (done) art.icon('check', x + 12, 66, 20);
     }
     const x0 = 168 + specs.length * 44;
-    g.text('Lv.' + L, x0 + 22, 52, 22, 0xffe9c2, { outline: P.line, ow: 4 });
-    g.text('붓기 ' + movesPz, x0 + 104, 44, 22, P.white, { outline: P.line, ow: 4 });
-    g.text('목표 ' + par, x0 + 104, 68, 18, 0xd9c7a3, { outline: null });
+    g.text('Lv.' + L, x0 + 22, 52, 22, P.line, { outline: null });
+    g.text('붓기 ' + movesPz, x0 + 104, 44, 22, P.line, { outline: null });
+    g.text('목표 ' + par, x0 + 104, 68, 18, P.line, { outline: null });
     // 시간
     const low = timeLeft < 10, bx = x0 + 176, bw = 664 - bx - 38;
     art.icon('clock', bx, 52, low ? 36 + 4 * Math.sin(t * 12) : 34);
     G.ui.bar(bx + 22, 38, bw, 28, timeLeft / Math.max(1, timeMax), low ? P.bad : timeLeft < 25 ? P.orange : P.good);
-    g.text(String(Math.ceil(timeLeft)), 676, 53, 26, low ? 0xff8f8f : P.white, { outline: P.line, ow: 4 });
+    g.text(String(Math.ceil(timeLeft)), 676, 53, 26, low ? P.bad : P.line, { outline: null });
     // 도움말
     const tip = TIPS[L];
     if (tip && phase !== 'clear' && G.time > 5.2 && rows === 1) {
@@ -23783,8 +23950,8 @@ try {
     const t = G.time;
     g.noStroke();
     g.rrect(134, 22, 572, 68, 30, P.black, 0.18);
-    g.stroke(3, P.line);
-    g.rrect(132, 18, 572, 68, 30, 0x5a4336, 0.9);
+    g.stroke(2, P.teal);
+    g.rrect(132, 18, 572, 68, 30, 0xffffff, 0.88); // §5 글래스 HUD 칩
     g.noStroke();
     // 탑 진행
     for (let k = 0; k < 3; k++) {
@@ -23797,30 +23964,30 @@ try {
       g.pop();
       if (done) art.icon('check', x, 62, 20);
     }
-    g.text('Lv.' + L, 318, 52, 22, 0xffe9c2, { outline: P.line, ow: 4 });
+    g.text('Lv.' + L, 318, 52, 22, P.line, { outline: null });
     // 하트
     const hs = 1 + hudPunch * 0.25;
     for (let k = 0; k < heartsMax; k++) art.icon('heart', 376 + k * 40, 52, 38 * (k === dispHearts ? hs : 1), k < dispHearts ? undefined : { tint: 0x3a2c28, a: 0.55 });
     // 방패·열쇠
     art.icon('shield', 520, 52, 40, dispShield > 0 ? undefined : { a: 0.3 });
-    g.text(String(dispShield), 548, 56, 26, dispShield > 0 ? P.white : 0xa08e80, { outline: P.line, ow: 4 });
+    g.text(String(dispShield), 548, 56, 26, dispShield > 0 ? P.line : 0xa08e80, { outline: null });
     if (L >= 5 || dispKeys > 0) {
       art.icon('keys', 606, 52, 40, dispKeys > 0 ? undefined : { a: 0.3 });
-      g.text(String(dispKeys), 634, 56, 26, dispKeys > 0 ? P.white : 0xa08e80, { outline: P.line, ow: 4 });
+      g.text(String(dispKeys), 634, 56, 26, dispKeys > 0 ? P.line : 0xa08e80, { outline: null });
     }
     // 하단 도움말
     const tip = TIPS[L];
     if (tip) {
       const tw = g.textW(tip, 24) + 84;
-      g.stroke(3, P.line);
-      g.rrect(G.W / 2 - tw / 2, 1204, tw, 50, 25, 0x5a4336, 0.85);
+      g.stroke(2, P.teal);
+      g.rrect(G.W / 2 - tw / 2, 1204, tw, 50, 25, 0xffffff, 0.88); // §5 글래스 HUD 칩
       g.noStroke();
       art.icon('bolt', G.W / 2 - tw / 2 + 30, 1229, 30);
-      g.text(tip, G.W / 2 + 16, 1230, 24, 0xfff3d6, { outline: null, maxW: 600 });
+      g.text(tip, G.W / 2 + 16, 1230, 24, P.line, { outline: null, maxW: 600 });
     }
     // v1.6: 탑별 타이머(60초)를 항상 보인다
     art.icon('clock', 672, 52, 34);
-    g.text(String(Math.max(0, Math.ceil(timeLeft))), 672, 104, 26, timeLeft < 10 ? C_BAD : P.white, { outline: P.line, ow: 4 });
+    g.text(String(Math.max(0, Math.ceil(timeLeft))), 672, 104, 26, timeLeft < 10 ? C_BAD : P.line, { outline: null });
   }
   function drawHero() {
     const t = G.time;

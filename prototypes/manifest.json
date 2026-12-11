@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T00:08:17Z",
+  "updatedAt": "2026-12-11T01:03:44.400Z",
   "count": 11,
   "prototypes": [
     {
@@ -14,7 +14,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./1bit-signalman/",
-      "updatedAt": "2026-12-10T17:17:17.845Z",
+      "updatedAt": "2026-12-11T00:22:45.397Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -30,7 +30,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./necromancer-excel/",
-      "updatedAt": "2026-12-10T17:17:18.169Z",
+      "updatedAt": "2026-12-11T00:22:45.613Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -46,7 +46,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./aether-isle/",
-      "updatedAt": "2026-12-10T17:17:17.930Z",
+      "updatedAt": "2026-12-11T00:22:45.409Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -62,7 +62,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./neon-vigil/",
-      "updatedAt": "2026-12-11T09:35:00.000Z",
+      "updatedAt": "2026-12-11T00:22:45.618Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -78,7 +78,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./echo-library/",
-      "updatedAt": "2026-12-10T17:17:18.136Z",
+      "updatedAt": "2026-12-11T00:22:45.588Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -94,7 +94,7 @@
       "steamCandidate": true,
       "status": "proto_ready",
       "path": "./dice-forge/",
-      "updatedAt": "2026-12-10T17:17:18.069Z",
+      "updatedAt": "2026-12-11T00:22:45.585Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -110,7 +110,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./aquarium-courier/",
-      "updatedAt": "2026-12-10T17:17:18.056Z",
+      "updatedAt": "2026-12-11T00:22:45.580Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -126,7 +126,7 @@
       "steamCandidate": true,
       "status": "proto_ready",
       "path": "./reverse-labyrinth/",
-      "updatedAt": "2026-12-10T20:42:29.156Z",
+      "updatedAt": "2026-12-11T00:22:45.633Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -142,7 +142,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./minute-court/",
-      "updatedAt": "2026-12-10T20:42:29.154Z",
+      "updatedAt": "2026-12-11T01:03:15.025Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -158,7 +158,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./afterlife-transit/",
-      "updatedAt": "2026-12-11T00:08:17Z",
+      "updatedAt": "2026-12-11T01:03:15.011Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -169,12 +169,12 @@
       "genre": "동물 수집·왕국 경영 × 10종 아케이드 미니게임 모음",
       "summary": "10종 미니게임이 재화 사슬로 이어지는 동물 왕국 경영 모음: 농장→훈련장→마탑→보물굴→광산→대장간→연금방→성벽→어둠숲→성문, 동물 수집·주인공 장비 강화·35개 초반 퀘스트",
       "grade": "B",
-      "score": 79,
+      "score": 81,
       "steamTarget": false,
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./animal-kingdom/",
-      "updatedAt": "2026-12-10T20:42:29.181Z",
+      "updatedAt": "2026-12-11T01:03:15.098Z",
       "promotedWorker": null,
       "hubUrl": null
     }
