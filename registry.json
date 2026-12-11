@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T15:52:27.000Z",
+  "updatedAt": "2026-12-11T00:08:17Z",
   "items": [
     {
       "id": "window-cleaner",
@@ -501,7 +501,7 @@
       "hubUrl": null,
       "id": "afterlife-transit",
       "ideaPath": null,
-      "notes": "Drive 세부기획서 기반 (문서ID 1yJutL567HaJncTAZbju_4dmh4ET5KEf9skMkW-zLvTs). scores는 기획서 자가평가 91/S를 그대로 베끼지 않고 proto 제작자가 정직하게 재채점 (근거는 specs/afterlife-transit.md §6 및 notes.md). Proto는 1일 근무 단판(약 5분, 승객 9명)으로 축소. 풀 스펙의 14일 스토리/엔딩 5종/폭동·악령/업그레이드·진영 평판 3축은 미구현. | 🎯 스팀 타겟 (슬롯바운드 기준, 2026-12-10 지정) | v0.3 재측정(2026-12-11): originality 20/ techCost 22/ monetization 20/ viral 20 = 82/A — 일일 지침·숨은 플래그·생활비 정산·서연우 아크 반영 (근거는 specs/afterlife-transit.md §6).",
+      "notes": "Drive 세부기획서 기반 (문서ID 1yJutL567HaJncTAZbju_4dmh4ET5KEf9skMkW-zLvTs). scores는 기획서 자가평가 91/S를 그대로 베끼지 않고 proto 제작자가 정직하게 재채점 (근거는 specs/afterlife-transit.md §6 및 notes.md). Proto는 1일 근무 단판(약 5분, 승객 9명)으로 축소. 풀 스펙의 14일 스토리/엔딩 5종/폭동·악령/업그레이드·진영 평판 3축은 미구현. | 🎯 스팀 타겟 (슬롯바운드 기준, 2026-12-10 지정) | v0.3 재측정(2026-12-11): originality 20/ techCost 22/ monetization 20/ viral 20 = 82/A — 일일 지침·숨은 플래그·생활비 정산·서연우 아크 반영 (근거는 specs/afterlife-transit.md §6). | v2(2026-12-11): originality 24/ techCost 20/ monetization 22/ viral 23 = 89/A — 판정의 메아리·엔딩 8종+진영 3축·악령 유출·도전과제 26종·역의 비밀 7장·결정적 조립·그래픽 적용 (근거 specs/afterlife-transit.md §6).",
       "number": 20,
       "parentIds": [],
       "platform": "PC (Steam) / 웹",
@@ -511,11 +511,11 @@
       "protoUrl": "https://neoburi.racoon.workers.dev/proto/afterlife-transit/",
       "reviewPath": null,
       "scores": {
-        "originality": 20,
-        "techCost": 22,
-        "monetization": 20,
-        "viral": 20,
-        "total": 82
+        "originality": 24,
+        "techCost": 20,
+        "monetization": 22,
+        "viral": 23,
+        "total": 89
       },
       "specPath": "specs/afterlife-transit.md",
       "status": "proto_ready",
