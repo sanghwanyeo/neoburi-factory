@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120" role="img" aria-label="call number board with blank paper slips; numbers are rendered in code">
+  <defs>
+    <filter id="ink-bleed" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.15"/></filter>
+  </defs>
+  <g filter="url(#ink-bleed)" stroke="#3A3340" stroke-width="2" stroke-linejoin="round">
+    <rect x="8" y="14" width="224" height="92" rx="6" fill="#8A6B4F"/>
+    <rect x="20" y="28" width="92" height="64" rx="4" fill="#F5EBD7"/>
+    <rect x="128" y="28" width="92" height="64" rx="4" fill="#F5EBD7"/>
+    <path d="M20 44 H112 M20 60 H112 M20 76 H112" stroke="#B9A98A" stroke-width="1.5" fill="none"/>
+    <path d="M128 44 H220 M128 60 H220 M128 76 H220" stroke="#B9A98A" stroke-width="1.5" fill="none"/>
+    <circle cx="120" cy="24" r="4" fill="#8C2B2B"/>
+  </g>
+</svg>

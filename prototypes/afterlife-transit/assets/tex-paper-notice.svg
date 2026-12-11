@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" width="200" height="260" role="img" aria-label="blank paper notice, no text">
+  <defs>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="9" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.89  0 0 0 0 0.84  0 0 0 0 0.74  0 0 0 0.25 0"/></filter>
+  </defs>
+  <rect x="6" y="6" width="188" height="248" rx="6" fill="#F5EBD7" stroke="#3A3340" stroke-width="2"/>
+  <rect x="6" y="6" width="188" height="248" rx="6" filter="url(#paper)"/>
+  <rect x="26" y="26" width="52" height="64" fill="#EFE6CF" stroke="#3A3340" stroke-width="1.5"/>
+  <g stroke="#B9A98A" stroke-width="1.5"><path d="M26 116 H174"/><path d="M26 138 H174"/><path d="M26 160 H174"/><path d="M26 182 H174"/><path d="M26 204 H174"/></g>
+  <circle cx="100" cy="14" r="4" fill="#8C2B2B"/>
+  <rect x="26" y="222" width="60" height="16" fill="none" stroke="#3A3340" stroke-width="1.5"/>
+</svg>
