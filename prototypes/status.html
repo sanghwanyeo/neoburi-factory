@@ -180,6 +180,12 @@
       color: var(--muted);
       border-color: rgba(147, 161, 184, 0.35);
     }
+    .badge.itch {
+      background: rgba(250, 92, 92, 0.12);
+      color: #fca5a5;
+      border-color: rgba(250, 92, 92, 0.4);
+    }
+    .deploy-cell .badge { margin: 0 4px 4px 0; }
     .live { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .live.ok { color: var(--ok); font-weight: 700; }
     .live.bad { color: var(--bad); font-weight: 700; }
@@ -230,7 +236,7 @@
             <th>상태</th>
             <th>등급 · 점수</th>
             <th>플랫폼</th>
-            <th>스팀</th>
+            <th>배포</th>
             <th>라이브</th>
             <th>업데이트</th>
             <th>링크</th>
@@ -244,7 +250,9 @@
     <p class="foot-note">
       읽기 전용입니다. 목록 변경은 registry.json을 수정한 뒤 sync_manifest.mjs로
       manifest.json을 다시 동기화해 반영합니다. 라이브 상태는 이 페이지를 열 때 각
-      프로토타입 주소를 직접 요청해 확인합니다.
+      프로토타입 주소를 직접 요청해 확인합니다. 배포 세부정보는 manifest 기준입니다:
+      Proto Lab에 있는 프로토타입은 NEOBURI 배포, 스팀 타겟은 스팀 배포 예정(한국 제외),
+      스팀 후보는 별도 표기, 웹 플랫폼(스팀 타겟 제외)은 itch 배포 예정(한국 제외)입니다.
     </p>
   </div>
 
@@ -304,6 +312,24 @@
       }
     }
 
+    function isItchPlanned(item) {
+      if (item.steamTarget) return false;
+      return (item.platform || "").indexOf("웹") !== -1;
+    }
+
+    function deployChips(item) {
+      var chips = [{ text: "NEOBURI 배포", cls: "" }];
+      if (item.steamTarget) {
+        chips.push({ text: "스팀 배포 예정 · 한국 제외", cls: "steam" });
+      } else if (item.steamCandidate) {
+        chips.push({ text: "스팀 후보", cls: "muted" });
+      }
+      if (isItchPlanned(item)) {
+        chips.push({ text: "itch 배포 예정 · 한국 제외", cls: "itch" });
+      }
+      return chips;
+    }
+
     function renderSummary(items, liveOkCount) {
       var summary = document.getElementById("summary");
       summary.innerHTML = "";
@@ -311,10 +337,12 @@
       var byStatus = {};
       var steamTarget = 0;
       var steamCandidate = 0;
+      var itchPlanned = 0;
       items.forEach(function (item) {
         byStatus[item.status] = (byStatus[item.status] || 0) + 1;
         if (item.steamTarget) steamTarget += 1;
         if (item.steamCandidate) steamCandidate += 1;
+        if (isItchPlanned(item)) itchPlanned += 1;
       });
 
       var stats = [
@@ -322,6 +350,7 @@
         { label: "배포 완료", value: String(byStatus.proto_ready || 0), suffix: "개" },
         { label: "🎯 스팀 타겟", value: String(steamTarget), suffix: "개" },
         { label: "스팀 후보", value: String(steamCandidate), suffix: "개" },
+        { label: "itch 배포 예정", value: String(itchPlanned), suffix: "개" },
         { label: "라이브 확인됨", value: liveOkCount == null ? "-" : String(liveOkCount), suffix: liveOkCount == null ? "" : " / " + items.length + "개" },
       ];
 
@@ -360,15 +389,12 @@
 
         tr.appendChild(el("td", "muted", item.platform || "-"));
 
-        var steamTd = document.createElement("td");
-        if (item.steamTarget) {
-          steamTd.appendChild(el("span", "badge steam", "🎯 타겟"));
-        } else if (item.steamCandidate) {
-          steamTd.appendChild(el("span", "badge muted", "후보"));
-        } else {
-          steamTd.appendChild(el("span", "muted", "-"));
-        }
-        tr.appendChild(steamTd);
+        var deployTd = document.createElement("td");
+        deployTd.className = "deploy-cell";
+        deployChips(item).forEach(function (chip) {
+          deployTd.appendChild(el("span", "badge" + (chip.cls ? " " + chip.cls : ""), chip.text));
+        });
+        tr.appendChild(deployTd);
 
         var liveTd = el("td", "live checking", "확인 중…");
         liveTd.dataset.itemId = item.id;
