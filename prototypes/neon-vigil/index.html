@@ -207,11 +207,11 @@ const mix = (a,b,t) => a+(b-a)*t;
 const sstep = (a,b,x) => {const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
 const dist = (x,z) => Math.hypot(x,z);
 // Pillars — single source of truth for SIM collision and VIEW draw positions.
-// Ring: 44 beacons at ±28.4 (i=-30..30 step 6), half-extent .135.
-// Interior: 4 cover blocks at (±13,±13), half-extent .45. No RNG: pure data.
+// Ring: 44 beacons at ±28.4 (i=-30..30 step 6), half-extent .30 (0.60m wide).
+// Interior: 4 cover blocks at (±13,±13), half-extent 1.20 (2.40m wide). No RNG: pure data.
 const PILLARS=(()=>{const a=[];
- for(let i=-30;i<=30;i+=6)for(const s of [-1,1]){a.push([i,s*28.4,.135]);a.push([s*28.4,i,.135])}
- for(const sx of [-1,1])for(const sz of [-1,1])a.push([sx*13,sz*13,.45]);
+ for(let i=-30;i<=30;i+=6)for(const s of [-1,1]){a.push([i,s*28.4,.30]);a.push([s*28.4,i,.30])}
+ for(const sx of [-1,1])for(const sz of [-1,1])a.push([sx*13,sz*13,1.20]);
  return a})();
 // AABB-vs-circle push-out (square columns: exact). 2 passes for corner cases;
 // tangential motion is untouched, so bodies slide along faces.
@@ -863,7 +863,7 @@ function draw(s,snap=false){
   for(const [x,z] of [[i,sign*28.4],[sign*28.4,i]]){
    if(dist(x-p.x,z-p.z)>29.5)continue;
    bi++;
-   put('cube',x,.65,z,.27,.69,.27,.25,[.24,.17,.35]);
+   put('cube',x,.65,z,.60,.69,.60,.25,[.24,.17,.35]);
    const bp=.22*(1+.45*Math.sin(t*3.2+i));
    put('gem',x,1.57,z,bp,.39,bp,t*.7+i,beaconC,.64);
    if(bi%4===0)put('ring',x,.05,z,.55,1,.55,0,beaconC,.5+.3*Math.sin(t*3.2+i));
@@ -872,7 +872,7 @@ function draw(s,snap=false){
  // Interior cover blocks — same family as the ring (beacon colour, gem on top).
  for(const [x,z] of [[13,13],[13,-13],[-13,13],[-13,-13]]){
   if(dist(x-p.x,z-p.z)>29.5)continue;
-  put('cube',x,.65,z,.90,.69,.90,.25,[.24,.17,.35]);
+  put('cube',x,.65,z,2.40,.69,2.40,.25,[.24,.17,.35]);
   const bp=.22*(1+.45*Math.sin(t*3.2+x+z));
   put('gem',x,1.57,z,bp,.39,bp,t*.7+x+z,beaconC,.64);
  }
