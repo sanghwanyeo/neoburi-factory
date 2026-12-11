@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="hell acceptance stamp, flame icon">
+  <defs>
+    <filter id="ink-bleed" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.15"/>
+    </filter>
+  </defs>
+  <g filter="url(#ink-bleed)" fill="none" stroke="#A84A3F" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="24" cy="24" r="21" stroke-width="2.5"/>
+    <circle cx="24" cy="24" r="17" stroke-width="1.5"/>
+    <path d="M24 13 C27 18 31 20 31 26 A7 7 0 0 1 17 26 C17 22 19 20 20.5 18 C21 20 22 21 23 21.5 C22.5 18.5 23 15.5 24 13 Z" fill="#A84A3F" stroke="#3A3340" stroke-width="2"/>
+    <path d="M24 23 C25.5 25 26.5 26 26.5 28 A2.5 2.5 0 0 1 21.5 28 C21.5 26.5 22.5 25 24 23 Z" fill="#F5EBD7" stroke="none"/>
+  </g>
+</svg>
