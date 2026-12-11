@@ -319,13 +319,13 @@
       "architecture": "단일 정적 HTML + NEOBURI SDK 연동",
       "bm": "광고형 (구역 사이 전면 광고 + 보상형 부활 미구현)",
       "scores": {
-        "originality": 20,
-        "techCost": 23,
+        "originality": 22,
+        "techCost": 22,
         "monetization": 17,
         "viral": 19,
-        "total": 79
+        "total": 80
       },
-      "grade": "B",
+      "grade": "A",
       "status": "proto_ready",
       "createdAt": "2026-12-10",
       "parentIds": [],
@@ -338,7 +338,7 @@
       "promotedWorker": null,
       "hubUrl": null,
       "hubRegistered": false,
-      "notes": "허브에서 proto로 강등됨 (2026-12-10): minigame-hub games.json에서 제거, 원본은 sanghwanyeo/neon-vigil"
+      "notes": "허브에서 proto로 강등됨 (2026-12-10): minigame-hub games.json에서 제거, 원본은 sanghwanyeo/neon-vigil. v2(2026-12-11): 위험 콤보+집중 사격, 그래픽/VFX, HUD 개선, 모바일 겹침 수정 — 라이브 확인 후 79/B → 80/A 재채점"
     },
     {
       "architecture": "단일 정적 HTML (서버비 0원). Proto는 로컬 봇 고스트로 PvP 단순화. 정식안은 Cloudflare Pages + Workers + D1/KV 고스트 매칭",
