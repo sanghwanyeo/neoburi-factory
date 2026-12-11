@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" role="img" aria-label="보스 초상: 번개 직조자">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070711"/><stop offset=".6" stop-color="#1A1B2E"/>
+      <stop offset=".85" stop-color="#0e2a3a"/><stop offset="1" stop-color="#2DE2E6"/>
+    </linearGradient>
+    <filter id="g" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="480" height="600" fill="url(#bg)"/>
+  <rect x="14" y="14" width="452" height="572" fill="none" stroke="#FBBF24" stroke-width="4"/>
+  <rect x="26" y="26" width="428" height="548" fill="none" stroke="#FBBF24" stroke-width="1" opacity=".5"/>
+  <g stroke="#2DE2E6" stroke-width="2" opacity=".45">
+    <line x1="70" y1="0" x2="50" y2="600"/><line x1="180" y1="0" x2="160" y2="600"/>
+    <line x1="300" y1="0" x2="280" y2="600"/><line x1="420" y1="0" x2="400" y2="600"/>
+  </g>
+  <circle cx="240" cy="200" r="118" fill="#2DE2E6" opacity=".14" filter="url(#g)"/>
+  <circle cx="240" cy="200" r="88" fill="none" stroke="#2DE2E6" stroke-width="5" filter="url(#g)"/>
+  <circle cx="240" cy="200" r="66" fill="none" stroke="#2DE2E6" stroke-width="2" opacity=".6"/>
+  <path d="M252 96 L222 190 L244 190 L208 292 L276 176 L252 176 L282 96 Z" fill="#2DE2E6" filter="url(#g)"/>
+  <path d="M168 150 L312 150 M150 200 L330 200 M168 250 L312 250" stroke="#2DE2E6" stroke-width="2" opacity=".55" stroke-dasharray="6 6"/>
+  <path d="M240 150 C170 150 140 210 140 280 C140 340 170 380 190 420 L180 560 L300 560 L290 420 C310 380 340 340 340 280 C340 210 310 150 240 150 Z" fill="#070711"/>
+  <path d="M240 150 C200 150 175 185 168 230 L312 230 C305 185 280 150 240 150 Z" fill="#1A1B2E"/>
+  <ellipse cx="212" cy="252" rx="13" ry="7" fill="#2DE2E6" filter="url(#g)"/>
+  <ellipse cx="268" cy="252" rx="13" ry="7" fill="#2DE2E6" filter="url(#g)"/>
+  <circle cx="212" cy="252" r="3" fill="#fff"/><circle cx="268" cy="252" r="3" fill="#fff"/>
+  <path d="M228 292 Q240 300 252 292" stroke="#FBBF24" stroke-width="3" fill="none" filter="url(#g)"/>
+  <path d="M150 420 L120 560 M330 420 L360 560" stroke="#070711" stroke-width="26" stroke-linecap="round"/>
+  <path d="M246 446 L228 482 L246 482 L232 512 L262 470 L244 470 L258 446 Z" fill="#2DE2E6" filter="url(#g)"/>
+  <text x="240" y="52" text-anchor="middle" font-family="monospace" font-size="20" font-weight="bold" fill="#2DE2E6" letter-spacing="4">번개 직조자</text>
+  <text x="240" y="592" text-anchor="middle" font-family="monospace" font-size="12" fill="#D9FF87" letter-spacing="3">LIGHTNING WEAVER · 04:30</text>
+</svg>
