@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" width="200" height="260" role="img" aria-label="blank paper notice with tape marks, no text">
+  <defs>
+    <filter id="ink-bleed" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.15"/>
+    </filter>
+  </defs>
+  <rect x="6" y="6" width="188" height="248" rx="6" fill="#F5EBD7" stroke="#3A3340" stroke-width="2"/>
+  <rect x="26" y="26" width="52" height="64" fill="#EFE6CF" stroke="#3A3340" stroke-width="1.5"/>
+  <g stroke="#B9A98A" stroke-width="1.5"><path d="M26 116 H174"/><path d="M26 138 H174"/><path d="M26 160 H174"/><path d="M26 182 H174"/><path d="M26 204 H174"/></g>
+  <rect x="26" y="222" width="60" height="16" fill="none" stroke="#3A3340" stroke-width="1.5"/>
+  <g filter="url(#ink-bleed)">
+    <rect x="52" y="-2" width="56" height="22" rx="2" fill="#E3D7BC" fill-opacity="0.6" stroke="#3A3340" stroke-width="2" transform="rotate(-8 80 9)"/>
+    <rect x="118" y="-2" width="56" height="22" rx="2" fill="#E3D7BC" fill-opacity="0.6" stroke="#3A3340" stroke-width="2" transform="rotate(7 146 9)"/>
+  </g>
+</svg>
