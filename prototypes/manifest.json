@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T01:03:44.400Z",
+  "updatedAt": "2026-12-11T07:40:10.469Z",
   "count": 11,
   "prototypes": [
     {
@@ -14,7 +14,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./1bit-signalman/",
-      "updatedAt": "2026-12-11T00:22:45.397Z",
+      "updatedAt": "2026-12-11T03:03:21.972Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -30,7 +30,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./necromancer-excel/",
-      "updatedAt": "2026-12-11T00:22:45.613Z",
+      "updatedAt": "2026-12-11T03:03:22.040Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -46,7 +46,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./aether-isle/",
-      "updatedAt": "2026-12-11T00:22:45.409Z",
+      "updatedAt": "2026-12-11T03:03:21.982Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -62,7 +62,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./neon-vigil/",
-      "updatedAt": "2026-12-11T00:22:45.618Z",
+      "updatedAt": "2026-12-11T07:40:08.565Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -78,7 +78,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./echo-library/",
-      "updatedAt": "2026-12-11T00:22:45.588Z",
+      "updatedAt": "2026-12-11T03:03:22.035Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -94,7 +94,7 @@
       "steamCandidate": true,
       "status": "proto_ready",
       "path": "./dice-forge/",
-      "updatedAt": "2026-12-11T00:22:45.585Z",
+      "updatedAt": "2026-12-11T03:03:22.034Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -110,7 +110,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./aquarium-courier/",
-      "updatedAt": "2026-12-11T00:22:45.580Z",
+      "updatedAt": "2026-12-11T03:03:22.033Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -126,7 +126,7 @@
       "steamCandidate": true,
       "status": "proto_ready",
       "path": "./reverse-labyrinth/",
-      "updatedAt": "2026-12-11T00:22:45.633Z",
+      "updatedAt": "2026-12-11T03:03:22.044Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -142,7 +142,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./minute-court/",
-      "updatedAt": "2026-12-11T01:03:15.025Z",
+      "updatedAt": "2026-12-11T03:03:22.039Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -158,7 +158,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./afterlife-transit/",
-      "updatedAt": "2026-12-11T01:03:15.011Z",
+      "updatedAt": "2026-12-11T07:12:38.517Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -174,7 +174,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./animal-kingdom/",
-      "updatedAt": "2026-12-11T01:03:15.098Z",
+      "updatedAt": "2026-12-11T07:40:08.849Z",
       "promotedWorker": null,
       "hubUrl": null
     }

@@ -5248,7 +5248,7 @@ try {
 
   // ---------- 게임 수명주기 ----------
   G.game = {
-    id: null, active: false, phase: null, perf: 0, half: false,
+    id: null, active: false, phase: null, perf: 0, half: false, unlockNotice: null, // v1.7 R2: G.game.start가 세팅한 해금 배너(각 게임 enter에서 보여주고 비운다)
     // 허브가 호출. 입장 비용 확인·차감 후 씬 이동. 부족하면 false + 토스트. o={free, params}
     start: function (id, o) {
       const e = G.ECON[id];
@@ -5274,6 +5274,16 @@ try {
         }
       }
       pending = { id: id, half: half };
+      // v1.7 R2: 새 건물 레벨 첫 진입 해금 배너 — 공용 진입 경로에서 한 번만 처리하고 10종이 공유한다.
+      //   플래그 seen_<id>_lv<lvl>를 찍고, 문구(G.tease = G.TEASE[id][lvl-1] + 실제로 바뀐 것 한 줄)를
+      //   G.game.unlockNotice에 담아 두면 각 게임 enter()에서 배너로 보여주고 비운다. 플래그가 있으면 다시 안 뜬다.
+      const lvNow = G.lvl(id);
+      const seenKey = 'seen_' + id + '_lv' + lvNow;
+      if (lvNow >= 1 && G.state.flags && !G.state.flags[seenKey]) {
+        G.state.flags[seenKey] = 1;
+        G.game.unlockNotice = { id: id, lvl: lvNow, text: G.tease(id, lvNow) };
+        G.touch();
+      } else G.game.unlockNotice = null;
       scenes.go(id, o && o.params);
       return true;
     },
@@ -5785,11 +5795,14 @@ try {
 //  L6  밭 위쪽에 두 번째 수레(이동 거리 단축)
 //  L7  대왕 호박 이벤트(시작 22초 뒤 등장, 여러 번 베면 수확물이 쏟아짐)
 //  L8  황금 시간(마지막 15초 납품 2배)
-// 스테이지(G.game.stage('farm')): 밭 모양 7종 순환(네모·십자길·둥근 밭·도넛·다이아·바둑판·줄무늬) + 목표량 증가.
-//   날씨·시간대 5종이 스테이지마다 순환: 맑은 낮 / 노을 / 바람 부는 날 / 비(작물이 빨리 자람) / 반딧불이 밤(황금 작물 1.5배).
+// 스테이지(G.game.stage('farm')): 목표량 증가만 정한다. 밭 모양 7종 순환(네모·십자길·둥근 밭·도넛·다이아·바둑판·줄무늬)과
+//   날씨·시간대 5종 순환은 v1.7 R1 varStage=(레벨−1)+승리 횟수를 따른다 — 레벨업 직후 다음 판부터 새 모양·날씨가 보인다.
+//   날씨·시간대 5종: 맑은 낮 / 노을 / 바람 부는 날 / 비(작물이 빨리 자람) / 반딧불이 밤(황금 작물 1.5배).
 // 밭 싹쓸이: 밭 칸의 80%를 한 번씩 베면(HUD의 싹쓸이 %) 보너스 + 밭 전체가 물결치며 즉시 다시 자란다.
 // 물약을 내고 들어오면(G.game.half === false) "성장 물약!" — 작물이 훨씬 빨리 다시 자란다(12초 vs 20초). 물약 없이는 목표 ×0.9.
 // 목표량은 G.hero.power()^POWE[레벨] 로 주인공 성장에 연동. v1.6: 지수를 0.45배로 낮춰 주인공 파워에 목표가 따라오지 않게 완화.
+// v1.7 R3: L1 첫 승리 도달성 — 여우 기본 속도 235→270, 가득 찬 스택 감속 12%→6%, 수레 접촉 반경 104→132(표시 원도 동일).
+//   목표량(260)·타이머(60초)·입장료·보상은 동결. 베이스라인 봇: skilled 17/18, casual 9/18(18판씩, seed 11/22/33).
 // 고무줄 폐지(v1.6): 뒤처져도 납품 ×1.3을 주지 않는다. 대신 뒤처진 만큼 황금 작물 확률이 오른다(최대 ×2) —
 //   공짜 보정이 아니라 황금 작물을 직접 베어야 따라잡을 수 있다.
 // 테스트 파라미터: ?gk=배수(목표량).
@@ -5837,7 +5850,7 @@ try {
   let prN = 0;
   const cJx = new Float32Array(MAXN), cPh = new Float32Array(MAXN), cReg = new Float32Array(MAXN);
   let cols = 12, rows = 13, fx0 = 0, fy0 = 0;
-  let lvl = 1, stage = 0, boost = false, look = null;
+  let lvl = 1, stage = 0, varStage = 0, boost = false, look = null;   // v1.7 R1: varStage=(레벨−1)+승리 횟수 — 보이는 변형(밭 모양·날씨)만 따르고 난이도 수치는 stage만 쓴다
   let R = 60, cutIv = 0.26, cap = 24, speed = 235, goldP = 0.03, regrow = 14;
   let time = 0, left = TIME, delivered = 0, disp = 0, goal = 100, over = false, won = false;
   let goldN = 0, pestN = 0, goalHit = false, golden = false, lastTick = 99, punch = 0;
@@ -5906,18 +5919,20 @@ try {
     fx0 = (W - cols * CS) / 2;
     fy0 = FIELD_BOTTOM - rows * CS;
     const st = G.hero.stats();
-    speed = 235 * G.clamp(st.spd, 0.8, 1.8);
+    speed = 270 * G.clamp(st.spd, 0.8, 1.8);   // v1.7 R3: 여우 이동 속도 235→270 — 가득 찬 스택을 들고 수레까지 가는 시간이 부족해 L1 첫 승이 어렵던 원인. 목표량·타이머는 동결.
     R = G.clamp(60 + (st.atk - 10) * 0.9, 56, 118);
     cutIv = 0.26 / (1 + Math.max(0, st.atk - 10) / 60);
     cap = Math.min(80, 36 + 2 * (st.level - 1));
     goldP = G.clamp(0.035 * st.luck, 0.02, 0.2);
     regrow = boost ? 12 : 20;
-    theme = THEMES[stage % THEMES.length];
+    // v1.7 R1: 보이는 변형(날씨·밭 모양)은 레벨 연동 — varStage=(레벨−1)+승리 횟수. L1·0승이면 0이라 오늘과 똑같다.
+    varStage = (lvl - 1) + stage;
+    theme = THEMES[varStage % THEMES.length];
     swayK = theme === 'wind' ? 2.6 : 1;
     if (theme === 'rain') regrow *= 0.8;
     if (theme === 'night') goldP = Math.min(0.25, goldP * 1.5);
 
-    const pat = stage === 0 ? 0 : stage % 7;
+    const pat = varStage === 0 ? 0 : varStage % 7;   // v1.7 R1: 밭 모양도 varStage 순환(레벨업 직후 다음 판부터 새 모양)
     const s1 = G.rnd(0, TAU), s2 = G.rnd(0, TAU), s3 = G.rnd(0, TAU), s4 = G.rnd(0, TAU);
     let n = 0;
     for (let i = 0; i < MAXN; i++) { cType[i] = 0; cState[i] = 0; cWet[i] = 0; cClaim[i] = 0; cT[i] = 0; cHit[i] = 0; cCd[i] = 0; cGold[i] = 0; cSwept[i] = 0; cSpark[i] = 0; }
@@ -6110,9 +6125,18 @@ try {
     bot.t = 0; bot.dx = 0; bot.dy = -1; bot.mode = 0;
     try { G.audio.music('farm'); } catch (e) { /* 무음 */ }
     G.ui.hint('드래그해서 이동! 움직이면 낫을 휘둘러요. 반짝이는 작물은 ×2!', { y: 1196 });
+    // v1.7 R2: 해금 배너를 가장 먼저 보여주고(플래그는 G.game.start에서 이미 찍음), 그 뒤에 날씨·물약 안내를 잇는다.
+    //   배너가 없을 때 타이밍은 이전과 동일(날씨 0.3초·물약 2.7/0.6초)이라 튜토리얼·코치 흐름이 깨지지 않는다.
+    const un = G.game.unlockNotice;
+    G.game.unlockNotice = null;
+    let msgT = 0.3;
+    if (un && un.id === 'farm' && un.text) {
+      G.after(0.3, function () { if (!over) { say('Lv.' + un.lvl + ' 해금! ' + un.text, P.yellow); sfx('levelup', { vol: 0.6 }); } });
+      msgT = 2.7;
+    }
     const tm = THEME_MSG[theme];
-    if (tm) G.after(0.3, function () { say(tm, P.cream); });
-    G.after(tm ? 2.7 : 0.6, function () {
+    if (tm) G.after(msgT, function () { if (!over) say(tm, P.cream); });
+    G.after(tm ? msgT + 2.4 : msgT + 0.3, function () {
       if (over) return;
       if (boost) { say('성장 물약! 작물이 쑥쑥 자라요', P.mint); sfx('powerup', { vol: 0.6 }); }
       else say('물약 없이 시작 · 작물이 천천히 자라요', 0xd8e2f0);
@@ -6156,7 +6180,7 @@ try {
 
     // --- 주인공 이동 ---
     const full = stN + pend >= cap;
-    const load = 1 - 0.12 * Math.min(1, (stN + pend) / cap);
+    const load = 1 - 0.06 * Math.min(1, (stN + pend) / cap);   // v1.7 R3: 가득 찬 스택 감속 12%→6% — 무거운 스택을 들고도 수레까지 제때 닿는다
     const k = Math.min(1, dt * 14);
     hero.vx += (mx * speed * load - hero.vx) * k;
     hero.vy += (my * speed * load - hero.vy) * k;
@@ -6201,10 +6225,11 @@ try {
     }
 
     // --- 납품 ---
+    // v1.7 R3: 수레 접촉 판정 반경 104→132(타원) — 수레에 닿기만 하면 납품이 시작되도록, 가장자리에서 맴돌다 시간을 허비하지 않는다
     let inZone = -1;
     for (let c = 0; c < cartN; c++) {
       const dx = hero.x - carts[c].x, dy = (hero.y - carts[c].y) / 0.72;
-      if (dx * dx + dy * dy < 104 * 104) inZone = c;
+      if (dx * dx + dy * dy < 132 * 132) inZone = c;
       carts[c].bump = Math.max(0, carts[c].bump - dt * 6);
     }
     if (inZone >= 0 && stN > 0) {
@@ -6755,11 +6780,11 @@ try {
     g.push();
     g.translate(ct.x, ct.y - 4); g.scale(1, 0.72);
     g.noStroke();
-    g.circle(0, 0, 104, full ? P.yellow : P.white, 0.14 + pulse * 0.14);
+    g.circle(0, 0, 132, full ? P.yellow : P.white, 0.14 + pulse * 0.14);   // v1.7 R3: 접촉 판정과 같은 반경(132)
     const n = 14;
     for (let k = 0; k < n; k++) {
       const a = t * 0.6 + k * TAU / n;
-      g.arc(0, 0, 104 + pulse * 5, 6, a, a + TAU / n * 0.55, full ? P.yellow : P.white, 0.85);
+      g.arc(0, 0, 132 + pulse * 5, 6, a, a + TAU / n * 0.55, full ? P.yellow : P.white, 0.85);
     }
     g.pop();
   }
@@ -7132,7 +7157,7 @@ try {
     draw: draw,
     bot: botStep,
     debug: function () {
-      return { hx: Math.round(hero.x), hy: Math.round(hero.y), bm: bot.mode, btx: Math.round(bot.tx), bty: Math.round(bot.ty), down: I.down, blk: I.blocked, joy: joy.on, time: Math.round(time * 10) / 10, delivered: delivered, goal: goal, carried: stN + pend, cap: cap, lvl: lvl, stage: stage, boost: boost, gold: goldN, pests: pestN, sweeps: sweeps, theme: theme, hist: hist.join(' '), spark: sparkN, weak: weakN, fullBonus: fullDelivers, stolen: stealN, goldMul: Math.round(goldMul * 100) / 100, behind: behindNow, swing: swingT > 0 };
+      return { hx: Math.round(hero.x), hy: Math.round(hero.y), bm: bot.mode, btx: Math.round(bot.tx), bty: Math.round(bot.ty), down: I.down, blk: I.blocked, joy: joy.on, time: Math.round(time * 10) / 10, delivered: delivered, goal: goal, carried: stN + pend, cap: cap, lvl: lvl, stage: stage, varStage: varStage, banner: banner.msg, boost: boost, gold: goldN, pests: pestN, sweeps: sweeps, theme: theme, hist: hist.join(' '), spark: sparkN, weak: weakN, fullBonus: fullDelivers, stolen: stealN, goldMul: Math.round(goldMul * 100) / 100, behind: behindNow, swing: swingT > 0 };
     },
   });
 })();
@@ -7169,6 +7194,10 @@ try {
 //   → 여러 판에 걸쳐 긴 사슬을 키울 이유. 5단계 일반 주문은 L3+ 또는 스테이지 2+에서, 황금 주문(L8)은 5~6단계.
 // 열기: 한 판 예산이 빠듯하다(18 + 주인공 레벨/2, 6초에 1 회복, 배달할 때마다 손님이 장작을 줘서 +1). 녹이기 환급은 (단계−1, 최대 3) — 1단계는 환급 없음(뽑고 바로 녹이는 공짜 재뽑기 방지).
 // G.game.stage('forge'): 목표 별 14→20, 높은 단계 주문 비율 증가, 거미줄 칸 +1. 목표는 min(G.hero.power(), 2.6)^(0.56−0.01·(L−1))와 건물 레벨 배수(GOAL_LV)에 비례.
+// v1.7 R2: 해금 배너 — G.game.start가 찍은 seen_forge_lv<lvl> 플래그와 문구(G.TEASE.forge)를 enter()에서 받아,
+//   집중 선택(focus) 패널과 겹치지 않게 play 시작 뒤 첫 update에서 '목표 달성!'과 같은 자리(중앙 452)에 한 번만 띄운다.
+// v1.7 R3: L1 베이스라인 봇 — skilled 18/18, casual 36/36 승리(6시드×6판, perf 최소 0.89).
+//   3판 진단에서 열기 최저 12/18·작업대 최대 8/30칸이라 L1 패배 원인이 없어 난이도 수치(목표 별 14·타이머 75초·열기·입장료·보상)는 손대지 않았다.
 // perf: 목표 달성 0.85 + 초과분×0.6 + 최고 작품 보너스(최대 1.5), 실패 = 0.75×달성률. (라운드 2: 보상 과다 정리)
 // 테스트: ?scene=forge&sheet=1 (물건 도감), G.scenes.get('forge')._peek() (내부 상태), skill=casual (서툰 봇)
 //
@@ -7459,6 +7488,7 @@ try {
   let heat = 0, heatMax = 35, refill = 0.33, critP = 0.06, p2 = 0.14, p3 = 0.02;
   let timeLeft = TIME, delivered = 0, ordersDone = 0, goal = 5, merges = 0, crits = 0, bestTier = 1, bestChain = 0;
   let phase = 'focus', phaseT = 0, done = false, won = false, goalHit = false;
+  let unlockPending = '';   // v1.7 R2: 새 레벨 첫 진입 해금 문구 — play 시작 뒤 첫 update에서 배너로 한 번만 보여주고 비운다
   let focusC = -1, rush = false, rushT = 0, rushStars = 0, rushMiss = 0, rushCombo = 0, rushComboMax = 0, failMerges = 0, storageOpen = false;
   const storage = [null, null, null];
   const STO_BTN = { x: 618, y: 304, w: 88, h: 44 };
@@ -7967,6 +7997,11 @@ try {
     loadQuest(false);
     try { G.audio.music('forge'); } catch (e) { /* 무음 */ }
     G.ui.hint('같은 것끼리 끌어서 합쳐요!', { y: 350 });
+    // v1.7 R2: 해금 배너 — G.game.start(공용 진입)가 찍은 플래그/문구를 한 번만 받아 둔다.
+    //   플래그가 있으면 unlockNotice가 비어 있어 안 뜬다. focus 패널과 겹치지 않게 play 시작 뒤 첫 update에서 띄운다.
+    const un = G.game.unlockNotice;
+    G.game.unlockNotice = null;
+    unlockPending = (un && un.id === 'forge' && un.text) ? 'Lv.' + un.lvl + ' 해금! ' + un.text : '';
   }
 
   function startDrag(ci) {
@@ -8038,6 +8073,12 @@ try {
   }
 
   function update(dt) {
+    // v1.7 R2: 해금 배너 — focus 선택이 끝나 play가 시작되면 한 번만 띄운다.
+    if (unlockPending && phase === 'play' && !done) {
+      fx.text(G.W / 2, 452, unlockPending, { size: 40, col: 0xffe27a, life: 2.2 });
+      sfx('levelup', { vol: 0.6 });
+      unlockPending = '';
+    }
     // --- 연출 타이머
     if (heroPT < 9) heroPT += dt;
     if (strikeT >= 0) {
@@ -8721,7 +8762,7 @@ try {
       return {
         time: Math.round(timeLeft * 10) / 10, delivered: delivered, goal: goal, heat: Math.floor(heat), heatMax: heatMax, items: itemCount(), maxTier: mt,
         quest: quest.st === 1 ? quest.c + ':' + quest.t : '-', questDone: (rec().quest && rec().quest.n) || 0, casual: casual, power: Math.round(power * 100) / 100, bestTier: bestTier, merges: merges, crits: crits, webs: webs, phase: phase, lvl: L, stage: stage, cols: COLS, stuck: stuck, dead: dead,
-        rush: rush, rushT: Math.round(rushT * 10) / 10, rushStars: rushStars, rushMiss: rushMiss, rushCombo: rushCombo, rushComboMax: rushComboMax, focus: focusC, fail: failMerges, stored: (storage[0] ? 1 : 0) + (storage[1] ? 1 : 0) + (storage[2] ? 1 : 0),
+        rush: rush, rushT: Math.round(rushT * 10) / 10, rushStars: rushStars, rushMiss: rushMiss, rushCombo: rushCombo, rushComboMax: rushComboMax, focus: focusC, fail: failMerges, stored: (storage[0] ? 1 : 0) + (storage[1] ? 1 : 0) + (storage[2] ? 1 : 0), unlock: unlockPending,
       };
     },
   });
@@ -10737,8 +10778,11 @@ try {
 //  L6  컨베이어 줄(이동할 때마다 한 칸씩 흐른다) + 모서리가 깎인 판 모양
 //  L7  금맥(가만두면 옆으로 번진다, 깨면 광석 +1)
 //  L8  꼬마 바위 골렘 보스(캔 보석 수만큼 체력이 줄고, 3턴마다 바위를 던진다)
-// 한 판에는 그 레벨의 새 기믹 + 이전 기믹 1~2개가 스테이지에 따라 돌아가며 나온다(판이 지저분해지지 않게).
-// G.game.stage('match3'): 보석 종류 조합·목표 구성·기믹 조합·판 모양이 바뀌고 목표량이 조금씩(최대 +15%, 라운드 2에서 +24%→+15%) 늘어난다.
+// 한 판에는 그 레벨의 새 기믹 + 이전 기믹 1~2개가 varStage(레벨−1+승리 횟수)에 따라 돌아가며 나온다(판이 지저분해지지 않게).
+// G.game.stage('match3'): 목표량이 조금씩(최대 +15%, 라운드 2에서 +24%→+15%) 늘어난다.
+//   보이는 변형(기믹 조합·판 모양·목표 구성·컨베이어 줄)은 v1.7 R1 varStage=(레벨−1)+승리 횟수를 따른다 —
+//   레벨업 직후 다음 판부터 새 판 모양·기믹 조합이 보인다. L1·0승이면 varStage=0이라 오늘과 똑같다.
+//   난이도 수치(목표량 scale·골렘 체력·기믹 목표량·바위/얼음 개수)는 계속 승리 횟수(stage)만 쓴다.
 //
 // 주인공 수치: G.hero.power()(atk·hp·spd·luck) → 보석 하나당 광석 ×power^0.73, 대신 목표량·골렘 체력 ×power^0.7
 //   luck → 시작 도구·큰 연쇄(3단 이상) 뒤 행운 도구 확률 / level → 시작 이동 횟수(레벨 5 이상 +1. 라운드 2: 고레벨 전승 방지로 최대 +3 → +1)
@@ -10784,15 +10828,16 @@ try {
 
   function makeCfg(L, stage, hs) {
     L = G.clamp(L | 0 || 1, 1, 8); stage = Math.max(0, stage | 0);
+    const varStage = (L - 1) + stage;   // v1.7 R1: 보이는 변형만 따르는 지수 — L1·0승이면 0
     const tn = TUNE[L];
-    const cfg = { L: L, stage: stage, w: L >= 3 ? 8 : 7, h: 8, nc: L >= 4 ? 6 : 5, feat: {}, shape: 0 };
+    const cfg = { L: L, stage: stage, varStage: varStage, w: L >= 3 ? 8 : 7, h: 8, nc: L >= 4 ? 6 : 5, feat: {}, shape: 0 };
     const pool = FEATS.slice(0, Math.max(0, Math.min(6, L - 1)));
     if (L >= 8) cfg.feat.golem = true;
     else if (L >= 2) { cfg.feat[FEATS[L - 2]] = true; pool.pop(); }
     const extras = L <= 2 ? 0 : L <= 4 ? 1 : 2;
-    if (pool.length && extras >= 1) cfg.feat[pool[stage % pool.length]] = true;
-    if (pool.length > 1 && extras >= 2) cfg.feat[pool[(stage * 2 + 1 + (stage >> 1)) % pool.length]] = true;
-    if (L >= 6) cfg.shape = [1, 0, 2, 3][stage % 4];
+    if (pool.length && extras >= 1) cfg.feat[pool[varStage % pool.length]] = true;   // v1.7 R1: 돌아가며 나오는 이전 기믹은 레벨 연동
+    if (pool.length > 1 && extras >= 2) cfg.feat[pool[(varStage * 2 + 1 + (varStage >> 1)) % pool.length]] = true;
+    if (L >= 6) cfg.shape = [1, 0, 2, 3][varStage % 4];   // v1.7 R1: 판 모양도 레벨 연동(모서리 깎임·위쪽 계단·항아리 순환)
     if (L === 6) cfg.feat.conv = true;
     cfg.moves = tn.mv + ((hs && hs.level || 1) >= 5 ? 1 : 0);
     const pw = Math.max(1, hs && hs.power || 1);
@@ -11430,6 +11475,7 @@ try {
       }
     };
     const st = cfg.stage;
+    const vst = cfg.varStage != null ? cfg.varStage : st;   // v1.7 R1: 보이는 변형(컨베이어 줄·목표 구성)은 레벨 연동, 수량·체력은 st만 쓴다
     for (let tries = 0; tries < 80; tries++) {
       for (let i = 0; i < n; i++) {
         S.cell[i] = null;
@@ -11454,7 +11500,7 @@ try {
       if (!anyGroup(S) && hasMove(S)) break;
     }
     S.slimes = cnt(T_SLIME); S.slimeSpawned = S.slimes; S.veins = cnt(T_VEIN);
-    if (cfg.feat.conv) S.conv = 3 + (st % 2);
+    if (cfg.feat.conv) S.conv = 3 + (vst % 2);   // v1.7 R1: 컨베이어가 흐르는 줄은 보이는 변형이라 레벨 연동
     // ---- 목표 ----
     const tn = TUNE[cfg.L], sc = cfg.scale;
     const gcol = G.shuffle(S.colors.slice());
@@ -11466,7 +11512,7 @@ try {
       if (cfg.feat.vein && cnt(T_VEIN) > 0) cands.push('vein');          // 새 기믹이 먼저 목표로 나온다
       if (cfg.feat.slime) cands.push('slime');
       if (cfg.feat.crate && cnt(T_CRATE) > 0) cands.push('crate');
-      if (cands.length && (st % 3 !== 2)) obj = cands[st % cands.length];
+      if (cands.length && (vst % 3 !== 2)) obj = cands[vst % cands.length];   // v1.7 R1: 목표 구성(어떤 기믹을 목표로 삼는지)은 보이는 변형이라 레벨 연동
     }
     if (obj) {
       addGem(gcol[0], tn.nm); addGem(gcol[1], tn.nm);
@@ -11917,6 +11963,13 @@ try {
     }
     try { G.audio.music('match3'); } catch (e) { /* 무음 */ }
     G.ui.hint('보석을 밀어서 3개를 맞춰요!', { y: 1206 });
+    // v1.7 R2: 해금 배너 — G.game.start(공용 진입)가 찍은 플래그/문구를 이 게임의 배너로 한 번만 보여준다.
+    //   플래그가 있으면 unlockNotice가 비어 있어 안 뜬다. 조각이 다 떨어진 뒤(1.0초)에 띄워 튜토리얼·힌트 흐름을 깨지 않는다.
+    const un = G.game.unlockNotice;
+    G.game.unlockNotice = null;
+    if (un && un.id === 'match3' && un.text) {
+      G.after(1.0, function () { if (!finished && G.game.active) banner('Lv.' + un.lvl + ' 해금! ' + un.text); });
+    }
     casual = !!(G.app && G.app.query && G.app.query.skill === 'casual');
     const order = ['golem', 'vein', 'conv', 'slime', 'ice', 'crate', 'rock'];
     tipStr = '4개 → 드릴 · ㄱ자 → 다이너마이트 · 5개 → 곡괭이';
@@ -12750,7 +12803,7 @@ try {
       for (let k = 0; k < S.goals.length; k++) { const o = S.goals[k]; gs.push((o.kind === 'gem' ? GEM_NAME[o.c] : o.kind) + ' ' + Math.max(0, o.need - o.got) + '/' + o.need); }
       const fs = [];
       for (const k in S.feat) if (S.feat[k]) fs.push(k);
-      return { moves: S.moves, goals: gs, score: S.score, cascade: S.cascade, state: phase, lvl: Lv, stage: stage, feats: fs.join(','), size: S.w + 'x' + S.h,
+      return { moves: S.moves, goals: gs, score: S.score, cascade: S.cascade, state: phase, lvl: Lv, stage: stage, varStage: cfg ? cfg.varStage : 0, shape: cfg ? cfg.shape : 0, banner: bannerT > 0 ? bannerStr : '', feats: fs.join(','), size: S.w + 'x' + S.h,
         maxCombo: S.stats.maxCascade, shuffles: S.stats.shuffles, watchdog: watchdogs, t: Math.round(tAll), fever: fever, frac: Math.round(goalFrac(S) * 100),
         hints: hintsUsed, failed: S.stats.failed, timeouts: S.stats.timeouts, made: S.stats.made, used: S.stats.used, toolFires: S.stats.toolFires, rocks: S.cell.filter(function (p) { return p && p.t === 2; }).length };
     },
@@ -12793,7 +12846,9 @@ try {
 //  L6  보물 구름(탭하면 용기 보너스), 줄을 바꾸는 꿀벌
 //  L7  보스 둘
 //  L8  ★6 「전설」 등급 해금(행운 소환이 ★3까지, ★3 이상은 병과가 달라도 합쳐진다), 보스가 쓰러질 때까지 끝없이 몰려오는 마지막 웨이브
-// G.game.stage('mergedef'): 적 체력(+0.2%/판)·수(+0.1%/판)가 조금씩 늘고(24판에서 상한), 몰려오는 줄과 배경 소품 배치가 달라진다.
+// G.game.stage('mergedef'): 적 체력(+0.2%/판)·수(+0.1%/판)가 조금씩 늘고(24판에서 상한) — 난이도 수치는 stage만 쓴다.
+//   보이는 변형(몰려오는 줄 hotA/hotB·대장 종류·배경 소품 배치·숲 가장자리)은 v1.7 R1 varStage=(레벨−1)+승리 횟수를 따른다 —
+//   레벨업 직후 다음 판부터 새 줄·대장·배경이 보인다. L1·0승이면 varStage=0이라 오늘과 똑같다.
 //
 // 주인공 수치: atk → 별탄 피해 + 모든 친구 피해 보너스 / hp → 성벽 체력 / luck → ★2로 소환될 확률
 //              level → 시작 용기 / spd → 돌격 재사용 시간
@@ -12879,7 +12934,8 @@ try {
   const DECO = 26, decoX = new Float32Array(DECO), decoY = new Float32Array(DECO), decoK = new Uint8Array(DECO), decoS = new Float32Array(DECO);
 
   // ------------------------------------------------------------------ 상태
-  let L = 1, stage = 0, stats = null, look = null;
+  let L = 1, stage = 0, varStage = 0, stats = null, look = null;   // v1.7 R1: varStage=(레벨−1)+승리 횟수 — 보이는 변형(몰려오는 줄·대장·배경)만 따르고 난이도 수치는 stage만 쓴다
+  let bossLastK = -1, bossMidK = -1;   // v1.7 R1: 이번 판 대장 종류(검증용) — 외형만, 체력은 stage·L만 쓴다
   let rows = 3, cellH = 104, nCells = 15, maxTier = 5, unitK = 1;
   const clsPool = [];
   let T = 0, phase = 'play', endT = 0;
@@ -12965,24 +13021,27 @@ try {
     // 성장한 주인공에게는 적도 단단하고 아프다 (power의 0.7승 안팎 — 성장의 보람은 남는다)
     hpS = BAL.hpBase * BAL.hpLvl[L] * (1 + BAL.stageHp * st) * Math.pow(power, BAL.pwHp + BAL.pwB[L] * Math.log(power));
     dmgS = Math.pow(power, BAL.pwDmg);
-    nSp = 0;
+    nSp = 0; bossLastK = -1; bossMidK = -1;
+    const vr = lcg(4243 + varStage * 911);   // v1.7 R1: 몰려오는 줄(hotA/hotB)은 보이는 변형이라 레벨 연동 — 같은 varStage면 같은 줄, 분포(균등·hotB≠hotA)는 그대로
     for (let i = 0; i < NW; i++) {
       waveT[i] = 1.2 + i * GAP;
-      hotA[i] = G.rndi(0, COLS - 1);
-      hotB[i] = i >= 2 ? (hotA[i] + G.rndi(1, COLS - 1)) % COLS : -1;
+      hotA[i] = (vr() * COLS) | 0;
+      hotB[i] = i >= 2 ? (hotA[i] + 1 + ((vr() * (COLS - 1)) | 0)) % COLS : -1;
       let n = Math.round((BAL.n0 + BAL.n1 * i) * dens);
       const last = i === NW - 1;
       if (last) n = Math.round(n * BAL.lastN);
       const elites = L >= 4 ? (i >= 6 ? 2 : i >= 2 ? 1 : 0) : 0;
       if (last) {
-        const nb = L >= 7 ? 2 : 1, b0 = (stage + (G.chance(0.5) ? 1 : 0)) % 2;
+        const nb = L >= 7 ? 2 : 1, b0 = varStage % 2;   // v1.7 R1: 마지막 대장 종류는 보이는 변형이라 레벨 연동(외형만)
         for (let b = 0; b < nb && nSp < MAXSP; b++) {
           spT[nSp] = waveT[i] + 0.3 + b * 1.6; spK[nSp] = K_BOSS + ((b0 + b) % 2);
+          if (b === 0) bossLastK = spK[nSp];
           spLane[nSp] = nb === 1 ? 2 : (b === 0 ? 1 : 3); spFlag[nSp] = 0; nSp++;
         }
       }
       if (i === 4 && nSp < MAXSP) {          // 5번째 웨이브: 중간 대장
-        spT[nSp] = waveT[i] + 0.4; spK[nSp] = K_BOSS + (stage % 2); spLane[nSp] = hotA[i]; spFlag[nSp] = 2; nSp++;
+        spT[nSp] = waveT[i] + 0.4; spK[nSp] = K_BOSS + (varStage % 2); spLane[nSp] = hotA[i]; spFlag[nSp] = 2; nSp++;   // v1.7 R1: 중간 대장 종류도 레벨 연동(외형만)
+        bossMidK = spK[nSp - 1];
       }
       const span = GAP * (last ? 1.3 : BAL.span);
       for (let k = 0; k < n && nSp < MAXSP; k++) {
@@ -13347,6 +13406,7 @@ try {
     g = G.gfx; fx = G.fx; I = G.input; art = G.art; A = G.audio;
     L = G.clamp(G.lvl('mergedef') || 1, 1, 8);
     stage = G.game.stage('mergedef');
+    varStage = (L - 1) + stage;   // v1.7 R1: 보이는 변형(몰려오는 줄·대장·배경)만 따르는 지수 — L1·0승이면 0이라 오늘과 똑같다
     stats = G.hero.stats(); look = G.hero.look();
     power = G.hero.power ? Math.max(0.5, G.hero.power(stats)) : 1;
     rows = L >= 3 ? 4 : 3; cellH = rows === 3 ? 113 : 89; nCells = rows * COLS; unitK = rows === 3 ? 1 : 0.86;
@@ -13385,7 +13445,7 @@ try {
     recalcBars();
     rollOffer();
     // 배경 소품 (판마다 다른 배치)
-    const r = lcg(977 + stage * 131 + L * 17);
+    const r = lcg(977 + varStage * 131 + L * 17);   // v1.7 R1: 배경 소품 배치 시드는 레벨 연동(장식만, 난이도 무관)
     for (let i = 0; i < DECO; i++) {
       const gap = i % 6;                    // 길 사이 6개의 틈
       decoX[i] = G.clamp(30 + gap * LANEW + (r() - 0.5) * 22, 14, W - 14);
@@ -13400,6 +13460,13 @@ try {
     }
     try { A.music('mergedef'); } catch (e) { /* 무음 */ }
     G.ui.hint('「소환」하고, 같은 친구끼리 끌어다 합쳐요!', HINT_O);
+    // v1.7 R2: 해금 배너 — G.game.start(공용 진입)가 찍은 플래그/문구를 이 게임의 배너로 한 번만 보여준다.
+    //   플래그가 있으면 unlockNotice가 비어 있어 안 뜬다. 1웨이브 배너(1.2~2.8초)가 끝난 뒤 3.0초에 띄워 튜토리얼·힌트 흐름을 깨지 않는다.
+    const un = G.game.unlockNotice;
+    G.game.unlockNotice = null;
+    if (un && un.id === 'mergedef' && un.text) {
+      G.after(3.0, function () { if (phase === 'play') { bannerStr = 'Lv.' + un.lvl + ' 해금! ' + un.text; bannerT = 0; sfx('levelup', 1.1, 0.6); } });
+    }
   }
 
   function update(dt) {
@@ -13905,7 +13972,7 @@ try {
   function drawForest() {      // 숲 가장자리 (적이 그 뒤에서 걸어 나온다)
     const t = G.time;
     for (let i = 0; i < 9; i++) {
-      const x = -10 + i * 92 + ((i * 37 + stage * 13) % 24), s = 96 + ((i * 53) % 34);
+      const x = -10 + i * 92 + ((i * 37 + varStage * 13) % 24), s = 96 + ((i * 53) % 34);   // v1.7 R1: 숲 가장자리 배치도 레벨 연동(장식만)
       PO.t = t + i;
       art.prop(i % 4 === 3 ? 'bush' : 'tree', x, 182 + (i % 2) * 10, i % 4 === 3 ? s * 0.7 : s, PO);
     }
@@ -14614,6 +14681,10 @@ try {
   // 테스트용 훅 (G.scenes.get('mergedef')._sim): 봇 숙련도, 밸런스 상수, 등급 진열(스크린샷 확인용)
   const api = {
     bot: bot, BAL: BAL,
+    // v1.7 R1 검증용: 몰려오는 줄·대장 종류·배경 시드 (보이는 변형만, 난이도 수치 아님)
+    internals: function () {
+      return { varStage: varStage, hot: Array.from(hotA), hotB: Array.from(hotB), bossLast: bossLastK, bossMid: bossMidK, decoSeed: 977 + varStage * 131 + L * 17 };
+    },
     show: function () {
       for (let i = 0; i < nCells; i++) { setUnit(U[i], clsPool[i % clsPool.length], 1 + ((i / COLS) | 0) + (i % COLS >= clsPool.length ? 1 : 0) + (rows === 3 ? ((i % COLS) & 1) * 3 : 0)); if (U[i].tier > maxTier) U[i].tier = maxTier; U[i].born = 9; U[i].pop = 0; }
       if (rows === 4) for (let c = 0; c < COLS; c++) { U[c].tier = maxTier; U[COLS + c].tier = maxTier - 1; U[2 * COLS + c].tier = 3; U[3 * COLS + c].tier = 2; }
@@ -14632,7 +14703,8 @@ try {
       for (let i = 0; i < MAXE; i++) if (E[i].on) en++;
       return {
         wave: Math.max(0, wave) + 1, wallHp: Math.round(wallHp), wallMax: wallMax, courage: Math.floor(courage), units: unitCount(), enemies: en, kills: kills,
-        phase: phase, t: Math.round(T * 10) / 10, lvl: L, stage: stage, bestTier: bestTier, summons: summons, cost: cost, rally: rallyT > 0, spawned: spI + '/' + nSp, flawless: flawless,
+        phase: phase, t: Math.round(T * 10) / 10, lvl: L, stage: stage, varStage: varStage, bestTier: bestTier, summons: summons, cost: cost, rally: rallyT > 0, spawned: spI + '/' + nSp, flawless: flawless,
+        banner: bannerT < 1.6 ? bannerStr : '',
       };
     },
     _sim: api,
@@ -14658,7 +14730,15 @@ try {
 // └──────────────────────────────────────────────────────────────────────────────┘
 // 한 판 = 퍼즐 3개(레벨이 높을수록 뒤 퍼즐이 상위 배치). v1.6: 퍼즐은 실행마다 절차적으로 생성한다(genTpl/genRun — 방 모듈을 쌓아
 //   챔버 내용·핀 수·해법 순서를 만든다. 손으로 설계한 15종 템플릿(TPL)은 디버그·폴백용으로만 남는다). 무실패로 3개를 풀면 승리 뒤
-//   "보너스 금고" 1개(실패해도 손해 없음, 성과 +0.05×회수율). 판마다 G.game.stage('pin')·시드로 좌우 반전, 금화 수, 보석 위치, 몬스터 종류, 목표 비율, 시한이 달라진다.
+//   "보너스 금고" 1개(실패해도 손해 없음, 성과 +0.05×회수율).
+// v1.7 R1: 보이는 변형(좌우 반전·퍼즐 배치/레시피·몬스터 종류·친구 종류·꾸밈)은 varStage=(레벨−1)+승리 횟수를 따른다 —
+//   레벨업 직후 다음 판부터 새 배치·반전이 보인다. L1·0승이면 varStage=0이라 오늘과 똑같다.
+//   난이도 수치(목표 비율 thr·제한 시간 limit·시한 핀·금화 수 배율·보석 확률)는 계속 승리 횟수(stage)만 쓴다.
+// v1.7 R3: L1 패배 원인은 casual 봇의 헛손질(bad slip) — 미끄럼 핀을 먼저 뽑으면 금화가 구덩이에 빠져 즉시 실패하고,
+//   되돌리기(복구)가 치명적 실수를 되돌리지 못했다. (a) 복구가 가장 최근 스냅샷(pop)으로 되돌려 치명적 핀을 이미 뽑은
+//   뒤 상태로 돌아갔고, (b) 복구 뒤에도 봇이 같은 실패 순서를 반복했다. (a)는 가장 오래된 스냅샷(첫 뽑기 직전)으로 되돌리고
+//   undo 기록을 비우게 고쳤고, (b)는 복구 시 순서를 다시 뽑아(재도전과 같은 bad 16%) 실제 플레이어가 치명적 핀을 보고
+//   배우는 것과 같게 했다. 목표 비율·제한 시간·하트 수는 동결. 베이스라인 봇(L1·18판씩, seed 11/22/33): skilled 18/18, casual 4/18.
 // v1.6 게임성: ① 상승하는 용암(일정 시간 뒤 아래에서 차올라 금화를 태우고 주인공에 닿으면 실패) ② 핀 부분 당기기(살살 당기면 조금씩만 열린다 —
 //   흐름 조절; 톡 누르면 끝까지 뽑힌다) ③ 실패 시 부분 복구(치명적 핀을 뽑기 직전 스냅샷으로 되돌린다. 하트 1개 소모, 시간은 계속 흐른다)
 //   ④ 보너스 금고 조건이 "해법 핀 수 합 ≤7"에서 "무실패 클리어"로 변경.
@@ -14917,12 +14997,14 @@ try {
     return { id: recipe + '-' + tier + '-' + seed, name: name, tier: tier, seed: seed, cav: cav, pins: pins,
       hero: [29.5, yb + 10], zone: [24, yb + 1, 9, 9], pits: pits, fill: fill, mobs: mobs, sol: sol, bad: bad, soft: soft };
   }
-  // 한 판의 퍼즐 3개(낮은 티어→높은 티어)를 절차적으로 생성한다. 시드는 스테이지 기준이라 재도전은 같은 퍼즐이다.
-  function genRun(lvl, stage) {
+  // 한 판의 퍼즐 3개(낮은 티어→높은 티어)를 절차적으로 생성한다. 시드는 보이는 배치 변형이라 v1.7 R1 varStage 기준이다
+  // (재도전은 같은 퍼즐이다). varStage가 없으면 stage를 쓴다(구버전 호출·헤드리스 검증기 호환).
+  function genRun(lvl, stage, varStage) {
     const t3 = lvl, t2 = Math.max(1, lvl - 1);
     let t1 = Math.max(1, lvl - 2);
-    if (t1 > 2 && (stage + lvl) % 3 === 0) t1 = 1 + (stage * 5 + lvl) % (t1 - 1);   // 가끔 쉬운 배치로 몸풀기
-    return [genTpl(t1, stage * 31 + 1), genTpl(t2, stage * 31 + 2), genTpl(t3, stage * 31 + 3)];
+    varStage = varStage == null ? stage : varStage;
+    if (t1 > 2 && (varStage + lvl) % 3 === 0) t1 = 1 + (varStage * 5 + lvl) % (t1 - 1);   // 가끔 쉬운 배치로 몸풀기
+    return [genTpl(t1, varStage * 31 + 1), genTpl(t2, varStage * 31 + 2), genTpl(t3, varStage * 31 + 3)];
   }
 
   const GROUND_ENEMIES = ['slime', 'mushroom', 'acorn', 'cactus', 'snail'];
@@ -15001,6 +15083,9 @@ try {
   function build(tpl, o) {
     o = o || {};
     const mir = o.mirror ? -1 : 1, stage = o.stage | 0, luck = o.luck || 1;
+    // v1.7 R1: 보이는 변형(몬스터·친구 종류)만 varStage를 쓴다. 없으면 stage(기존 호출 호환).
+    //   난이도 수치(thr·limit·시한·금화 수 배율·보석 확률)는 아래에서 계속 stage만 쓴다.
+    const varStage = o.varStage != null ? o.varStage | 0 : stage;
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     const ext = function (x, y, pad) { x0 = Math.min(x0, x - pad); x1 = Math.max(x1, x + pad); y0 = Math.min(y0, y - pad); y1 = Math.max(y1, y + pad); };
     for (const c of tpl.cav) for (let i = 0; i < c.length; i += 2) ext(c[i], c[i + 1], 0.6);
@@ -15014,7 +15099,7 @@ try {
     const w = { tpl: tpl, polys: [], sgn: [], segs: null, pins: [], parts: [], blocks: [], pits: [], zone: null, hero: null, ev: [],
       time: 0, calm: 0, asleep: false, over: null, reason: '', goldTotal: 0, goldGot: 0, goldLost: 0, gemsGot: 0, coins: 0,
       thr: Math.min(0.74, 0.6 + Math.min(stage, 10) * 0.012 + 0.05 * (Math.pow(o.power || 1, 0.7) - 1)), limit: Math.max(14, Math.round((16 + 9 * tpl.pins.length) / Math.min(1.6, Math.pow(o.power || 1, 0.5)))), buddy: 0, settling: true, sol: tpl.sol, lavaMove: 0, lavaN: 0, fuseOn: false,
-      bx0: X(mir > 0 ? x0 : x1), by0: Y(y0), bx1: X(mir > 0 ? x1 : x0), by1: Y(y1), stage: stage, enemies: 0, snaps: [] };
+      bx0: X(mir > 0 ? x0 : x1), by0: Y(y0), bx1: X(mir > 0 ? x1 : x0), by1: Y(y1), stage: stage, varStage: varStage, mirror: !!o.mirror, enemies: 0, snaps: [] };
     for (const c of tpl.cav) {
       const p = new Array(c.length);
       for (let i = 0; i < c.length; i += 2) { p[i] = X(c[i]); p[i + 1] = Y(c[i + 1]); }
@@ -15065,8 +15150,8 @@ try {
     let ei = 0;
     for (const m of (tpl.mobs || [])) {
       const p = mk(w, m.t, X(m.at[0]), Y(m.at[1]) - RAD[m.t]);
-      if (m.t === ENEMY) { p.kind = GROUND_ENEMIES[(stage + ei * 2 + tpl.tier) % GROUND_ENEMIES.length]; ei++; w.enemies++; }
-      if (m.t === BUDDY) { p.kind = (G.art && G.art.BUDDIES ? G.art.BUDDIES : ['chick'])[stage % 4] || 'chick'; w.buddy = 1; }
+      if (m.t === ENEMY) { p.kind = GROUND_ENEMIES[(varStage + ei * 2 + tpl.tier) % GROUND_ENEMIES.length]; ei++; w.enemies++; }   // v1.7 R1: 몬스터 종류는 보이는 변형이라 레벨 연동
+      if (m.t === BUDDY) { p.kind = (G.art && G.art.BUDDIES ? G.art.BUDDIES : ['chick'])[varStage % 4] || 'chick'; w.buddy = 1; }   // v1.7 R1: 친구 종류도 레벨 연동
     }
     for (const p of w.parts) w.goldTotal += p.val;
     // 자리 잡기
@@ -15379,8 +15464,8 @@ try {
   let g = null;
   const S = { list: [], puz: 0, w: null, phase: 'intro', pt: 0, hearts: 1, heartsMax: 1, fails: 0, solved: 0, fracSum: 0, gems: 0, shown: 0, base: 0,
     hold: -1, look: null, mult: 1, punch: 0, cheer: 0, combo: 0, comboT: 0, bot: { i: 0, t: 0, seq: [], need: 0.8 }, botAct: null, cur: { x: 360, y: 900, on: false },
-    total: 0, done: false, deco: [], bricks: [], buddyDone: 0, clinkT: 0, stage: 0, lvl: 1, dbgTpl: -1, dbgMir: -1, msg: '', worry: 0, simMs: 0, idle: 0, dbgBad: false,
-    casual: false, power: 1, since: 0, slip: '', bonusOn: false, bonusFrac: 0, restores: 0, holdPart0: 0 };
+    total: 0, done: false, deco: [], bricks: [], buddyDone: 0, clinkT: 0, stage: 0, lvl: 1, varStage: 0, mirror: 0, dbgTpl: -1, dbgMir: -1, msg: '', worry: 0, simMs: 0, idle: 0, dbgBad: false,
+    casual: false, power: 1, since: 0, slip: '', bonusOn: false, bonusFrac: 0, restores: 0, holdPart0: 0, unMsg: '', unT: 0 };   // v1.7 R1: varStage=(레벨−1)+승리 횟수 · R2: unMsg/unT 해금 배너
   const flyers = [];
   const TIMES = [];                      // 최근 퍼즐 풀이 시간(디버그)
   const HUDX = 302, HUDY = 42;
@@ -15400,7 +15485,8 @@ try {
   function fmtN(n) { return G.fmtFull ? G.fmtFull(n) : G.fmt(n); }
 
   // v1.6: 퍼즐 3개는 실행마다 절차적으로 생성한다(고정 템플릿 선택을 버림). 티어 구조(낮은→높은)는 유지한다.
-  function chooseList(lvl, stage) { return genRun(lvl, stage); }
+  // v1.7 R1: 배치 시드는 varStage(레벨−1+승리 횟수) 기준 — genRun이 varStage를 받는다.
+  function chooseList(lvl, stage) { return genRun(lvl, stage, S.varStage); }
 
   // 꾸밈용 난수(게임 난수와 분리)
   let dseed = 1, bseed = 12345;
@@ -15417,7 +15503,7 @@ try {
   const BIG = ['chest', 'sleep', 'mush', 'crystal', 'mush', 'sleep'], MID = ['fossil', 'crystal', 'bones', 'mush', 'crystal'];
   function makeDeco(w) {
     S.deco.length = 0; S.bricks.length = 0;
-    dseed = 977 + S.puz * 131 + ((w.tpl.seed || TPL.indexOf(w.tpl)) * 17) + S.stage * 7;
+    dseed = 977 + S.puz * 131 + ((w.tpl.seed || TPL.indexOf(w.tpl)) * 17) + S.varStage * 7;   // v1.7 R1: 꾸밈 배치도 레벨 연동(장식만, 난이도 무관)
     let nb = 0, nm = 0;
     for (let i = 0; i < 520; i++) {
       const r = i < 140 ? 92 : i < 300 ? 58 : 22 + drnd() * 12;
@@ -15429,7 +15515,7 @@ try {
       for (let k = 0; k < w.pins.length && ok; k++) { const p = w.pins[k]; if (Math.hypot(x - sx(p.ax), y - sy(p.ay)) < r + 52 * C.k) ok = false; }
       for (let k = 0; k < S.deco.length && ok; k++) { const d = S.deco[k]; if (Math.hypot(x - d.x, y - d.y) < r + d.r + (r > 40 ? 40 : 14)) ok = false; }
       if (!ok) continue;
-      const kind = r > 80 ? BIG[(nb++ + S.puz + S.stage) % BIG.length] : r > 50 ? MID[(nm++ + S.puz) % MID.length] : (drnd() < 0.3 ? 'ore' : 'pebble');
+      const kind = r > 80 ? BIG[(nb++ + S.puz + S.varStage) % BIG.length] : r > 50 ? MID[(nm++ + S.puz) % MID.length] : (drnd() < 0.3 ? 'ore' : 'pebble');   // v1.7 R1: 큰 꾸밈 종류 순환도 레벨 연동
       S.deco.push({ x: x, y: y, r: r, k: drnd(), kind: kind });
     }
     // 동굴 안쪽 벽 무늬
@@ -15442,8 +15528,9 @@ try {
   function startPuzzle(retry) {
     const tpl = S.dbgTpl >= 0 ? TPL[S.dbgTpl] : S.bonusOn ? S.list[0] : S.list[S.puz];
     const st = G.hero.stats();
-    const mirror = S.dbgMir >= 0 ? !!S.dbgMir : ((S.stage + S.puz + (G.rand() < 0.5 ? 1 : 0)) % 2 === 1);
-    S.w = build(tpl, { mirror: mirror, stage: S.stage, luck: st.luck, power: S.power });
+    const mirror = S.dbgMir >= 0 ? !!S.dbgMir : ((S.varStage + S.puz + (G.rand() < 0.5 ? 1 : 0)) % 2 === 1);   // v1.7 R1: 좌우 반전은 보이는 변형이라 레벨 연동
+    S.mirror = mirror ? 1 : 0;
+    S.w = build(tpl, { mirror: mirror, stage: S.stage, varStage: S.varStage, luck: st.luck, power: S.power });
     S.phase = 'intro'; S.pt = 0; S.hold = -1; S.bot.i = 0; S.bot.t = 0; S.botAct = null; S.buddyDone = 0; S.cheer = 0; S.worry = 0; S.since = 0;
     S.base = S.shown;
     // 봇이 따라갈 순서: 보통은 정답. casual은 가끔 헛손질(무해한 핀 먼저)이나 실수(실패 순서)를 한다
@@ -15467,6 +15554,8 @@ try {
     const st = G.hero.stats(), q = (G.app && G.app.query) || {};
     S.lvl = G.clamp(G.lvl('pin') || 1, 1, 8);
     S.stage = G.game.stage('pin');
+    // v1.7 R1: 보이는 변형 지수 — chooseList(배치 시드)·startPuzzle(좌우 반전)·build(몬스터/친구 종류)가 쓴다. L1·0승이면 0.
+    S.varStage = (S.lvl - 1) + S.stage;
     S.casual = q.skill === 'casual';
     S.power = G.hero.power ? G.hero.power() : 1;
     // 테스트용 params: tpl(템플릿 id/번호), mirror(0|1), bad(1 = 봇이 실패 순서로)
@@ -15485,9 +15574,18 @@ try {
     bseed = (12345 + S.stage * 7919 + ((G.rand() * 1e6) | 0)) & 0x7fffffff;
     flyers.length = 0;
     S.idle = 0;
+    S.unMsg = ''; S.unT = 0;
     startPuzzle(false);
     try { G.audio.music('pin'); } catch (e) { /* 무음 */ }
     G.ui.hint('톡 누르면 핀을 뽑고, 살살 당기면 조금씩 열려요!');
+    // v1.7 R2: 해금 배너 — G.game.start(공용 진입)가 찍은 플래그/문구를 이 게임의 배너로 한 번만 보여준다.
+    //   플래그가 있으면 unlockNotice가 비어 있어 안 뜬다. 퍼즐 시작 배너(1.2초+0.5초)가 끝난 뒤(1.9초)에 띄워 흐름을 깨지 않는다.
+    const un = G.game.unlockNotice;
+    G.game.unlockNotice = null;
+    if (un && un.id === 'pin' && un.text) {
+      S.unMsg = 'Lv.' + un.lvl + ' 해금! ' + un.text;
+      G.after(1.9, function () { if (!S.done && G.game.active && S.unMsg) { S.unT = 2.4; sfx('levelup', { vol: 0.6 }); } });
+    }
   }
 
   // 보너스 금고 (v1.6): "해법 핀 수 합 ≤7"이 아니라 "무실패 클리어"가 조건이다. 세 퍼즐을 한 번도 실패하지 않고 풀면 한 판 더(실패해도 손해 없음, 성과 +0.05×회수율)
@@ -15566,6 +15664,7 @@ try {
     if (S.punch > 0) S.punch -= dt;
     if (S.cheer > 0) S.cheer -= dt;
     if (S.clinkT > 0) S.clinkT -= dt;
+    if (S.unT > 0) S.unT -= dt;   // v1.7 R2: 해금 배너 표시 시간
     if (S.comboT > 0) { S.comboT -= dt; if (S.comboT <= 0) S.combo = 0; }
     if (S.done) return;
 
@@ -15649,9 +15748,24 @@ try {
         S.fails++;
         // v1.6 부분 복구: 치명적인 핀을 뽑기 직전으로 되돌린다(하트 1개 소모, 시간은 계속 흐른다 — 시한 핀은 6초 유예를 받는다)
         if (S.hearts > 0 && w.reason !== 'time' && w.snaps && w.snaps.length) {
-          restoreSnap(w, w.snaps.pop());
+          // v1.7 R3: 되돌림 위치를 바로잡는다 — 스냅샷은 핀을 뽑을 때마다 쌓이므로 가장 오래된 것(이번 퍼즐 첫 뽑기 직전)이
+          //   치명적 핀을 뽑기 전 상태다. 가장 최근 것(pop)은 치명적 핀을 이미 뽑은 뒤라(예: 미끄럼 핀→정답 핀 순서로 뽑은 뒤 실패)
+          //   복구해도 금화가 계속 구덩이로 빠져 같은 실패가 반복됐다. 되돌린 뒤 undo 기록은 비운다(다시 실패하면 재도전으로 간다).
+          restoreSnap(w, w.snaps.shift());
+          w.snaps.length = 0;
           for (let i = 0; i < w.pins.length; i++) { const p = w.pins[i]; if (p.timed > 0 && p.state === 0 && w.time >= p.timed) p.timed = w.time + 6; }
           S.restores++; S.hearts--; S.shown = S.base + w.goldGot; S.combo = 0; S.bot.i = 0; S.bot.t = 0; S.botAct = null; S.hold = -1;
+          // v1.7 R3: 복구 뒤에는 방금 실패한 순서를 반복하지 않는다. 실제 플레이어가 치명적 핀을 보고 배우듯,
+          //   casual 봇이 헛손질(bad slip)로 실패했을 때만 순서를 다시 뽑는다(재도전과 같은 bad 16% — 봇 정책·헛손질 확률 자체는 그대로).
+          //   skilled 봇(seq=정답)·soft·무실수 실패는 건드리지 않는다.
+          if (S.casual && S.slip === 'bad') {
+            const tpl = w.tpl;
+            const rest2 = function (first) { return first.concat(tpl.sol.filter(function (i) { return first.indexOf(i) < 0; })); };
+            const r = brnd();
+            if (r < 0.16) { S.bot.seq = rest2(tpl.bad); S.slip = 'bad'; }
+            else if (r < 0.56 && tpl.soft && tpl.soft.length) { S.bot.seq = rest2([tpl.soft[(brnd() * tpl.soft.length) | 0]]); S.slip = 'soft'; }
+            else { S.bot.seq = tpl.sol.slice(); S.slip = ''; }
+          }
           S.phase = 'play'; S.pt = 0; S.msg = '';
           sfx('whoosh'); G.ui.toast('아슬아슬! 방금 전으로 되돌렸어요 (남은 기회 ' + S.hearts + ')');
         } else if (S.hearts > 0) { S.hearts--; S.shown = S.base; sfx('whoosh'); G.ui.toast('다시 도전! (남은 기회 ' + S.hearts + ')'); startPuzzle(true); }
@@ -16003,7 +16117,7 @@ try {
       g.ellipse(x - 34 * h.face, y - 84 + ((k + 0.5) % 1) * 26, 4, 7, 0x8fd8ff, 1 - ((k + 0.5) % 1));
     }
     if (S.buddyDone && w.buddy === 2) {
-      const kind = (G.art.BUDDIES || ['chick'])[S.stage % 4] || 'chick';
+      const kind = (G.art.BUDDIES || ['chick'])[S.varStage % 4] || 'chick';   // v1.7 R1: 구출된 친구 종류도 레벨 연동(build와 동일)
       const side = (w.zone[0] + w.zone[2]) / 2 > h.x ? 1 : -1;
       G.art.animal(kind, h.x + 60 * side, h.y, 54, { pose: 'cheer', t: t + 0.3, face: -side });
     }
@@ -16100,6 +16214,15 @@ try {
       g.text(w.tpl.name, 0, 14, 40, P.white, { outline: P.line, ow: 6, a: a, maxW: 420 });
       g.pop();
     }
+    // v1.7 R2: 해금 배너(퍼즐 시작 배너와 겹치지 않게 아래쪽에)
+    if (S.unT > 0 && S.unMsg) {
+      const a = G.clamp(S.unT / 0.3, 0, 1), k = G.ease.outBack(G.clamp((2.4 - S.unT) / 0.3, 0, 1));
+      g.push(); g.translate(360, 400); g.scale(0.6 + 0.4 * k);
+      g.noStroke(); g.rrect(-300, -34, 600, 68, 30, 0x000000, 0.3 * a);
+      g.stroke(4, P.line); g.rrect(-300, -40, 600, 68, 30, P.gold, a); g.noStroke();
+      g.text(S.unMsg, 0, 0, 34, P.yellow, { outline: P.line, ow: 5, a: a, maxW: 560 });
+      g.pop();
+    }
     // 봇 커서
     if (G.app.isAuto() && S.cur.on && !S.done) {
       const c = S.cur, dn = S.botAct && S.botAct.t > S.botAct.n;
@@ -16121,6 +16244,7 @@ try {
       return { puzzle: S.puz + 1, tpl: w ? w.tpl.id : null, pinsLeft: w ? pinsLeft(w) : 0, gold: Math.round(S.shown * S.mult), state: S.done ? 'done' : S.phase,
         reason: w && w.over === 'fail' ? w.reason : '', simMs: +S.simMs.toFixed(3), solved: S.solved, fails: S.fails, hearts: S.hearts, parts: w ? w.parts.length : 0,
         got: w ? w.goldGot : 0, total: w ? w.goldTotal : 0, slip: S.slip, casual: S.casual, times: TIMES.join(' '), t: +S.total.toFixed(1),
+        lvl: S.lvl, stage: S.stage, varStage: S.varStage, mirror: w ? (w.mirror ? 1 : 0) : S.mirror, banner: S.unT > 0 ? S.unMsg : '',   // v1.7: R1/R2 검증용
         handles: w ? w.pins.map(function (p) { return p.state === 0 ? [Math.round(sx(p.ax)), Math.round(sy(p.ay)), +p.dx.toFixed(2), +p.dy.toFixed(2)] : null; }) : [],
         bonus: S.bonusOn ? +S.bonusFrac.toFixed(2) : null, list: S.list.map(function (t) { return t.id; }),
         lavaS: w && w.lavaOn ? +((w.lavaY - w.hero.cy) / Math.max(1, w.lavaRise)).toFixed(1) : null, restores: S.restores,
@@ -16595,6 +16719,7 @@ try {
   let heroX = 130, heroY = 1150, heroH = 200, cheerT = -9, hurtT = -9, idleT = 0;
   let cauldCol = 0x7be36a, cauldPuff = 0, banner = '', bannerT = 9, genMs = 0, finished = false;
   let botSol = null, botI = 0;
+  let unlockPending = '';   // v1.7 R2: 새 레벨 첫 진입 해금 문구 — play 시작 뒤 첫 update에서 배너로 한 번만 보여주고 비운다
   const bot = { t: 0.6, st: 0, hold: 0, a: 0, b: 0, n: 0 };
 
   if (G.TEASE) G.TEASE.potion = ['3색 물약 정렬 시작', '색이 4~5가지로 늘어요', '가려진 "?" 층 등장', '큰 병·작은 병이 섞여요', '얼음 병과 사슬 병', '2단 선반에 8색', '가마솥 주문서 보너스', '무지개 물약과 9색'];
@@ -16993,10 +17118,21 @@ try {
     startPuzzle(0);
     G.audio.music('potion');
     G.ui.hint('병을 탭해 들고, 같은 색 위에 부어요!', { y: rows === 1 ? 884 : 236 });
+    // v1.7 R2: 해금 배너 — G.game.start(공용 진입)가 찍은 플래그/문구를 한 번만 받아 둔다.
+    //   플래그가 있으면 unlockNotice가 비어 있어 안 뜬다. deal 연출이 끝나 play가 시작되면 첫 update에서 띄운다.
+    const un = G.game.unlockNotice;
+    G.game.unlockNotice = null;
+    unlockPending = (un && un.id === 'potion' && un.text) ? 'Lv.' + un.lvl + ' 해금! ' + un.text : '';
   }
 
   function update(dt) {
     if (!PZ) return;
+    // v1.7 R2: 해금 배너 — deal이 끝나 play가 시작되면 한 번만 띄운다.
+    if (unlockPending && phase === 'play' && !finished) {
+      fx.text(G.W / 2, 452, unlockPending, { size: 40, col: 0xffe27a, life: 2.2 });
+      sfx('levelup', { vol: 0.6 });
+      unlockPending = '';
+    }
     playT += dt;
     if (pi + 1 < specs.length && !packs[pi + 1] && phase !== 'out') ensurePack(pi + 1, 500);     // 다음 주문은 프레임마다 조금씩 미리 만든다
     // 병 물리
@@ -17741,7 +17877,7 @@ try {
     draw: draw,
     bot: botFn,
     debug: function () {
-      return { puzzle: pi + 1, puzzles: specs.length, moves: movesTot, par: parTot, bottlesDone: doneBase + (phase === 'clear' || phase === 'out' ? 0 : doneCount()), time: Math.round(timeLeft * 10) / 10, state: phase, lvl: L, stage: stage, colors: specs[pi] ? specs[pi].nc : 0, bottles: VB.length, undos: undosLeft, helpers: helpers, hintsUsed: hintsUsed, wrong: wrongTot, queue: jobs.length, sel: sel, gold: goldGot, recipe: recHitsBase + recHits, genMs: Math.round(genMs), genStepMax: Math.round(genStepMax * 10) / 10, undosMax: undosMax, spdMul: Math.round(spdMul * 100) / 100, goldP: Math.round(goldP * 100) / 100, power: Math.round(power * 100) / 100, casual: casual, waste: wasteN, dur: Math.round(lastDur), durAvg: durN ? Math.round(durSum / durN) : 0, relaxed: !!(packs[pi] && packs[pi].relaxed), perf: Math.round(perfNow() * 100) / 100 };
+      return { puzzle: pi + 1, puzzles: specs.length, moves: movesTot, par: parTot, bottlesDone: doneBase + (phase === 'clear' || phase === 'out' ? 0 : doneCount()), time: Math.round(timeLeft * 10) / 10, state: phase, lvl: L, stage: stage, colors: specs[pi] ? specs[pi].nc : 0, bottles: VB.length, undos: undosLeft, helpers: helpers, hintsUsed: hintsUsed, wrong: wrongTot, queue: jobs.length, sel: sel, gold: goldGot, recipe: recHitsBase + recHits, genMs: Math.round(genMs), genStepMax: Math.round(genStepMax * 10) / 10, undosMax: undosMax, spdMul: Math.round(spdMul * 100) / 100, goldP: Math.round(goldP * 100) / 100, power: Math.round(power * 100) / 100, casual: casual, waste: wasteN, dur: Math.round(lastDur), durAvg: durN ? Math.round(durSum / durN) : 0, relaxed: !!(packs[pi] && packs[pi].relaxed), perf: Math.round(perfNow() * 100) / 100, unlock: unlockPending };
     },
     _logic: { plan: plan, gen: gen, genStart: genStart, genStep: genStep, solveStart: solveStart, solveStep: solveStep, solve: solve, verify: verify, pourN: pourN, applyMove: applyMove, solved: solved, isDone: isDone, cloneZ: cloneZ, anyMove: anyMove, shapeOf: shapeOf, levelFor: levelFor, thetaFor: thetaFor, areaGE: areaGE, UA: UA },
   });
@@ -17761,7 +17897,7 @@ try {
 //  farm     농장    식량 수레: (15−Lv)초마다 성문 체력 (7+1.5·Lv)% 회복
 //  runner   훈련장  돌격대: (16−Lv)초마다 병력 동물 2+⌊Lv/2⌋마리가 성문에서 뛰쳐나가 적을 붙잡고 싸운다
 //  tower    마탑    번개: (7−0.45·Lv)초마다 atk×(1.6+0.45·Lv) 낙뢰, Lv4+ 2연쇄, Lv7+ 4연쇄
-//  pin      보물굴  금화: 적이 금화를 떨어뜨림(×(1+0.25·Lv)), 승리 perf +1.2%·Lv
+//  pin      보물굴  금화: 적이 금화를 떨어뜨림(×(1+0.25·Lv)), 승리 perf +0.01·Lv (헤더에 +1.2%라 적혀 있었으나 코드가 0.01·Lv라 코드 기준으로 바로잡음)
 //  match3   광산    [버튼] 바위 굴리기: 쿨 (17−Lv)초, 조준 줄을 따라 atk×(4+1.3·Lv) + 넉백
 //  forge    대장간  화살 피해 +12%·Lv, Lv3+ 2연발, Lv6+ 3연발
 //  potion   공방    [버튼] 물약 폭탄: 쿨 (16−Lv)초, 가장 붐비는 곳에 atk×(2.6+0.7·Lv) 광역, Lv3+ 둔화
@@ -17790,8 +17926,14 @@ try {
 //    「왕국 지원군」 연사·지원 속도 최대 +150%(잘 막은 사람도 똑같이 받으므로 실력 순서가 뒤집히지 않는다). 적 체력 ±10% → 승률 약 ±10%p.
 //  → 건물/주인공이 자랄수록 적도 세지지만(S=4: K 1.2 · 무리 ×1.09 → S=72: K 4.6 · 무리 ×2.6), 지원 화력·화살 수·성문 체력이
 //    조금 더 빨리 자라 성장이 항상 이득이다. 주인공 화력·체력이 n배가 되면 적은 n^0.93배·n^0.85배만 따라온다(G.hero.power()는 4제곱근 지수라 화살 화력과 맞지 않아 P를 따로 쓴다).
-//  G.game.stage('raid'): 무리 크기 +1.5%/판(최대 +25%), 이동 속도 +1%/판(최대 +10%), 적 구성 비율과 대형이 판마다 달라지고
-//  보스 종류가 번갈아 나온다(짝수 판 왕 슬라임, 홀수 판 왕 버섯).
+//  G.game.stage('raid'): 무리 크기 +1.5%/판(최대 +25%), 이동 속도 +1%/판(최대 +10%)은 난이도라 계속 승리 횟수만 쓴다.
+//  보이는 변형(적 구성 비율·대형·보스 종류 교대·배경 소품)은 v1.7 R1 varStage를 따른다 — 성문은 자기 레벨 사다리가
+//  없으므로 왕국 단계(tier)가 레벨 역할을 한다. varStage = max(0, tier−2) + 승리 횟수: 9개 지원 건물이 전부 Lv.1이면
+//  S=9·tier 2라 varStage=0이라 오늘과 똑같이 보인다. 왕국이 자라 tier가 오르면 다음 판부터 새 구성·대형·보스가 보인다.
+//  (tier 1은 S<8, 왕국이 아직 다 안 지어진 상태라 레벨 1 이전으로 보고 0으로 둔다.)
+// v1.7 raid 특수: 왕국 지원표 — 아래 HELP 9곳의 도움은 스트립 카드에 Lv과 함께 보이고, 카드를 누르면 효과 한 줄(helpLine)이 뜬다.
+//  지원 건물 레벨업 배너(R2): enter()에서 seen_support_<id>_lv<lv> 플래그를 확인해, Lv.2+로 처음 들어갈 때 배너로 알린다.
+//  Lv.1은 기준선이라 조용히 플래그만 찍는다(첫 진입에 9개 배너가 뜨지 않게). 성문 자체 Lv.1 배너는 공용 G.game.start 경유 시에만 뜬다.
 //
 // v1.6: 약점(금빛 고리, 주기적 노출) 명중 시 화살 피해 ×1.5·콤보 2배, 처치 시 콤보 연장(최대 3.5초).
 //   연사 과열: 계속 조준 사격하면 약 18초 뒤 과열되어 1.2초 발사 정지(조준을 쉬면 식는다). 농장·훈련장·마탑·성벽 도우미는 자동이 아니라 아래 건물 카드 탭(또는 키 3~6)으로 수동 발동.
@@ -17855,6 +17997,27 @@ try {
     { id: 'survivor', name: '어둠숲', icon: 'souls', label: '정령' },
   ];
   const HI = {}; for (let i = 0; i < HELP.length; i++) { HI[HELP[i].id] = HELP[i]; HELP[i].i = i; HELP[i].lv = 0; HELP[i].cd = 0; HELP[i].cdMax = 0; HELP[i].pulse = 0; HELP[i].intro = 0; }
+  // v1.7 raid 지원표: 각 지원 건물이 주는 도움을 현재 레벨 수치로 한 줄로 적는다. lv 0이면 Lv.1 효과를 미리 보여준다.
+  //   수치는 실제 코드와 같은 식이다(농장 회복량·쿨다운, 돌격대 수, 번개·바위·물약 피해, 화살 강화, 성문 체력·발리스타, 정령 수).
+  function helpLine(id) {
+    const h = HI[id]; if (!h) return '';
+    const L = Math.max(1, h.lv || 0), locked = (h.lv || 0) < 1;
+    const f1 = function (n) { return (Math.round(n * 10) / 10).toString().replace(/\.0$/, ''); };
+    const f2 = function (n) { return (Math.round(n * 100) / 100).toString(); };
+    let s = '';
+    if (id === 'farm') s = '식량 수레: ' + (15 - L) + '초마다 성문 ' + f1(7 + 1.5 * L) + '% 회복';
+    else if (id === 'runner') s = '돌격대: ' + (2 + Math.floor(L / 2)) + '마리가 뛰쳐나가 적을 붙잡아요';
+    else if (id === 'tower') s = '번개: ' + f1(7 - 0.45 * L) + '초마다 공격력×' + f2(1.6 + 0.45 * L) + (L >= 7 ? ' · 4연쇄' : L >= 4 ? ' · 2연쇄' : '');
+    else if (id === 'pin') s = '금화 ×' + f2(1 + 0.25 * L) + ' · 승리 perf +' + f2(0.01 * L);
+    else if (id === 'match3') s = '바위 굴리기: ' + (17 - L) + '초마다 공격력×' + f1(4 + 1.3 * L) + ' + 넉백';
+    else if (id === 'forge') s = '화살 피해 +' + (12 * L) + '%' + (L >= 6 ? ' · 3연발' : L >= 3 ? ' · 2연발' : '');
+    else if (id === 'potion') s = '물약 폭탄: ' + (16 - L) + '초마다 공격력×' + f1(2.6 + 0.7 * L) + ' 광역' + (L >= 3 ? ' · 둔화' : '');
+    else if (id === 'mergedef') s = '성문 체력 +' + (15 * L) + '% · 발리스타 ' + f1(3.3 - 0.22 * L) + '초마다 ×' + f2(1.3 + 0.25 * L);
+    else if (id === 'survivor') s = '정령 ' + (1 + Math.floor(L / 3)) + '마리 · 닿는 적에게 공격력×' + f2(0.6 + 0.12 * L);
+    if (!s) return '';
+    return locked ? 'Lv.1을 지으면: ' + s : h.name + ' Lv.' + h.lv + ' — ' + s;
+  }
+  function supportTable() { const rows = []; for (let i = 0; i < HELP.length; i++) rows.push({ id: HELP[i].id, lv: HELP[i].lv, line: helpLine(HELP[i].id) }); return rows; }
   // 무기 단계별 화살 외형
   const ARROW = [
     { shaft: 0xc98f52, tip: 0xe9dcc3, fl: 0xffffff, glow: 0 },
@@ -17885,7 +18048,7 @@ try {
   // ---------------------------------------------------------------- 상태
   let stats = null, look = null, Lv = {};
   let heroPow = 1;
-  let S = 4, tier = 1, stage = 0, str = 1, cntMul = 1, dmgMul = 1, spdMul = 1;
+  let S = 4, tier = 1, stage = 0, varStage = 0, str = 1, cntMul = 1, dmgMul = 1, spdMul = 1;   // v1.7 R1: varStage=max(0,tier−2)+승리 횟수 — 보이는 변형만 따르고 난이도 수치는 stage만 쓴다
   let atk = 10, arrowDmg = 10, multi = 1, pierce = 0, fireInt = 0.4, critP = 0.08, wTier = 0;
   let gateHp = 100, gateMax = 100, gateDisp = 100, wallShake = 0, hurtFlash = 0, shakeCd = 0, gateSfx = 0, hpPunch = 0;
   let phase = 'play', time = 0, wave = 0, waveT = 0, waveDur = 9, gap = 0, waveQi = 0, bossSpawned = false, bossMax = 1;
@@ -17897,6 +18060,8 @@ try {
   let rescueOn = false, vResc = -1, sResc = '', bossT = 0, bossCall = false;
   let ts = 1, endT = 0, boulderSerial = 0, labelBal = false, botSkill = 0.8, casual = false, hoverSeen = false;
   let banner = { t: 9, text: '', sub: '', col: 0 };
+  let info = { t: 9, text: '' };   // v1.7 raid 지원표: 스트립 카드 탭 시 효과 한 줄을 3.5초간 보여준다(배너와 별개라 웨이브 안내를 덮지 않는다)
+  let supportBanner = '';   // v1.7 R2: 이번 진입에 뜬 지원 레벨업 배너(없으면 '') — debug에서 확인한다
   const waveQ = [];
   const ens = [], arrows = [], buddies = [], order = [], props = [], wisps = [];
   const boltsV = [];
@@ -17912,6 +18077,7 @@ try {
   const PRD = { x: 0, y: 0 };
   const labelN = { tower: 0, runner: 0 };
   let critTxt = 0, bossName = '보스';
+  let bossKind0 = '';   // v1.7 R1: 이번 판 첫 보스 종류 — debug에서 varStage가 보스 교대를 바꿨는지 확인한다
 
   function sfx(name, pitch, vol) { try { G.audio.sfx(name, { pitch: pitch || 1, vol: vol == null ? 1 : vol }); } catch (e) { /* 무음 */ } }
   function txt(str, x, y, size, col, align, a, ow, maxW) {
@@ -18046,7 +18212,7 @@ try {
   }
 
   // ---------------------------------------------------------------- 웨이브 구성
-  function variety(i) { const v = Math.sin((stage + 1) * (i + 3) * 12.9898) * 43758.5453; return 0.55 + 0.9 * (v - Math.floor(v)); }
+  function variety(i) { const v = Math.sin((varStage + 1) * (i + 3) * 12.9898) * 43758.5453; return 0.55 + 0.9 * (v - Math.floor(v)); }   // v1.7 R1: 적 구성 비율은 보이는 변형이라 레벨 연동
   function pickKind(w) {
     let tot = 0;
     for (let i = 0; i < MIX.length; i++) {
@@ -18066,7 +18232,7 @@ try {
       let m = kind === 'bee' ? 4 : kind === 'bat' || kind === 'acorn' ? G.rndi(2, 3) : kind === 'cactus' || kind === 'snail' ? 1 : G.rndi(1, tier >= 3 ? 3 : 2);
       m = Math.min(m, n - i);
       const np = w >= 3 ? 3 : 2;
-      const tt = t0 + Math.floor(np * i / n) * dur + G.rnd(0, 1.3), c = G.rnd(-1.25, 1.25), form = (G.rndi(0, 2) + stage) % 3;
+      const tt = t0 + Math.floor(np * i / n) * dur + G.rnd(0, 1.3), c = G.rnd(-1.25, 1.25), form = (G.rndi(0, 2) + varStage) % 3;   // v1.7 R1: 무리 대형은 보이는 변형이라 레벨 연동
       for (let j = 0; j < m; j++) {
         const off = j - (m - 1) / 2;
         if (form === 0) qpush(tt + G.rnd(0, 0.3), kind, c + off * 0.38);              // 가로줄
@@ -18093,7 +18259,8 @@ try {
       }
     } else {
       waveDur = 20;
-      const kinds = stage % 2 === 0 ? ['boss_slime', 'boss_mushroom'] : ['boss_mushroom', 'boss_slime'];
+      const kinds = varStage % 2 === 0 ? ['boss_slime', 'boss_mushroom'] : ['boss_mushroom', 'boss_slime'];   // v1.7 R1: 보스 종류 교대는 보이는 변형이라 레벨 연동 — 외형만, 체력은 stage·S만 쓴다
+      bossKind0 = kinds[0];
       if (tier >= 5) { qpush(1.0, kinds[0], -0.75); qpush(2.2, kinds[1], 0.75); }
       else qpush(1.0, kinds[0], G.rnd(-0.2, 0.2));
       fillHorde(2, n, 3, 7);
@@ -18524,6 +18691,8 @@ try {
       S += lv;
     }
     tier = S >= 50 ? 5 : S >= 32 ? 4 : S >= 18 ? 3 : S >= 8 ? 2 : 1;
+    // v1.7 R1: 보이는 변형 지수 — 성문은 자기 레벨이 없어 왕국 단계(tier)가 레벨 역할. 전부 Lv.1이면 S=9·tier 2라 varStage=0.
+    varStage = Math.max(0, tier - 2) + stage;
     critP = G.clamp(0.08 + (stats.luck - 1) * 1.2, 0, 0.5);
     heroPow = (stats.atk / 10) * stats.spd * (1 + 1.5 * critP) / 1.12;      // 주인공 화력 지수(레벨 1·장비 없음 = 1)
     // 라운드 2: 적 체력은 "실제 화력"을 따라간다 — 화살(주인공 화력 지수)과 지원(공격력 비례)을 왕국 크기에 따른 몫으로 섞는다
@@ -18552,12 +18721,47 @@ try {
     wisps.length = 0;
     if (Lv.survivor > 0) { const n = 1 + Math.floor(Lv.survivor / 3); for (let i = 0; i < n; i++) wisps.push({ a: i / n * TAU, lx: 0, z: 0.17 }); }
 
-    phase = 'play'; time = 0; wave = 0; waveT = 0; gap = 0.5; waveQ.length = 0; waveQi = 0; bossSpawned = false; bossTotal = 1;
+    phase = 'play'; time = 0; wave = 0; waveT = 0; gap = 0.5; waveQ.length = 0; waveQi = 0; bossSpawned = false; bossTotal = 1; bossKind0 = '';
     kills = 0; combo = 0; comboT = 0; maxCombo = 0; comboPunch = 0; gold = 0; goldPunch = 0;
     heat = 0; overheat = 0; overheats = 0; weakKills = 0;
     choiceOn = false; choiceT = 0; choiceWave = 0; pendHpMul = 1; pendCntMul = 1; pendArrMul = 1; waveHpMul = 1; waveCntMul = 1; arrowBoost = 1;
     fireCd = 0.15; aimX = 360; aimY = 700; aiming = false; pressOnBtn = false; bowAng = -Math.PI / 2; bowPull = 0; heroAtk = 9;
     ts = 1; endT = 0; labelBal = false; labelN.tower = 0; labelN.runner = 0; banner.t = 9; cart.t = 9; bal.ang = -1.2; bal.kick = 0;
+    info.t = 9; info.text = ''; supportBanner = '';
+    // v1.7 R2(raid 특수): 지원 건물 레벨업 배너 — 허브에서 올린 지원 건물 레벨을 성문에 들어갈 때 처음 한 번만 알린다.
+    //   플래그 seen_support_<id>_lv<lv>는 해금 확인용만 쓴다. Lv.1은 기준선이라 조용히 찍고, Lv.2+ 중 새로 본 게 있으면
+    //   레벨이 가장 높은 건물 하나를 배너로 띄운다(여러 곳이 올랐으면 나머지는 다음 판에 안 뜨는 대신 플래그는 찍힌다 — 한 판에 배너 1개).
+    //   성문 자체 해금 배너(G.game.start가 세팅한 unlockNotice)는 지원 배너가 없을 때만 띄운다. 배너가 뜨면 1웨이브를
+    //   2.4초 뒤로 미뤄 배너(1.9초)를 읽을 시간을 준다 — 웨이브 길이·난이도 수치는 그대로다.
+    let supUp = null;
+    if (G.state.flags) {
+      for (let i = 0; i < HELP.length; i++) {
+        const h = HELP[i], lv = h.lv;
+        if (!G.state.flags['seen_support_' + h.id + '_lv1']) G.state.flags['seen_support_' + h.id + '_lv1'] = 1;
+        if (lv >= 2) {
+          let freshUp = false;
+          for (let l = 2; l <= lv; l++) { const k = 'seen_support_' + h.id + '_lv' + l; if (!G.state.flags[k]) { G.state.flags[k] = 1; freshUp = true; } }
+          if (freshUp && (!supUp || lv > supUp.lv)) supUp = { id: h.id, lv: lv };
+        }
+      }
+      if (supUp) G.touch();
+    }
+    const un = G.game.unlockNotice;
+    G.game.unlockNotice = null;
+    if (supUp) {
+      const h = HI[supUp.id], tease = G.tease(supUp.id, supUp.lv) || (h ? h.label + ' 강화!' : '');
+      banner.t = 0; banner.text = h.name + ' Lv.' + supUp.lv + ' 해금!'; banner.sub = tease; banner.col = (G.ECON[supUp.id] && G.ECON[supUp.id].col) || P.gold;
+      supportBanner = banner.text + ' ' + banner.sub;
+      gap = 2.4;
+      sfx('levelup', 1, 0.6);
+    } else if (un && un.id === 'raid' && un.text) {
+      banner.t = 0; banner.text = '성문 Lv.' + un.lvl + ' 해금!'; banner.sub = un.text; banner.col = P.red;
+      supportBanner = banner.text + ' ' + banner.sub;
+      gap = 2.4;
+      sfx('levelup', 1, 0.6);
+    }
+    // v1.7 raid 지원표 안내: 아래 건물 카드를 누르면 그 건물의 도움(효과 한 줄)이 뜬다 — 첫 4초간만 안내한다.
+    info.t = 0; info.text = '왕국 지원 ' + helperCount() + '곳 · 아래 건물 카드를 눌러 효과를 봐요';
     for (let i = 0; i < ens.length; i++) ens[i].on = false;
     for (let i = 0; i < arrows.length; i++) arrows[i].on = false;
     for (let i = 0; i < buddies.length; i++) buddies[i].on = false;
@@ -18575,7 +18779,7 @@ try {
       const lim = 345 / (LANE * s);
       let lx = 1.5 * (0.6 + 0.4 * Math.min(1, z)) + 0.34 + G.rnd(0, 0.6);
       if (lx > lim) { if (lim < 1.5 * (0.6 + 0.4 * z) + 0.2) continue; lx = lim - G.rnd(0, 0.1); }
-      const kind = kinds[(i + stage) % kinds.length];
+      const kind = kinds[(i + varStage) % kinds.length];   // v1.7 R1: 배경 소품 배치도 보이는 변형이라 레벨 연동
       props.push({ kind: kind, lx: lx * side, z: z, size: kind === 'tree' ? 190 : kind === 'grass' ? 46 : kind === 'flower' ? 60 : 84, seed: i * 1.7, col: kind === 'flower' ? G.pick([0xff8fc7, 0xffd93b, 0xffffff, 0xff9f6b]) : undefined });
     }
     // 시작하자마자 쏠 거리가 있게 선발대를 깔아 둔다
@@ -18612,7 +18816,7 @@ try {
     goldPunch = Math.max(0, goldPunch - dt0 * 4);
     bowPull = Math.max(0, bowPull - dt0 * 7);
     bal.kick = Math.max(0, bal.kick - dt0 * 5);
-    heroAtk += dt0; cart.t += dt0; banner.t += dt0;
+    heroAtk += dt0; cart.t += dt0; banner.t += dt0; info.t += dt0;   // v1.7 raid 지원표: info 문구도 시간 지나면 사라진다
     gateDisp += (gateHp - gateDisp) * Math.min(1, dt0 * 8);
     if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
     for (let i = 0; i < boltsV.length; i++) boltsV[i].t += dt0;
@@ -18625,7 +18829,10 @@ try {
       else if (inBtn(BTN_P, I.x, I.y) && Lv.potion > 0) { usePotion(); pressOnBtn = true; }
       else {
         const sid = stripHit(I.x, I.y);
-        if (sid && MANUAL[sid] && Lv[sid] > 0) { if (!triggerHelper(sid)) sfx('error', 1, 0.4); pressOnBtn = true; }
+        // v1.7 raid 지원표: 건물 카드를 누르면 그 건물의 도움(효과 한 줄)을 info로 보여준다. 수동 카드는 발동이 되면
+        //   발동이 우선이고, 쿨다운·조건 때문에 발동이 안 되면 효과 안내를 대신 보여준다(빈 탭이 되지 않게).
+        if (sid && MANUAL[sid] && Lv[sid] > 0) { if (!triggerHelper(sid)) { info.t = 0; info.text = helpLine(sid); sfx('error', 1, 0.4); } pressOnBtn = true; }
+        else if (sid) { info.t = 0; info.text = helpLine(sid); pressOnBtn = true; }
         else pressOnBtn = I.y > STRIP_Y - 6 || (I.x < 125 && I.y < 115);
       }
     }
@@ -19248,6 +19455,18 @@ try {
       g.pop();
     }
   }
+  // v1.7 raid 지원표: 스트립 카드 탭 시 효과 한 줄 + 진입 안내를 작은 알림줄로 보여준다(배너와 별개).
+  function drawInfo() {
+    if (info.t > 4 || !info.text) return;
+    const a = info.t > 3.5 ? 1 - (info.t - 3.5) / 0.5 : 1;
+    const w = Math.min(640, 30 + info.text.length * 13);
+    g.push();
+    g.translate(CX, 205);
+    g.noStroke();
+    g.rrect(-w / 2, -20, w, 40, 20, 0x2a2030, 0.75 * a);
+    txt(info.text, 0, 0, 22, 0xfff3b0, 'center', a, 4, w - 20);
+    g.pop();
+  }
   function drawBanner() {
     const t = banner.t;
     if (t > 1.9) return;
@@ -19370,6 +19589,7 @@ try {
     drawStrip();
     drawChoice();
     drawHud();
+    drawInfo();
     drawBanner();
   }
 
@@ -19398,7 +19618,8 @@ try {
       return {
         wave: wave, gateHp: Math.round(gateHp), gateMax: gateMax, kills: kills, combo: combo, maxCombo: maxCombo, weakKills: weakKills, overheats: overheats, heat: Math.round(heat * 100) / 100, choiceOn: choiceOn,
         boss: bossSpawned ? Math.round(bossHpFrac() * 100) / 100 : null, helpers: hs,
-        S: S, tier: tier, stage: stage, alive: aliveCount(), phase: phase, t: Math.round(time * 10) / 10, gold: gold, str: Math.round(str * 100) / 100,
+        S: S, tier: tier, stage: stage, varStage: varStage, bossKind: bossKind0 || null, alive: aliveCount(), phase: phase, t: Math.round(time * 10) / 10, gold: gold, str: Math.round(str * 100) / 100,
+        support: supportTable(), info: info.t <= 4 ? info.text : '', supportBanner: supportBanner,
       };
     },
   });
@@ -19423,7 +19644,13 @@ try {
 //  L8  피버 모드(게이지가 차면 모든 문이 황금 문으로)
 //
 // 주인공 수치: level → 시작 병력, spd → 달리기·조향 속도, atk → 보스에게 친구 한 마리가 주는 피해, luck → 황금 보너스 문 확률
-// 스테이지(G.game.stage): 테마(초원/해변/설원) 순환, 코스 시드·길이·속도·보스 체력 계수 변화.
+// 스테이지(G.game.stage): 코스 시드·길이·속도·보스 체력 계수 변화(난이도 수치는 계속 승리 횟수만 쓴다).
+//   테마(초원/해변/설원) 순환과 결승 보스 종류(슬라임/버섯 교대)는 v1.7 R1 varStage=(레벨−1)+승리 횟수를 따른다 —
+//   레벨업 직후 다음 판부터 새 테마·보스가 보인다. L1·0승이면 varStage=0이라 오늘과 똑같다.
+// v1.7 R3 베이스라인(L1·0승, origin/main, 18판씩 seed 11/22/33): skilled 18/18, casual 15/18 —
+//   skilled 대부분 승리·casual 가끔 승리 기준을 이미 만족해 L1 난이도 수치는 손대지 않는다.
+//   casual 패배 3판은 보스전 도착 시 병력 부족(잘못 고른 문 40% 탓, 보스 HP 거의 그대로)이라 L1 결함이 아니다.
+// v1.7 R2: 새 레벨 첫 진입 해금 배너는 G.game.start(공용 진입)가 찍은 플래그/문구를 enter()에서 banner()로 한 번만 보여준다.
 // 코스 생성 시 "최선 경로(ref)"와 "어중간한 경로(med, 3번 중 1번 틀림)"를 함께 시뮬레이션해
 // 보스 체력 = med의 약 80% → 어중간하면 아슬아슬, 잘하면 넉넉하게 이긴다.
 // perf(승리) = clamp(0.6 + 0.55 × 남은 병력 / 목표 병력, 0, 1.5), 패배는 진행도 기준 최대 0.45
@@ -19474,7 +19701,7 @@ try {
   const SYM = { '+': '+', 'x': '×', '-': '−', '/': '÷' };
 
   // ---------- 상태 ----------
-  let T = 0, phase = 'run', phT = 0, th = TH[0], theme = 0, lvl = 1, stage = 0;
+  let T = 0, phase = 'run', phT = 0, th = TH[0], theme = 0, lvl = 1, stage = 0, varStage = 0;   // v1.7 R1: varStage=(레벨−1)+승리 횟수 — 보이는 변형(테마·보스 종류)만 따르고 난이도 수치는 stage만 쓴다
   let look = null, atk = 10, luck = 1, baseSpd = 18, steerK = 1, spd = 0;
   let hx = 0, tx = 0, face = 1, heroJump = 0, heroHit = 0;
   let count = 0, maxCount = 0, lossAcc = 0, badge = 0, badgeCol = 0;
@@ -19697,7 +19924,7 @@ try {
     refN = ref; medN = Math.round(med);
     targetN = Math.max(4, Math.round(ref * (0.14 + 0.044 * (lvl - 1)) / Math.max(1, powK)));   // 보스 요구가 늘어난 만큼(L1 강한 주인공) 목표도 낮춘다
     ents.push({ type: 'arch', z: finishZ });
-    bossEnt = { type: 'boss', z: bossZ, x: 0, hp: bossHp0, hp0: bossHp0, kind: stage % 2 ? 'boss_mushroom' : 'boss_slime', stop: 12, hit: 0, sq: 0, dead: false };
+    bossEnt = { type: 'boss', z: bossZ, x: 0, hp: bossHp0, hp0: bossHp0, kind: varStage % 2 ? 'boss_mushroom' : 'boss_slime', stop: 12, hit: 0, sq: 0, dead: false };   // v1.7 R1: 보스 종류(슬라임/버섯 교대)는 보이는 변형이라 레벨 연동 — 외형만, 체력은 stage만 쓴다
     ents.push(bossEnt);
   }
   let RF_E = 0.45, QK = 1, QA = null;
@@ -20703,7 +20930,9 @@ try {
     look = G.hero.look();
     lvl = G.clamp(G.lvl('runner') || 1, 1, 8);
     stage = G.game.stage('runner');
-    theme = stage % 3; th = TH[theme];
+    // v1.7 R1: 보이는 변형(테마·보스 종류)은 레벨 연동 — varStage=(레벨−1)+승리 횟수. L1·0승이면 0이라 오늘과 똑같다.
+    varStage = (lvl - 1) + stage;
+    theme = varStage % 3; th = TH[theme];
     hseed = ((stage + 1) * 7919 + ((G.rand() * 65536) | 0)) | 0;
     atk = st.atk; luck = st.luck;
     const pw = G.hero.power ? G.hero.power(st) : 1;
@@ -20736,6 +20965,13 @@ try {
     g.setBloom(0.35);
     try { G.audio.music('runner'); } catch (e) { /* 무음 */ }
     G.ui.hint('좌우로 드래그! 좋은 문을 골라 친구를 모아요 · 짧게 탭하면 점프!', { y: 196 });
+    // v1.7 R2: 해금 배너 — G.game.start(공용 진입)가 찍은 플래그/문구를 이 게임의 banner()로 한 번만 보여준다.
+    //   플래그가 있으면 unlockNotice가 비어 있어 안 뜬다. 0.5초 뒤에 띄워 진입 힌트 흐름을 깨지 않는다.
+    const un = G.game.unlockNotice;
+    G.game.unlockNotice = null;
+    if (un && un.id === 'runner' && un.text) {
+      G.after(0.5, function () { if (phase === 'run' && !done) { banner('Lv.' + un.lvl + ' 해금! ' + un.text, 0xffe066); sfx('levelup', 1, 0.6); } });
+    }
   }
   function exit() { try { G.gfx.setBloom(0.35); } catch (e) { /* */ } }
   function debug() {
@@ -20743,7 +20979,7 @@ try {
     for (let i = 0; i < ents.length; i++) { const e = ents[i], d = e.z - camZ; if (d > 2 && d < 22 && e.type !== 'row' && e.type !== 'arch') near += e.type + ' '; }
     return {
       hx: Math.round(hx * 100) / 100, near: near + (feverT > 0 ? 'FEVER ' : '') + (scuffle ? 'SCUFFLE' : ''), dist: Math.round(camZ), crowd: count, bossHp: bossEnt ? Math.ceil(bossEnt.hp) : 0, phase: phase,
-      total: Math.round(bossZ - 12), need: needN, target: targetN, ref: refN, med: medN, lvl: lvl, stage: stage, vis: nB, t: Math.round(T * 10) / 10,
+      total: Math.round(bossZ - 12), need: needN, target: targetN, ref: refN, med: medN, lvl: lvl, stage: stage, varStage: varStage, theme: theme, themeName: th.name, bossKind: bossEnt ? bossEnt.kind : '', banner: bannerT > 0 ? bannerStr : '', vis: nB, t: Math.round(T * 10) / 10,
       weak: weakHits, jmp: jumpDodges, feverReady: feverReady ? 1 : 0, fever: Math.round(fever * 100) / 100,
     };
   }
@@ -20774,7 +21010,10 @@ try {
 //   8 | 전부, 최고 밀도   |               | 시작 시 무료 강화 1회               | 쌍둥이 보스(둘 다 등장)   |
 //  적 체력 +7%/레벨(보스 +16%/레벨), 적 공격력 +3%/레벨, 밀도 +5%/레벨, 속도 +1.2%/레벨. 주인공 성장 연동: 적 체력 ∝ (atk/10)^0.9,
 //  적 공격력 ∝ (hp/100)^0.95 × power^0.15 × 레벨 보정 LV_DMG, 적 속도 ∝ spd^0.6, 밀도 ∝ G.hero.power()^0.6. 보스 등장(51초) 뒤 밀도가 다시 차오르고 61초에 보스가 분노한다.
-//  G.game.stage: 밀도 +3%/승(최대 10승), 숲 테마 3종 순환(달빛 숲/반딧불 늪/벚꽃 밤숲).
+//  G.game.stage: 밀도 +3%/승(최대 10승)은 난이도라 계속 승리 횟수만 쓴다. 숲 테마 3종 순환(달빛 숲/반딧불 늪/벚꽃 밤숲)과
+//  L4+ 보스 교대(말랑왕/포자왕)는 v1.7 R1 varStage=(레벨−1)+승리 횟수를 따른다 — 레벨업 직후 다음 판부터 새 테마·보스가 보인다.
+//  L1·0승이면 varStage=0이라 오늘과 똑같다.
+// v1.7 R3: L1 봇 베이스라인 skilled 18/18·casual 18/18(18판씩, seed 11/22/33) — L1 첫 승리 도달성 기준을 이미 충족해 난이도 수치 손대지 않음.
 //
 // ── 주인공 수치 ── atk=모든 무기 기본 피해 · hp=최대 체력 · spd=이동 속도 · luck=영혼 구슬 가치·하트 드롭·행운 카드(+2레벨) 확률
 // ── perf ── (라운드 2) 처치율 kf = min(1, 처치 수 / (600×밀도)). 승리: 0.9 + 보스 격파 0.25 + 0.15×kf (최대 1.3) · 패배: 버틴 시간 비율×0.7 + 0.1×kf
@@ -20881,7 +21120,7 @@ try {
   ];
 
   // ---------------------------------------------------------------- 런 상태
-  let T = 0, animT = 0, lvl = 1, stage = 0, biome = BIOMES[0], dens = 1, hpScale = 1, dmgScale = 1, spdScale = 1, bossHp = 480, pw = 1, seedV = 1;
+  let T = 0, animT = 0, lvl = 1, stage = 0, varStage = 0, biome = BIOMES[0], dens = 1, hpScale = 1, dmgScale = 1, spdScale = 1, bossHp = 480, pw = 1, seedV = 1;   // v1.7 R1: varStage=(레벨−1)+승리 횟수 — 보이는 변형(숲 테마·보스 교대)만 따르고 난이도 수치는 stage만 쓴다
   let heroLv = 1;
   let rage = false, evoT = 0, evoId = '', lvOutT = 0, tickS = -1, wall = 0;
   let st = null, look = null, atk = 10, luck = 1, baseSpd = 1, baseHp = 100;
@@ -21103,7 +21342,7 @@ try {
   }
   function spawnBoss() {
     bossSpawned = true;
-    const first = lvl >= 4 && stage % 2 === 0 ? BMUSH : BSLIME;
+    const first = lvl >= 4 && varStage % 2 === 0 ? BMUSH : BSLIME;   // v1.7 R1: L4+ 보스 교대는 보이는 변형이라 레벨 연동(체력·등장 시간은 그대로)
     spawn(first, hx + (lvl >= 8 ? -260 : 0), hy - 560, 2); bossN = 1;
     if (lvl >= 8) { spawn(first === BMUSH ? BSLIME : BMUSH, hx + 260, hy - 560, 2); bossN = 2; }
     G.audio.music('boss');
@@ -21785,7 +22024,9 @@ try {
     g = G.gfx;
     lvl = G.clamp(G.lvl('survivor') || 1, 1, 8);
     stage = G.game.stage('survivor');
-    biome = BIOMES[stage % 3];
+    // v1.7 R1: 보이는 변형(숲 테마)은 레벨 연동 — varStage=(레벨−1)+승리 횟수. L1·0승이면 0이라 오늘과 똑같다.
+    varStage = (lvl - 1) + stage;
+    biome = BIOMES[varStage % 3];
     // 난이도: 건물 레벨 + 주인공 성장(G.hero.power와 같은 네 수치)에 연동. 성장분의 약 0.75~0.8승만 따라가 성장의 보람은 남긴다.
     const st0 = G.hero.stats();
     pw = G.hero.power ? G.hero.power(st0) : 1;
@@ -21843,6 +22084,13 @@ try {
     G.audio.music('survivor');
     g.setBloom(0.24);
     G.ui.hint('드래그해서 이동! 공격은 자동이에요', HINT_O);
+    // v1.7 R2: 해금 배너 — G.game.start(공용 진입)가 찍은 플래그/문구를 이 게임의 banner()로 한 번만 보여준다.
+    //   플래그가 있으면 unlockNotice가 비어 있어 안 뜬다. 0.5초 뒤에 띄워 진입 힌트 흐름을 깨지 않는다.
+    const un = G.game.unlockNotice;
+    G.game.unlockNotice = null;
+    if (un && un.id === 'survivor' && un.text) {
+      G.after(0.5, function () { if (endT < 0 && !lvOpen && !eliteOpen) { banner('Lv.' + un.lvl + ' 해금! ' + un.text); sfx('levelup', 1, 0.6); } });
+    }
   }
 
   // ---------------------------------------------------------------- 갱신
@@ -22735,7 +22983,7 @@ try {
     const s = g ? g.stats() : {};
     return {
       t: Math.round(T * 10) / 10, hp: Math.round(hp), maxHp: Math.round(maxHp), kills: kills, lvl: hlv, enemies: alive, weapons: w,
-      blvl: lvl, stage: stage, biome: biome.name, boss: bossKilled ? 'dead' : bossSpawned ? 'alive' : 'no', orbs: orbN,
+      blvl: lvl, stage: stage, varStage: varStage, biome: biome.name, boss: bossKilled ? 'dead' : bossSpawned ? 'alive' : 'no', orbs: orbN, banner: bannerT > 0 ? bannerMsg : '',
       peakEnemies: peakE, quads: quadsNow, peakQuads: peakQuads, gfxMs: s.ms, gfxMsAtPeak: peakMs, fps: s.fps,
       upMs: Math.round(upMs * 1000) / 1000, upMsAtPeak: Math.round(upAtPeak * 1000) / 1000, upMsMax: Math.round(upMsMax * 100) / 100,
       casual: casual, levelup: lvOpen, spikeT: Math.round(spikeT * 10) / 10, sfxMaxMs: Math.round(sfxMax * 100) / 100, sfxMaxName: sfxMaxName, hist: hist.join(' '),
@@ -22769,6 +23017,11 @@ try {
 //  L7  자라는 적 확률 상승 — 늦으면 못 이긴다
 //  L8  마지막 탑 꼭대기에 거대 드래곤 보스(3단계 숫자, 한 번에 한 단계씩)
 // G.game.stage('tower'): 숫자 간격이 촘촘해지고(여유 감소), 방 수·숨은 방·함정 수가 늘고, 탑 색 테마가 바뀐다.
+// v1.7 R1: 보이는 변형(탑 색 테마·보스 종류 교대)은 varStage=(레벨−1)+승리 횟수를 따른다 — 레벨업 직후 다음 판부터
+//   새 색 테마가 보인다. L1·0승이면 varStage=0이라 오늘과 똑같다. 난이도 수치(숫자 간격·방 수·숨은 방·함정 수)는 stage만 쓴다.
+// v1.7 R2: 해금 배너 — G.game.start가 찍은 seen_tower_lv<lvl> 플래그와 문구(G.TEASE.tower)를 enter()에서 받아,
+//   0.5초 뒤에 이 게임의 banner()로 한 번만 보여준다. 플래그가 있으면 unlockNotice가 비어 있어 안 뜬다.
+// v1.7 R3: L1 베이스라인 봇 — skilled 18/18, casual 15/18 승리(3시드×6판). L1 패배 원인이 없어 난이도 수치(적 숫자·타이머 60초·입장료·보상)는 손대지 않았다.
 //
 // 봇: 기본은 탐색 해답대로. skill=casual이면 반응이 느리고, 가끔 아슬아슬하게 센 적을 고르고, 순서도 대충 고른다.
 // 안전망(v1.6): L1~3까지만 "정말요?"로 한 번 되묻는다(같은 방을 다시 탭하면 진행). L4부터는 되묻지 않는다.
@@ -23065,7 +23318,8 @@ try {
     const rooms = [];
     const bossRoom = mkRoom('enemy', 0);
     bossRoom.boss = true; bossRoom.foes = [];
-    bossRoom.art = giant ? 'dragon' : ((w + st) % 2 ? 'boss_mushroom' : 'boss_slime');
+    const vst = c.varStage != null ? c.varStage | 0 : st;   // v1.7 R1: 보스 종류 교대는 보이는 변형이라 레벨 연동(외형만, 체력은 stage·L만 쓴다)
+    bossRoom.art = giant ? 'dragon' : ((w + vst) % 2 ? 'boss_mushroom' : 'boss_slime');
     if (giant) { bossRoom.giant = true; bossRoom.phased = true; }
     let pMid = p;
     for (let i = 0; i < steps.length; i++) {
@@ -23173,7 +23427,7 @@ try {
     8: '거대 보스는 세 번 이겨야 해요',
   };
 
-  let L = 1, stage = 0, look = null, stats = null;
+  let L = 1, stage = 0, varStage = 0, look = null, stats = null;   // v1.7 R1: varStage=(레벨−1)+승리 횟수 — 보이는 변형(탑 색 테마·보스 종류)만 따르고 난이도 수치는 stage만 쓴다
   let RHw = RH, KS = 1;
   let wave = 0, W = null, V = [], TV = [], theme = 0;
   let phase = 'idle', base = 10, designEnd = 10, buddyMul = 1;
@@ -23187,6 +23441,7 @@ try {
   const seq = []; let seqT = 0;
   const H = { x: 0, y: 0, h: HOME_H, pose: 'idle', pt: 0, face: 1, rot: 0, dizzy: 0, hop: null, air: false, room: -1 };
   let warnRoom = -1, casual = false, shieldChoice = -1;   // shieldChoice: 방패 선택 대기 중인 함정 방 번호(-1이면 없음)
+  let bannerT = 0, bannerStr = '', bannerCol = 0xffffff;   // v1.7 R2: 해금 배너 상태(다른 게임과 같은 자리·시간)
   let shieldFresh = false;   // v1.6: 패널을 연 탭의 떼기(released)가 같은 프레임에 버튼을 눌러버리지 않게 한 프레임만 무시
   const bot = { t: 0, st: 0, target: -1, k: 0, n: 0, x0: 0, y0: 0, x1: 0, y1: 0, dragMode: false, wait: 0 };
   const _fp = { x: 0, y: 0, h: 0 };
@@ -23253,9 +23508,9 @@ try {
     timeLeft = TOWER_TIME; shieldChoice = -1; shieldFresh = false;   // v1.6: 탑마다 타이머 리셋
     const prevShield = W ? W.shield : 0, prevKeys = W ? W.keys : 0, pNow = W ? W.p : stats.atk;
     const genP = wave === 0 ? base : Math.max(1, Math.min(pNow, Math.round((designEnd + pNow) / 2)));
-    W = genWave({ L: L, stage: stage, w: wave, p: pNow, genP: genP, base: base, shield: prevShield, keys: prevKeys, buddyMul: buddyMul, luck: stats.luck });
+    W = genWave({ L: L, stage: stage, varStage: varStage, w: wave, p: pNow, genP: genP, base: base, shield: prevShield, keys: prevKeys, buddyMul: buddyMul, luck: stats.luck });
     designEnd = W.designEnd;
-    theme = (wave + stage) % 3;
+    theme = (wave + varStage) % 3;   // v1.7 R1: 탑 색 테마는 레벨 연동 — 레벨업 직후 다음 판부터 새 색, L1·0승이면 0이라 오늘과 똑같다
     V = []; TV = [];
     layout(true);
     for (let i = 0; i < W.rooms.length; i++) if (W.rooms[i].loot) lootTotal++;
@@ -23506,6 +23761,7 @@ try {
     g = G.gfx; fx = G.fx; I = G.input; art = G.art;
     L = G.clamp(G.lvl('tower') || 1, 1, 8);
     stage = G.game.stage('tower');
+    varStage = (L - 1) + stage;   // v1.7 R1: 보이는 변형 지수 — L1·0승이면 0이라 오늘과 똑같다
     stats = G.hero.stats(); look = G.hero.look();
     // 성장 보정: 적 숫자는 주인공 강함 지수(power)의 0.65승쯤으로 따라오고, 나머지는 여유(시작 전투력 우위)로 남는다
     const pw = Math.max(1, G.hero.power ? G.hero.power(stats) : 1);
@@ -23523,6 +23779,14 @@ try {
     newWave();
     try { G.audio.music('tower'); } catch (e) { /* 무음 */ }
     G.ui.hint('나보다 약한 적의 방을 탭!', { y: GROUND + 22 });
+    // v1.7 R2: 해금 배너 — G.game.start(공용 진입)가 찍은 플래그/문구를 이 게임의 banner()로 한 번만 보여준다.
+    //   플래그가 있으면 unlockNotice가 비어 있어 안 뜬다. 0.5초 뒤에 띄워 진입 힌트 흐름을 깨지 않는다.
+    const un = G.game.unlockNotice;
+    G.game.unlockNotice = null;
+    bannerT = 0; bannerStr = '';
+    if (un && un.id === 'tower' && un.text) {
+      G.after(0.5, function () { if (!finished && G.game.active) { banner('Lv.' + un.lvl + ' 해금! ' + un.text, 0xffe066); sfx('levelup', { vol: 0.6 }); } });
+    }
     warnRoom = -1; H.room = -1;
     casual = !!(G.app && G.app.query && G.app.query.skill === 'casual');
   }
@@ -23530,6 +23794,7 @@ try {
   function update(dt) {
     // 타임라인
     seqT += dt;
+    if (bannerT > 0) bannerT -= dt;   // v1.7 R2: 해금 배너 시간 경과
     let guard = 0;
     while (seq.length && guard++ < 40) {
       let m = 0;
@@ -23614,6 +23879,8 @@ try {
     if (casual && G.chance(0.3)) use = !use;                             // 서툰 플레이: 가끔 잘못 고름
     return use;
   }
+  // v1.7 R2: 해금 배너(다른 게임과 같은 자리·시간)
+  function banner(s, col) { bannerStr = s; bannerT = 1.6; bannerCol = col || P.white; }
   // ---------------------------------------------------------------- 봇
   function botPick() {
     const sol = solve(W, true, 6000) || solve(W, false, 20000);
@@ -24032,6 +24299,10 @@ try {
     for (let i = 0; i < V.length; i++) drawLabels(i);
     drawHero();
     drawHUD();
+    if (bannerT > 0) {   // v1.7 R2: 해금 배너 — 다른 게임과 같은 중앙 상단 자리
+      const a = G.clamp(bannerT / 0.3, 0, 1), kk = 1 + (1 - G.clamp((1.6 - bannerT) / 0.25, 0, 1)) * 0.4;
+      g.text(bannerStr, G.W / 2, 250, 46 * kk, bannerCol, { a: a, outline: P.line, ow: 7, maxW: 660 });
+    }
     if (shieldChoice >= 0) drawShieldChoice();
   }
   // v1.6 방패 선택 패널: 함정 앞에서 방패를 쓸지 아낄지 고른다
@@ -24073,7 +24344,7 @@ try {
     debug: function () {
       let left = 0;
       if (W) for (let i = 0; i < W.rooms.length; i++) if (!W.rooms[i].done) left++;
-      return { tower: wave + 1, power: W ? W.p : 0, roomsLeft: left, hearts: Math.max(0, hearts), phase: phase, towersDone: towersDone, lvl: L, stage: stage, loot: lootGot + '/' + lootTotal, timeLeft: Math.round(timeLeft), timeSaved: Math.round(timeSaved), shield: W ? W.shield : 0, shieldChoice: shieldChoice, fallback: !!(W && W.fallback), warn: warnRoom, casual: casual, boss: bossAt() };
+      return { tower: wave + 1, power: W ? W.p : 0, roomsLeft: left, hearts: Math.max(0, hearts), phase: phase, towersDone: towersDone, lvl: L, stage: stage, varStage: varStage, theme: theme, banner: bannerT > 0 ? bannerStr : '', loot: lootGot + '/' + lootTotal, timeLeft: Math.round(timeLeft), timeSaved: Math.round(timeSaved), shield: W ? W.shield : 0, shieldChoice: shieldChoice, fallback: !!(W && W.fallback), warn: warnRoom, casual: casual, boss: bossAt() };
     },
     _logic: { genWave: genWave, solve: solve, resolve: resolve, cloneW: cloneW, mandatoryDone: mandatoryDone },
   });
