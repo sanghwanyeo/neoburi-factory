@@ -82,3 +82,20 @@ references from index.html.
 - Deleted 21 dead legacy asset files (soul-*, stamp-*, train, spirit, gate,
   signboard, clock, faction-*, leak-smoke, seal-gold/skull) — verified
   unreferenced anywhere in the proto.
+
+## Parity sweep (2026-12-11, workflow afterlife-transit-art-b-parity, apply stage)
+All 11 gaps applied to index.html (CSS/HTML/표시만 — 로직·점수·경제·날짜 게이팅 불변). `node --check` on the extracted inline script passes.
+- **T1 타이틀/엔딩 배경:** body::before 균일 워시를 상하단 그라데이션(22%/78% 투명 구간) + 로고 뒤 방사형 음영으로 교체. 사진 중앙은 그대로.
+- **T2 타이틀 번호판:** 번호판을 로고 옆 상단 행으로 이동, 숫자는 코드 렌더링 `<span class="board-number">` (Black Han Sans, 캠페인 누적 판정 수 + 1을 3자리로). SVG에는 숫자 없음.
+- **T3 상점 버튼:** `#btn-shop`을 종이 태그 '상점' 버튼으로 relabel/restyle, onclick(renderShop) 그대로.
+- **D1 책상 상단 HUD:** 수당(campaign.allowance), 호출/대기 범위(처리 완료 수 기준, 현재 호출 = 처리 수 + 1), 날짜판(일차·요일명 + 야간 시계 — 근무 1초 = 소설 속 1분, 밤 11시 시작이라 t=40초에 밤 11:40) 슬립 추가. renderHud에서 매 틱 갱신.
+- **D2 벽 안내문:** 2x2 단서 그리드로 교체. 우상단 '오늘의 공지' 문구 정확히 삽입, 하단에 '벽 안내문 · 테이프 자국' 푸터 + 새 `tex-tape-mark.svg`를 푸터 아이콘으로 연결. 빈 공지 배경(tex-paper-notice.svg) 유지, 텍스트는 전부 코드 렌더링.
+- **D3 책상 배경:** `#screen-game`에 사진 없이 옅은 초록 벽 → 나무 카운터 그라데이션. `.bg-scene` 안개/불빛은 타이틀·책상·엔딩 화면에서 숨김 (다른 화면에서는 유지).
+- **D4 스탬프:** 이름표 Black Han Sans, 지옥 버튼만 스탬프 잉크(#8C2B2B) 이름표. 기존 색상 상단 테두리는 보조 신호로 유지.
+- **D5 근무 장부:** `.ledger-card`의 #log 아래 누적 배정 3행(천국/환생/반려, 3자리) 추가 — 정답 배정은 campaign.judgements에서, 반려는 returnedTotal에서 계산. #log 그대로 유지.
+- **D6 테두리 통일:** .clue/.rulebox/.campaign-line을 2px 실선 잉크(#3A3340)로 통일.
+- **S1 정산:** `#screen-result`를 62cqw(최대 760px) 중앙 종이 서식 + 짙은 파랑→갈색 그라데이션 배경으로 변경. 등급 도장은 서식 우상단 absolute 고정.
+- **S2 정산 내용:** endShift stats에 당일 배정 행(천국/환생/지옥/반려, campaign.judgements 당일분) + 금전운 행(등급어 + 현재값 + 미선택 시 하락폭) 추가. 점수·수당·생활비 수치 불변.
+- **E1 엔딩 영수증:** 우측 44cqw 종이 영수증 패널 추가 — '마지막 번호를 불렀습니다', 새 `stamp-heaven-accept.svg`, 근무 기록(클리어 일수 / 누적 판정 건수 / 최고 등급, 코드 렌더링), 3개 진영 태그(.ftag 재사용). 기존 엔딩 텍스트·통계 유지.
+- **새 리소스 연결:** `stamp-heaven-accept.svg`(엔딩 영수증 도장), `tex-tape-mark.svg`(벽 안내문 푸터 아이콘).
+- **의도적으로 남겨둔 것:** 스탬프 4개 중 반려는 8일차부터 표시(기존 게이팅 유지, 엔드리스 제외). 타이틀 번호판 숫자는 목업 예시 014가 아니라 캠페인 누적 판정 기반의 실제 현재 호출 번호(신규 캠페인 001부터). 날짜판의 밤 시간은 근무 시계에서 파생(밤 11시 시작) — 별도 시계 상태는 없음. 정산 금전운 행은 정산 시점에 아직 금전운 선택 전이라 '오늘 선택 전 · 미선택 시 −10(−5 부적)'으로 표시 (선택은 정산 화면의 기존 금전운 박스에서 그대로 진행).
