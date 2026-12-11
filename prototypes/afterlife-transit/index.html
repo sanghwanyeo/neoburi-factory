@@ -653,6 +653,23 @@ html{scrollbar-width:auto;scrollbar-color:#F5EBD7 #6B4E35;overflow-y:auto}
 .topbar{gap:1px}
 .topbar .day-pill{padding:1px 5px}
 .topbar-actions{gap:4px}
+
+/* ===== 방향 B 프레임 fix6 (M1/N1/N2/N3/N4/N5 — audit ~/workspace/at-frame-fix6-audit.json) ===== */
+/* M1: 다음 날 버튼은 내용 크기대로 — flex 분배로 폭이 정해지던 구조라 패딩만 늘리면
+   라벨이 안쪽 프레임 선(버튼 너비의 10/260 지점)에 닿을 수 있었음. 내용 너비 고정 +
+   좌우 패딩 32px + 폰트 13px로 라벨이 양쪽 안쪽 선을 4px 이상 비켜감. */
+#screen-result #btn-next-day{padding:12px 32px;flex:none;width:max-content;max-width:100%;font-size:13px}
+/* N1: 비활성화 버튼은 배경 모티프를 걷어내고 잉크·종이만 남김 — 그래픽이 라벨을
+   가로지르지 않고 라벨 대비 유지. 비활성화 표시는 무채색 종이 채움 + 옅은 잉크로 유지. */
+.plat button:disabled,.stamps button:disabled,#fortune-box button:disabled{opacity:.85;background-image:none;background-color:#E3D7BC;color:#5A4A3A}
+/* N3: 수호신 파견 행은 경고 문장 아래 별도 줄 */
+#fortune-box .guardian-row{margin:8px 0 2px}
+/* N4: 손글씨 메모 윗 여백 (첫 줄이 상단 테두리에 붙지 않게) */
+.hand-review{padding:16px 12px 10px;line-height:1.55}
+/* N5: 러시아워 배너는 자리(높이)를 항상 예약 — display 토글 → visibility 토글.
+   배너가 나타나/사라져도 아래 레이아웃이 밀리지 않아 전환 순간 도장 클릭이 씹히지 않음. */
+#rush-banner{display:block;visibility:hidden}
+#rush-banner.on{display:block;visibility:visible}
 </style>
 <script src="/neoburi-sdk.js"></script>
 </head>
@@ -2500,7 +2517,7 @@ function endShift(reason,opts){
   if(G.mistakes.length){
     mk.hidden=false;
     mk.innerHTML="<b>오배정 복기 — 왜 틀렸는지</b><ul>"+
-      G.mistakes.map(m=>"<li><b>"+m.name+"</b>: "+DEST[m.chosen]+"로 보냈으나 정답은 <b>"+DEST[m.correct]+"</b><br><span class='small'>"+m.reason+"</span></li>").join("")+"</ul>";
+      G.mistakes.map(m=>"<li><b>"+m.name+"</b>: "+DEST[m.chosen]+"로 보냈으나 <span style='white-space:nowrap'>정답은 <b>"+DEST[m.correct]+"</b></span><br><span class='small'>"+m.reason+"</span></li>").join("")+"</ul>";
   }else{mk.hidden=true;}
   $("best-result-line").textContent=isBest?"새 최고 기록을 저장했습니다.":"최고 기록 "+best+"점에 "+(best-G.score)+"점 모자랍니다.";
   renderFortuneBox();
@@ -2550,7 +2567,7 @@ function renderFortuneBox(){
   h+="<button data-fortune='30' class='primary' "+(campaign.allowance<30?"disabled":"")+">30 쓰기 (+10)</button>";
   h+="<button data-fortune='60' class='primary' "+(campaign.allowance<60?"disabled":"")+">60 쓰기 (+20)</button>";
   h+="</div>";
-  if(crisis)h+="<p>[주의] <b>위기 — 아이가 아프다!</b> 역에서 수호신을 보내 지켜줄 수 있다. <button id='btn-guardian' class='primary'>수호신 파견 (수당 "+fortuneCost()+")</button> <span class='small'>파견 시 금전운 +20.</span></p>";
+  if(crisis)h+="<p>[주의] <b>위기 — 아이가 아프다!</b> 역에서 수호신을 보내 지켜줄 수 있다.</p><div class='guardian-row'><button id='btn-guardian' class='primary'>수호신 파견 (수당 "+fortuneCost()+")</button> <span class='small'>파견 시 금전운 +20.</span></div>";
   if(G.fortuneChoice!==null)h+="<p class='small'>금전운 선택 완료: "+(G.fortuneChoice===0?"높이지 않음":G.fortuneChoice+" 사용")+(G.guardianPaid?" · 수호신 파견 완료":"")+"</p>";
   box.innerHTML=h;
   box.querySelectorAll("[data-fortune]").forEach(b=>{b.onclick=()=>applyFortuneChoice(Number(b.dataset.fortune));});
