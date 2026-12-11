@@ -7,7 +7,7 @@
 <title>네온 철야 — Neon Vigil</title>
 <style>
 :root{color-scheme:dark;--ink:#f2eeff;--dim:#aba7c2;--lime:#d9ff87;
- --pink:#ff759d;--line:#ffffff26;--panel:#131321}
+ --pink:#ff759d;--gold:#fbbf24;--line:#ffffff26;--panel:#131321}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0b17;
  color:var(--ink);font-family:system-ui,sans-serif;overscroll-behavior:none}
@@ -27,6 +27,9 @@ button.primary{color:#161d0c;background:var(--lime);border-color:var(--lime);fon
 .clock{text-align:center;font-variant-numeric:tabular-nums;font-size:clamp(1.15rem,4vw,1.9rem);
  font-weight:900;line-height:1;text-shadow:0 2px 10px #000}
 .clock small{display:block;font-size:.62rem;color:var(--dim);margin-top:7px;letter-spacing:.1em}
+.elite{margin-top:5px;font-size:.7rem;font-weight:800;letter-spacing:.08em;color:var(--gold);
+ font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000}
+.elite.ready{color:var(--pink)}
 .actions{pointer-events:auto;justify-self:end;display:flex;gap:4px}
 .actions button{background:#171628dd;padding:5px 8px;min-width:32px}
 #bars{position:absolute;left:50%;bottom:max(15px,env(safe-area-inset-bottom));
@@ -37,23 +40,42 @@ button.primary{color:#161d0c;background:var(--lime);border-color:var(--lime);fon
 .track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff477e,#ff9f9e)}
 .track.xp{height:5px;margin-top:5px}.track.xp i{background:#dbff84}
 .track.boss{height:12px}
+.track.focus{height:5px;margin-top:5px}.track.focus i{background:var(--gold)}
+.focusRow{display:flex;align-items:center;gap:8px;margin-top:6px;
+ font-size:.68rem;font-weight:800;color:var(--dim)}
+.focusRow .track{flex:1}
+#focusCdText{min-width:52px;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .track.boss i{background:linear-gradient(90deg,#a944ff,#ff6586)}
 #bossHud{width:min(330px,62vw);margin:18px auto 0;text-align:center;color:#ffacdd;
  font-size:.72rem;letter-spacing:.15em;font-weight:800}
 #banner{position:absolute;left:50%;top:27%;transform:translateX(-50%);text-align:center;
  width:min(90%,550px);font-weight:850;color:#ffbcdf;letter-spacing:.09em;
  text-shadow:0 2px 10px #08040a,0 0 16px #62074a}
-#combo{position:absolute;left:50%;top:33%;transform:translateX(-50%);text-align:center;
- font-weight:900;color:var(--lime);letter-spacing:.12em;font-size:.95rem;
- text-shadow:0 2px 10px #000,0 0 14px #2a4d00}
+#combo{position:absolute;left:50%;top:32%;transform:translateX(-50%);text-align:center;
+ width:min(250px,80vw);padding:10px 14px 12px;border:1px solid #d9ff8755;border-radius:14px;
+ background:#101021d9;font-variant-numeric:tabular-nums}
+.comboVal{font-weight:900;color:var(--lime);letter-spacing:.1em;font-size:1.05rem;
+ text-shadow:0 2px 10px #000}
+.comboFeed{margin-top:5px;font-size:.68rem;font-weight:700;color:var(--dim);letter-spacing:.04em}
+.comboTrack{height:4px;margin-top:8px;border-radius:20px;background:#ffffff22;overflow:hidden}
+.comboTrack i{display:block;height:100%;width:100%;background:var(--lime)}
+.comboBonus{margin-top:6px;font-size:.7rem;font-weight:800;color:var(--gold)}
+.comboBonus.hot{color:var(--pink)}
 #dash{display:none;position:absolute;right:14px;bottom:max(50px,env(safe-area-inset-bottom));
- pointer-events:auto;touch-action:none;border-color:#b4ffb877;background:#1b2c2de8}
+ pointer-events:auto;touch-action:none;border-color:#b4ffb877;background:#1b2c2de8;min-height:44px;min-width:64px}
+#focusBtn{display:none;position:absolute;left:14px;bottom:max(50px,env(safe-area-inset-bottom));
+ pointer-events:auto;touch-action:none;border-color:#ffd16677;background:#2c2417e8;
+ min-height:44px;min-width:96px;overflow:hidden}
+#focusBtn .fbFill{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--gold)}
+#focusBtn .fbLabel{position:relative;z-index:1}
+#focusBtn.cooling{opacity:.6}
 #stick{position:absolute;width:88px;height:88px;margin:-44px;border:1px solid #ffffff70;
  border-radius:50%;background:#56547032}
 #knob{position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-16px;
  background:#d9ff8790;border-radius:50%}
 #veil{position:absolute;inset:0;display:grid;place-items:center;
- padding:14px;background:#070711ad;backdrop-filter:blur(7px)}
+ padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+ background:#070711ad;backdrop-filter:blur(7px)}
 [hidden]{display:none!important}
 .panel{width:min(690px,100%);max-height:92dvh;overflow:auto;padding:clamp(18px,5vw,38px);
  border:1px solid #d2abff48;border-radius:22px;background:
@@ -62,7 +84,14 @@ button.primary{color:#161d0c;background:var(--lime);border-color:var(--lime);fon
 h1,h2{margin:.25em 0;line-height:1.06}h1{font-size:clamp(2.6rem,11vw,6rem);letter-spacing:-.08em}
 h2{font-size:clamp(1.6rem,6vw,2.7rem)}
 p{line-height:1.55;color:var(--dim);margin:.7em 0 1em}
-.row{display:flex;gap:8px;flex-wrap:wrap}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{min-height:44px}
+.hint{font-size:.78rem;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.stats div{border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;
+ background:#ffffff08}
+.stats b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.stats span{display:block;margin-top:3px;font-size:.68rem;color:var(--dim);letter-spacing:.06em}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
 .card{text-align:left;min-height:110px}.card b,.card span{display:block}
 .card b{color:var(--lime);margin-bottom:.4rem}.card span{font-size:.8rem;color:#cfcae2;line-height:1.38}
 #toast{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);pointer-events:none;
@@ -70,8 +99,11 @@ p{line-height:1.55;color:var(--dim);margin:.7em 0 1em}
  padding:7px 12px;font-size:.78rem;white-space:nowrap}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;color:#dcdaeb;line-height:1.5}
 #shots a{display:inline-block;color:var(--lime);padding:4px 8px 4px 0;font-size:.78rem}
-@media(pointer:coarse){#dash{display:block}}
-@media(max-width:530px){.choices{grid-template-columns:1fr}.card{min-height:0}#sound{display:none}}
+@media(pointer:coarse){#dash{display:block}#focusBtn{display:block}}
+@media(max-width:530px){.choices{grid-template-columns:1fr}.card{min-height:0}
+ #sound{display:none}#bars{width:min(430px,86vw)}
+ .stats{grid-template-columns:repeat(3,1fr);gap:6px}.stats b{font-size:.92rem}
+ #combo{top:34%}.elite{font-size:.66rem}}
 </style>
 <script src="/neoburi-sdk.js"></script>
 </head>
@@ -92,7 +124,7 @@ QA: 규칙 테스트 → 3개 시드의 고정 스텝 자동 플레이 → 시�
 <div id="hud" hidden>
  <div class="top">
   <div><div class="brand">NEON VIGIL</div><div class="sub" id="kills"></div></div>
-  <div class="clock"><span id="clock"></span><small id="phase"></small></div>
+  <div class="clock"><span id="clock"></span><small id="phase"></small><div class="elite" id="eliteLine"></div></div>
   <div class="actions">
    <button id="sound" title="음소거 (M)" aria-label="음소거">♪</button>
    <button id="photo" title="PNG 캡처 (H)" aria-label="스크린샷">▣</button>
@@ -101,13 +133,20 @@ QA: 규칙 테스트 → 3개 시드의 고정 스텝 자동 플레이 → 시�
  </div>
  <div id="bossHud" hidden>공허의 종지기<div class="track boss"><i id="bossBar"></i></div></div>
  <div id="banner"></div>
- <div id="combo"></div>
- <div id="bars"><div class="caption"><span id="hpText"></span><span id="dashText"></span></div>
+ <div id="combo" hidden>
+  <div class="comboVal">콤보 ×<span id="comboNum">0</span></div>
+  <div class="comboFeed">대시 스침 · 근접 처치 · 집중 사격</div>
+  <div class="comboTrack"><i id="comboBar"></i></div>
+  <div class="comboBonus" id="comboBonus"></div>
+ </div>
+ <div id="bars"><div class="caption"><span id="hpText"></span><span id="focusText"></span><span id="dashText"></span></div>
   <div class="track"><i id="hpBar"></i></div>
   <div class="track xp"><i id="xpBar"></i></div>
+  <div class="focusRow"><span>집중 사격 · J</span><div class="track focus"><i id="focusBar"></i></div><span id="focusCdText"></span></div>
  </div>
  <div id="stick" hidden><i id="knob"></i></div>
  <button id="dash" aria-label="대시">대시</button>
+ <button id="focusBtn" aria-label="집중 사격"><span class="fbFill" id="focusFill"></span><span class="fbLabel" id="focusBtnLabel">집중 사격</span></button>
 </div>
 <div id="veil"><section class="panel" id="panel"></section></div>
 <div id="toast" role="status" hidden></div>
@@ -146,7 +185,7 @@ function newRun(seed){
   seed:(seed>>>0)||1,t:0,mode:'play',wave:.45,id:0,kills:0,bossSeen:false,bossDead:false,
   combo:0,comboUntil:0,eliteAt:45,
   p:{x:0,z:0,dx:0,dz:-1,hp:100,max:100,lv:1,xp:0,need:7,cd:.2,dash:0,burst:0,
-     inv:0,pulse:1.2,kit:UP.map(()=>0),buffUntil:0,trail:0},
+     inv:0,pulse:1.2,kit:UP.map(()=>0),buffUntil:0,comboBuffUntil:0,focusCd:0,trail:0},
   enemies:[],shots:[],gems:[],fx:[],haz:[],ev:[],offers:[],note:'',noteUntil:0
  };
 }
@@ -193,7 +232,7 @@ function place(s,r=15){
 function damage(s,e,n){if(e.hp>0){e.hp-=n;e.flash=.12}}
 function hurt(s,n){
  const p=s.p;if(p.inv>0)return;
- p.hp=Math.max(0,p.hp-n);p.inv=.62;s.ev.push('hurt');fx(s,p.x,p.z,K.red,1.25,.34);
+ p.hp=Math.max(0,p.hp-n);p.inv=.62;s.combo=0;s.comboUntil=0;s.ev.push('hurt');fx(s,p.x,p.z,K.red,1.25,.34);
  if(!p.hp){s.mode='lost';s.ev.push('lost')}
 }
 function blades(s,i){
@@ -204,10 +243,11 @@ function step(s,input,dt){
  if(s.mode!=='play')return;
  const p=s.p;s.t+=dt;
  p.inv=Math.max(0,p.inv-dt);p.dash=Math.max(0,p.dash-dt);
- p.burst=Math.max(0,p.burst-dt);p.hp=Math.min(p.max,p.hp+kit(p,9)*.48*dt);
+ p.burst=Math.max(0,p.burst-dt);p.focusCd=Math.max(0,p.focusCd-dt);
+ p.hp=Math.min(p.max,p.hp+kit(p,9)*.48*dt);
  if(s.combo&&s.t>s.comboUntil)s.combo=0;
  const crisis=kit(p,12)>0&&p.hp<=p.max*.35;
- const dmgMul=s.t<p.buffUntil?1.25:1;
+ const dmgMul=(s.t<p.buffUntil?1.25:1)*(s.t<p.comboBuffUntil?1.2:1);
  let {x,z}=input,d=dist(x,z);
  if(d>1){x/=d;z/=d}
  if(p.burst<=0 && d>.06){p.dx=x/d*(d>1?d:1);p.dz=z/d*(d>1?d:1)}
@@ -257,6 +297,27 @@ function step(s,input,dt){
   if(d2<best){target=e;best=d2}
  }
  p.cd-=dt;
+ if(input.focus&&p.focusCd<=0){
+  // 집중 사격: 가장 가까운 엘리트/보스 우선, 없으면 가장 가까운 적,
+  // 적이 없으면 조준 방향으로 발사. 피해 60+레벨*5, 재사용 6초.
+  let ft=null,fd=Infinity;
+  for(const e of s.enemies){
+   if(e.hp<=0||!(e.elite||e.type===4))continue;
+   const d2=(e.x-p.x)**2+(e.z-p.z)**2;
+   if(d2<fd){fd=d2;ft=e}
+  }
+  if(!ft)ft=target;
+  const fdmg=(60+p.lv*5)*dmgMul;
+  p.focusCd=6;s.ev.push('focus');
+  if(ft){
+   damage(s,ft,fdmg);ft.focusAt=s.t;
+   fx(s,ft.x,ft.z,K.gold,1.6,.3,.4);fx(s,p.x,p.z,K.gold,1.1,.25,.4);
+  }else{
+   const a=Math.atan2(p.dz,p.dx);
+   s.shots.push({x:p.x+Math.cos(a)*.5,z:p.z+Math.sin(a)*.5,
+    dx:Math.cos(a),dz:Math.sin(a),life:1.2,dmg:fdmg,left:5,hit:[],focus:true});
+  }
+ }
  if(target&&p.cd<=0){
   p.cd=Math.max(.14,.57*Math.pow(.81,kit(p,2))*(crisis?.7:1));
   const base=Math.atan2(target.z-p.z,target.x-p.x),n=1+kit(p,1);
@@ -278,7 +339,7 @@ function step(s,input,dt){
   b.x+=b.dx*23*dt;b.z+=b.dz*23*dt;b.life-=dt;
   for(const e of s.enemies){
    if(e.hp<=0||b.hit.includes(e.id)||dist(b.x-e.x,b.z-e.z)>e.r+.21)continue;
-   damage(s,e,b.dmg);b.hit.push(e.id);b.left--;
+   damage(s,e,b.dmg);if(b.focus)e.focusAt=s.t;b.hit.push(e.id);b.left--;
    fx(s,b.x,b.z,K.gold,.48,.19,.4);
    if(kit(p,11)){
     for(const o of s.enemies){
@@ -318,6 +379,8 @@ function step(s,input,dt){
   if(p.burst>0&&s.t>=p.buffUntil&&dist(e.x-p.x,e.z-p.z)<.9+e.r){
    p.buffUntil=s.t+1.5;fx(s,p.x,p.z,K.gold,1.15,.3);
   }
+  // 위험 콤보용 대시 스침 표시: 대시 중 2m 안쪽을 지난 적은 1.5초간 유효.
+  if(p.burst>0&&dist(e.x-p.x,e.z-p.z)<2.0+e.r)e.dashAt=s.t;
   if(dist(e.x-p.x,e.z-p.z)<e.r+.33)hurt(s,e.hurt);
  }
  for(const h of s.haz){
@@ -336,14 +399,25 @@ function step(s,input,dt){
   fx(s,e.x+e.r*.5,e.z,kc,e.r*.85,.3,.3,'gem');
   fx(s,e.x-e.r*.5,e.z,kc,e.r*.85,.3,.3,'gem');
   if(e.type===4)fx(s,e.x,e.z,K.white,6.5,.7);
-  const prevCombo=s.combo;
-  if(s.t<=s.comboUntil)s.combo++;else s.combo=1;
-  s.comboUntil=s.t+3;
-  for(const m of [10,25,50])if(prevCombo<m&&s.combo>=m)p.xp+=2;
-  if(s.combo>50&&Math.floor(s.combo/25)>Math.floor(prevCombo/25))p.xp+=2;
+  // 위험 콤보: 대시 스침 1.5초 이내, 2m 이내 근접, 집중 사격 처치만 카운트.
+  // 안전거리 자동 공격 처치는 콤보를 올리지 않는다. 엘리트/보스는 x5.
+  const prevCombo=s.combo, dKill=dist(e.x-p.x,e.z-p.z);
+  const risk=e.elite||e.type===4||dKill<=2.0+e.r||
+   (e.dashAt!==undefined&&s.t-e.dashAt<=1.5)||
+   (e.focusAt!==undefined&&s.t-e.focusAt<=1.5);
+  if(risk){
+   s.combo+=(e.elite||e.type===4)?5:1;
+   s.comboUntil=s.t+2.0;
+   if(prevCombo<10&&s.combo>=10)p.xp+=2;
+   for(const m of [25,50])if(prevCombo<m&&s.combo>=m){
+    p.comboBuffUntil=s.t+3;msg(s,`콤보 ${m} · 3초간 피해 +20%`);
+   }
+   if(s.combo>50&&Math.floor(s.combo/25)>Math.floor(prevCombo/25))p.xp+=2;
+  }
   if(e.elite)p.hp=Math.min(p.max,p.hp+8);
   if(kit(p,10)&&rnd(s)<.25)chain.push([e.x,e.z]);
-  s.gems.push({x:e.x,z:e.z,n:e.drop});
+  // 젬 가치에 콤보 배율 적용: x(1 + 콤보*0.02), 50콤보에서 +100% 상한.
+  s.gems.push({x:e.x,z:e.z,n:Math.max(1,Math.round(e.drop*(1+Math.min(s.combo,50)*.02)))});
   if(e.type===4){s.bossDead=true;msg(s,'종지기 격파 · 마지막까지 살아남아라');s.ev.push('bossDown')}
  }
  s.enemies=s.enemies.filter(e=>e.hp>0);
@@ -375,7 +449,7 @@ function step(s,input,dt){
 /* VIEW — 절차적 메시, 조명·안개·바닥 격자, 인스턴싱 */
 const gl=G.getContext('webgl2',{alpha:false,antialias:true});
 let renderError='';
-let program, pv, eyeU, floorU, mesh, renderOK=false, camX=0,camZ=0;
+let program, pv, eyeU, floorU, timeU, playerU, bossU, mesh, renderOK=false, camX=0,camZ=0;
 const vs=`#version 300 es
 precision highp float;
 layout(location=0) in vec3 aPos;
@@ -399,6 +473,9 @@ in vec3 w,n;
 in vec4 tint;
 uniform vec3 uEye;
 uniform int uFloor;
+uniform float uTime;
+uniform vec3 uPlayer;
+uniform vec4 uBoss;
 out vec4 outC;
 void main(){
  vec3 fog=vec3(.048,.040,.098);
@@ -414,11 +491,16 @@ void main(){
    c+=line*vec3(.041,.035,.073);
    c=mix(c,vec3(.48,.18,.51),.76*(1.-smoothstep(.04,.17,abs(edge-32.))));
    c=mix(c,vec3(.037,.032,.069),smoothstep(32.2,36.,edge));
+   c+=vec3(.05,.16,.13)*exp(-length(p-uPlayer.xz)*.30);
  }else{
    vec3 N=normalize(n),L=normalize(vec3(-.6,.85,.43));
    float lam=max(0.,dot(N,L));
    float rim=pow(1.-abs(dot(N,normalize(uEye-w))),2.);
-   c=tint.rgb*(.40+.58*lam+tint.a*.75)+rim*tint.a*.15*vec3(.65,.59,1.);
+   float pulse=.78+.22*sin(uTime*2.6+w.x*.35+w.z*.31);
+   float pl=exp(-length(w-uPlayer)*.42);
+   float bl=uBoss.w*exp(-length(w-uBoss.xyz)*.26);
+   c=tint.rgb*(.40+.58*lam+tint.a*pulse)+rim*tint.a*.15*vec3(.65,.59,1.);
+   c+=vec3(.10,.55,.50)*pl*.20+vec3(.72,.25,.88)*bl*.28;
    c=c/(1.+.30*c);
  }
  outC=vec4(mix(c,fog,fogF*.9),1.);
@@ -458,7 +540,9 @@ function initGL(){
  if(!gl)throw Error('이 브라우저에서 WebGL2 컨텍스트를 만들 수 없습니다.');
  program=buildProgram();pv=gl.getUniformLocation(program,'uPV');
  eyeU=gl.getUniformLocation(program,'uEye');floorU=gl.getUniformLocation(program,'uFloor');
- const cube=[],gem=[],ring=[],disc=[],ground=[],up=[0,1,0];
+ timeU=gl.getUniformLocation(program,'uTime');playerU=gl.getUniformLocation(program,'uPlayer');
+ bossU=gl.getUniformLocation(program,'uBoss');
+ const cube=[],gem=[],ring=[],disc=[],ground=[],pyr=[],up=[0,1,0];
  for(let ax=0;ax<3;ax++)for(const sign of [-1,1]){
   const p=(u,v)=>{const a=[];a[ax]=sign;a[(ax+1)%3]=u;a[(ax+2)%3]=v;return a};
   tri(cube,p(-1,-1),p(1,-1),p(1,1));tri(cube,p(-1,-1),p(1,1),p(-1,1));
@@ -473,7 +557,10 @@ function initGL(){
   tri(disc,[0,0,0],polar(a,1),polar(b,1),up);
  }
  tri(ground,[-1,0,-1],[1,0,-1],[1,0,1],up);tri(ground,[-1,0,-1],[1,0,1],[-1,0,1],up);
- mesh=Object.fromEntries(Object.entries({ground,disc,cube,gem,ring}).map(([k,v])=>[k,makeMesh(v)]));
+ const apex=[0,1,0],bc=[[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1]];
+ for(let i=0;i<4;i++)tri(pyr,apex,bc[i],bc[(i+1)%4]);
+ tri(pyr,bc[0],bc[2],bc[1]);tri(pyr,bc[0],bc[3],bc[2]);
+ mesh=Object.fromEntries(Object.entries({ground,disc,cube,gem,ring,pyr}).map(([k,v])=>[k,makeMesh(v)]));
  gl.enable(gl.DEPTH_TEST);gl.clearColor(.048,.040,.098,1);renderOK=true;
 }
 function put(key,x,y,z,sx,sy,sz,ang,c,g=0){
@@ -496,6 +583,41 @@ for(let j=0;j<64;j++){
  const a=j*2.399963,r=2+(j*7.173)%27;
  props.push([Math.cos(a)*r,Math.sin(a)*r,.06+(j%4)*.026,a]);
 }
+/* VIEW-ONLY VFX — real (rAF) time only, never SIM time. SIM stays pure:
+   hitstop freezes stepping in frame(), trauma/FOV decay on real delta,
+   bursts/shockwaves/tracer/trail are rendered from this state in draw(). */
+const VFX={trauma:0,hitstopUntil:0,fovPunch:0,bursts:[],shocks:[],tracers:[],trail:[],
+ prev:new Map(),runRef:null,prevBoss:false,prevFocus:0,prevBurst:0,prevHp:100};
+const MAPC=[[1.01,.78,1.35],[.50,1.27,1.39],[1.76,.65,.47],[.73,1.19,1.55],[.57,1.47,.70]];
+function vfxScan(s,now){
+ if(VFX.runRef!==s){
+  VFX.runRef=s;VFX.prev=new Map();VFX.prevBoss=s.bossSeen;
+  VFX.prevFocus=s.p.focusCd;VFX.prevBurst=s.p.burst;VFX.prevHp=s.p.hp;
+  VFX.bursts=[];VFX.shocks=[];VFX.tracers=[];VFX.trail=[];
+ }
+ const p=s.p,cur=new Map();
+ for(const e of s.enemies)cur.set(e.id,e);
+ for(const [id,was] of VFX.prev){
+  if(!cur.has(id)&&(was.elite||was.type===4)){
+   const big=was.type===4;
+   VFX.hitstopUntil=Math.max(VFX.hitstopUntil,now+(big?60:50));
+   VFX.trauma=Math.min(1,VFX.trauma+(big?.8:.45));
+   VFX.bursts.push({x:was.x,z:was.z,t0:now,c:big?K.white:K.gold,big});
+   if(big)VFX.shocks.push({x:was.x,z:was.z,t0:now});
+  }
+ }
+ if(s.bossSeen&&!VFX.prevBoss){
+  const b=s.enemies.find(e=>e.type===4);
+  if(b){VFX.shocks.push({x:b.x,z:b.z,t0:now});VFX.trauma=Math.min(1,VFX.trauma+.35)}
+ }
+ VFX.prevBoss=s.bossSeen;
+ if(p.focusCd>5.9&&VFX.prevFocus<=5.9)
+  VFX.tracers.push({x:p.x,z:p.z,dx:p.dx,dz:p.dz,t0:now});
+ if(p.burst>0&&VFX.prevBurst<=0){VFX.fovPunch=1;VFX.trauma=Math.min(1,VFX.trauma+.12)}
+ if(p.hp<VFX.prevHp)VFX.trauma=Math.min(1,VFX.trauma+.3);
+ if(p.burst>0){VFX.trail.push({x:p.x,z:p.z,t0:now});if(VFX.trail.length>14)VFX.trail.shift()}
+ VFX.prev=cur;VFX.prevFocus=p.focusCd;VFX.prevBurst=p.burst;VFX.prevHp=p.hp;
+}
 function draw(s,snap=false){
  if(!renderOK||gl.isContextLost())return;
  const DPR=Math.min(devicePixelRatio||1,1.75);
@@ -503,26 +625,40 @@ function draw(s,snap=false){
  if(G.width!==w||G.height!==h){G.width=w;G.height=h}
  const p=s.p,t=s.t,aspect=w/h,zoom=aspect<1?clamp(1/Math.sqrt(aspect),1,1.43):1;
  camX=snap?p.x:mix(camX,p.x,.16);camZ=snap?p.z:mix(camZ,p.z,.16);
- const sh=p.inv>.38?(p.inv-.38)*.9:0;
+ const sh=snap?0:Math.pow(VFX.trauma,2)*.55;
  const eye=[camX+Math.sin(t*91)*sh,13.2*zoom,camZ+10.8*zoom+Math.cos(t*83)*sh],at=[camX,0,camZ-.7];
- const f=1/Math.tan(.86/2),near=.15,far=110;
+ const fov=.86+(snap?0:VFX.fovPunch*.13);
+ const f=1/Math.tan(fov/2),near=.15,far=110;
  const proj=[f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.useProgram(program);gl.uniformMatrix4fv(pv,false,mul(proj,look(eye,at)));
  gl.uniform3fv(eyeU,eye);
+ gl.uniform1f(timeU,t);
+ gl.uniform3f(playerU,p.x,.5,p.z);
+ const boss=s.enemies.find(e=>e.type===4);
+ gl.uniform4f(bossU,boss?boss.x:0,boss?1.2:0,boss?boss.z:0,boss?1:0);
  for(const m of Object.values(mesh))m.count=0;
  put('ground',0,-.025,0,70,1,70,0,K.dark);
  const shadow=(x,z,r)=>put('disc',x,-.009,z,r,1,r*.75,0,[.033,.027,.055]);
- for(const [x,z,r,a] of props){
+ const mapC=s.camp?MAPC[s.camp.plan.map]:null,beaconC=mapC||K.violet;
+ for(let pi=0;pi<props.length;pi++){
+  const [x,z,r,a]=props[pi];
   if(dist(x-p.x,z-p.z)>19)continue;
-  put('cube',x,.014,z,r,.023,r*.73,a,[.18,.14,.27]);
+  if(pi%8===0){
+   const pc=mapC||(pi%16===0?K.lime:K.violet);
+   put('cube',x,.62,z,.16,1.24,.16,a,pc,.55);
+   put('gem',x,1.38,z,.13,.20,.13,t*1.3+pi,pc,.95);
+  }else put('cube',x,.014,z,r,.023,r*.73,a,[.18,.14,.27]);
  }
+ let bi=0;
  for(let i=-30;i<=30;i+=6)for(const sign of [-1,1]){
   for(const [x,z] of [[i,sign*32.6],[sign*32.6,i]]){
    if(dist(x-p.x,z-p.z)>27)continue;
+   bi++;
    put('cube',x,.65,z,.27,.69,.27,.25,[.24,.17,.35]);
    const bp=.22*(1+.45*Math.sin(t*3.2+i));
-   put('gem',x,1.57,z,bp,.39,bp,t*.7+i,K.violet,.64);
+   put('gem',x,1.57,z,bp,.39,bp,t*.7+i,beaconC,.64);
+   if(bi%4===0)put('ring',x,.05,z,.55,1,.55,0,beaconC,.5+.3*Math.sin(t*3.2+i));
   }
  }
  for(const h of s.haz){
@@ -550,9 +686,23 @@ function draw(s,snap=false){
    const ex=e.x+k*co*r*.24-si*r*.49,ez=e.z-k*si*r*.24-co*r*.49;
    put('cube',ex,r*1.64+bob,ez,r*.10*eyeS,r*.08*eyeS,r*.064*eyeS,e.yaw,eyeC,1);
   }
+  // Per-type silhouette kits (1 extra put each; boss/elite only a few):
+  // fast=dart nose, armored=spike crown, giant=crown, twin=second core.
+  if(e.type===1)put('gem',e.x-Math.sin(e.yaw)*r*.95,r*.95+bob,e.z-Math.cos(e.yaw)*r*.95,
+   r*.28,r*.28,r*.60,e.yaw,c,.6);
+  if(e.type===2)put('pyr',e.x,r*1.95+bob,e.z,r*.34,r*.5,r*.34,e.yaw,[.30,.22,.38],.5);
+  if(e.type===3)put('pyr',e.x,r*2.05+bob,e.z,r*.42,r*.62,r*.42,e.yaw,c,.7);
+  if(e.kind===4)put('gem',e.x+Math.cos(t*2+e.id)*r*.55,r*.9+bob,e.z+Math.sin(t*2+e.id)*r*.55,
+   r*.42,r*.5,r*.42,0,K.ice,.8);
+  if(e.type===4){
+   for(const k of [-1,1])put('pyr',e.x+k*Math.cos(e.yaw)*r*.7,r*1.9+bob,
+    e.z-k*Math.sin(e.yaw)*r*.7,r*.3,r*.85,r*.3,e.yaw+k*.5,K.gold,.8);
+   put('ring',e.x,.07,e.z,r*2.15,1,r*2.15,0,K.gold,.45+.25*Math.sin(t*2.4));
+  }
   if(e.elite){
    put('ring',e.x,.05,e.z,r*1.5,1,r*1.5,0,K.violet,.85);
    put('ring',e.x,.062,e.z,r*1.78,1,r*1.78,0,K.gold,.6);
+   put('pyr',e.x,r*2.0+bob,e.z,r*.3,r*.55,r*.3,e.yaw,K.gold,.9);
   }
   if(e.type===4||e.type===3){
    for(let k=0;k<(e.type===4?6:3);k++){
@@ -568,9 +718,11 @@ function draw(s,snap=false){
  const coat=p.inv>0&&Math.floor(t*24)%2?K.white:[.24,.58,.71];
  shadow(p.x,p.z,.62);
  put('ring',p.x,.054,p.z,.62,1,.62,0,p.dash>0?K.ice:K.lime,p.dash>0?.33:.9);
+ put('gem',p.x-p.dx*.48,.62+bob,p.z-p.dz*.48,.34,.20,.44,a,[.13,.30,.38],.5);
+ put('gem',p.x-p.dx*.85,.48+bob,p.z-p.dz*.85,.26,.15,.34,a,[.10,.22,.30],.4);
  put('gem',p.x,.43+bob,p.z,.42,.46,.35,a,coat,.22);
  put('cube',p.x,.88+bob,p.z,.23,.235,.22,a,[.24,.27,.43]);
- put('cube',p.x+p.dx*.205,.88+bob,p.z+p.dz*.205,.183,.068,.062,a,K.lime,1);
+ put('cube',p.x+p.dx*.205,.88+bob,p.z+p.dz*.205,.21,.075,.07,a,K.white,1);
  put('gem',p.x-p.dx*.22,.5,p.z-p.dz*.22,.34,.29,.48,a,[.22,.18,.42]);
  for(let i=0;i<kit(p,4);i++){
   const [x,z,a]=blades(s,i);put('gem',x,.59,z,.4,.13,.23,-a,K.ice,.95);
@@ -581,6 +733,41 @@ function draw(s,snap=false){
   if(q.k==='gem')put('gem',q.x,.3+q.y,q.z,r*.42,r*.62,r*.42,t*3+q.x,q.c.map(v=>v*(1-u*.5)),1-u);
   else put('ring',q.x,.066+q.y,q.z,r,1,r,0,q.c.map(v=>v*(1-u*.67)),1-u);
  }
+ // VIEW-ONLY VFX: death bursts, boss shockwaves, focus tracer, dash trail.
+ const nowMs=performance.now();
+ for(const b of VFX.bursts){
+  const age=(nowMs-b.t0)/1000;if(age>.55)continue;
+  const u=age/.55,rr=(b.big?2.2:1.1)*(.4+u*1.6);
+  put('ring',b.x,.07,b.z,rr,1,rr,0,b.c.map(v=>v*(1-u)),1-u);
+  for(let k=0;k<6;k++){
+   const an=k*TAU/6+b.x;
+   put('gem',b.x+Math.cos(an)*(.4+u*1.4),.5,b.z+Math.sin(an)*(.4+u*1.4),
+    .16,.24,.16,an,b.c,1-u);
+  }
+ }
+ for(const sh2 of VFX.shocks){
+  const age=(nowMs-sh2.t0)/1000;if(age>.8)continue;
+  const u=age/.8;
+  put('ring',sh2.x,.08,sh2.z,1+u*9,1,1+u*9,0,K.white.map(v=>v*(1-u)),(1-u)*.9);
+  put('ring',sh2.x,.06,sh2.z,1+u*6.5,1,1+u*6.5,0,K.violet,(1-u)*.6);
+ }
+ for(const tr of VFX.tracers){
+  const age=(nowMs-tr.t0)/1000;if(age>.28)continue;
+  const u=age/.28;
+  for(let k=0;k<5;k++){
+   const d=.8+k*.85;
+   put('gem',tr.x+tr.dx*d,.72,tr.z+tr.dz*d,.09,.09,.5,
+    Math.atan2(tr.dx,tr.dz),K.gold.map(v=>v*(1-u)),1-u);
+  }
+ }
+ for(const tp of VFX.trail){
+  const age=(nowMs-tp.t0)/1000;if(age>.3)continue;
+  put('gem',tp.x,.4,tp.z,.22,.14,.22,0,K.ice,(1-age/.3)*.7);
+ }
+ VFX.bursts=VFX.bursts.filter(b=>nowMs-b.t0<600);
+ VFX.shocks=VFX.shocks.filter(b=>nowMs-b.t0<850);
+ VFX.tracers=VFX.tracers.filter(b=>nowMs-b.t0<300);
+ VFX.trail=VFX.trail.filter(b=>nowMs-b.t0<320);
  for(const [key,m] of Object.entries(mesh)){
   if(!m.count)continue;
   gl.uniform1i(floorU,key==='ground'?1:0);gl.bindVertexArray(m.vao);
@@ -610,6 +797,7 @@ function consume(s){
   if(e==='shot'&&s.t>=shotAt){tone(184,57,.085,.11,'triangle');shotAt=s.t+.09}
   if(e==='gem'&&s.t>=gemAt){tone(580,860,.105,.07);gemAt=s.t+.10}
   if(e==='dash')tone(270,54,.22,.16,'triangle');
+  if(e==='focus')tone(880,220,.18,.16,'square');
   if(e==='hurt')tone(95,34,.21,.21,'sawtooth');
   if(e==='pulse')tone(126,48,.27,.14,'triangle');
   if(e==='warn')tone(330,220,.22,.17,'triangle');
@@ -630,13 +818,13 @@ function consume(s){
  }
 }
 let run=newRun(0x534f4c),screen='title',acc=0,last=0,botOn=false,testing=false;
-let toastTimer=0,holds=new Set(),joy=null,dashTap=false;
+let toastTimer=0,holds=new Set(),joy=null,dashTap=false,focusTap=false,tapT=0,tapX=0,tapY=0;
 function toast(text){
  $('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);
  toastTimer=setTimeout(()=>$('toast').hidden=true,1800);
 }
 function clearInput(){
- holds.clear();joy=null;dashTap=false;$('stick').hidden=true;
+ holds.clear();joy=null;dashTap=false;focusTap=false;$('stick').hidden=true;
 }
 function show(name){
  screen=name;clearInput();veil.hidden=name==='play';HUD.hidden=name==='title'||name==='qa'||name==='error';
@@ -646,21 +834,27 @@ function show(name){
   <h1>네온 철야</h1><p>폐허를 달리며 망령을 쓰러뜨리고, 빛 조각으로 무장을 강화하세요.
   <strong>4분 30초를 버티고 공허의 종지기를 격파</strong>하면 승리합니다.
   시간이 지나도 보스가 남아 있으면 전투는 계속됩니다.
-  45초마다 나타나는 엘리트를 잡으면 체력이 회복되고, 연속 처치 콤보와
-  연쇄 번개·폭발 탄환·위기 반격 강화가 새로 추가됐습니다.</p>
+  45초마다 나타나는 엘리트를 잡으면 체력이 회복됩니다.
+  <strong>위험 콤보</strong>: 대시를 스치거나 2m 안에서 처치해야 콤보가 오르고 경험치가
+  최대 2배까지 늘며, 피격 시 초기화됩니다. <strong>J / 클릭: 집중 사격</strong> —
+  가장 가까운 엘리트·보스를 노리는 강력한 일격(재사용 6초).</p>
   <div class="row"><button class="primary" data-act="start">철야 시작</button>
   <button data-act="demo">자동 플레이 보기</button><button data-act="qa">자동 검증</button></div>
-  <p>WASD / 방향키 · Space 대시 · 자동 공격<br>터치: 드래그 이동 · 대시 버튼</p>`;
+  <p>WASD / 방향키 · Space 대시 · J / 클릭 집중 사격 · 자동 공격<br>터치: 드래그 이동 · 대시 버튼 · 화면 탭 집중 사격</p>`;
  if(name==='pause')panel.innerHTML=wrap('전투 일시정지','잠시 숨 고르기',
-  `<p>${mmss(run.t)} 생존 · ${run.kills} 처치 · 레벨 ${run.p.lv}</p>
+  `<div class="stats"><div><b>${mmss(run.t)}</b><span>생존</span></div>
+  <div><b>${run.kills}</b><span>처치</span></div><div><b>LV ${run.p.lv}</b><span>레벨</span></div></div>
   <div class="row"><button class="primary" data-act="resume">계속</button>
   <button data-act="mute">${muted?'소리 켜기':'소리 끄기'}</button><button data-act="title">타이틀</button></div>`);
  if(name==='upgrade')panel.innerHTML=wrap(`성장 · LV ${run.p.lv}`,'빛을 어디에 쓸까요?',
   `<div class="choices">${run.offers.map((i,j)=>`<button class="card" data-up="${i}">
-  <b>${j+1} · ${UP[i][0]}</b><span>${UP[i][1]}<br>현재 강화 ${kit(run.p,i)}회</span></button>`).join('')}</div>`);
+  <b>${j+1} · ${UP[i][0]}</b><span>${UP[i][1]}<br>현재 강화 ${kit(run.p,i)}회</span></button>`).join('')}</div>
+  <p class="hint">키보드 1 · 2 · 3 또는 탭으로 선택</p>`);
  if(name==='won'||name==='lost')panel.innerHTML=wrap(name==='won'?'새벽 도달':'신호 끊김',
   name==='won'?'밤을 넘어섰다':'폐허에 쓰러졌다',
-  `<p>${mmss(run.t)} 생존 · ${run.kills} 처치 · 레벨 ${run.p.lv}<br>종지기 ${run.bossDead?'격파':'미격파'}</p>
+  `<div class="stats"><div><b>${mmss(run.t)}</b><span>생존</span></div>
+  <div><b>${run.kills}</b><span>처치</span></div><div><b>LV ${run.p.lv}</b><span>레벨</span></div></div>
+  <p>종지기 ${run.bossDead?'격파':'미격파'}</p>
   <div class="row"><button class="primary" data-act="start">다시 시작</button>
   <button data-act="snap">PNG 저장</button><button data-act="title">타이틀</button></div>`);
  if(name==='qa')panel.innerHTML=wrap('자동 검증','브라우저 플레이테스트',
@@ -686,11 +880,28 @@ function hud(){
  $('phase').textContent=run.t>=LIMIT&&!run.bossDead?'연장전 · 보스를 격파하세요':
   run.bossDead?'목표 · 새벽까지 생존':run.bossSeen?'목표 · 종지기 격파':'새벽까지 / 04:30';
  $('hpText').textContent=`체력 ${Math.ceil(p.hp)} / ${p.max}`;
+ $('focusText').textContent=p.focusCd>0?`집중 ${p.focusCd.toFixed(1)}s`:'집중 사격 준비';
  $('dashText').textContent=p.dash>0?`대시 ${p.dash.toFixed(1)}s`:'대시 준비';
  $('dash').textContent=p.dash>0?p.dash.toFixed(1)+'s':'대시';
+ $('focusBtnLabel').textContent=p.focusCd>0?`집중 ${p.focusCd.toFixed(1)}s`:'집중 사격';
+ $('focusBtn').classList.toggle('cooling',p.focusCd>0);
+ $('focusFill').style.width=100*clamp(1-p.focusCd/6,0,1)+'%';
+ $('focusBar').style.width=100*clamp(1-p.focusCd/6,0,1)+'%';
+ $('focusCdText').textContent=p.focusCd>0?`${p.focusCd.toFixed(1)}s 남음`:'준비 완료';
  $('hpBar').style.width=100*p.hp/p.max+'%';$('xpBar').style.width=100*clamp(p.xp/p.need,0,1)+'%';
  $('banner').textContent=run.t<run.noteUntil?run.note:'';
- $('combo').textContent=run.combo>=10?`콤보 ×${run.combo}`:'';
+ const ei=run.eliteAt-run.t, eliteEl=$('eliteLine');
+ eliteEl.textContent=ei>0?`엘리트까지 ${Math.ceil(ei)}초`:'엘리트 대기 중';
+ eliteEl.classList.toggle('ready',ei<=0);
+ const comboEl=$('combo');
+ if(run.combo>=1){
+  comboEl.hidden=false;
+  $('comboNum').textContent=run.combo;
+  $('comboBar').style.width=100*clamp((run.comboUntil-run.t)/2,0,1)+'%';
+  const bonus=$('comboBonus'), hot=run.t<run.p.comboBuffUntil;
+  bonus.textContent=(hot?'피해 +20% 활성 · ':'')+`경험치 +${Math.min(run.combo,50)*2}%`;
+  bonus.classList.toggle('hot',hot);
+ }else comboEl.hidden=true;
  $('bossHud').hidden=!b;
  if(b)$('bossBar').style.width=100*b.hp/b.max+'%';
 }
@@ -713,6 +924,7 @@ panel.addEventListener('click',e=>{
 });
 $('pause').onclick=togglePause;$('photo').onclick=saveShot;$('sound').onclick=mute;
 $('dash').onpointerdown=e=>{e.preventDefault();dashTap=true};
+$('focusBtn').onpointerdown=e=>{e.preventDefault();focusTap=true};
 const moving=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -722,6 +934,7 @@ window.addEventListener('keydown',e=>{
   if(screen==='play'&&e.code==='Space'&&!e.repeat)dashTap=true;
  }
  if(e.repeat)return;
+ if(e.code==='KeyJ'&&screen==='play'&&!e.repeat)focusTap=true;
  if(e.code==='KeyP'||e.code==='Escape')togglePause();
  if(e.code==='KeyM'&&!testing)mute();
  if(e.code==='KeyH'&&!testing&&renderOK)saveShot();
@@ -731,8 +944,11 @@ window.addEventListener('keyup',e=>holds.delete(e.code));
 window.addEventListener('blur',()=>{if(screen==='play')show('pause');else clearInput()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='play')show('pause')});
 G.onpointerdown=e=>{
- if(screen!=='play'||joy||botOn||e.pointerType==='mouse')return;
+ if(screen!=='play')return;
+ if(e.pointerType==='mouse'){focusTap=true;return}
+ if(joy||botOn)return;
  joy={id:e.pointerId,ox:e.clientX,oz:e.clientY,x:0,z:0};
+ tapT=performance.now();tapX=e.clientX;tapY=e.clientY;
  G.setPointerCapture(e.pointerId);
  $('stick').style.left=e.clientX+'px';$('stick').style.top=e.clientY+'px';
  $('knob').style.transform='none';$('stick').hidden=false;
@@ -743,12 +959,17 @@ G.onpointermove=e=>{
  joy.x=x/d;joy.z=z/d;$('knob').style.transform=`translate(${joy.x*34}px,${joy.z*34}px)`;
 };
 G.onpointerup=G.onpointercancel=G.onlostpointercapture=e=>{
- if(joy?.id===e.pointerId){joy=null;$('stick').hidden=true}
+ if(joy?.id===e.pointerId){
+  // 짧은 탭(250ms 이내, 12px 이내 이동)은 조이스틱이 아니라 집중 사격.
+  if(performance.now()-tapT<250&&dist(e.clientX-tapX,e.clientY-tapY)<12)focusTap=true;
+  joy=null;$('stick').hidden=true;
+ }
 };
 function input(){
- const any=(a,b)=>+(holds.has(a)||holds.has(b)),dash=dashTap;dashTap=false;
+ const any=(a,b)=>+(holds.has(a)||holds.has(b)),dash=dashTap,focus=focusTap;
+ dashTap=false;focusTap=false;
  return {x:joy?.x??(any('KeyD','ArrowRight')-any('KeyA','ArrowLeft')),
-         z:joy?.z??(any('KeyS','ArrowDown')-any('KeyW','ArrowUp')),dash};
+         z:joy?.z??(any('KeyS','ArrowDown')-any('KeyW','ArrowUp')),dash,focus};
 }
 
 /* QA + 관전 — 실제 플레이와 같은 step/choose를 사용 */
@@ -777,7 +998,9 @@ function autopilot(s){
  x-=Math.sign(p.x)*Math.max(0,(Math.abs(p.x)-26)*.42);
  z-=Math.sign(p.z)*Math.max(0,(Math.abs(p.z)-26)*.42);
  const n=Math.max(.001,dist(x,z));
- return {x:x/n,z:z/n,dash:danger||near<.63};
+ const elite=s.enemies.some(e=>e.hp>0&&(e.elite||e.type===4));
+ return {x:x/n,z:z/n,dash:danger||near<.63,
+  focus:elite||(p.focusCd<=0&&s.enemies.length>0)};
 }
 function autoPick(s){
  const p=s.p,rank=[8,9,8,7,12,10,6,5,3,4,11,9,7];
@@ -863,6 +1086,18 @@ async function qa(){
   check(s.bossDead&&s.mode==='won','보스 격파 후 새벽에 승리');
   s=newRun(4);s.p.hp=1;spawn(s,0,0,0);step(s,nil,DT);
   const ended=s.t;step(s,nil,DT);check(s.mode==='lost'&&s.t===ended,'사망 및 종료 후 시간 정지');
+  s=newRun(5);s.wave=99;const far=spawn(s,0,6,0);far.hp=1;
+  for(let i=0;i<90&&s.enemies.length;i++)step(s,nil,DT);
+  check(s.kills===1&&s.combo===0,'안전거리 자동 공격 처치는 콤보를 올리지 않음');
+  s=newRun(6);s.wave=99;const near=spawn(s,0,1.2,0);near.hp=1;
+  for(let i=0;i<90&&s.enemies.length;i++)step(s,nil,DT);
+  check(s.kills===1&&s.combo>=1,'2m 이내 근접 처치는 콤보 +1');
+  s=newRun(7);const el=spawn(s,1,8,0);el.elite=true;el.hp=1;
+  step(s,{x:0,z:0,dash:false,focus:true},DT);
+  check(s.p.focusCd>5.9&&el.hp<1&&s.combo>=5,'집중 사격: 엘리트 우선 조준·피해·재사용 6초·엘리트 콤보 x5');
+  s.combo=4;s.comboUntil=s.t+2;s.p.hp=50;spawn(s,0,0,0);
+  step(s,nil,DT);
+  check(s.combo===0,'피격 시 콤보 초기화');
 
   log('\n2 / 시드별 실전 자동 플레이');
   async function trial(seed,images){
@@ -900,6 +1135,9 @@ function frame(now){
  requestAnimationFrame(frame);
  const delta=last?Math.min(.10,(now-last)/1000):0;last=now;
  if(!renderOK||testing)return;
+ // VFX decay on real time, never SIM time.
+ VFX.trauma=Math.max(0,VFX.trauma-delta*1.7);
+ VFX.fovPunch=Math.max(0,VFX.fovPunch-delta*2.6);
  if(screen==='title'){
   // 타이틀용 장면만 움직인다. 실제 전투는 새 상태에서 시작한다.
   run.t+=delta;run.p.dx=Math.sin(run.t*.32);run.p.dz=-Math.cos(run.t*.32);
@@ -907,13 +1145,19 @@ function frame(now){
    const a=i*TAU/12;spawn(run,i%4,Math.cos(a)*(4.5+i%3),Math.sin(a)*(4.5+i%3));
   }
  }else if(screen==='play'){
-  acc+=delta;
-  while(acc>=DT){
-   acc-=DT;step(run,botOn?autopilot(run):input(),DT);consume(run);
-   if(run.mode!=='play'){
-    if(run.mode==='upgrade'&&botOn){choose(run,autoPick(run));consume(run);continue}
-    show(run.mode);acc=0;break;
+  // Hitstop: freeze stepping for 40-60ms of real time on elite/boss kill.
+  // SIM time never moves during it; acc is dropped, not banked.
+  if(now<VFX.hitstopUntil){acc=0}
+  else{
+   acc+=delta;
+   while(acc>=DT){
+    acc-=DT;step(run,botOn?autopilot(run):input(),DT);consume(run);
+    if(run.mode!=='play'){
+     if(run.mode==='upgrade'&&botOn){choose(run,autoPick(run));consume(run);continue}
+     show(run.mode);acc=0;break;
+    }
    }
+   if(screen==='play')vfxScan(run,now);
   }
  }
  draw(run);hud();
@@ -1300,7 +1544,7 @@ function frame(now){
         '보스를 쓰러뜨리고 제한 시간까지 생존하면 다음 구역이 열립니다. '+
         '<strong>첫 구역 4:30, 이후 1:50~2:20.</strong> '+
         '구역을 넘어갈 때는 모든 강화를 초기화하고 시작 특전 하나만 선택합니다. '+
-        '엘리트 처치·콤보 보너스·연쇄 번개 등 새 요소도 추가됐습니다.';
+        '위험 콤보(대시·근접 처치만 카운트, 피격 시 초기화)와 집중 사격(J/클릭, 6초)도 추가됐습니다.';
       const button=document.createElement('button');
       button.textContent='캠페인 검사'; button.onclick=campaignQA;
       panel.querySelector('.row').append(button);
