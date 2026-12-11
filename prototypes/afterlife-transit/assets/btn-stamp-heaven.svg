@@ -9,9 +9,9 @@
     <rect x="5" y="5" width="140" height="62" rx="6" fill="#F5EBD7"/>
     <rect x="11" y="11" width="128" height="50" rx="6" fill="none" stroke="#6E9E7C" stroke-width="3"/>
     <rect x="17" y="17" width="116" height="38" rx="4" fill="none" stroke="#6E9E7C" stroke-width="1.5"/>
-    <path d="M55 44 C50 30 58 22 66 28 C70 24 78 24 82 30 C86 24 94 24 98 30 C102 26 108 28 106 36 C104 44 96 46 88 44 C80 48 64 48 55 44 Z" fill="#6E9E7C" stroke="#3A3340" stroke-width="2"/>
-    <path d="M66 34 C70 30 76 30 80 34 M82 32 C86 28 92 28 96 32" fill="none" stroke="#F5EBD7" stroke-width="1.5"/>
-    <circle cx="36" cy="36" r="4" fill="#6E9E7C"/>
-    <circle cx="114" cy="36" r="4" fill="#6E9E7C"/>
+    <g transform="translate(72 -4.64) scale(0.62)">
+      <path d="M55 44 C50 30 58 22 66 28 C70 24 78 24 82 30 C86 24 94 24 98 30 C102 26 108 28 106 36 C104 44 96 46 88 44 C80 48 64 48 55 44 Z" fill="#6E9E7C" stroke="#3A3340" stroke-width="2"/>
+      <path d="M66 34 C70 30 76 30 80 34 M82 32 C86 28 92 28 96 32" fill="none" stroke="#F5EBD7" stroke-width="1.5"/>
+    </g>
   </g>
 </svg>
