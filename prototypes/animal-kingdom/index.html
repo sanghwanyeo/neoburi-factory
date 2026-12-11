@@ -7009,8 +7009,8 @@ try {
 
   function drawHUD(t) {
     g.noStroke();
-    g.rrect(130, 14, 580, 96, 24, P.black, 0.16);
-    g.stroke(2, P.teal); g.rrect(128, 10, 580, 96, 24, 0xffffff, 0.88); g.noStroke(); // §5 글래스 HUD 칩
+    g.rrect(130, 14, 580, 116, 24, P.black, 0.16);
+    g.stroke(2, P.teal); g.rrect(128, 10, 580, 116, 24, 0xffffff, 0.88); g.noStroke(); // §5 글래스 HUD 칩
     // 목표 게이지
     const frac = disp / goal;
     const sc = 1 + punch * 0.06;
@@ -7024,7 +7024,7 @@ try {
     if (behindNow) { sub = '황금 작물 확률 ×' + goldMul.toFixed(1) + ' · ' + sub; scol = P.teal; }   // v1.6: 뒤처지면 황금 확률 상승(고무줄 아님)
     if (golden) { sub = '황금 시간 2배! · ' + sub; scol = P.teal; }
     else if (goalHit) { sub = '목표 달성! · ' + sub; scol = P.teal; }
-    g.text(sub, 346, 86, 21, scol, { outline: P.line, maxW: 360 });
+    g.text(sub, 346, 84, 21, scol, { outline: P.line, maxW: 360 });
     // 타이머
     const urgent = left <= 10 && !over;
     const ts = urgent ? 1 + 0.14 * Math.abs(Math.sin(t * 6)) : 1;
@@ -9100,7 +9100,7 @@ try {
   }
   // 재화 시트 행 위치(2열). 시트가 닫혀 있을 때의 보상 날아가기 목적지는
   // chipPos()가 따로 정한다(닫혀 있으면 보이는 상단 칩으로).
-  const RES_SHEET = { x: 40, y: 176, w: 640, rowY: 232, rowH: 56, colX: [60, 370] };
+  const RES_SHEET = { x: 40, y: 176, w: 640, rowY: 258, rowH: 56, colX: [60, 370] };
   function resSheetRows() { return Math.ceil(unlockedRes().length / 2); }
   function resSheetH() {
     const rows = Math.max(1, resSheetRows());
@@ -9854,8 +9854,9 @@ try {
       for (let i = 0; i < list.length; i++) {
         const res = list[i], col = i % 2, row = (i / 2) | 0;
         const cx = RES_SHEET.colX[col], cy = RES_SHEET.rowY + row * RES_SHEET.rowH;
-        if (res === goalRes) g.glow(cx + 145, cy + 22, 150, P.yellow, 0.35 + 0.2 * sin(G.time * 5));
-        ui.chip(res, cx, cy, { size: 44, w: 290 });
+        if (res === goalRes) g.glow(cx + 100, cy + 22, 150, P.yellow, 0.35 + 0.2 * sin(G.time * 5));
+        ui.chip(res, cx, cy, { size: 44, w: 200 });
+        g.text(G.RES[res].name, cx + 210, cy + 22, 22, P.line, { align: 'left', outline: null, maxW: 95 });
       }
       if (!list.length) g.text('아직 연 재화가 없어요', px + pw / 2, RES_SHEET.rowY + 22, 24, BROWN, { outline: null });
       if (ui.button(px + pw - 132, py + ph - 68, 108, 52, '닫기', { col: P.blue, size: 26 })) { topSheetOpen = false; }
