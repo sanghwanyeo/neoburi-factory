@@ -206,6 +206,29 @@ const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 const mix = (a,b,t) => a+(b-a)*t;
 const sstep = (a,b,x) => {const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
 const dist = (x,z) => Math.hypot(x,z);
+// Pillars — single source of truth for SIM collision and VIEW draw positions.
+// Ring: 44 beacons at ±28.4 (i=-30..30 step 6), half-extent .135.
+// Interior: 4 cover blocks at (±13,±13), half-extent .45. No RNG: pure data.
+const PILLARS=(()=>{const a=[];
+ for(let i=-30;i<=30;i+=6)for(const s of [-1,1]){a.push([i,s*28.4,.135]);a.push([s*28.4,i,.135])}
+ for(const sx of [-1,1])for(const sz of [-1,1])a.push([sx*13,sz*13,.45]);
+ return a})();
+// AABB-vs-circle push-out (square columns: exact). 2 passes for corner cases;
+// tangential motion is untouched, so bodies slide along faces.
+function pillarResolve(x,z,r){
+ for(let pass=0;pass<2;pass++)for(let k=0;k<PILLARS.length;k++){
+  const px=PILLARS[k][0],pz=PILLARS[k][1],h=PILLARS[k][2];
+  const cx=clamp(x,px-h,px+h),cz=clamp(z,pz-h,pz+h);
+  const dx=x-cx,dz=z-cz,d2=dx*dx+dz*dz;
+  if(d2>=r*r)continue;
+  if(d2>1e-12){const d=Math.sqrt(d2),push=(r-d)/d;x+=dx*push;z+=dz*push}
+  else{ // centre inside the AABB: exit along the smallest-penetration axis
+   const ox=h-Math.abs(x-px),oz=h-Math.abs(z-pz);
+   if(ox<oz)x=px+(x>=px?h+r:-(h+r));else z=pz+(z>=pz?h+r:-(h+r));
+  }
+ }
+ return [x,z];
+}
 const mmss = t => `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const K = {
  lime:[.66,1,.29], ice:[.23,.95,.99], pink:[1,.16,.45],
@@ -272,9 +295,20 @@ function spawn(s,type,x,z){
  s.enemies.push(e);return e;
 }
 function place(s,r=15){
- const a=rnd(s)*TAU,p=s.p;
- return [clamp(p.x+Math.cos(a)*r,-EDGE+.7,EDGE-.7),
-         clamp(p.z+Math.sin(a)*r,-EDGE+.7,EDGE-.7)];
+ // Reject-and-resample: never spawn inside a pillar AABB expanded by the
+ // largest enemy radius (boss 1.28) + 0.2 margin. Seeded rnd: deterministic.
+ for(let t=0;t<6;t++){
+  const a=rnd(s)*TAU,p=s.p;
+  const x=clamp(p.x+Math.cos(a)*r,-EDGE+.7,EDGE-.7),
+        z=clamp(p.z+Math.sin(a)*r,-EDGE+.7,EDGE-.7);
+  let clear=true;
+  for(let k=0;k<PILLARS.length;k++){
+   const dx=Math.max(Math.abs(x-PILLARS[k][0])-PILLARS[k][2],0),
+         dz=Math.max(Math.abs(z-PILLARS[k][1])-PILLARS[k][2],0);
+   if(dx*dx+dz*dz<1.48*1.48){clear=false;break}
+  }
+  if(clear||t===5)return [x,z];
+ }
 }
 function damage(s,e,n){if(e.hp>0){e.hp-=n;e.flash=.12}}
 function hurt(s,n){
@@ -305,6 +339,7 @@ function step(s,input,dt){
  const v=p.burst>0?19:5.25+kit(p,7)*.55+(crisis?.8:0);
  p.x=clamp(p.x+(p.burst>0?p.dx:x)*v*dt,-EDGE+.35,EDGE-.35);
  p.z=clamp(p.z+(p.burst>0?p.dz:z)*v*dt,-EDGE+.35,EDGE-.35);
+ {const pr=pillarResolve(p.x,p.z,.33);p.x=pr[0];p.z=pr[1]}
  if(p.burst>0){
   p.trail-=dt;
   if(p.trail<=0){p.trail=.05;fx(s,p.x-p.dx*.6,p.z-p.dz*.6,K.ice,.7,.18)}
@@ -410,6 +445,7 @@ function step(s,input,dt){
   const gain=Math.min(1.65,1+s.t*.0022),norm=Math.max(1,dist(x,z));
   e.x=clamp(e.x+x/norm*e.speed*gain*dt,-EDGE,EDGE);
   e.z=clamp(e.z+z/norm*e.speed*gain*dt,-EDGE,EDGE);
+  {const er=pillarResolve(e.x,e.z,e.r);e.x=er[0];e.z=er[1]}
   if(e.orb<=0)for(let i=0;i<kit(p,4);i++){
    const [bx,bz]=blades(s,i);
    if(dist(bx-e.x,bz-e.z)<e.r+.51){
@@ -824,14 +860,21 @@ function draw(s,snap=false){
  }
  let bi=0;
  for(let i=-30;i<=30;i+=6)for(const sign of [-1,1]){
-  for(const [x,z] of [[i,sign*32.6],[sign*32.6,i]]){
-   if(dist(x-p.x,z-p.z)>27)continue;
+  for(const [x,z] of [[i,sign*28.4],[sign*28.4,i]]){
+   if(dist(x-p.x,z-p.z)>29.5)continue;
    bi++;
    put('cube',x,.65,z,.27,.69,.27,.25,[.24,.17,.35]);
    const bp=.22*(1+.45*Math.sin(t*3.2+i));
    put('gem',x,1.57,z,bp,.39,bp,t*.7+i,beaconC,.64);
    if(bi%4===0)put('ring',x,.05,z,.55,1,.55,0,beaconC,.5+.3*Math.sin(t*3.2+i));
   }
+ }
+ // Interior cover blocks — same family as the ring (beacon colour, gem on top).
+ for(const [x,z] of [[13,13],[13,-13],[-13,13],[-13,-13]]){
+  if(dist(x-p.x,z-p.z)>29.5)continue;
+  put('cube',x,.65,z,.90,.69,.90,.25,[.24,.17,.35]);
+  const bp=.22*(1+.45*Math.sin(t*3.2+x+z));
+  put('gem',x,1.57,z,bp,.39,bp,t*.7+x+z,beaconC,.64);
  }
  for(const h of s.haz){
   const r=h.r,q=.35+.25*Math.sin(t*35);
