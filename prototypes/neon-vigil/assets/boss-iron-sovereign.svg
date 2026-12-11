@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" role="img" aria-label="보스 초상: 적철 군주">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070711"/><stop offset=".6" stop-color="#1A1B2E"/>
+      <stop offset=".85" stop-color="#4d1c1c"/><stop offset="1" stop-color="#FF2E88"/>
+    </linearGradient>
+    <filter id="g" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="480" height="600" fill="url(#bg)"/>
+  <rect x="14" y="14" width="452" height="572" fill="none" stroke="#FBBF24" stroke-width="4"/>
+  <rect x="26" y="26" width="428" height="548" fill="none" stroke="#FBBF24" stroke-width="1" opacity=".5"/>
+  <g stroke="#FF2E88" stroke-width="2" opacity=".45">
+    <line x1="70" y1="0" x2="50" y2="600"/><line x1="180" y1="0" x2="160" y2="600"/>
+    <line x1="300" y1="0" x2="280" y2="600"/><line x1="420" y1="0" x2="400" y2="600"/>
+  </g>
+  <circle cx="240" cy="200" r="118" fill="#FF2E88" opacity=".14" filter="url(#g)"/>
+  <circle cx="240" cy="200" r="88" fill="none" stroke="#FBBF24" stroke-width="5" filter="url(#g)"/>
+  <circle cx="240" cy="200" r="66" fill="none" stroke="#FBBF24" stroke-width="2" opacity=".6"/>
+  <path d="M170 150 L240 104 L310 150 L290 150 L300 118 L240 150 L180 118 L190 150 Z" fill="#FBBF24" filter="url(#g)"/>
+  <path d="M240 128 L240 104 M190 138 L176 112 M290 138 L304 112" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+  <path d="M240 150 C170 150 140 210 140 280 C140 340 170 380 190 420 L180 560 L300 560 L290 420 C310 380 340 340 340 280 C340 210 310 150 240 150 Z" fill="#070711"/>
+  <path d="M240 150 C200 150 175 185 168 230 L312 230 C305 185 280 150 240 150 Z" fill="#1A1B2E"/>
+  <ellipse cx="212" cy="252" rx="13" ry="7" fill="#FF2E88" filter="url(#g)"/>
+  <ellipse cx="268" cy="252" rx="13" ry="7" fill="#FF2E88" filter="url(#g)"/>
+  <circle cx="212" cy="252" r="3" fill="#fff"/><circle cx="268" cy="252" r="3" fill="#fff"/>
+  <path d="M228 292 Q240 300 252 292" stroke="#2DE2E6" stroke-width="3" fill="none" filter="url(#g)"/>
+  <path d="M150 420 L120 560 M330 420 L360 560" stroke="#070711" stroke-width="26" stroke-linecap="round"/>
+  <path d="M200 440 L280 440 L280 500 L200 500 Z" fill="none" stroke="#FBBF24" stroke-width="4" filter="url(#g)"/>
+  <path d="M214 440 L214 500 M240 440 L240 500 M266 440 L266 500" stroke="#FBBF24" stroke-width="2" opacity=".7"/>
+  <text x="240" y="52" text-anchor="middle" font-family="monospace" font-size="20" font-weight="bold" fill="#FF2E88" letter-spacing="4">적철 군주</text>
+  <text x="240" y="592" text-anchor="middle" font-family="monospace" font-size="12" fill="#D9FF87" letter-spacing="3">IRON SOVEREIGN · 04:30</text>
+</svg>
