@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="해골 문양 밀랍 도장">
+<path d="M50 6 C74 6 92 24 92 48 C92 62 88 74 80 82 C72 94 60 96 50 94 C38 96 26 92 18 80 C10 70 8 60 8 48 C8 24 26 6 50 6 Z" fill="#8C2B2B"/>
+<path d="M50 12 C72 12 86 28 86 48 C86 60 82 70 76 78 C68 88 58 90 50 88 C40 90 30 86 24 76 C18 68 14 58 14 48 C14 28 28 12 50 12 Z" fill="#A83A3A"/>
+<g fill="#F2EAD8"><circle cx="50" cy="44" r="17"/><rect x="42" y="54" width="16" height="12" rx="3"/><circle cx="43" cy="42" r="4.5" fill="#8C2B2B"/><circle cx="57" cy="42" r="4.5" fill="#8C2B2B"/><path d="M50 50 l-3 6 h6 Z" fill="#8C2B2B"/><line x1="46" y1="56" x2="46" y2="64" stroke="#8C2B2B" stroke-width="1.5"/><line x1="50" y1="56" x2="50" y2="64" stroke="#8C2B2B" stroke-width="1.5"/><line x1="54" y1="56" x2="54" y2="64" stroke="#8C2B2B" stroke-width="1.5"/></g>
+<path d="M16 52 C10 46 8 40 10 34 C16 38 20 44 22 50 Z" fill="#F2EAD8" opacity=".85"/>
+<path d="M84 52 C90 46 92 40 90 34 C84 38 80 44 78 50 Z" fill="#F2EAD8" opacity=".85"/>
+</svg>
