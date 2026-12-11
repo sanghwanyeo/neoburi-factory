@@ -82,3 +82,62 @@ surface #121826, border #26314a, teal #5eead4, gold #fbbf24, 종이 #f2e8d5,
   드롭 섀도우를 공유하게 함. 사진/명찰이 섞여도 같은 프레임 체계로 보인다.
 - 로직·수치 미변경(git diff는 CSS/표시 매핑 주석·템플릿 장식 1줄만).
   인라인 스크립트 2개 + sounds.js `node --check` 통과(재확인).
+
+## Step 2 리소스 (minute-court-mobileux, 2026-12-11)
+
+감사 격차 중 "리소스 생성 해결" 7건(배심원 j6–j9 초상 없음 / 환경 아트 1장 재사용 /
+시간표 코르크보드 전경 없음 / 변론 배심원석 전경 없음 / 가이드 아이콘 오용 /
+웹폰트 없음 / 증거 아이콘 6종 선 아이콘) 대응. Nano Banana 사용 불가(Gemini 한도 0%)라
+내장 이미지 생성 사용. index.html은 건드리지 않음.
+
+### 래스터 — 배심원 초상 j6–j9 (내장 이미지 생성, JPG 512×512)
+j1–j5와 같은 느와르 유화 톤(짙은 남색 배경 + 상단 호박색 램프광 + 금 림라이트).
+- `juror-j6.jpg` 김수치(과학신봉자, 30대 여성, 둥근 안경, 흰 가운, 빈 클립보드) 65,050B
+- `juror-j7.jpg` 강정의(정의파, 40대 여성, 쪽머리, 짙은 정장, 금 브로치) 56,293B
+- `juror-j8.jpg` 한웃음(유머파, 50대 남성, 환한 웃음, 손 제스처) 65,086B
+- `juror-j9.jpg` 문꼼꼼(회의주의자, 50대 후반 여성, 날카로운 눈빛, 빈 노트+연필) 56,349B
+- 전원 직접 시각 확인: 텍스트·워터마크 없음, j1–j5와 톤 일치.
+  참고: j6 얼굴이 j1–j5보다 약간 작고 j8이 약간 크게 프레이밍됐으나
+  34px 원형 크롭(`.face-photo`)에서 얼굴 중심은 유지됨.
+
+### 래스터 — 환경 아트 2종 (내장 이미지 생성, JPG 1376×459, courtroom-bg.jpg와 동일 규격)
+- `timeline-board.jpg` (113,801B) — 코르크 수사판 전경: 빈 종이 카드 + 빨간 핀 +
+  빨간 실 + 상단 램프. 시간표 화면 전용(기존 `cork-texture.svg` 타일 대체용).
+- `jury-box-bg.jpg` (134,179B) — 빈 배심원석: 2단 목재 벤치 + 황동 레일 + 램프.
+  변론 화면 전용(기존 `jury-box.svg` 72×54 헤더 아이콘 대체용).
+- 둘 다 원본(2736×912) 직접 확인 후 중앙 크롭 → 1376×459, 크롭본 재확인(램프 유지).
+
+### 래스터 — 증거 실물 사진 6종 (내장 이미지 생성, JPG 512×512)
+기존 `evidence-*.svg` 30px 선 아이콘 대체용. `evidenceIconFor(제목)` 매핑은 그대로 쓰고
+파일만 `ev-<종류>.jpg`로 바꾸면 됨.
+- `ev-cctv.jpg` (73,639B) 녹슨 복도 야간 스틸, 녹흑 톤 / `ev-document.jpg` (42,581B)
+  빈 공식 문서 + 문자 없는 빨간 왁스 도장 + 검은 리본 / `ev-statement.jpg` (43,267B)
+  빈 줄무늬 진술지 + 만년필 / `ev-receipt.jpg` (58,488B) 구겨진 빈 영수증 + 동전 2개 /
+  `ev-photo.jpg` (54,843B) 현상 전 빈 즉석 사진 + 클립 / `ev-diary.jpg` (48,811B)
+  빈 일기장 + 빨간 리본 + 압화.
+- 전원 직접 시각 확인: 종이·사진 전부 비어 있어 AI 텍스트 없음.
+
+### 서체 (번들, 외부 CDN 없음)
+- `noto-serif-kr-700-subset.woff2` (13,528B) — Noto Serif KR Bold, Google Fonts css2
+  `text=` 서브셋 67글자(제목·평결·버튼용 한글 + 숫자 1 포함). `wOF2` 매직·cmap 검증
+  (분/법/무/죄 포함 확인). Step 3에서 `@font-face`로 연결해 h1/h2/`.verdict-stamp` 등에 적용.
+
+### SVG — 가이드 아이콘
+- `guide-book.svg` — 사건 서류철: 크림 서류(빈 줄만) + 빨간 리본 띠 + 문자 없는
+  빨간 도장 원 + 금 클립 + 금 테두리 폴더. 가이드 오버레이의 `gavel.svg` 오용 대체용
+  (의사봉은 평결 연출용으로 남김). XML 파싱 통과 + cairosvg 렌더 직접 확인.
+  초안은 빨간 X자 실이라 금지 표시로 보여 리본 띠 형태로 수정함.
+
+### Step 3 연결 메모 (index.html만 수정, 로직·수치 금지)
+- `jurorFaceSvg`의 `/^j[1-5]$/` → j1–j9 전원 `juror-<id>.jpg` 사진
+  (모노그램 SVG 분기는 삭제; 명찰 프레임 통일 주석도 갱신).
+- `evidenceIconImg`의 `evidence-<kind>.svg` → `ev-<kind>.jpg`
+  (`.ev-icon`은 30px 칩이 아니라 사진 썸네일 크기로 CSS 조정 필요).
+- `guideHtml`의 `assets/gavel.svg` → `assets/guide-book.svg` (alt "사건 서류철").
+- 시간표 트레이(`.tl-tray`) 배경에 `timeline-board.jpg`, 변론 헤더에 `jury-box-bg.jpg`.
+- `@font-face`로 `noto-serif-kr-700-subset.woff2` 연결(서브셋 밖 글자는 폴백).
+
+### 검증 (Step 2)
+- JPG 12종 전부 직접 시각 확인(텍스트·워터마크 없음, 시안 톤 일치).
+- SVG 1종 XML 파싱 + 렌더 확인, woff2 매직 바이트 + cmap 확인.
+- 커밋/푸시/PR 없음. index.html 미변경.
