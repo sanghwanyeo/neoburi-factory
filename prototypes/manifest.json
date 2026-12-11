@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T15:41:47.286Z",
+  "updatedAt": "2026-12-11T16:13:23.916Z",
   "count": 11,
   "prototypes": [
     {
@@ -62,7 +62,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./neon-vigil/",
-      "updatedAt": "2026-12-11T12:48:02.455Z",
+      "updatedAt": "2026-12-11T16:13:09.492Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -158,7 +158,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./afterlife-transit/",
-      "updatedAt": "2026-12-11T12:48:02.359Z",
+      "updatedAt": "2026-12-11T16:12:25.406Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -174,7 +174,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./animal-kingdom/",
-      "updatedAt": "2026-12-11T15:07:58.265Z",
+      "updatedAt": "2026-12-11T16:13:09.520Z",
       "promotedWorker": null,
       "hubUrl": null
     }
