@@ -320,15 +320,18 @@ const mix = (a,b,t) => a+(b-a)*t;
 const sstep = (a,b,x) => {const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
 const dist = (x,z) => Math.hypot(x,z);
 // Pillars — single source of truth for SIM collision and VIEW draw positions.
-// Ring: 44 beacons at ±28.4 (i=-30..30 step 6), half-extent .30 (0.60m wide).
-// Interior: 4 cover blocks at (±13,±13), half-extent 1.20 (2.40m wide).
+// Drawn sizes: the cube mesh spans +/-1 and the vertex shader scales by
+// iScale, so drawn = 2x put() scale. Collision half-extents below match the
+// DRAWN sizes, not the put() scale.
+// Ring: 44 beacons at ±28.4 (i=-30..30 step 6), half-extent .60 (1.20m wide drawn).
+// Interior: 4 cover blocks at (±13,±13), half-extent 2.40 (4.80m wide drawn).
 // Prop posts: 8 tall thin posts from the VIEW props spiral (every 8th prop,
 // j in [0,8,16,24,32,40,48,56]), same constants/formula as draw: half-extent
-// .08 (0.16m wide). No RNG: pure data.
+// .16 (0.32m wide drawn). No RNG: pure data.
 const PILLARS=(()=>{const a=[];
- for(let i=-30;i<=30;i+=6)for(const s of [-1,1]){a.push([i,s*28.4,.30]);a.push([s*28.4,i,.30])}
- for(const sx of [-1,1])for(const sz of [-1,1])a.push([sx*13,sz*13,1.20]);
- for(let j=0;j<64;j+=8){const a2=j*2.399963,r=2+(j*7.173)%27;a.push([Math.cos(a2)*r,Math.sin(a2)*r,.08])}
+ for(let i=-30;i<=30;i+=6)for(const s of [-1,1]){a.push([i,s*28.4,.60]);a.push([s*28.4,i,.60])}
+ for(const sx of [-1,1])for(const sz of [-1,1])a.push([sx*13,sz*13,2.40]);
+ for(let j=0;j<64;j+=8){const a2=j*2.399963,r=2+(j*7.173)%27;a.push([Math.cos(a2)*r,Math.sin(a2)*r,.16])}
  return a})();
 // AABB-vs-circle push-out (square columns: exact). 2 passes for corner cases;
 // tangential motion is untouched, so bodies slide along faces.
