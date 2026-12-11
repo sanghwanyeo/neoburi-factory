@@ -129,9 +129,12 @@ p{margin:6px 0}
 .stamps .hell:hover,.stamps .hell:focus-visible{box-shadow:0 0 0 2px #A84A3F}
 .stamps .return:hover,.stamps .return:focus-visible{box-shadow:0 0 0 2px #B8934A}
 /* 첫 플레이 가이드 오버레이 */
-#screen-title{background-image:linear-gradient(rgba(46,56,68,.55),rgba(35,43,51,.72)),url(./assets/title-office.webp);background-size:cover;background-position:center}
+/* 방향 B fix1: 타이틀/엔딩 배경을 뷰포트 전체로 (목업: 배경이 16:9 프레임 가장자리까지). 배경은 body 고정 레이어, 섹션 자체는 투명 */
+body::before{content:"";position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;pointer-events:none}
+body:has(#screen-title:not([hidden]))::before{background-image:linear-gradient(rgba(46,56,68,.55),rgba(35,43,51,.72)),url(./assets/title-office.webp)}
 #screen-briefing{background-image:linear-gradient(180deg,rgba(157,184,164,.5),rgba(62,74,92,.55))}
-#screen-ending{background-image:linear-gradient(rgba(46,56,68,.55),rgba(35,43,51,.75)),url(./assets/ending-office.webp);background-size:cover;background-position:center}
+body:has(#screen-ending:not([hidden]))::before{background-image:linear-gradient(rgba(46,56,68,.55),rgba(35,43,51,.75)),url(./assets/ending-office.webp)}
+#screen-title,#screen-ending{background-image:none;background-color:transparent;border-color:transparent;box-shadow:none}
 .stamp-ic{width:30px;height:30px;vertical-align:-7px;margin-right:2px}
 .wax-seal{float:right;width:52px;height:52px;margin:6px 0 8px 10px;border-radius:50%}
 .clues.two-col{grid-template-columns:repeat(2,1fr)}
@@ -189,6 +192,7 @@ p{margin:6px 0}
 .desk-grid{display:grid;grid-template-columns:1fr 300px;gap:10px;align-items:start}
 .desk-side{display:grid;gap:10px;align-content:start}
 .stamp-rail{position:sticky;bottom:8px;z-index:3;background:#6B4E35 url(./assets/tex-worn-wood.svg);background-size:240px 240px;border:2px solid #3A3340;border-radius:6px;padding:8px}
+#screen-game{padding-bottom:120px}
 .call-strip{display:flex;gap:10px;align-items:center;background:#6B4E35 url(./assets/tex-worn-wood.svg);background-size:240px 240px;border:2px solid #3A3340;border-radius:6px;padding:8px}
 .call-strip img{height:56px;width:auto;flex:none}
 .call-strip .waiting{flex:1;text-align:left;min-height:0;color:#F5EBD7}
@@ -206,6 +210,7 @@ p{margin:6px 0}
 #screen-title h1{display:inline-block;background:#F5EBD7;border:2px solid #3A3340;border-radius:6px;padding:6px 14px}
 #screen-title .title-intro{background:rgba(245,235,215,.95);color:#3A3340;border:2px solid #3A3340;border-radius:6px;padding:8px 10px}
 #screen-title p.small{background:rgba(245,235,215,.95);color:#3A3340;border:2px solid #3A3340;border-radius:6px;padding:6px 10px}
+#screen-title .ledger-turn span{display:inline-block;background:rgba(245,235,215,.95);color:#3A3340;border:2px solid #3A3340;border-radius:6px;padding:2px 8px}
 #screen-title #achievements-box{background:rgba(245,235,215,.95);color:#3A3340;border:2px solid #3A3340;border-radius:6px;padding:8px 10px}
 #screen-ending h2{color:#F5EBD7;text-shadow:0 1px 4px rgba(35,43,51,.9)}
 #screen-ending .grade{display:table;margin:6px auto;background:#F5EBD7}
@@ -343,10 +348,10 @@ p{margin:6px 0}
       <div class="rulecheck" id="rulecheck" hidden></div>
     </div>
     <aside class="desk-side">
+      <div class="card wall-notices"><b>벽 안내문</b><p class="small">번호표를 뽑고 차례를 기다리세요.<br>서류는 원본만 받습니다.<br>02번 창구는 오늘 쉽니다.</p></div>
       <div class="card rulebook-card"><img src="./assets/prop-rulebook.svg" class="mini-art" alt="" width="26" height="26"><b>수칙서</b><i class="page-flip" aria-hidden="true"></i><p class="small">판정 기준은 일일 지침과 근무 수칙 화면에서 확인하세요.</p><img src="./assets/prop-ticket-machine.svg" alt="번호표 기계" width="40" height="50"><span class="small">번호표 기계 — 다음 승객은 번호표를 뽑고 기다립니다.</span></div>
       <div class="card ledger-card"><img src="./assets/prop-ledger.svg" class="mini-art" alt="" width="26" height="26"><b>장부 — 본부 전보</b>
       <ul id="log" aria-live="polite"></ul></div>
-      <div class="card wall-notices"><b>벽 안내문</b><p class="small">번호표를 뽑고 차례를 기다리세요.<br>서류는 원본만 받습니다.<br>02번 창구는 오늘 쉽니다.</p></div>
     </aside>
     </div>
     <div class="stamp-rail">

@@ -7,9 +7,16 @@ Base: main `3266666`. index.html NOT edited in this step.
 - `title-office.webp` — title screen. 565,500 bytes (manifest match), 2048×1152 px, WebP.
   Note: manifest §07 said PNG 1920×1080; the real file is WebP 2048×1152.
 - `ending-office.webp` — ending screen. 500,880 bytes (manifest match), 2048×1152 px, WebP.
-- **Shipping form: separate files via GitHub website upload (user decision 2026-12-11).** The GitHub connector's push-files accepts UTF-8 text only and cannot push binaries, so the two WebP backgrounds are uploaded through github.com Add file → Upload files onto the branch (originals backed up in `~/workspace/at-b-bg-originals/`). index.html references them by relative path (`url(./assets/title-office.webp)`). Earlier the backgrounds were embedded as 1280×720 JPEG q80 data URIs (PR #30) as a stopgap; this branch restores the file form.
+- **Shipping form: separate files via GitHub website upload (user decision 2026-12-11).** The GitHub connector's push-files accepts UTF-8 text only and cannot push binaries, so the two WebP backgrounds are uploaded through github.com Add file → Upload files onto the branch (originals backed up in `~/workspace/at-b-bg-originals/`). index.html references them by relative path (`url(./assets/title-office.webp)`). Earlier the backgrounds were embedded as 1280×720 JPEG q80 data URIs (PR #30) as a stopgap; PR #31 restored the file form.
 - Desk and settlement screens have NO background image files — do not invent any.
   Desk = CSS gradient desk + paper panels; settlement = one paper settlement form.
+
+## Fix1 — mockup parity (2026-12-11, branch afterlife-transit-art-b-fix1, after live playtest)
+Live playtest (1920×959, day 1 all correct, S 990) found the game diverging from this mockup in 3 places; all fixed with CSS/layout only, no logic/number changes:
+1. **Title/ending backgrounds full-bleed.** Mockup: the office painting covers the whole 16:9 frame edge to edge. Live: the image was confined to the 1120px `#app` panel with navy gradient + fireflies on the sides. Fix: the backgrounds moved to a fixed full-viewport `body::before` layer switched by `body:has(#screen-title:not([hidden]))` / `body:has(#screen-ending:not([hidden]))`; the two sections are transparent. Harness GFX5 updated to the new form.
+2. **Title ledger caption readable.** "장부가 스스로 페이지를 넘긴다" was grey text over the book illustration. Fix: the span now has the same paper backing as the other title labels (`rgba(245,235,215,.95)`, ink border).
+3. **Wall-notices visible without scrolling.** The card was last in the desk aside and hidden behind the sticky stamp rail at default scroll. Fix: moved to the top of the aside (mockup shows the notice prominent, top-right of the clue area) + `#screen-game{padding-bottom:120px}` so the sticky rail never covers the aside's last card at max scroll.
+- **Intentionally NOT changed:** the stamp rail shows 3 buttons on day 1 (return stamp hidden until day 8, endless excluded) — that is the v0.4 design rule (harness E11/E12/K9), not an art defect; the mockup's 4 stamps are the rail's complete design, shown in full from day 8. No per-stamp settlement modal — by design, results go to the ledger and the settlement card appears at day end. The true final ending (day 14) background uses the same full-bleed layer; a live 14-day playthrough to see it is still owed.
 
 ## Icons (SVG, viewBox 0 0 48 48, 2.5px ink #3A3340 stroke, cream paper circle #F5EBD7,
 ## ink-bleed filter feTurbulence 0.55 / displacement 1.15, no emoji)
