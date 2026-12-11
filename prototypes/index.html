@@ -487,6 +487,7 @@
 
     <div class="meta-bar">
       <span id="count-label">프로토타입 목록을 불러오는 중...</span>
+      <a class="nav-proto" href="./status.html"><span id="statusNavLabel">배포 현황</span></a>
       <span id="updated-label"></span>
     </div>
     <p class="steam-legend" id="steamLegend">스팀 타겟: 내부 기준을 통과해 스팀 출시를 목표로 발전시키는 프로토타입입니다.</p>
@@ -527,6 +528,7 @@
         nicknamePrompt: "Enter your player nickname (1–16 chars):",
         hubNav: "Hub",
         protoNav: "Proto Lab",
+        statusNav: "Deploy Status",
       },
       ko: {
         heroSubtitle: "정식 출시 전 프로토타입을 바로 플레이하고 저장·랭킹으로 게임성을 검증하는 실험실",
@@ -554,6 +556,7 @@
         nicknamePrompt: "랭킹에 표시할 닉네임을 입력하세요 (1~16자):",
         hubNav: "허브",
         protoNav: "Proto Lab",
+        statusNav: "배포 현황",
       },
       ja: {
         heroSubtitle: "正式リリース前のプロトタイプをプレイし、セーブとランキングでゲーム性を検証する実験室",
@@ -581,6 +584,7 @@
         nicknamePrompt: "ランキング用のニックネームを入力してください (1〜16文字):",
         hubNav: "ハブ",
         protoNav: "Proto Lab",
+        statusNav: "デプロイ状況",
       },
       zh: {
         heroSubtitle: "在正式发布前试玩原型，通过存档与排行榜验证游戏性。",
@@ -608,6 +612,7 @@
         nicknamePrompt: "请输入排行榜昵称 (1~16字):",
         hubNav: "中心",
         protoNav: "Proto Lab",
+        statusNav: "部署状态",
       },
       es: {
         heroSubtitle: "Juega prototipos antes del lanzamiento oficial y valida su jugabilidad con guardados y rankings.",
@@ -635,6 +640,7 @@
         nicknamePrompt: "Ingresa tu apodo para el ranking (1-16 caracteres):",
         hubNav: "Hub",
         protoNav: "Proto Lab",
+        statusNav: "Estado de despliegue",
       },
     };
 
@@ -677,6 +683,7 @@
       document.getElementById("genreFilters").setAttribute("aria-label", t("genreFilter"));
       document.getElementById("hubNavLabel").textContent = t("hubNav");
       document.getElementById("protoNavLabel").textContent = t("protoNav");
+      document.getElementById("statusNavLabel").textContent = t("statusNav");
       updateAuthUI();
       renderMeta();
     }

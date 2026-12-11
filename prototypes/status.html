@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>배포 현황 · NEOBURI Proto Lab</title>
+  <style>
+    :root {
+      --bg: #0a0d17;
+      --surface: #121826;
+      --surface-2: #171e30;
+      --border: #26314a;
+      --text: #eef2f8;
+      --muted: #94a3b8;
+      --accent: #5eead4;
+      --accent-2: #38bdf8;
+      --gold: #fbbf24;
+      --ok: #4ade80;
+      --bad: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at top, #131c2e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent-2); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06121a;
+      border: none;
+    }
+    .btn.small {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat .label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+    }
+    .stat .value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat .value small {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 760px;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:last-child th,
+    tbody tr:last-child td { border-bottom: none; }
+    thead th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .title-cell { font-weight: 700; line-height: 1.35; }
+    .title-cell .id {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 400;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(94, 234, 212, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(94, 234, 212, 0.3);
+      white-space: nowrap;
+    }
+    .badge.grade {
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--gold);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .badge.steam {
+      background: rgba(102, 192, 244, 0.14);
+      color: #66c0f4;
+      border-color: rgba(102, 192, 244, 0.45);
+    }
+    .badge.muted {
+      background: rgba(147, 161, 184, 0.12);
+      color: var(--muted);
+      border-color: rgba(147, 161, 184, 0.35);
+    }
+    .live { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .live.ok { color: var(--ok); font-weight: 700; }
+    .live.bad { color: var(--bad); font-weight: 700; }
+    .live.checking { color: var(--muted); }
+    .muted { color: var(--muted); }
+    .nowrap { white-space: nowrap; }
+    .empty {
+      padding: 48px 20px;
+      text-align: center;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+    }
+    .foot-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>배포 현황</h1>
+        <p>Proto Lab에 배포된 프로토타입의 목록과 라이브 상태를 확인하는 읽기 전용 페이지</p>
+      </div>
+      <div class="nav-actions">
+        <a class="btn" href="./index.html">← Proto Lab으로</a>
+        <a class="btn" href="/">NEOBURI 허브로 이동</a>
+        <button class="btn" id="recheck-btn" type="button">다시 확인</button>
+      </div>
+    </header>
+
+    <div class="summary" id="summary"></div>
+
+    <div class="meta-bar">
+      <span id="count-label">배포 현황을 불러오는 중...</span>
+      <span id="updated-label"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>프로토타입</th>
+            <th>상태</th>
+            <th>등급 · 점수</th>
+            <th>플랫폼</th>
+            <th>스팀</th>
+            <th>라이브</th>
+            <th>업데이트</th>
+            <th>링크</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="empty" class="empty" hidden>표시할 프로토타입이 없습니다.</div>
+
+    <p class="foot-note">
+      읽기 전용입니다. 목록 변경은 registry.json을 수정한 뒤 sync_manifest.mjs로
+      manifest.json을 다시 동기화해 반영합니다. 라이브 상태는 이 페이지를 열 때 각
+      프로토타입 주소를 직접 요청해 확인합니다.
+    </p>
+  </div>
+
+  <script>
+    var STATUS_LABELS = {
+      proto_building: "빌드 중",
+      proto_ready: "배포 완료",
+      promoting: "승격 중",
+      promoted: "정식 승격",
+      dropped: "중단",
+      store_ready: "스토어 준비",
+    };
+
+    function statusLabel(status) {
+      return STATUS_LABELS[status] || status || "-";
+    }
+
+    function formatBytes(n) {
+      if (n == null || isNaN(n)) return "";
+      if (n < 1024) return n + " B";
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+      return (n / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "-";
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return "-";
+      return d.toLocaleDateString("ko-KR");
+    }
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    async function checkLive(item) {
+      var url = item.path || ("./" + item.id + "/");
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 8000);
+      try {
+        var res = await fetch(url, { method: "HEAD", cache: "no-store", signal: ctrl.signal });
+        if (!res.ok) {
+          var g = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+          if (g.body) { try { await g.body.cancel(); } catch (_) {} }
+          res = g;
+        }
+        var len = res.headers.get("content-length");
+        return { ok: res.ok, status: res.status, size: len != null ? Number(len) : null };
+      } catch (err) {
+        var timedOut = err && err.name === "AbortError";
+        return { ok: false, status: timedOut ? "timeout" : "error", size: null };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function renderSummary(items, liveOkCount) {
+      var summary = document.getElementById("summary");
+      summary.innerHTML = "";
+
+      var byStatus = {};
+      var steamTarget = 0;
+      var steamCandidate = 0;
+      items.forEach(function (item) {
+        byStatus[item.status] = (byStatus[item.status] || 0) + 1;
+        if (item.steamTarget) steamTarget += 1;
+        if (item.steamCandidate) steamCandidate += 1;
+      });
+
+      var stats = [
+        { label: "등록된 프로토타입", value: String(items.length), suffix: "개" },
+        { label: "배포 완료", value: String(byStatus.proto_ready || 0), suffix: "개" },
+        { label: "🎯 스팀 타겟", value: String(steamTarget), suffix: "개" },
+        { label: "스팀 후보", value: String(steamCandidate), suffix: "개" },
+        { label: "라이브 확인됨", value: liveOkCount == null ? "-" : String(liveOkCount), suffix: liveOkCount == null ? "" : " / " + items.length + "개" },
+      ];
+
+      stats.forEach(function (s) {
+        var card = el("div", "stat");
+        card.appendChild(el("div", "label", s.label));
+        var value = el("div", "value", s.value);
+        if (s.suffix) value.appendChild(el("small", null, " " + s.suffix));
+        card.appendChild(value);
+        summary.appendChild(card);
+      });
+    }
+
+    function renderRows(items) {
+      var tbody = document.getElementById("rows");
+      tbody.innerHTML = "";
+      items.forEach(function (item) {
+        var tr = document.createElement("tr");
+
+        var titleTd = el("td", "title-cell", item.title || item.id);
+        titleTd.appendChild(el("span", "id", item.id));
+        tr.appendChild(titleTd);
+
+        var statusTd = document.createElement("td");
+        statusTd.appendChild(el("span", "badge", statusLabel(item.status)));
+        tr.appendChild(statusTd);
+
+        var gradeTd = document.createElement("td");
+        var gradeText = [item.grade, item.score != null ? item.score + "점" : ""].filter(Boolean).join(" · ");
+        if (gradeText) {
+          gradeTd.appendChild(el("span", "badge grade", gradeText));
+        } else {
+          gradeTd.appendChild(el("span", "muted", "-"));
+        }
+        tr.appendChild(gradeTd);
+
+        tr.appendChild(el("td", "muted", item.platform || "-"));
+
+        var steamTd = document.createElement("td");
+        if (item.steamTarget) {
+          steamTd.appendChild(el("span", "badge steam", "🎯 타겟"));
+        } else if (item.steamCandidate) {
+          steamTd.appendChild(el("span", "badge muted", "후보"));
+        } else {
+          steamTd.appendChild(el("span", "muted", "-"));
+        }
+        tr.appendChild(steamTd);
+
+        var liveTd = el("td", "live checking", "확인 중…");
+        liveTd.dataset.itemId = item.id;
+        tr.appendChild(liveTd);
+
+        tr.appendChild(el("td", "nowrap muted", formatDate(item.updatedAt)));
+
+        var linkTd = document.createElement("td");
+        var playLink = el("a", "btn small primary", "플레이");
+        playLink.href = item.path || ("./" + item.id + "/");
+        linkTd.appendChild(playLink);
+        if (item.hubUrl) {
+          linkTd.appendChild(document.createTextNode(" "));
+          var hubLink = el("a", "btn small", "허브");
+          hubLink.href = item.hubUrl;
+          linkTd.appendChild(hubLink);
+        }
+        tr.appendChild(linkTd);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadStatus() {
+      var countLabel = document.getElementById("count-label");
+      var updatedLabel = document.getElementById("updated-label");
+      var emptyBox = document.getElementById("empty");
+
+      try {
+        var res = await fetch("./manifest.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        var data = await res.json();
+        var items = Array.isArray(data.prototypes) ? data.prototypes : [];
+
+        countLabel.textContent = "등록된 프로토타입 " + items.length + "개";
+        if (data.updatedAt) {
+          updatedLabel.textContent = "목록 업데이트: " + new Date(data.updatedAt).toLocaleString("ko-KR");
+        }
+
+        renderSummary(items, null);
+        renderRows(items);
+        emptyBox.hidden = items.length > 0;
+
+        var liveResults = await Promise.all(items.map(function (item) { return checkLive(item); }));
+        var liveOk = 0;
+        items.forEach(function (item, i) {
+          var cell = document.querySelector('td.live[data-item-id="' + item.id + '"]');
+          if (!cell) return;
+          var r = liveResults[i];
+          cell.classList.remove("checking");
+          if (r.ok) {
+            liveOk += 1;
+            cell.classList.add("ok");
+            cell.textContent = "✓ " + r.status + (r.size != null ? " · " + formatBytes(r.size) : "");
+          } else {
+            cell.classList.add("bad");
+            cell.textContent = "✗ " + String(r.status);
+          }
+        });
+        renderSummary(items, liveOk);
+      } catch (err) {
+        countLabel.textContent = "배포 현황을 불러오지 못했습니다.";
+        document.getElementById("rows").innerHTML = "";
+        emptyBox.hidden = false;
+        emptyBox.textContent = "manifest.json 로드 실패: " + String(err);
+      }
+    }
+
+    document.getElementById("recheck-btn").addEventListener("click", loadStatus);
+    loadStatus();
+  </script>
+</body>
+</html>
