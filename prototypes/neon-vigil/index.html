@@ -204,6 +204,7 @@ const G = $('world'), HUD = $('hud'), veil = $('veil'), panel = $('panel');
 const TAU = Math.PI*2, DT = 1/60, LIMIT = 270, BOSS_AT = 218, EDGE = 32;
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
 const mix = (a,b,t) => a+(b-a)*t;
+const sstep = (a,b,x) => {const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
 const dist = (x,z) => Math.hypot(x,z);
 const mmss = t => `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 const K = {
@@ -526,9 +527,16 @@ uniform vec4 uDawn;
 out vec4 outC;
 void main(){
  vec3 fog=vec3(.048,.040,.098);
+ // Dawn fog (VIEW only, deterministic from SIM time uTime): the fog colour
+ // itself is the dawn carrier, on its own curve — uDawn.w stays slow
+ // (.15 at the boss, 1.0 at t=270) for the directional light, but fog must
+ // already read gold at the boss (t=218). fogWarm: 0 at t=0, ~.29 at t=100,
+ // .65 at t=218, 1.0 at t=270. Density/range (14-39) unchanged — colour only.
+ float fogWarm=.65*smoothstep(0.,218.,uTime)+.35*smoothstep(218.,270.,uTime);
+ vec3 dawnFog=vec3(.72,.38,.14);
  // Dawn key light (deterministic: uDawn.xyz = dir to light, .w = violet->gold 0..1, from SIM time).
  vec3 dawnCol=mix(vec3(.42,.36,1.),vec3(1.,.75,.14),uDawn.w);
- fog=mix(fog,vec3(.98,.62,.20),uDawn.w*.25);
+ fog=mix(fog,dawnFog,fogWarm);
  float fogF=smoothstep(14.,39.,length(w-uEye));
  vec3 c;
  if(uFloor==1){
@@ -558,6 +566,14 @@ void main(){
    vec3 fR=vec3(-uDawn.x,uDawn.y,-uDawn.z);
    float fsp=pow(max(dot(fR,fV),0.),24.);
    c+=vec3(.18,.89,.90)*clamp(vein,0.,1.)*fsp*.35;
+   // Dawn mist: ground-hugging warm band toward the horizon — strongest at
+   // the arena rim and far from the player, slow SIM-time drift, no RNG.
+   // Floor only (enemies/gems untouched); capped so it never washes out.
+   float mistFar=smoothstep(9.,28.,length(p-uPlayer.xz));
+   float mistRim=smoothstep(23.,32.,edge);
+   float mistDrift=.5+.5*sin(p.x*.32+uTime*.11)*sin(p.y*.29-uTime*.07);
+   float mistAmt=fogWarm*(mistFar*.5+mistRim*.5)*(.55+.45*mistDrift);
+   c=mix(c,dawnFog,clamp(mistAmt,0.,.62));
  }else{
    vec3 N=normalize(n),L=normalize(uDawn.xyz);
    float lam=max(0.,dot(N,L));
@@ -776,6 +792,10 @@ function draw(s,snap=false){
  const fov=.86+(snap?0:VFX.fovPunch*.13);
  const f=1/Math.tan(fov/2),near=.15,far=110;
  const proj=[f/aspect,0,0,0,0,f,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0];
+ // Dawn clear colour mirrors the shader fog (same fogWarm curve, JS side):
+ // the background beyond the floor warms violet -> gold with SIM time.
+ const fogWarm=.65*sstep(0,218,t)+.35*sstep(218,270,t);
+ gl.clearColor(mix(.048,.72,fogWarm),mix(.040,.38,fogWarm),mix(.098,.14,fogWarm),1);
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.useProgram(program);gl.uniformMatrix4fv(pv,false,mul(proj,look(eye,at)));
  gl.uniform3fv(eyeU,eye);
