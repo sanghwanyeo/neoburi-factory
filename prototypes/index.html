@@ -508,6 +508,7 @@
         countLoadFailed: "Failed to load the list.",
         updatedPrefix: "Updated: ",
         steamLegend: "Steam target: prototypes that passed our internal bar and are being developed toward a Steam release.",
+        genreFilter: "Genre Filter",
         tagAll: "All",
         emptyNoMatch: "No prototypes match the current filters.",
         emptyNoItems: "No prototypes registered yet.",
@@ -534,6 +535,7 @@
         countLoadFailed: "목록을 불러오지 못했습니다.",
         updatedPrefix: "업데이트: ",
         steamLegend: "스팀 타겟: 내부 기준을 통과해 스팀 출시를 목표로 발전시키는 프로토타입입니다.",
+        genreFilter: "장르 필터",
         tagAll: "전체",
         emptyNoMatch: "조건에 맞는 프로토타입이 없습니다.",
         emptyNoItems: "아직 등록된 프로토타입이 없습니다.",
@@ -560,6 +562,7 @@
         countLoadFailed: "一覧を読み込めませんでした。",
         updatedPrefix: "更新: ",
         steamLegend: "Steamターゲット: 社内基準を通過し、Steamでのリリースを目指して開発中のプロトタイプです。",
+        genreFilter: "ジャンルフィルター",
         tagAll: "すべて",
         emptyNoMatch: "条件に一致するプロトタイプがありません。",
         emptyNoItems: "まだ登録されたプロトタイプがありません。",
@@ -586,6 +589,7 @@
         countLoadFailed: "无法加载列表。",
         updatedPrefix: "更新时间: ",
         steamLegend: "Steam 目标：通过内部标准、正朝着 Steam 发布开发的原型。",
+        genreFilter: "类型筛选",
         tagAll: "全部",
         emptyNoMatch: "没有符合条件的原型。",
         emptyNoItems: "暂无已注册的原型。",
@@ -612,6 +616,7 @@
         countLoadFailed: "No se pudo cargar la lista.",
         updatedPrefix: "Actualizado: ",
         steamLegend: "Objetivo Steam: prototipos que superaron nuestro criterio interno y se desarrollan para lanzarse en Steam.",
+        genreFilter: "Filtro de género",
         tagAll: "Todos",
         emptyNoMatch: "Ningún prototipo coincide con los filtros.",
         emptyNoItems: "Aún no hay prototipos registrados.",
@@ -669,6 +674,7 @@
       document.documentElement.lang = state.lang;
       document.getElementById("heroSubtitle").textContent = t("heroSubtitle");
       document.getElementById("steamLegend").textContent = t("steamLegend");
+      document.getElementById("genreFilters").setAttribute("aria-label", t("genreFilter"));
       document.getElementById("hubNavLabel").textContent = t("hubNav");
       document.getElementById("protoNavLabel").textContent = t("protoNav");
       updateAuthUI();
