@@ -59,7 +59,10 @@ h1,.brand,.eyebrow{font-family:var(--display)}
  border:1px solid #2de2e655}
 .glyphRow{display:flex;gap:10px;justify-content:center;margin:4px 0 12px}
 .glyphRow img{width:56px;height:auto;border-radius:8px;border:1px solid #ffffff22;background:#070711}
-.panel.dawn{background-image:url(assets/dawn-result-bg.svg);background-size:cover;background-position:center}
+.panel.dawn{background-image:none;background:#07071180}
+#veil.dawn{background-image:url(assets/dawn-result-bg.svg);background-size:cover;background-position:center;backdrop-filter:none}
+#veil.dawn .eyebrow,#veil.dawn .scoreLine{display:inline-block;background:#070711d9;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.resultScrim{display:inline-block;background:#070711d9;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 button,a{font:inherit}
 button{cursor:pointer;border:1px solid var(--line);color:var(--ink);
  background:#1e2036;border-radius:10px;padding:.65rem .85rem}
@@ -227,7 +230,9 @@ p{line-height:1.55;color:var(--dim);margin:.7em 0 1em}
 .card .rarity.owned{border-color:#fbbf2488;color:var(--gold)}
 .card .rarity.max{border-color:var(--gold);color:var(--gold)}
 .card .pips{font-size:.72rem;color:var(--dim);letter-spacing:.12em;margin-top:6px}
-.card .upIcon{display:inline-flex;vertical-align:-6px;margin-right:6px}
+.card .upIcon{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;
+ border:1.5px solid var(--ic,#2de2e6);margin-bottom:8px;
+ box-shadow:0 0 18px var(--ic,#2de2e6) inset,0 0 14px var(--ic,#2de2e6)}
 .card .upIcon svg{width:28px;height:28px}
 #toast{position:absolute;bottom:max(168px,calc(env(safe-area-inset-bottom) + 153px));left:50%;transform:translateX(-50%);pointer-events:none;
  z-index:4;background:#181828;border:1px solid var(--line);border-radius:10px;
@@ -277,7 +282,7 @@ QA: 규칙 테스트 → 3개 시드의 고정 스텝 자동 플레이 → 시�
  <div id="bossHud" hidden><div class="bossRow"><span><span class="ic"><svg viewBox="0 0 16 16" fill="#ff2e88"><circle cx="8" cy="8" r="6"/><circle cx="6" cy="7" r="1.2" fill="#070711"/><circle cx="10" cy="7" r="1.2" fill="#070711"/></svg></span> <span id="bossName">Bellkeeper of the Void</span></span><span id="bossHpText"></span></div><div class="track boss"><i id="bossBar"></i></div></div>
  <div id="banner"></div>
  <div id="combo" hidden>
-  <div class="comboVal"><span class="ic"><svg viewBox="0 0 16 16" fill="#ff2e88"><path d="M8 1c1 3-4 4.5-4 8a4.5 4.5 0 0 0 9 0c0-2-1.5-3-2.5-4.5C10 6 9.5 6.5 9 6.5 9.5 4.5 9 2.5 8 1z"/></svg></span>Combo ×<span id="comboNum">0</span></div>
+  <div class="comboVal"><span class="ic"><svg viewBox="0 0 16 16" fill="#d9ff87"><path d="M8 1c1 3-4 4.5-4 8a4.5 4.5 0 0 0 9 0c0-2-1.5-3-2.5-4.5C10 6 9.5 6.5 9 6.5 9.5 4.5 9 2.5 8 1z"/></svg></span>Combo ×<span id="comboNum">0</span></div>
   <div class="comboFeed">Dash graze · Close kill · Focused Fire</div>
   <div class="comboTrack"><i id="comboBar"></i></div>
   <div class="comboBonus" id="comboBonus"></div>
@@ -346,12 +351,15 @@ const UP_ICONS=[
  '<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>',
  '<svg viewBox="0 0 24 24" fill="none" stroke="#ff2e88" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
  '<svg viewBox="0 0 24 24" fill="none" stroke="#ff5b6e" stroke-width="1.8"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/></svg>'];
+// Glow colour for each .card .upIcon circle: the icon's own stroke/fill colour
+// (per-upgrade identity; mockup positional c1/c2/c3 would mis-colour 10 of 13).
+const UP_ICON_COLORS=['#2de2e6','#d9ff87','#fbbf24','#ff2e88','#2de2e6','#ff759d','#d9ff87','#2de2e6','#ff759d','#7ddf7d','#fbbf24','#ff2e88','#ff5b6e'];
 function upCard(i,j,extra){
  const owned=kit(run.p,i),max=UP[i][3]??Infinity;
  const tier=owned>=max?'MAX':owned===0?'NEW':owned>=max-1?'NEAR MAX':owned+' OWNED';
  const cls=owned>=max?'max':owned===0?'':'owned';
  const pips=owned===0?'○○○○○':max===Infinity?'●'.repeat(Math.min(owned,5)):'●'.repeat(owned)+'○'.repeat(Math.max(0,Math.min(5,max)-owned));
- return `<button class="card" data-up="${i}"><span class="rarity ${cls}">${tier}</span><b><span class="upIcon">${UP_ICONS[i]}</span>${j+1} · ${UP[i][0]}</b><span>${extra||UP[i][1]}<br>Upgraded ${owned}×</span><span class="pips">${pips}</span></button>`;
+ return `<button class="card" data-up="${i}"><span class="rarity ${cls}">${tier}</span><b><span class="upIcon" style="--ic:${UP_ICON_COLORS[i]}">${UP_ICONS[i]}</span>${j+1} · ${UP[i][0]}</b><span>${extra||UP[i][1]}<br>Upgraded ${owned}×</span><span class="pips">${pips}</span></button>`;
 }
 const BOSS_PORTRAITS=['boss-portrait.svg','boss-lightning-weaver.svg','boss-iron-sovereign.svg','boss-white-night-eye.svg','boss-twin-moon-devourer.svg'];
 const UP = [
@@ -651,7 +659,7 @@ function step(s,input,dt){
 /* VIEW — 절차적 메시, 조명·안개·바닥 격자, 인스턴싱 */
 const gl=G.getContext('webgl2',{alpha:false,antialias:true});
 let renderError='';
-let program, pv, eyeU, floorU, timeU, playerU, bossU, dawnU, mesh, renderOK=false, camX=0,camZ=0;
+let program, pv, eyeU, floorU, timeU, playerU, bossU, dawnU, basaltU, basaltTex=null, mesh, renderOK=false, camX=0,camZ=0;
 const vs=`#version 300 es
 precision highp float;
 layout(location=0) in vec3 aPos;
@@ -675,6 +683,7 @@ in vec3 w,n;
 in vec4 tint;
 uniform vec3 uEye;
 uniform int uFloor;
+uniform sampler2D uBasalt;
 uniform float uTime;
 uniform vec3 uPlayer;
 uniform vec4 uBoss;
@@ -710,6 +719,8 @@ void main(){
    vein+=1.-smoothstep(.0,.09,abs(fract(vp.x*.5+sin(vp.y*.9)*.35)-.5));
    vein+=1.-smoothstep(.0,.07,abs(fract(vp.y*.5+sin(vp.x*.7)*.3)-.5));
    c+=vec3(.18,.89,.90)*clamp(vein,0.,1.)*.10*(.6+.4*sin(uTime*.7+p.x*.4+p.y*.3));
+   // Art: basalt floor texture — seeded 1024 canvas, sampled by world pos.
+   c=mix(c,texture(uBasalt,p/8.).rgb,.25);
    // Floor lighting: dawn lambert + point pools (1/(1+d^2 k)) + vein sheen.
    float fpd=length(p-uPlayer.xz);
    c+=vec3(.05,.16,.13)/(1.+fpd*fpd*.08);
@@ -807,6 +818,18 @@ function initGL(){
  timeU=gl.getUniformLocation(program,'uTime');playerU=gl.getUniformLocation(program,'uPlayer');
  bossU=gl.getUniformLocation(program,'uBoss');
  dawnU=gl.getUniformLocation(program,'uDawn');
+ basaltU=gl.getUniformLocation(program,'uBasalt');
+ // Floor texture: the seeded 1024 canvas is the single source of truth
+ // (synchronous upload, deterministic, no async-load race). The exported
+ // assets/floor-basalt-veins.png is the same canvas, for the resource list.
+ basaltTex=gl.createTexture();
+ gl.bindTexture(gl.TEXTURE_2D,basaltTex);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,basaltTexture());
+ gl.generateMipmap(gl.TEXTURE_2D);
  const cube=[],gem=[],ring=[],disc=[],ground=[],pyr=[],up=[0,1,0];
  for(let ax=0;ax<3;ax++)for(const sign of [-1,1]){
   const p=(u,v)=>{const a=[];a[ax]=sign;a[(ax+1)%3]=u;a[(ax+2)%3]=v;return a};
@@ -969,6 +992,7 @@ function draw(s,snap=false){
  gl.clearColor(mix(.048,.72,fogWarm),mix(.040,.38,fogWarm),mix(.098,.14,fogWarm),1);
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.useProgram(program);gl.uniformMatrix4fv(pv,false,mul(proj,look(eye,at)));
+ if(basaltTex){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,basaltTex);gl.uniform1i(basaltU,0)}
  gl.uniform3fv(eyeU,eye);
  gl.uniform1f(timeU,t);
  gl.uniform3f(playerU,p.x,.5,p.z);
@@ -1148,25 +1172,29 @@ function draw(s,snap=false){
 function basaltTexture(){
  let a=0xBADA55>>>0;
  const rng=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
- const c=document.createElement('canvas');c.width=c.height=256;
+ const S=1024,c=document.createElement('canvas');c.width=c.height=S;
  const x=c.getContext('2d');
- x.fillStyle='#0a0b17';x.fillRect(0,0,256,256);
+ x.fillStyle='#0a0b17';x.fillRect(0,0,S,S);
+ // Wrap-draw every slab/vein at ±S offsets (9× stamping) so the 1024 tile
+ // repeats without seams: a shape crossing an edge continues on the far side.
+ const stamp=fn=>{for(const dx of [-S,0,S])for(const dy of [-S,0,S]){x.save();x.translate(dx,dy);fn();x.restore()}};
  for(let i=0;i<48;i++){
-  const w=26+rng()*30,h=20+rng()*26,px=rng()*256,py=rng()*256,an=rng()*Math.PI;
-  x.save();x.translate(px,py);x.rotate(an);
-  x.fillStyle=`rgba(${24+rng()*16|0},${25+rng()*14|0},${44+rng()*18|0},.9)`;
-  x.fillRect(-w/2,-h/2,w,h);
-  x.strokeStyle='rgba(7,7,17,.9)';x.lineWidth=2;x.strokeRect(-w/2,-h/2,w,h);
-  x.restore();
+  const w=104+rng()*120,h=80+rng()*104,px=rng()*S,py=rng()*S,an=rng()*Math.PI;
+  const fill=`rgba(${24+rng()*16|0},${25+rng()*14|0},${44+rng()*18|0},.9)`;
+  stamp(()=>{x.translate(px,py);x.rotate(an);
+   x.fillStyle=fill;x.fillRect(-w/2,-h/2,w,h);
+   x.strokeStyle='rgba(7,7,17,.9)';x.lineWidth=8;x.strokeRect(-w/2,-h/2,w,h)});
  }
  x.lineCap='round';
  for(let i=0;i<9;i++){
-  let px=rng()*256,py=rng()*256;
-  x.strokeStyle=i%3?'rgba(45,226,230,.75)':'rgba(217,255,135,.6)';
-  x.lineWidth=1+rng()*1.6;x.shadowColor='#2de2e6';x.shadowBlur=6;
-  x.beginPath();x.moveTo(px,py);
-  for(let j=0;j<5;j++){px+=(rng()-.5)*90;py+=(rng()-.5)*90;x.lineTo(px,py)}
-  x.stroke();
+  let px=rng()*S,py=rng()*S;
+  const col=i%3?'rgba(45,226,230,.75)':'rgba(217,255,135,.6)',lw=4+rng()*6.4;
+  const pts=[[px,py]];
+  for(let j=0;j<5;j++){px+=(rng()-.5)*360;py+=(rng()-.5)*360;pts.push([px,py])}
+  stamp(()=>{x.strokeStyle=col;x.lineWidth=lw;x.shadowColor='#2de2e6';x.shadowBlur=24;
+   x.beginPath();x.moveTo(pts[0][0],pts[0][1]);
+   for(let j=1;j<pts.length;j++)x.lineTo(pts[j][0],pts[j][1]);
+   x.stroke()});
  }
  x.shadowBlur=0;
  return c;
@@ -1262,7 +1290,8 @@ function clearInput(){
 }
 function show(name){
  screen=name;exitArmed=false;clearInput();veil.hidden=name==='play';HUD.hidden=name==='title'||name==='qa'||name==='error';
- panel.classList.toggle('dawn',name==='won');
+ panel.classList.toggle('dawn',name==='won'||name==='lost');
+ veil.classList.toggle('dawn',name==='won'||name==='lost');
  if(name==='play')return;
  const wrap=(label,title,body)=>`<div class="eyebrow">${label}</div><h2>${title}</h2>${body}`;
  if(name==='title')panel.innerHTML=`<div class="eyebrow">Single HTML · Procedural 3D arena</div>
@@ -1296,7 +1325,7 @@ function show(name){
   <div><b>${run.kills}</b><span>Kills</span></div><div><b>LV ${run.p.lv}</b><span>Level</span></div></div>
   <div class="stats"><div><b>${run.bossDead?'Slain':'Alive'}</b><span>Bellkeeper</span></div>
   <div><b>×${maxCombo}</b><span>Best Combo</span></div><div><b>${run.camp?'Zone '+run.camp.stage:'Zone 1'}</b><span>Zone Reached</span></div></div>
-  <p>${name==='lost'?'Next vigil: hunt Elites to heal, and dash out of danger.':'Bellkeeper ' + (run.bossDead?'Slain':'Alive')}</p>
+  <p class="resultScrim">${name==='lost'?'Next vigil: hunt Elites to heal, and dash out of danger.':'Bellkeeper ' + (run.bossDead?'Slain':'Alive')}</p>
   <div class="row"><button class="primary" data-act="start">Run Again</button>
   <button data-act="title">Title</button></div>
   <p class="linkrow"><a data-act="snap">Save PNG</a></p>`);
@@ -2055,7 +2084,7 @@ function frame(now){
     if(name==='won' && run.camp){
       const c=run.camp,next=offerNext(run);
       screen='between'; clearInput(); veil.hidden=false; HUD.hidden=true;
-      panel.classList.add('dawn');
+      panel.classList.add('dawn'); veil.classList.add('dawn');
       if(botOn){
         const priority=[1,5,4,0,6,7,8,9,10];
         advance(priority.find(i=>c.choices.includes(i)));
@@ -2070,12 +2099,12 @@ function frame(now){
         <div class="scoreLine">Score ${getCampScore(c.stage, c.totalKills)} <span>· Zone clear ×500 + Kills ×10</span></div>
         <div class="stats"><div><b>${mmss(run.t)}</b><span>Survived here</span></div>
         <div><b>${run.kills}</b><span>Kills here</span></div><div><b>×${maxCombo}</b><span>Best Combo</span></div></div>
-        <p>Main enemy <strong>${mobs[next.mob].name}</strong> ·
+        <p class="resultScrim">Main enemy <strong>${mobs[next.mob].name}</strong> ·
         Boss <strong>${bosses[next.boss].name}</strong><br>
         ${bosses[next.boss].hint}. HP is restored and current upgrades reset.
         Only one perk below carries into the next zone.</p>
         <div class="choices">${c.choices.map((i,j)=>`
-          <button class="card" data-up="${i}"><span class="rarity">Next-zone perk</span><b><span class="upIcon">${UP_ICONS[i]}</span>${j+1} · ${UP[i][0]}</b>
+          <button class="card" data-up="${i}"><span class="rarity">Next-zone perk</span><b><span class="upIcon" style="--ic:${UP_ICON_COLORS[i]}">${UP_ICONS[i]}</span>${j+1} · ${UP[i][0]}</b>
           <span>${i===8?'Start with 118 max HP':UP[i][1]}</span></button>`).join('')}</div>
         <div class="row" style="margin-top:12px"><button class="primary" data-act="title">End Run</button></div>
         <p class="linkrow"><a data-act="snap">Save PNG</a></p>`;
@@ -2085,7 +2114,7 @@ function frame(now){
     base.show(name);
     if(name==='title'){
       panel.querySelector('.eyebrow').textContent='Procedural 3D arena · Endless campaign';
-      panel.querySelector('h1').textContent='Endless Vigil';
+      panel.querySelector('h1').textContent='Neon Vigil';
       panel.querySelector('p').innerHTML=
         '<span class="ic"><svg viewBox="0 0 16 16" fill="#fbbf24"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 11l-3.8 2 .8-4.5-3-3L6 5z"/></svg></span> <b>Slay the boss + survive the time limit → next zone</b> · First zone 4:30 · then 1:50–2:20<br>'+
         '<span class="ic"><svg viewBox="0 0 16 16" fill="#d9ff87"><path d="M8 1 13 8 8 15 3 8z"/></svg></span> <b>Upgrades reset on zone change · pick one perk</b><br>'+
