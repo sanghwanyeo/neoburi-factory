@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070711">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<title>네온 철야 — Neon Vigil</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@700&display=swap" rel="stylesheet">
+<title>Neon Vigil</title>
 <style>
 :root{color-scheme:dark;--ink:#f2eeff;--dim:#aba7c2;--lime:#d9ff87;
  --pink-soft:#ff759d;--r-sm:10px;--r-md:14px;--r-lg:22px;--r-pill:999px;
@@ -17,8 +17,8 @@
  --t-card-title:.95rem;--t-card-body:.8rem;
  --pink:#ff759d;--gold:#fbbf24;--line:#ffffff26;--panel:#131321;
  --night:#070711;--stone:#1a1b2e;--cyan:#2de2e6;--magenta:#ff2e88;
- --display:'Black Han Sans','Noto Sans KR',system-ui,sans-serif;
- --body:'Noto Sans KR',system-ui,sans-serif;
+ --display:'Archivo Black',system-ui,sans-serif;
+ --body:system-ui,-apple-system,'Segoe UI',sans-serif;
  --mono:'IBM Plex Mono',ui-monospace,system-ui,monospace}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070711;
@@ -255,10 +255,10 @@ IO: 키보드·터치·봇을 {x,z,dash}로 정규화. 오디오는 SIM 이벤�
 QA: 규칙 테스트 → 3개 시드의 고정 스텝 자동 플레이 → 시드 재실행 비교.
     렌더 표본 및 PNG는 브라우저에서 생성. 테스트 상태는 실제 플레이와 격리.
 -->
-<canvas id="world" aria-label="네온 철야 3D 게임 영역"></canvas>
+<canvas id="world" aria-label="Neon Vigil 3D game area"></canvas>
 <div id="vignette"></div>
 <div id="skyline" aria-hidden="true"></div>
-<div id="bossCard" hidden><img id="bossCardImg" src="assets/boss-portrait.svg" alt="공허의 종지기 초상" onerror="this.style.display='none'"><b id="bossCardName">종지기 출현</b><span class="hint" id="bossHint">발밑 원형 충격파 — 원 밖으로!</span><div class="track boss"><i id="bossCardBar"></i></div><span>보스가 도착했다 — 살아남아라</span></div>
+<div id="bossCard" hidden><img id="bossCardImg" src="assets/boss-portrait.svg" alt="Bellkeeper of the Void portrait" onerror="this.style.display='none'"><b id="bossCardName">Bellkeeper Appears</b><span class="hint" id="bossHint">Ring shockwave underfoot — get out of the circle!</span><div class="track boss"><i id="bossCardBar"></i></div><span>The boss has arrived — survive</span></div>
 <div id="hud" hidden>
  <div id="lowhp" aria-hidden="true"></div><div id="bossFlash" aria-hidden="true"></div><div id="dmgLayer" aria-hidden="true"></div><div id="stickHome" aria-hidden="true"></div>
  <div id="glyphEdge" aria-hidden="true">
@@ -269,27 +269,27 @@ QA: 규칙 테스트 → 3개 시드의 고정 스텝 자동 플레이 → 시�
   <div><div class="brand">NEON VIGIL</div><div class="sub" id="kills"></div></div>
   <div class="clock"><span id="clock"></span><small id="phase"></small><div class="eliteWrap pill" id="elitePill"><span class="ic"><svg viewBox="0 0 16 16" fill="#fbbf24"><path d="M2 11 1 4l4 3 3-4 3 4 4-3-1 7H2z"/><rect x="2" y="12" width="12" height="2"/></svg></span><div class="elite" id="eliteLine"></div></div></div>
   <div class="actions">
-   <button id="sound" title="음소거 (M)" aria-label="음소거"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6v4h3l4 3V3L5 6H2z" fill="currentColor" stroke="none"/><path d="M11 5.5a4 4 0 0 1 0 5M13 3.5a7 7 0 0 1 0 9"/></svg></span></button>
-   <button id="photo" title="PNG 캡처 (H)" aria-label="스크린샷"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="3.5" width="13" height="10" rx="2"/><circle cx="8" cy="8.5" r="3"/><path d="M5.5 3.5 6.5 1.5h3L10.5 3.5"/></svg></span></button>
-   <button id="pause" title="일시정지 (P)" aria-label="일시정지"><span class="ic"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg></span></button>
+   <button id="sound" title="Mute (M)" aria-label="Mute"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6v4h3l4 3V3L5 6H2z" fill="currentColor" stroke="none"/><path d="M11 5.5a4 4 0 0 1 0 5M13 3.5a7 7 0 0 1 0 9"/></svg></span></button>
+   <button id="photo" title="PNG capture (H)" aria-label="Screenshot"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="3.5" width="13" height="10" rx="2"/><circle cx="8" cy="8.5" r="3"/><path d="M5.5 3.5 6.5 1.5h3L10.5 3.5"/></svg></span></button>
+   <button id="pause" title="Pause (P)" aria-label="Pause"><span class="ic"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg></span></button>
   </div>
  </div>
- <div id="bossHud" hidden><div class="bossRow"><span><span class="ic"><svg viewBox="0 0 16 16" fill="#ff2e88"><circle cx="8" cy="8" r="6"/><circle cx="6" cy="7" r="1.2" fill="#070711"/><circle cx="10" cy="7" r="1.2" fill="#070711"/></svg></span> <span id="bossName">공허의 종지기</span></span><span id="bossHpText"></span></div><div class="track boss"><i id="bossBar"></i></div></div>
+ <div id="bossHud" hidden><div class="bossRow"><span><span class="ic"><svg viewBox="0 0 16 16" fill="#ff2e88"><circle cx="8" cy="8" r="6"/><circle cx="6" cy="7" r="1.2" fill="#070711"/><circle cx="10" cy="7" r="1.2" fill="#070711"/></svg></span> <span id="bossName">Bellkeeper of the Void</span></span><span id="bossHpText"></span></div><div class="track boss"><i id="bossBar"></i></div></div>
  <div id="banner"></div>
  <div id="combo" hidden>
-  <div class="comboVal"><span class="ic"><svg viewBox="0 0 16 16" fill="#ff2e88"><path d="M8 1c1 3-4 4.5-4 8a4.5 4.5 0 0 0 9 0c0-2-1.5-3-2.5-4.5C10 6 9.5 6.5 9 6.5 9.5 4.5 9 2.5 8 1z"/></svg></span>콤보 ×<span id="comboNum">0</span></div>
-  <div class="comboFeed">대시 스침 · 근접 처치 · 집중 사격</div>
+  <div class="comboVal"><span class="ic"><svg viewBox="0 0 16 16" fill="#ff2e88"><path d="M8 1c1 3-4 4.5-4 8a4.5 4.5 0 0 0 9 0c0-2-1.5-3-2.5-4.5C10 6 9.5 6.5 9 6.5 9.5 4.5 9 2.5 8 1z"/></svg></span>Combo ×<span id="comboNum">0</span></div>
+  <div class="comboFeed">Dash graze · Close kill · Focused Fire</div>
   <div class="comboTrack"><i id="comboBar"></i></div>
   <div class="comboBonus" id="comboBonus"></div>
  </div>
  <div id="bars"><div class="caption"><span><span class="ic"><svg viewBox="0 0 16 16" fill="#ff759d"><path d="M8 14S2 10.5 2 6.5A3.5 3.5 0 0 1 8 4a3.5 3.5 0 0 1 6 2.5C14 10.5 8 14 8 14z"/></svg></span> <span id="hpText"></span></span><span id="focusText"></span><span id="dashText"></span></div>
   <div class="track"><i id="hpBar"></i></div>
   <div class="xpRow"><span class="lvBadge" id="lvBadge">LV 1</span><span class="ic"><svg viewBox="0 0 16 16" fill="#d9ff87"><path d="M8 1 13 8 8 15 3 8z"/></svg></span><div class="track xp"><i id="xpBar"></i></div><span class="xpText" id="xpText"></span></div>
-  <div class="focusRow"><span>집중 사격 · J</span><div class="track focus"><i id="focusBar"></i></div><span id="focusCdText"></span></div>
+  <div class="focusRow"><span>Focused Fire · J</span><div class="track focus"><i id="focusBar"></i></div><span id="focusCdText"></span></div>
  </div>
  <div id="stick" hidden><i id="knob"></i></div>
- <button id="dash" aria-label="대시 (Space)"><span class="dashFill" id="dashFill"></span><span class="dashLabel"><span class="ic"><svg viewBox="0 0 16 16" fill="#2de2e6"><path d="M9 1 2 9h4l-1 6 8-9H9l0-5z"/></svg></span> <span id="dashLabel">대시</span><span class="keychip">Space</span></span></button>
- <button id="focusBtn" aria-label="집중 사격"><span class="fbFill" id="focusFill"></span><span class="fbLabel"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="#fbbf24" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.4" fill="#fbbf24" stroke="none"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></svg></span> <span id="focusBtnLabel">집중 사격</span></span></button>
+ <button id="dash" aria-label="Dash (Space)"><span class="dashFill" id="dashFill"></span><span class="dashLabel"><span class="ic"><svg viewBox="0 0 16 16" fill="#2de2e6"><path d="M9 1 2 9h4l-1 6 8-9H9l0-5z"/></svg></span> <span id="dashLabel">Dash</span><span class="keychip">Space</span></span></button>
+ <button id="focusBtn" aria-label="Focused Fire"><span class="fbFill" id="focusFill"></span><span class="fbLabel"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="#fbbf24" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.4" fill="#fbbf24" stroke="none"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></svg></span> <span id="focusBtnLabel">Focused Fire</span></span></button>
 </div>
 <div id="veil"><section class="panel" id="panel"></section></div>
 <div id="toast" role="status" hidden></div>
@@ -348,26 +348,26 @@ const UP_ICONS=[
  '<svg viewBox="0 0 24 24" fill="none" stroke="#ff5b6e" stroke-width="1.8"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/></svg>'];
 function upCard(i,j,extra){
  const owned=kit(run.p,i),max=UP[i][3]??Infinity;
- const tier=owned>=max?'MAX':owned===0?'신규':owned>=max-1?'최대 임박':'보유 '+owned+'회';
+ const tier=owned>=max?'MAX':owned===0?'NEW':owned>=max-1?'NEAR MAX':owned+' OWNED';
  const cls=owned>=max?'max':owned===0?'':'owned';
  const pips=owned===0?'○○○○○':max===Infinity?'●'.repeat(Math.min(owned,5)):'●'.repeat(owned)+'○'.repeat(Math.max(0,Math.min(5,max)-owned));
- return `<button class="card" data-up="${i}"><span class="rarity ${cls}">${tier}</span><b><span class="upIcon">${UP_ICONS[i]}</span>${j+1} · ${UP[i][0]}</b><span>${extra||UP[i][1]}<br>현재 강화 ${owned}회</span><span class="pips">${pips}</span></button>`;
+ return `<button class="card" data-up="${i}"><span class="rarity ${cls}">${tier}</span><b><span class="upIcon">${UP_ICONS[i]}</span>${j+1} · ${UP[i][0]}</b><span>${extra||UP[i][1]}<br>Upgraded ${owned}×</span><span class="pips">${pips}</span></button>`;
 }
 const BOSS_PORTRAITS=['boss-portrait.svg','boss-lightning-weaver.svg','boss-iron-sovereign.svg','boss-white-night-eye.svg','boss-twin-moon-devourer.svg'];
 const UP = [
- ['철갑 탄두','투사체 피해 +9','power'],
- ['쌍성 약실','한 번에 발사하는 탄환 +1','shots',5],
- ['가속 코어','공격 간격 감소','rate',5],
- ['갈라지는 궤적','탄환이 한 적을 더 관통','pierce',4],
- ['궤도 칼날','주위를 도는 칼날 +1','orbit',4],
- ['공명 파동','주기적으로 주변 적에게 피해','pulse',4],
- ['초전도 자석','경험치 흡수 반경 +1.55','magnet',5],
- ['장막 장화','이동 속도 +0.55','speed',5],
- ['심장 예비분','최대 체력 +18, 체력 34 회복','hp'],
- ['자가 수복','초당 체력 회복 +0.48','regen',5],
- ['연쇄 번개','처치 시 25% 확률로 근처 적에게 피해 20','chain',3],
- ['폭발 탄환','탄환 명중 시 반경 1.2 폭발 피해 12','boom',3],
- ['위기 반격','체력 35% 이하: 공격 간격 30% 감소 · 이속 +0.8','crisis',1]
+ ['Armor-Piercing Rounds','Projectile damage +9','power'],
+ ['Twin Chamber','Shots fired at once +1','shots',5],
+ ['Rapid Core','Attack interval reduced','rate',5],
+ ['Splitting Trajectory','Bullets pierce one more enemy','pierce',4],
+ ['Orbit Blades','Orbiting blades +1','orbit',4],
+ ['Resonance Pulse','Periodically damages nearby enemies','pulse',4],
+ ['Superconductor Magnet','XP pickup radius +1.55','magnet',5],
+ ['Veil Boots','Move speed +0.55','speed',5],
+ ['Spare Heart','Max HP +18, restore 34 HP','hp'],
+ ['Self-Repair','HP regen +0.48 per second','regen',5],
+ ['Chain Lightning','On kill, 25% chance to deal 20 damage to a nearby enemy','chain',3],
+ ['Explosive Rounds','On bullet hit, explosion deals 12 damage in radius 1.2','boom',3],
+ ['Last Stand','Below 35% HP: attack interval −30% · move speed +0.8','crisis',1]
 ];
 function newRun(seed){
  return {
@@ -465,10 +465,10 @@ function step(s,input,dt){
  }
 
  if(s.t>=BOSS_AT&&!s.bossSeen){
-  s.bossSeen=true;spawn(s,4,...place(s,11));msg(s,'경보 · 공허의 종지기가 도착했다');s.ev.push('boss');
+  s.bossSeen=true;spawn(s,4,...place(s,11));msg(s,'Alert · The Bellkeeper of the Void has arrived');s.ev.push('boss');
  }else if(Math.floor(s.t)!==Math.floor(s.t-dt)){
-  if(Math.floor(s.t)===60)msg(s,'제2막 · 빠른 망령이 몰려온다');
-  if(Math.floor(s.t)===145)msg(s,'제3막 · 균열이 열렸다');
+  if(Math.floor(s.t)===60)msg(s,'Act II · Swift wraiths swarm in');
+  if(Math.floor(s.t)===145)msg(s,'Act III · The rift has opened');
  }
  s.wave-=dt;
  if(s.wave<=0 && s.enemies.length<185){
@@ -486,7 +486,7 @@ function step(s,input,dt){
   const type=s.t>145&&u<.105?3:s.t>45&&u<.29?2:s.t>18&&u<.56?1:0;
   const e=spawn(s,type,...place(s,18+rnd(s)*5));
   e.elite=true;e.r*=1.6;e.hp=e.max*=6;e.hurt+=4;e.drop=12;
-  msg(s,'엘리트 출현 · 처치하면 체력 8 회복');s.ev.push('warn');
+  msg(s,'Elite appeared · Kill it to restore 8 HP');s.ev.push('warn');
  }
 
  let target=null,best=18*18;
@@ -612,7 +612,7 @@ function step(s,input,dt){
    s.comboUntil=s.t+2.0;
    if(prevCombo<10&&s.combo>=10)p.xp+=2;
    for(const m of [25,50])if(prevCombo<m&&s.combo>=m){
-    p.comboBuffUntil=s.t+3;msg(s,`콤보 ${m} · 3초간 피해 +20%`);
+    p.comboBuffUntil=s.t+3;msg(s,`Combo ${m} · +20% damage for 3s`);
    }
    if(s.combo>50&&Math.floor(s.combo/25)>Math.floor(prevCombo/25))p.xp+=2;
   }
@@ -620,7 +620,7 @@ function step(s,input,dt){
   if(kit(p,10)&&rnd(s)<.25)chain.push([e.x,e.z]);
   // 젬 가치에 콤보 배율 적용: x(1 + 콤보*0.02), 50콤보에서 +100% 상한.
   s.gems.push({x:e.x,z:e.z,n:Math.max(1,Math.round(e.drop*(1+Math.min(s.combo,50)*.02)))});
-  if(e.type===4){s.bossDead=true;msg(s,'종지기 격파 · 마지막까지 살아남아라');s.ev.push('bossDown')}
+  if(e.type===4){s.bossDead=true;msg(s,'Bellkeeper down · Survive to the end');s.ev.push('bossDown')}
  }
  s.enemies=s.enemies.filter(e=>e.hp>0);
  for(const [cx,cz] of chain){
@@ -801,7 +801,7 @@ function capFan(v,y,r,seg,off){
   tri(v,[0,y,0],[Math.cos(a0)*r,y,Math.sin(a0)*r],[Math.cos(a1)*r,y,Math.sin(a1)*r],[0,1,0]);}
 }
 function initGL(){
- if(!gl)throw Error('이 브라우저에서 WebGL2 컨텍스트를 만들 수 없습니다.');
+ if(!gl)throw Error('This browser cannot create a WebGL2 context.');
  program=buildProgram();pv=gl.getUniformLocation(program,'uPV');
  eyeU=gl.getUniformLocation(program,'uEye');floorU=gl.getUniformLocation(program,'uFloor');
  timeU=gl.getUniformLocation(program,'uTime');playerU=gl.getUniformLocation(program,'uPlayer');
@@ -926,7 +926,7 @@ function vfxScan(s,now){
    // lethal hit (recorded on the enemy by damage()); gold on kill.
    dmgNum(was.x,.9,was.z,Math.round((was.ref&&was.ref.lastHit)||was.hp),was.type===4?'boss':'gold');
    if(was.elite||was.type===4){
-    dmgNum(was.x,1.2,was.z,'+'+(was.drop||1)+' 빛','xp');
+    dmgNum(was.x,1.2,was.z,'+'+(was.drop||1)+' Light','xp');
    }
   }
   if(!cur.has(id)&&(was.elite||was.type===4)){
@@ -1265,79 +1265,79 @@ function show(name){
  panel.classList.toggle('dawn',name==='won');
  if(name==='play')return;
  const wrap=(label,title,body)=>`<div class="eyebrow">${label}</div><h2>${title}</h2>${body}`;
- if(name==='title')panel.innerHTML=`<div class="eyebrow">단일 HTML · 절차 생성 3D 아레나</div>
-  <img class="keyart" src="assets/key-art-title.svg" alt="비에 젖은 네온 폐허와 새벽 키아트" onerror="this.style.display='none'">
+ if(name==='title')panel.innerHTML=`<div class="eyebrow">Single HTML · Procedural 3D arena</div>
+  <img class="keyart" src="assets/key-art-title.svg" alt="Rain-soaked neon ruins at dawn — key art" onerror="this.style.display='none'">
   <div class="glyphRow" aria-hidden="true"><img src="assets/neon-sign-glyph-01.svg" alt=""><img src="assets/neon-sign-glyph-02.svg" alt=""><img src="assets/neon-sign-glyph-03.svg" alt=""></div>
-  <h1>네온 철야</h1>
-  <p class="titleLines"><span class="ic"><svg viewBox="0 0 16 16" fill="#fbbf24"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 11l-3.8 2 .8-4.5-3-3L6 5z"/></svg></span> <b>04:30 생존 + 종지기 격파</b>가 승리 조건<br>
-  <span class="ic"><svg viewBox="0 0 16 16" fill="#d9ff87"><path d="M8 1 13 8 8 15 3 8z"/></svg></span> <b>처치 → 빛 조각 → 강화</b>로 무장을 키우세요<br>
-  <span class="ic"><svg viewBox="0 0 16 16" fill="#2de2e6"><path d="M9 1 2 9h4l-1 6 8-9H9l0-5z"/></svg></span> 이동 WASD·드래그 · Space 대시 · J/클릭 집중 사격</p>
-  <div class="row"><button class="primary" data-act="start">철야 시작</button>
-  <button data-act="demo">자동 플레이 보기</button><button data-act="qa">자동 검증</button>
-  <button data-act="rules">조작법 · 규칙</button><button data-act="settings" aria-label="설정"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg></span> 설정</button></div>
-  <p class="hint">WASD / 방향키 · Space 대시 · J / 클릭 집중 사격 · 자동 공격<br>터치: 드래그 이동 · 대시 버튼 · 화면 탭 집중 사격</p>`;
- if(name==='pause')panel.innerHTML=wrap('전투 일시정지','잠시 숨 고르기',
-  `<div class="stats"><div><b>${mmss(run.t)}</b><span>생존</span></div>
-  <div><b>${run.kills}</b><span>처치</span></div><div><b>LV ${run.p.lv}</b><span>레벨</span></div></div>
-  <div class="stats"><div><b>${run.camp?run.camp.stage+'구역':'1구역'}</b><span>현재 구역</span></div>
-  <div><b>×${maxCombo}</b><span>최고 콤보</span></div><div><b>${Math.ceil(run.p.hp)} / ${run.p.max}</b><span>체력</span></div></div>
-  <div class="buildList">${UP.map((u,i)=>kit(run.p,i)>0?`<span>${u[0]} ×${kit(run.p,i)}</span>`:'').join('')||'<span>아직 강화 없음 — 레벨업에서 골라요</span>'}</div>
-  <div class="controlsRecap"><b>이동</b> WASD · 방향키 · 드래그<br><b>대시</b> Space · 대시 버튼<br><b>집중 사격</b> J · 클릭 · 화면 탭</div>
-  <div class="row"><button class="primary" data-act="resume">계속</button>
-  <button data-act="mute">${muted?'소리 켜기':'소리 끄기'}</button><button data-act="settings">설정</button><button data-act="title">런 종료</button></div>`);
- if(name==='upgrade')panel.innerHTML=wrap(`성장 · LV ${run.p.lv}`,'빛을 어디에 쓸까요?',
-  `<p class="hint" style="margin-top:0">3개 중 1개 선택 — 전투는 멈춰 있습니다. 선택해야 전투가 이어집니다.</p>
+  <h1>Neon Vigil</h1>
+  <p class="titleLines"><span class="ic"><svg viewBox="0 0 16 16" fill="#fbbf24"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 11l-3.8 2 .8-4.5-3-3L6 5z"/></svg></span> <b>Survive 04:30 + slay the Bellkeeper</b> to win<br>
+  <span class="ic"><svg viewBox="0 0 16 16" fill="#d9ff87"><path d="M8 1 13 8 8 15 3 8z"/></svg></span> <b>Kills → Light shards → Upgrades</b> to power up<br>
+  <span class="ic"><svg viewBox="0 0 16 16" fill="#2de2e6"><path d="M9 1 2 9h4l-1 6 8-9H9l0-5z"/></svg></span> Move WASD · drag · Space Dash · J/click Focused Fire</p>
+  <div class="row"><button class="primary" data-act="start">Begin the Vigil</button>
+  <button data-act="demo">Watch Autoplay</button><button data-act="qa">Auto Check</button>
+  <button data-act="rules">Controls · Rules</button><button data-act="settings" aria-label="Settings"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg></span> Settings</button></div>
+  <p class="hint">WASD / arrows · Space Dash · J / click Focused Fire · auto-attack<br>Touch: drag to move · Dash button · tap screen for Focused Fire</p>`;
+ if(name==='pause')panel.innerHTML=wrap('Paused','Catch your breath',
+  `<div class="stats"><div><b>${mmss(run.t)}</b><span>Survived</span></div>
+  <div><b>${run.kills}</b><span>Kills</span></div><div><b>LV ${run.p.lv}</b><span>Level</span></div></div>
+  <div class="stats"><div><b>${run.camp?'Zone '+run.camp.stage:'Zone 1'}</b><span>Current Zone</span></div>
+  <div><b>×${maxCombo}</b><span>Best Combo</span></div><div><b>${Math.ceil(run.p.hp)} / ${run.p.max}</b><span>HP</span></div></div>
+  <div class="buildList">${UP.map((u,i)=>kit(run.p,i)>0?`<span>${u[0]} ×${kit(run.p,i)}</span>`:'').join('')||'<span>No upgrades yet — pick one on level-up</span>'}</div>
+  <div class="controlsRecap"><b>Move</b> WASD · arrows · drag<br><b>Dash</b> Space · Dash button<br><b>Focused Fire</b> J · click · screen tap</div>
+  <div class="row"><button class="primary" data-act="resume">Resume</button>
+  <button data-act="mute">${muted?'Sound On':'Sound Off'}</button><button data-act="settings">Settings</button><button data-act="title">End Run</button></div>`);
+ if(name==='upgrade')panel.innerHTML=wrap(`Grow · LV ${run.p.lv}`,'Where will the light go?',
+  `<p class="hint" style="margin-top:0">Pick 1 of 3 — combat is paused until you choose.</p>
   <div class="choices">${run.offers.map((i,j)=>upCard(i,j)).join('')}</div>
-  <p class="hint hintBox">키보드 1 · 2 · 3 또는 탭으로 선택</p>`);
- if(name==='won'||name==='lost')panel.innerHTML=wrap(name==='won'?'새벽 도달':'전투 종료',
-  name==='won'?'밤을 넘어섰다':'신호 끊김 — 폐허에 쓰러졌다',
-  `<div class="scoreLine">점수 ${run.kills*10+run.p.lv*100} · 랭크 ${run.kills*10+run.p.lv*100>=10000?'S':run.kills*10+run.p.lv*100>=6000?'A':run.kills*10+run.p.lv*100>=3000?'B':'C'} <span>· 처치 ×10 + 레벨 ×100</span></div>
-  <div class="stats"><div><b>${mmss(run.t)}</b><span>생존</span></div>
-  <div><b>${run.kills}</b><span>처치</span></div><div><b>LV ${run.p.lv}</b><span>레벨</span></div></div>
-  <div class="stats"><div><b>${run.bossDead?'격파':'미격파'}</b><span>종지기</span></div>
-  <div><b>×${maxCombo}</b><span>최고 콤보</span></div><div><b>${run.camp?run.camp.stage+'구역':'1구역'}</b><span>도달 구역</span></div></div>
-  <p>${name==='lost'?'다음 철야에서는 엘리트를 잡아 체력을 채우고, 대시로 위험을 빠져나오세요.':'종지기 '+ (run.bossDead?'격파':'미격파')}</p>
-  <div class="row"><button class="primary" data-act="start">다시 시작</button>
-  <button data-act="title">타이틀</button></div>
-  <p class="linkrow"><a data-act="snap">PNG 저장</a></p>`);
- if(name==='qa')panel.innerHTML=wrap('자동 검증','브라우저 플레이테스트',
-  `<p>규칙 테스트, 시드별 플레이, 결정성 및 캡처 검사. 탭을 열어 두세요.</p>
+  <p class="hint hintBox">Press 1 · 2 · 3 or tap to choose</p>`);
+ if(name==='won'||name==='lost')panel.innerHTML=wrap(name==='won'?'Dawn Reached':'Run Over',
+  name==='won'?'You outlasted the night':'Signal Lost — you fell in the ruins',
+  `<div class="scoreLine">Score ${run.kills*10+run.p.lv*100} · Rank ${run.kills*10+run.p.lv*100>=10000?'S':run.kills*10+run.p.lv*100>=6000?'A':run.kills*10+run.p.lv*100>=3000?'B':'C'} <span>· Kills ×10 + Level ×100</span></div>
+  <div class="stats"><div><b>${mmss(run.t)}</b><span>Survived</span></div>
+  <div><b>${run.kills}</b><span>Kills</span></div><div><b>LV ${run.p.lv}</b><span>Level</span></div></div>
+  <div class="stats"><div><b>${run.bossDead?'Slain':'Alive'}</b><span>Bellkeeper</span></div>
+  <div><b>×${maxCombo}</b><span>Best Combo</span></div><div><b>${run.camp?'Zone '+run.camp.stage:'Zone 1'}</b><span>Zone Reached</span></div></div>
+  <p>${name==='lost'?'Next vigil: hunt Elites to heal, and dash out of danger.':'Bellkeeper ' + (run.bossDead?'Slain':'Alive')}</p>
+  <div class="row"><button class="primary" data-act="start">Run Again</button>
+  <button data-act="title">Title</button></div>
+  <p class="linkrow"><a data-act="snap">Save PNG</a></p>`);
+ if(name==='qa')panel.innerHTML=wrap('Auto Check','Browser playtest',
+  `<p>Rule tests, seeded play, determinism and capture checks. Keep this tab open.</p>
    <pre id="qaLog" aria-live="polite"></pre><div id="shots"></div><div class="row">
-   <button data-act="title" id="qaBack" disabled>타이틀</button></div>`);
+   <button data-act="title" id="qaBack" disabled>Title</button></div>`);
  if(name==='error'){
-  panel.innerHTML=wrap('렌더러 오류','게임을 표시할 수 없습니다','<p id="err"></p><div class="row"><button class="primary" data-act="reload">새로고침</button></div>');
+  panel.innerHTML=wrap('Renderer Error','The game cannot be displayed','<p id="err"></p><div class="row"><button class="primary" data-act="reload">Reload</button></div>');
   $('err').textContent=renderError;
  }
- if(name==='rules')panel.innerHTML=wrap('조작법 · 규칙','어떻게 싸우나요?',
-  `<div class="controlsRecap"><b>목표</b> 4분 30초를 버티고 공허의 종지기를 격파하면 승리. 보스가 살아 있으면 연장전.<br>
-  <b>이동</b> WASD · 방향키 · 드래그 (터치)<br><b>대시</b> Space · 대시 버튼 — 2.65초 재사용, 대시 중 무적<br>
-  <b>집중 사격</b> J · 클릭 · 화면 탭 — 가장 가까운 엘리트·보스를 노리는 일격, 재사용 6초<br>
-  <b>엘리트</b> 45초마다 출현. 처치하면 체력 8 회복.<br>
-  <b>위험 콤보</b> 대시를 스치거나 2m 안에서 처치해야 콤보가 오르고 경험치가 최대 2배까지 늘며, 피격 시 초기화됩니다.</div>
-  <div class="row"><button class="primary" data-act="back">돌아가기</button></div>`);
- if(name==='settings')panel.innerHTML=wrap('설정','게임 설정',
+ if(name==='rules')panel.innerHTML=wrap('Controls · Rules','How do you fight?',
+  `<div class="controlsRecap"><b>Goal</b> Survive 4 minutes 30 seconds and slay the Bellkeeper of the Void to win. If the boss lives, overtime begins.<br>
+  <b>Move</b> WASD · arrows · drag (touch)<br><b>Dash</b> Space · Dash button — 2.65s cooldown, invulnerable while dashing<br>
+  <b>Focused Fire</b> J · click · screen tap — one heavy shot at the nearest Elite or boss, 6s cooldown<br>
+  <b>Elite</b> Appears every 45s. Kill it to restore 8 HP.<br>
+  <b>Risk Combo</b> Only dash grazes and kills within 2m build combo; XP grows up to 2×, and taking a hit resets it.</div>
+  <div class="row"><button class="primary" data-act="back">Back</button></div>`);
+ if(name==='settings')panel.innerHTML=wrap('Settings','Game settings',
   `<div class="row" style="flex-direction:column;align-items:stretch">
-  <button data-act="mute">${muted?'소리 켜기':'소리 끄기'}</button>
-  <label class="setRow">볼륨 <input type="range" id="volRange" min="0" max="100" value="${Math.round(vol*100)}" data-setting="vol" aria-label="볼륨"></label>
-  <button data-act="dmgnum">데미지 숫자 ${dmgOn?'켜짐':'꺼짐'}</button>
-  <button data-act="motion">${reducedMotion?'화면 흔들림 켜기':'화면 흔들림 줄이기 (현재 '+(reducedMotion?'줄임':'켜짐')+')'}</button>
-  <button disabled>진동 — 준비 중</button></div>
-  <div class="row" style="margin-top:12px"><button class="primary" data-act="back">돌아가기</button></div>`);
- if(name==='guide')panel.innerHTML=wrap('첫 철야 안내','4가지만 알면 됩니다',
+  <button data-act="mute">${muted?'Sound On':'Sound Off'}</button>
+  <label class="setRow">Volume <input type="range" id="volRange" min="0" max="100" value="${Math.round(vol*100)}" data-setting="vol" aria-label="Volume"></label>
+  <button data-act="dmgnum">Damage numbers ${dmgOn?'On':'Off'}</button>
+  <button data-act="motion">${reducedMotion?'Turn screen shake on':'Reduce screen shake (currently '+(reducedMotion?'Reduced':'On')+')'}</button>
+  <button disabled>Vibration — coming soon</button></div>
+  <div class="row" style="margin-top:12px"><button class="primary" data-act="back">Back</button></div>`);
+ if(name==='guide')panel.innerHTML=wrap('First Vigil Guide','Four things to know',
   `<div class="guideSteps">
-  <div class="guideStep"><span class="upIcon">${UP_ICONS[7]}</span><div><b>1 · 이동</b><span>왼쪽 원을 드래그하거나 WASD로 움직이세요. 자동 공격이 알아서 쏩니다.</span></div></div>
-  <div class="guideStep"><span class="upIcon">${UP_ICONS[0]}</span><div><b>2 · 대시</b><span>Space 또는 오른쪽 대시 버튼. 적 사이를 스치면 콤보가 오릅니다.</span></div></div>
-  <div class="guideStep"><span class="upIcon">${UP_ICONS[10]}</span><div><b>3 · 집중 사격</b><span>J · 클릭 · 화면 탭. 엘리트와 보스를 노리는 강력한 일격입니다.</span></div></div>
-  <div class="guideStep"><span class="upIcon">${UP_ICONS[3]}</span><div><b>4 · 위험 콤보</b><span>대시를 스치거나 2m 안에서 처치해야 콤보가 오릅니다. 피격 시 초기화되고, 10/25/50 콤보에 보너스가 있습니다.</span></div></div>
+  <div class="guideStep"><span class="upIcon">${UP_ICONS[7]}</span><div><b>1 · Move</b><span>Drag the left circle or use WASD to move. Auto-attack fires on its own.</span></div></div>
+  <div class="guideStep"><span class="upIcon">${UP_ICONS[0]}</span><div><b>2 · Dash</b><span>Space or the Dash button on the right. Graze enemies to build combo.</span></div></div>
+  <div class="guideStep"><span class="upIcon">${UP_ICONS[10]}</span><div><b>3 · Focused Fire</b><span>J · click · screen tap. A heavy shot aimed at Elites and bosses.</span></div></div>
+  <div class="guideStep"><span class="upIcon">${UP_ICONS[3]}</span><div><b>4 · Risk Combo</b><span>Only dash grazes and kills within 2m build combo. Taking a hit resets it, and combos of 10/25/50 grant bonuses.</span></div></div>
   </div><div class="dots">● ○ ○ ○</div>
-  <div class="row"><button class="primary" data-act="guideStart">알겠어요, 철야 시작</button></div>
-  <p class="hint">이 안내는 첫 시작에만 한 번 나옵니다. 타이틀의 조작법 버튼에서 다시 볼 수 있어요.</p>`);
+  <div class="row"><button class="primary" data-act="guideStart">Got it — Begin the Vigil</button></div>
+  <p class="hint">This guide shows once, on your first run. You can reopen it from Controls on the title screen.</p>`);
 }
 function start(auto){
  audio();botOn=auto;acc=0;beat=-1;shotAt=gemAt=0;
  maxCombo=0;lowHpWarned=false;prevCombo=0;firstHintDone=false;bossFlashDone=false;
  run=newRun(auto?74123:Date.now());camX=camZ=0;
- msg(run,auto?'자동 플레이 · 관전 모드':'철야 시작 · 움직이면서 조각을 모으세요');
+ msg(run,auto?'Autoplay · Spectate mode':'Vigil begins · Move and gather shards');
  if(!auto&&!guideShown){
   try{guideShown=localStorage.getItem('neon-vigil-seen-guide')==='1'}catch(e){}
  }
@@ -1347,34 +1347,34 @@ function start(auto){
 function hud(){
  if(HUD.hidden)return;
  const {p}=run,b=run.enemies.find(e=>e.type===4);
- $('kills').textContent=`처치 ${run.kills} · LV ${p.lv}${botOn?' · 자동':''}`;
+ $('kills').textContent=`Kills ${run.kills} · LV ${p.lv}${botOn?' · Auto':''}`;
  $('clock').textContent=mmss(run.t);
- $('phase').textContent=run.t>=LIMIT&&!run.bossDead?'연장전 · 보스를 격파하세요':
-  run.bossDead?'목표 · 새벽까지 생존':run.bossSeen?'목표 · 종지기 격파':'새벽까지 / 04:30';
- $('hpText').textContent=`체력 ${Math.ceil(p.hp)} / ${p.max}`;
+ $('phase').textContent=run.t>=LIMIT&&!run.bossDead?'Overtime · Slay the boss':
+  run.bossDead?'Goal · Survive until dawn':run.bossSeen?'Goal · Slay the Bellkeeper':'Until dawn / 04:30';
+ $('hpText').textContent=`HP ${Math.ceil(p.hp)} / ${p.max}`;
  $('lvBadge').textContent='LV '+p.lv;
  $('xpText').textContent=Math.floor(p.xp)+' / '+p.need;
- $('dashLabel').textContent='대시';
+ $('dashLabel').textContent='Dash';
  $('dashFill').style.width=100*clamp(1-p.dash/2.65,0,1)+'%';
- $('focusBtnLabel').textContent=p.focusCd>0?`집중 ${p.focusCd.toFixed(1)}s`:'집중 사격';
+ $('focusBtnLabel').textContent=p.focusCd>0?`Focus ${p.focusCd.toFixed(1)}s`:'Focused Fire';
  $('focusBtn').classList.toggle('cooling',p.focusCd>0);
  $('focusFill').style.width=100*clamp(1-p.focusCd/6,0,1)+'%';
  $('focusBar').style.width=100*clamp(1-p.focusCd/6,0,1)+'%';
- $('focusCdText').textContent=p.focusCd>0?`${p.focusCd.toFixed(1)}s 남음`:'준비 완료';
+ $('focusCdText').textContent=p.focusCd>0?`${p.focusCd.toFixed(1)}s left`:'Ready';
  $('hpBar').style.width=100*p.hp/p.max+'%';$('xpBar').style.width=100*clamp(p.xp/p.need,0,1)+'%';
  // Low HP (VIEW only): red edge + one warning per crossing. Threshold 35% = crisis mechanic.
  const low=p.hp/p.max<=.35;
  $('bars').classList.toggle('lowhp',low);$('lowhp').classList.toggle('on',low);
- if(low&&!lowHpWarned){lowHpWarned=true;toast('체력 위험 — 엘리트를 잡으면 8 회복')}
+ if(low&&!lowHpWarned){lowHpWarned=true;toast('Low HP — kill an Elite to restore 8')}
  if(!low)lowHpWarned=false;
  // First-run in-game hint (same session only, never blocks input).
- if(guideShown&&!firstHintDone&&run.t>0.5&&run.t<3){firstHintDone=true;toast('드래그해서 이동 · Space 대시 · J 집중 사격')}
+ if(guideShown&&!firstHintDone&&run.t>0.5&&run.t<3){firstHintDone=true;toast('Drag to move · Space Dash · J Focused Fire')}
  // Banner priority: boss intro card suppresses banner + combo (no centre stacking).
  const cardVisible=b&&screen==='play'&&(!bossCardUntil||!$('bossCard').hidden);
  if(run.note!==lastNote){lastNote=run.note;if(run.note)bannerUntil=run.t+1.6}
  $('banner').textContent=cardVisible?'':(run.t<run.noteUntil?run.note:(run.t<bannerUntil?lastNote:''));
  const ei=run.eliteAt-run.t, eliteEl=$('eliteLine');
- eliteEl.textContent=ei>0?`엘리트까지 ${Math.ceil(ei)}초`:'엘리트 대기 중';
+ eliteEl.textContent=ei>0?`Elite in ${Math.ceil(ei)}s`:'Elite incoming';
  eliteEl.classList.toggle('ready',ei<=0);
  $('elitePill').classList.toggle('urgent',ei>0&&ei<=10);
  if(run.combo>maxCombo)maxCombo=run.combo;
@@ -1388,7 +1388,7 @@ function hud(){
   }
   $('comboBar').style.width=100*clamp((run.comboUntil-run.t)/2,0,1)+'%';
   const bonus=$('comboBonus'), hot=run.t<run.p.comboBuffUntil;
-  bonus.textContent=(hot?'피해 +20% 활성 · ':'')+`경험치 +${Math.min(run.combo,50)*2}%`;
+  bonus.textContent=(hot?'+20% damage active · ':'')+`XP +${Math.min(run.combo,50)*2}%`;
   bonus.classList.toggle('hot',hot);
  }else comboEl.hidden=true;
  prevCombo=run.combo;
@@ -1396,7 +1396,7 @@ function hud(){
  if(b){
   $('bossBar').style.width=100*b.hp/b.max+'%';
   $('bossHpText').textContent=`${Math.ceil(b.hp)} / ${b.max}`;
-  if(!run.camp)$('bossName').textContent='공허의 종지기';
+  if(!run.camp)$('bossName').textContent='Bellkeeper of the Void';
   // Per-boss intro portrait + name (VIEW only; base run = boss 0, campaign = plan.boss).
   // NOTE: `bosses` lives inside the campaign IIFE — do NOT reference it here
   // (it throws ReferenceError once a boss is alive). Campaign names are set
@@ -1404,12 +1404,12 @@ function hud(){
   const bi=run.camp?(run.camp.plan.boss||0):0;
   const bimg=$('bossCardImg'),bsrc='assets/'+BOSS_PORTRAITS[bi];
   if(bimg&&bimg.dataset.cur!==bsrc){bimg.dataset.cur=bsrc;if(bimg.getAttribute('src')!==bsrc)bimg.src=bsrc;
-   if(!run.camp){bimg.alt='공허의 종지기 초상';$('bossCardName').textContent='공허의 종지기 출현'}}
+   if(!run.camp){bimg.alt='Bellkeeper of the Void portrait';$('bossCardName').textContent='Bellkeeper Appears'}}
   if(!bossFlashDone){bossFlashDone=true;const f=$('bossFlash');f.classList.add('on');setTimeout(()=>f.classList.remove('on'),320)}
  }
  // Art (view-only): boss intro card with the framed portrait, ~4.0s after first sighting.
  if(b&&screen==='play'&&!bossCardUntil){bossCardUntil=performance.now()+4000;$('bossCard').hidden=false;
-  if(!run.camp)$('bossHint').textContent='발밑 원형 충격파 — 원 밖으로!'}
+  if(!run.camp)$('bossHint').textContent='Ring shockwave underfoot — get out of the circle!'}
  if(!b||screen!=='play'){bossCardUntil=0;$('bossCard').hidden=true}
  else if(performance.now()>bossCardUntil)$('bossCard').hidden=true;
  if(b)$('bossCardBar').style.width=100*b.hp/b.max+'%';
@@ -1418,7 +1418,7 @@ function togglePause(){if(screen==='play')show('pause');else if(screen==='pause'
 function mute(){
  audio();muted=!muted;if(bus)bus.gain.value=muted?0:vol;
  $('sound').innerHTML=muted?'<span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6v4h3l4 3V3L5 6H2z" fill="currentColor" stroke="none"/><path d="M11 5l4 6M15 5l-4 6"/></svg></span>':'<span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6v4h3l4 3V3L5 6H2z" fill="currentColor" stroke="none"/><path d="M11 5.5a4 4 0 0 1 0 5M13 3.5a7 7 0 0 1 0 9"/></svg></span>';
- toast(muted?'음소거':'소리 켜짐');
+ toast(muted?'Muted':'Sound on');
  if(screen==='pause'||screen==='settings')show(screen);
 }
 function upgrade(i){if(choose(run,i)){consume(run);show(run.mode)}}
@@ -1430,7 +1430,7 @@ panel.addEventListener('click',e=>{
  case 'start':start(false);break;case 'demo':start(true);break;
  case 'resume':show('play');break;case 'mute':mute();break;
  case 'title':
-  if(screen==='pause'&&!exitArmed){exitArmed=true;b.textContent='정말 종료할까요? 다시 탭하면 런 종료';
+  if(screen==='pause'&&!exitArmed){exitArmed=true;b.textContent='Really quit? Tap again to end the run';
    setTimeout(()=>{exitArmed=false;if(screen==='pause')show('pause')},3000);break}
   run=newRun(0x534f4c);botOn=false;camX=camZ=0;show('title');break;
  case 'dmgnum':dmgOn=!dmgOn;
@@ -1545,9 +1545,9 @@ function autoPick(s){
 let urls=[];
 function cleanURLs(){for(const u of urls)URL.revokeObjectURL(u);urls=[]}
 function capture(s){
- if(!renderOK||gl.isContextLost())return Promise.reject(Error('WebGL 컨텍스트 없음'));
+ if(!renderOK||gl.isContextLost())return Promise.reject(Error('No WebGL context'));
  draw(s,true);
- const err=gl.getError();if(err!==gl.NO_ERROR)return Promise.reject(Error('WebGL 오류 '+err));
+ const err=gl.getError();if(err!==gl.NO_ERROR)return Promise.reject(Error('WebGL error '+err));
  const c=document.createElement('canvas');
  c.width=G.width;c.height=G.height;
  const a=c.getContext('2d'),w=c.width,h=c.height;
@@ -1560,9 +1560,9 @@ function capture(s){
  const k=Math.max(10,Math.round(Math.min(w,h)*.024)),m=k*.85;
  a.fillStyle='#101021e8';a.fillRect(0,0,w,k*3);a.fillRect(0,h-k*2.9,w,k*2.9);
  a.fillStyle='#dcff8e';a.font=`bold ${k}px system-ui`;a.fillText('NEON VIGIL / '+mmss(s.t),m,k*1.25);
- const state={play:'전투',upgrade:'강화 선택',won:'승리',lost:'패배'}[s.mode];
+ const state={play:'Combat',upgrade:'Choose upgrade',won:'Victory',lost:'Defeat'}[s.mode];
  a.fillStyle='#f2eeff';a.font=`${k*.75}px system-ui`;
- a.fillText(`${state}  ·  처치 ${s.kills}  ·  LV ${s.p.lv}  ·  ${s.bossDead?'보스 격파':s.bossSeen?'보스 등장':'정찰'}`,m,k*2.35);
+ a.fillText(`${state}  ·  Kills ${s.kills}  ·  LV ${s.p.lv}  ·  ${s.bossDead?'Boss slain':s.bossSeen?'Boss arrived':'Scouting'}`,m,k*2.35);
  a.fillText(`HP ${Math.ceil(s.p.hp)} / ${s.p.max}`,m,h-k*1.65);
  a.fillStyle='#423e55';a.fillRect(m,h-k*1.25,w-2*m,k*.4);
  a.fillStyle='#ff759d';a.fillRect(m,h-k*1.25,(w-2*m)*s.p.hp/s.p.max,k*.4);
@@ -1573,7 +1573,7 @@ function capture(s){
    bx+m,by+k*(1.35+j*1.35),bw-2*m));
  }
  return new Promise((resolve,reject)=>c.toBlob(blob=>{
-  if(!blob){reject(Error('PNG 인코딩 실패'));return}
+  if(!blob){reject(Error('PNG encoding failed'));return}
   resolve({blob,w,h,contrast:hi-lo});
  },'image/png'));
 }
@@ -1582,8 +1582,8 @@ async function saveShot(){
   const {blob}=await capture(run),a=document.createElement('a'),u=URL.createObjectURL(blob);
   a.href=u;a.download=`neon-vigil-${mmss(run.t).replace(':','-')}.png`;
   document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(u),30000);toast('PNG 스크린샷 생성');
- }catch(e){toast('캡처 실패: '+e.message)}
+  setTimeout(()=>URL.revokeObjectURL(u),30000);toast('PNG screenshot saved');
+ }catch(e){toast('Capture failed: '+e.message)}
 }
 async function qa(){
  if(testing)return;
@@ -1599,42 +1599,42 @@ async function qa(){
    const f=await capture(s),a=document.createElement('a'),u=URL.createObjectURL(f.blob);
    urls.push(u);a.href=u;a.download=`neon-vigil-${label}.png`;a.textContent=`${label}.png`;
    $('shots').append(a);
-   check(f.contrast>18&&f.blob.size>100,`PNG ${label} · ${f.w}×${f.h} · 명암 표본 ${f.contrast}`);
+   check(f.contrast>18&&f.blob.size>100,`PNG ${label} · ${f.w}×${f.h} · contrast sample ${f.contrast}`);
   }catch(e){check(false,`PNG ${label} · ${e.message}`)}
  }
  try{
-  log('1 / 규칙 회귀');
+  log('1 / Rule regression');
   let s=newRun(1);
   step(s,{x:1,z:0,dash:true},DT);
-  check(s.p.x>5.25*DT&&s.p.dash>0&&s.p.inv>0,'대시 가속·재사용 시간·무적');
+  check(s.p.x>5.25*DT&&s.p.dash>0&&s.p.inv>0,'Dash speed · cooldown · invulnerability');
   s=newRun(2);s.gems.push({x:0,z:0,n:7});step(s,nil,DT);
   const offers=s.offers.slice();
-  check(s.mode==='upgrade'&&s.p.lv===2&&new Set(offers).size===3,'경험치 획득과 중복 없는 강화 선택지');
+  check(s.mode==='upgrade'&&s.p.lv===2&&new Set(offers).size===3,'XP gain and three unique upgrade choices');
   await shot(s,'01-upgrade');
-  check(!choose(s,999)&&choose(s,offers[0])&&s.p.kit[offers[0]]===1&&s.mode==='play','선택 검증 및 전투 복귀');
+  check(!choose(s,999)&&choose(s,offers[0])&&s.p.kit[offers[0]]===1&&s.mode==='play','Choice validation and return to combat');
   s=newRun(3);s.t=BOSS_AT-DT/2;step(s,nil,DT);step(s,nil,DT);
-  check(s.enemies.filter(e=>e.type===4).length===1,'예정 시점에 보스를 한 번만 소환');
+  check(s.enemies.filter(e=>e.type===4).length===1,'Boss spawns exactly once at the scheduled time');
   s.haz.push({x:s.p.x+1.4,z:s.p.z-1,r:3.45,fuse:.62});
   await shot(s,'02-boss-telegraph');
-  s.t=LIMIT;step(s,nil,DT);check(s.mode==='play','보스가 살아 있으면 연장전');
+  s.t=LIMIT;step(s,nil,DT);check(s.mode==='play','Overtime while the boss lives');
   s.enemies.find(e=>e.type===4).hp=0;step(s,nil,DT);
-  check(s.bossDead&&s.mode==='won','보스 격파 후 새벽에 승리');
+  check(s.bossDead&&s.mode==='won','Win at dawn after slaying the boss');
   s=newRun(4);s.p.hp=1;spawn(s,0,0,0);step(s,nil,DT);
-  const ended=s.t;step(s,nil,DT);check(s.mode==='lost'&&s.t===ended,'사망 및 종료 후 시간 정지');
+  const ended=s.t;step(s,nil,DT);check(s.mode==='lost'&&s.t===ended,'Death stops time after the run ends');
   s=newRun(5);s.wave=99;const far=spawn(s,0,6,0);far.hp=1;
   for(let i=0;i<90&&s.enemies.length;i++)step(s,nil,DT);
-  check(s.kills===1&&s.combo===0,'안전거리 자동 공격 처치는 콤보를 올리지 않음');
+  check(s.kills===1&&s.combo===0,'Safe-distance auto-attack kills build no combo');
   s=newRun(6);s.wave=99;const near=spawn(s,0,1.2,0);near.hp=1;
   for(let i=0;i<90&&s.enemies.length;i++)step(s,nil,DT);
-  check(s.kills===1&&s.combo>=1,'2m 이내 근접 처치는 콤보 +1');
+  check(s.kills===1&&s.combo>=1,'Close kill within 2m: combo +1');
   s=newRun(7);const el=spawn(s,1,8,0);el.elite=true;el.hp=1;
   step(s,{x:0,z:0,dash:false,focus:true},DT);
-  check(s.p.focusCd>5.9&&el.hp<1&&s.combo>=5,'집중 사격: 엘리트 우선 조준·피해·재사용 6초·엘리트 콤보 x5');
+  check(s.p.focusCd>5.9&&el.hp<1&&s.combo>=5,'Focused Fire: Elite priority · damage · 6s cooldown · Elite combo ×5');
   s.combo=4;s.comboUntil=s.t+2;s.p.hp=50;spawn(s,0,0,0);
   step(s,nil,DT);
-  check(s.combo===0,'피격 시 콤보 초기화');
+  check(s.combo===0,'Taking a hit resets combo');
 
-  log('\n2 / 시드별 실전 자동 플레이');
+  log('\n2 / Seeded live autoplay');
   async function trial(seed,images){
    const s=newRun(seed);let i=0,valid=true,early=false;
    while(i<60*360 && (s.mode==='play'||s.mode==='upgrade')){
@@ -1651,17 +1651,17 @@ async function qa(){
   let base='',clears=0;
   for(const seed of [74123,123456,987654]){
    const {s,valid}=await trial(seed,seed===74123);if(!base)base=sig(s);
-   const result=s.mode==='won'?'승리':s.mode==='lost'?'패배':'시간 상한';
+   const result=s.mode==='won'?'Victory':s.mode==='lost'?'Defeat':'Time limit';
    if(s.mode==='won')clears++;
-   check(valid,`시드 ${seed} · 상태 범위 정상 · ${result} ${mmss(s.t)} / LV ${s.p.lv} / ${s.kills} 처치`);
+   check(valid,`Seed ${seed} · state in range · ${result} ${mmss(s.t)} / LV ${s.p.lv} / ${s.kills} kills`);
   }
-  log(`관측된 자동 플레이 승리: ${clears}/3 · 시드 3개는 밸런스 표본이며 승률 보장이 아닙니다.`);
-  log('\n3 / 재실행 비교');
+  log(`Observed autoplay wins: ${clears}/3 · the 3 seeds are balance samples, not a win-rate guarantee.`);
+  log('\n3 / Re-run comparison');
   const again=await trial(74123,false);
-  check(again.valid&&base===sig(again.s),'같은 시드로 재실행했을 때 최종 상태 일치');
- }catch(e){check(false,'예외: '+e.message)}
+  check(again.valid&&base===sig(again.s),'Same seed re-run ends in the same state');
+ }catch(e){check(false,'Exception: '+e.message)}
  finally{
-  log(`\n검사 완료: ${pass} 통과 / ${fail} 실패`);
+  log(`\nCheck complete: ${pass} passed / ${fail} failed`);
   testing=false;$('qaBack').disabled=false;camX=run.p.x;camZ=run.p.z;
  }
 }
@@ -1704,32 +1704,32 @@ function frame(now){
   const base = { start, step, spawn, draw, show, hud, upgrade, buildProgram };
 
   const maps = [
-    {name:'유리 묘지',    color:[1.01,.78,1.35], mark:[.40,.18,.78]},
-    {name:'침수 변전소',  color:[.50,1.27,1.39], mark:[.08,.72,.89]},
-    {name:'적철 용광로',  color:[1.76,.65,.47], mark:[1,.32,.10]},
-    {name:'백야 관측소',  color:[.73,1.19,1.55], mark:[.65,.81,1]},
-    {name:'망각 정원',    color:[.57,1.47,.70], mark:[.52,.93,.28]}
+    {name:'Glass Cemetery',    color:[1.01,.78,1.35], mark:[.40,.18,.78]},
+    {name:'Flooded Substation',  color:[.50,1.27,1.39], mark:[.08,.72,.89]},
+    {name:'Iron Furnace',  color:[1.76,.65,.47], mark:[1,.32,.10]},
+    {name:'White Night Observatory',  color:[.73,1.19,1.55], mark:[.65,.81,1]},
+    {name:'Garden of Oblivion',    color:[.57,1.47,.70], mark:[.52,.93,.28]}
   ];
 
   // 마지막 값은 기존 렌더러의 메시 계열. 적의 실제 능력치는 별도로 설정.
   const mobs = [
-    {name:'잔향 망령', hp:18, speed:1.45, r:.35, hurt:8, drop:1, form:0},
-    {name:'섬광 추격자', hp:15, speed:2.48, r:.29, hurt:9, drop:1, form:1},
-    {name:'철갑 망자', hp:55, speed:1.07, r:.56, hurt:13, drop:3, form:2},
-    {name:'균열 거인', hp:100, speed:1.24, r:.68, hurt:16, drop:5, form:3},
-    {name:'쌍핵 무리', hp:26, speed:1.76, r:.40, hurt:7, drop:1, form:0}
+    {name:'Echo Wraith', hp:18, speed:1.45, r:.35, hurt:8, drop:1, form:0},
+    {name:'Flash Stalker', hp:15, speed:2.48, r:.29, hurt:9, drop:1, form:1},
+    {name:'Ironclad Dead', hp:55, speed:1.07, r:.56, hurt:13, drop:3, form:2},
+    {name:'Rift Giant', hp:100, speed:1.24, r:.68, hurt:16, drop:5, form:3},
+    {name:'Twin-Core Swarm', hp:26, speed:1.76, r:.40, hurt:7, drop:1, form:0}
   ];
 
   const bosses = [
-    {name:'공허의 종지기', hint:'발밑을 겨냥한 원형 충격파',
+    {name:'Bellkeeper of the Void', hint:'Ring shockwave aimed at your feet',
      hp:1, speed:1.65, cd:3.15, color:[.62,.22,1]},
-    {name:'번개 직조자', hint:'진행 방향을 가로막는 일렬 낙뢰',
+    {name:'Lightning Weaver', hint:'A line of lightning strikes across your path',
      hp:.84, speed:1.87, cd:3.40, color:[.10,.89,1]},
-    {name:'적철 군주', hint:'일직선으로 이어지는 넓은 분화 지대',
+    {name:'Iron Sovereign', hint:'A wide line of craters in a row',
      hp:1.12, speed:1.32, cd:3.95, color:[1,.28,.13]},
-    {name:'백야의 눈', hint:'플레이어 주변을 둘러싼 장판 — 중앙이 안전',
+    {name:'Eye of the White Night', hint:'A ring of danger around you — the center is safe',
      hp:.90, speed:1.48, cd:3.55, color:[.65,.84,1]},
-    {name:'쌍월 포식자', hint:'좌우에서 닫히는 장판 — 세로로 빠져나가세요',
+    {name:'Twin-Moon Devourer', hint:'Zones closing in from both sides — slip out vertically',
      hp:.95, speed:1.72, cd:3.35, color:[.48,1,.32]}
   ];
 
@@ -1786,7 +1786,7 @@ function frame(now){
       s.p.kit[perk]=1;
       if(perk===8){ s.p.max+=18; s.p.hp=s.p.max; }
     }
-    msg(s,`${c.stage}구역 · ${maps[p.map].name}`);
+    msg(s,`Zone ${c.stage} · ${maps[p.map].name}`);
     return s;
   }
 
@@ -1943,7 +1943,7 @@ function frame(now){
     if(!s.bossSeen && s.t+dt>=p.bossAt){
       s.bossSeen=true;
       spawn(s,4,...place(s,11));
-      msg(s,`경보 · ${bosses[p.boss].name}`);
+      msg(s,`Alert · ${bosses[p.boss].name}`);
       s.ev.push('boss');
     }
 
@@ -1989,7 +1989,7 @@ function frame(now){
       if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){
         const err=gl.getShaderInfoLog(sh);
         gl.deleteShader(sh); gl.deleteProgram(program);
-        console.warn('캠페인 셰이더 대체:',err);
+        console.warn('Campaign shader fallback:',err);
         return base.buildProgram();
       }
       gl.attachShader(program,sh); gl.deleteShader(sh);
@@ -2036,14 +2036,14 @@ function frame(now){
     base.hud();
     if(HUD.hidden||!run.camp) return;
     const c=run.camp,p=c.plan,b=run.enemies.find(e=>e.type===4);
-    $('kills').textContent=`${c.stage}구역 · 처치 ${run.kills} · LV ${run.p.lv}${botOn?' · 자동':''}`;
-    $('phase').textContent=run.bossDead?`${mmss(p.limit)}까지 생존`:
-      b?(run.t>=p.limit?'연장전 · ':'')+bosses[p.boss].name:
+    $('kills').textContent=`Zone ${c.stage} · Kills ${run.kills} · LV ${run.p.lv}${botOn?' · Auto':''}`;
+    $('phase').textContent=run.bossDead?`Survive until ${mmss(p.limit)}`:
+      b?(run.t>=p.limit?'Overtime · ':'')+bosses[p.boss].name:
       `${maps[p.map].name} / ${mmss(p.limit)}`;
     if(b){$('bossName').textContent=bosses[p.boss].name;
-     $('bossHint').textContent=bosses[p.boss].hint+' — 조심하세요!';
-     $('bossCardName').textContent=bosses[p.boss].name+' 출현';
-     const bimg=$('bossCardImg');if(bimg)bimg.alt=bosses[p.boss].name+' 초상'}
+     $('bossHint').textContent=bosses[p.boss].hint+' — watch out!';
+     $('bossCardName').textContent=bosses[p.boss].name+' appears';
+     const bimg=$('bossCardImg');if(bimg)bimg.alt=bosses[p.boss].name+' portrait'}
   };
 
   upgrade = function(i) {
@@ -2065,33 +2065,33 @@ function frame(now){
         window.Neoburi.submitScore(getCampScore(c.stage, c.totalKills), { stage: c.stage, kills: c.totalKills });
       }
       panel.innerHTML=`
-        <div class="eyebrow">${c.stage}구역 돌파 · 누적 ${c.totalKills} 처치</div>
-        <h2>다음 구역: ${maps[next.map].name}</h2>
-        <div class="scoreLine">점수 ${getCampScore(c.stage, c.totalKills)} <span>· 구역 돌파 ×500 + 처치 ×10</span></div>
-        <div class="stats"><div><b>${mmss(run.t)}</b><span>이 구역 생존</span></div>
-        <div><b>${run.kills}</b><span>이 구역 처치</span></div><div><b>×${maxCombo}</b><span>최고 콤보</span></div></div>
-        <p>주력 적 <strong>${mobs[next.mob].name}</strong> ·
-        보스 <strong>${bosses[next.boss].name}</strong><br>
-        ${bosses[next.boss].hint}. 체력은 회복되고 기존 강화는 초기화됩니다.
-        아래 특전 하나만 다음 구역에 적용됩니다.</p>
+        <div class="eyebrow">Zone ${c.stage} cleared · ${c.totalKills} total kills</div>
+        <h2>Next zone: ${maps[next.map].name}</h2>
+        <div class="scoreLine">Score ${getCampScore(c.stage, c.totalKills)} <span>· Zone clear ×500 + Kills ×10</span></div>
+        <div class="stats"><div><b>${mmss(run.t)}</b><span>Survived here</span></div>
+        <div><b>${run.kills}</b><span>Kills here</span></div><div><b>×${maxCombo}</b><span>Best Combo</span></div></div>
+        <p>Main enemy <strong>${mobs[next.mob].name}</strong> ·
+        Boss <strong>${bosses[next.boss].name}</strong><br>
+        ${bosses[next.boss].hint}. HP is restored and current upgrades reset.
+        Only one perk below carries into the next zone.</p>
         <div class="choices">${c.choices.map((i,j)=>`
-          <button class="card" data-up="${i}"><span class="rarity">다음 구역 특전</span><b><span class="upIcon">${UP_ICONS[i]}</span>${j+1} · ${UP[i][0]}</b>
-          <span>${i===8?'최대 체력 118로 시작':UP[i][1]}</span></button>`).join('')}</div>
-        <div class="row" style="margin-top:12px"><button class="primary" data-act="title">런 종료</button></div>
-        <p class="linkrow"><a data-act="snap">PNG 저장</a></p>`;
+          <button class="card" data-up="${i}"><span class="rarity">Next-zone perk</span><b><span class="upIcon">${UP_ICONS[i]}</span>${j+1} · ${UP[i][0]}</b>
+          <span>${i===8?'Start with 118 max HP':UP[i][1]}</span></button>`).join('')}</div>
+        <div class="row" style="margin-top:12px"><button class="primary" data-act="title">End Run</button></div>
+        <p class="linkrow"><a data-act="snap">Save PNG</a></p>`;
       return;
     }
 
     base.show(name);
     if(name==='title'){
-      panel.querySelector('.eyebrow').textContent='절차 생성 3D 아레나 · 무한 캠페인';
-      panel.querySelector('h1').textContent='무한 철야';
+      panel.querySelector('.eyebrow').textContent='Procedural 3D arena · Endless campaign';
+      panel.querySelector('h1').textContent='Endless Vigil';
       panel.querySelector('p').innerHTML=
-        '<span class="ic"><svg viewBox="0 0 16 16" fill="#fbbf24"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 11l-3.8 2 .8-4.5-3-3L6 5z"/></svg></span> <b>보스 격파 + 제한 시간 생존 → 다음 구역</b> · 첫 구역 4:30 · 이후 1:50~2:20<br>'+
-        '<span class="ic"><svg viewBox="0 0 16 16" fill="#d9ff87"><path d="M8 1 13 8 8 15 3 8z"/></svg></span> <b>구역 전환 시 강화 초기화 · 특전 하나만 선택</b><br>'+
-        '<span class="ic"><svg viewBox="0 0 16 16" fill="#2de2e6"><path d="M9 1 2 9h4l-1 6 8-9H9l0-5z"/></svg></span> <b>위험 콤보</b> 대시·근접 처치만 카운트 · 피격 시 초기화 · <b>집중 사격</b> J/클릭 6초';
+        '<span class="ic"><svg viewBox="0 0 16 16" fill="#fbbf24"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 11l-3.8 2 .8-4.5-3-3L6 5z"/></svg></span> <b>Slay the boss + survive the time limit → next zone</b> · First zone 4:30 · then 1:50–2:20<br>'+
+        '<span class="ic"><svg viewBox="0 0 16 16" fill="#d9ff87"><path d="M8 1 13 8 8 15 3 8z"/></svg></span> <b>Upgrades reset on zone change · pick one perk</b><br>'+
+        '<span class="ic"><svg viewBox="0 0 16 16" fill="#2de2e6"><path d="M9 1 2 9h4l-1 6 8-9H9l0-5z"/></svg></span> <b>Risk Combo</b> Only dash and close kills count · resets on hit · <b>Focused Fire</b> J/click, 6s';
       const button=document.createElement('button');
-      button.textContent='캠페인 검사'; button.onclick=campaignQA;
+      button.textContent='Campaign Check'; button.onclick=campaignQA;
       panel.querySelector('.row').append(button);
     }
     if(name==='lost' && run.camp){
@@ -2103,9 +2103,9 @@ function frame(now){
         window.Neoburi.clearSave();
       }
       panel.querySelector('p').innerHTML=
-        `<strong>${c.stage}구역 · ${maps[c.plan.map].name}</strong>에서 종료<br>`+
-        `구역 ${c.stage-1}개 돌파 · 누적 ${totalKills} 처치 · `+
-        `총 ${mmss(c.totalTime+run.t)} 생존`;
+        `<strong>Zone ${c.stage} · ${maps[c.plan.map].name}</strong> — run ended<br>`+
+        `${c.stage-1} zones cleared · ${totalKills} total kills · `+
+        `${mmss(c.totalTime+run.t)} total survived`;
     }
   };
 
@@ -2130,18 +2130,18 @@ function frame(now){
       }
       prev=p;
     }
-    check(distinct,'250구역 동안 맵·주력 적·보스 각각 연속 중복 없음');
-    check(bags,'각 5구역 묶음마다 맵·주력 적·보스 전 종류 1회씩 등장');
+    check(distinct,'No consecutive repeats of map, main enemy, or boss across 250 zones');
+    check(bags,'Every 5-zone set contains each map, main enemy, and boss once');
 
     const d=campaign(17);
     let s=enter(d,plan(d,1),null);
     s.p.kit[0]=5; s.p.hp=1; s.p.lv=12; s.kills=99;
     const next=offerNext(s); offerNext(s);
-    check(d.totalKills===99&&new Set(d.choices).size===3,'중복 집계 방지 및 특전 3종 제안');
+    check(d.totalKills===99&&new Set(d.choices).size===3,'No double counting, and 3 perks offered');
     s=enter(d,next,4);
     check(s.camp.stage===2&&s.p.lv===1&&s.p.hp===s.p.max&&
       s.p.kit[4]===1&&s.p.kit.reduce((a,b)=>a+b,0)===1&&s.kills===0,
-      '구역 전환: 레벨·체력·강화 초기화, 단일 특전만 적용');
+      'Zone change: level, HP, and upgrades reset; one perk only');
 
     const nil={x:0,z:0,dash:false};
     let patterns=true;
@@ -2155,22 +2155,22 @@ function frame(now){
       b.cast=DT/2; step(q,nil,DT);
       patterns &&= q.haz.length===[1,5,3,6,2][i];
     }
-    check(patterns,'보스 5종의 실제 전투 스텝과 경고 장판 개수 확인');
+    check(patterns,'All 5 bosses: live combat steps and warning-zone counts verified');
 
     s.t=s.camp.plan.limit;
     step(s,nil,DT);
-    check(s.mode==='play'&&s.enemies.some(e=>e.type===4),'제한 시간이 지나도 보스 생존 시 연장전');
+    check(s.mode==='play'&&s.enemies.some(e=>e.type===4),'Overtime when the boss survives past the limit');
     const b=s.enemies.find(e=>e.type===4);
     if(b)b.hp=0;
     step(s,nil,DT);
-    check(s.bossDead&&s.mode==='won','단축 구역에서도 시간 충족 + 보스 격파로 클리어');
+    check(s.bossDead&&s.mode==='won','Short zone clears on time + boss kill');
 
     screen='campaign-qa'; clearInput(); veil.hidden=false; HUD.hidden=true;
-    panel.innerHTML='<div class="eyebrow">무한 철야 · 규칙 검사</div>'+
-      '<h2>캠페인 검사</h2><pre id="campaignLog"></pre>'+
-      '<p>이 검사는 규칙 검사입니다. 실제 전투 밸런스는 자동 플레이 보기로 확인하세요.</p>'+
-      '<div class="row"><button data-act="title">타이틀</button></div>';
-    $('campaignLog').textContent=lines.join('\n')+`\n\n${pass} 통과 / ${fail} 실패`;
+    panel.innerHTML='<div class="eyebrow">Endless Vigil · Rules check</div>'+
+      '<h2>Campaign Check</h2><pre id="campaignLog"></pre>'+
+      '<p>This is a rules check. Check live balance with Watch Autoplay.</p>'+
+      '<div class="row"><button data-act="title">Title</button></div>';
+    $('campaignLog').textContent=lines.join('\n')+`\n\n${pass} passed / ${fail} failed`;
   }
 })();
 
@@ -2194,7 +2194,7 @@ show = function (name) {
       const btn = document.createElement('button');
       btn.className = 'primary';
       btn.dataset.act = 'continue';
-      btn.textContent = `이어하기 (${saved.stage}구역)`;
+      btn.textContent = `Continue (Zone ${saved.stage})`;
       btn.onclick = () => window.__neoburiNeonResume && window.__neoburiNeonResume();
       row.prepend(btn);
     }
@@ -2216,7 +2216,7 @@ if (window.Neoburi) {
 dmgInit();try{initGL();show('title');requestAnimationFrame(frame)}
 catch(e){renderError=e.message;show('error')}
 G.addEventListener('webglcontextlost',e=>{
- e.preventDefault();renderOK=false;renderError='WebGL 컨텍스트가 중단되었습니다. 페이지를 새로 열어 주세요.';
+ e.preventDefault();renderOK=false;renderError='The WebGL context was lost. Please reload the page.';
  if(!testing)show('error');
 });
 G.addEventListener('webglcontextrestored',()=>{
