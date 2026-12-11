@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" role="img" aria-label="네온 간판 기호 3: 떠오르는 새벽 해와 파도">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" role="img" aria-label="Neon sign glyph 3: rising dawn sun and waves">
   <defs><filter id="g" x="-60%" y="-60%" width="220%" height="220%">
     <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter></defs>
@@ -15,5 +15,5 @@
     <path d="M28 158 q8 -10 16 0 t16 0 t16 0 t16 0"/>
     <path d="M28 182 q8 -10 16 0 t16 0 t16 0 t16 0"/>
   </g>
-  <text x="60" y="222" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#FBBF24" letter-spacing="2">새벽</text>
+  <text x="60" y="222" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#FBBF24" letter-spacing="2">DAWN</text>
 </svg>

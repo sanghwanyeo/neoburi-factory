@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" role="img" aria-label="보스 초상: 쌍월 포식자">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" role="img" aria-label="Boss portrait: Twin-Moon Devourer">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#070711"/><stop offset=".6" stop-color="#1A1B2E"/>
@@ -29,6 +29,6 @@
   <path d="M150 420 L120 560 M330 420 L360 560" stroke="#070711" stroke-width="26" stroke-linecap="round"/>
   <path d="M214 446 A26 26 0 1 0 214 494 A18 18 0 1 1 214 446 Z" fill="#D9FF87" filter="url(#g)"/>
   <path d="M266 446 A26 26 0 1 1 266 494 A18 18 0 1 0 266 446 Z" fill="#FF2E88" filter="url(#g)"/>
-  <text x="240" y="52" text-anchor="middle" font-family="monospace" font-size="20" font-weight="bold" fill="#D9FF87" letter-spacing="4">쌍월 포식자</text>
+  <text x="240" y="52" text-anchor="middle" font-family="monospace" font-size="20" font-weight="bold" fill="#D9FF87" letter-spacing="4">TWIN-MOON DEVOURER</text>
   <text x="240" y="592" text-anchor="middle" font-family="monospace" font-size="12" fill="#D9FF87" letter-spacing="3">TWIN MOON DEVOURER · 04:30</text>
 </svg>

@@ -213,6 +213,17 @@ p{line-height:1.55;color:var(--dim);margin:.7em 0 1em}
  border-radius:999px;padding:4px 10px;background:#ffffff08;white-space:nowrap}
 .setRow{display:flex;align-items:center;gap:10px;font-size:.85rem;font-weight:700;color:var(--ink);padding:6px 2px}
 .setRow input{flex:1;accent-color:var(--lime);min-height:44px}
+.setRow button{flex:none;min-width:44px;min-height:44px;padding:.4rem .6rem}
+/* Itch-style title menu: one big PLAY + vertical stack; corner sound toggle. */
+.panel{position:relative}
+.titleMenu{flex-direction:column;align-items:stretch}
+.titleMenu button{min-height:48px}
+.titleMenu .playBtn{min-height:58px;font-size:1.15rem;letter-spacing:.02em}
+.titleFoot{text-align:center;font-size:.72rem;color:var(--dim);margin:14px 0 0}
+.titleSound{position:absolute;top:12px;right:12px;width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center;border-radius:12px;background:#171628dd}
+.titleSound .ic svg{width:18px;height:18px}
+html.nojoy #stickHome,html.nojoy #stick{display:none!important}
+@media(pointer:fine){.joyRow{display:none}}
 .scoreLine{font-size:1.05rem;font-weight:800;color:var(--gold);margin:6px 0}
 .scoreLine span{color:var(--dim);font-size:.78rem;font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
@@ -1220,7 +1231,7 @@ function consume(s){
   if(e==='gem'&&s.t>=gemAt){tone(580,860,.105,.07);gemAt=s.t+.10}
   if(e==='dash')tone(270,54,.22,.16,'triangle');
   if(e==='focus')tone(880,220,.18,.16,'square');
-  if(e==='hurt')tone(95,34,.21,.21,'sawtooth');
+  if(e==='hurt'){tone(95,34,.21,.21,'sawtooth');if(vibOn&&navigator.vibrate)navigator.vibrate(40)}
   if(e==='pulse')tone(126,48,.27,.14,'triangle');
   if(e==='warn'){tone(330,220,.22,.17,'triangle');
    // Art: elite horn — low brass-like swell (view/audio only).
@@ -1249,6 +1260,9 @@ let run=newRun(0x534f4c),screen='title',acc=0,last=0,botOn=false,testing=false;
 let maxCombo=0,lowHpWarned=false,prevCombo=0,lastNote='',bannerUntil=0,firstHintDone=false,exitArmed=false;
 let dmgOn=true,vol=.38;
 try{dmgOn=localStorage.getItem('neon-vigil-dmgnum')!=='0';const v=parseFloat(localStorage.getItem('neon-vigil-vol')||'');if(!isNaN(v))vol=Math.min(1,Math.max(0,v))}catch(e){}
+let vibOn=true,joyOn=true;
+try{vibOn=localStorage.getItem('neon-vigil-vib')!=='0';joyOn=localStorage.getItem('neon-vigil-joy')!=='0'}catch(e){}
+if(!joyOn)document.documentElement.classList.add('nojoy');
 let reducedMotion=false,guideShown=false,bossFlashDone=false,returnTo='title';
 try{reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
 if(reducedMotion)document.documentElement.classList.add('rm');
@@ -1294,17 +1308,19 @@ function show(name){
  veil.classList.toggle('dawn',name==='won'||name==='lost');
  if(name==='play')return;
  const wrap=(label,title,body)=>`<div class="eyebrow">${label}</div><h2>${title}</h2>${body}`;
- if(name==='title')panel.innerHTML=`<div class="eyebrow">Single HTML · Procedural 3D arena</div>
+ if(name==='title')panel.innerHTML=`<button class="titleSound" data-act="mute" title="Mute (M)" aria-label="Mute">${soundIcon()}</button>
+  <div class="eyebrow">Single HTML · Procedural 3D arena</div>
   <img class="keyart" src="assets/key-art-title.svg" alt="Rain-soaked neon ruins at dawn — key art" onerror="this.style.display='none'">
   <div class="glyphRow" aria-hidden="true"><img src="assets/neon-sign-glyph-01.svg" alt=""><img src="assets/neon-sign-glyph-02.svg" alt=""><img src="assets/neon-sign-glyph-03.svg" alt=""></div>
   <h1>Neon Vigil</h1>
   <p class="titleLines"><span class="ic"><svg viewBox="0 0 16 16" fill="#fbbf24"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 11l-3.8 2 .8-4.5-3-3L6 5z"/></svg></span> <b>Survive 04:30 + slay the Bellkeeper</b> to win<br>
   <span class="ic"><svg viewBox="0 0 16 16" fill="#d9ff87"><path d="M8 1 13 8 8 15 3 8z"/></svg></span> <b>Kills → Light shards → Upgrades</b> to power up<br>
   <span class="ic"><svg viewBox="0 0 16 16" fill="#2de2e6"><path d="M9 1 2 9h4l-1 6 8-9H9l0-5z"/></svg></span> Move WASD · drag · Space Dash · J/click Focused Fire</p>
-  <div class="row"><button class="primary" data-act="start">Begin the Vigil</button>
-  <button data-act="demo">Watch Autoplay</button><button data-act="qa">Auto Check</button>
-  <button data-act="rules">Controls · Rules</button><button data-act="settings" aria-label="Settings"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg></span> Settings</button></div>
-  <p class="hint">WASD / arrows · Space Dash · J / click Focused Fire · auto-attack<br>Touch: drag to move · Dash button · tap screen for Focused Fire</p>`;
+  <div class="row titleMenu"><button class="primary playBtn" data-act="start">Begin the Vigil</button>
+  <button data-act="settings" aria-label="Settings"><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg></span> Settings</button>
+  <button data-act="rules">How to Play</button></div>
+  <p class="hint">WASD / arrows · Space Dash · J / click Focused Fire · auto-attack<br>Touch: drag to move · Dash button · tap screen for Focused Fire</p>
+  <p class="titleFoot">v1.0 · NEOBURI · Single-file survival prototype</p>`;
  if(name==='pause')panel.innerHTML=wrap('Paused','Catch your breath',
   `<div class="stats"><div><b>${mmss(run.t)}</b><span>Survived</span></div>
   <div><b>${run.kills}</b><span>Kills</span></div><div><b>LV ${run.p.lv}</b><span>Level</span></div></div>
@@ -1312,8 +1328,8 @@ function show(name){
   <div><b>×${maxCombo}</b><span>Best Combo</span></div><div><b>${Math.ceil(run.p.hp)} / ${run.p.max}</b><span>HP</span></div></div>
   <div class="buildList">${UP.map((u,i)=>kit(run.p,i)>0?`<span>${u[0]} ×${kit(run.p,i)}</span>`:'').join('')||'<span>No upgrades yet — pick one on level-up</span>'}</div>
   <div class="controlsRecap"><b>Move</b> WASD · arrows · drag<br><b>Dash</b> Space · Dash button<br><b>Focused Fire</b> J · click · screen tap</div>
-  <div class="row"><button class="primary" data-act="resume">Resume</button>
-  <button data-act="mute">${muted?'Sound On':'Sound Off'}</button><button data-act="settings">Settings</button><button data-act="title">End Run</button></div>`);
+  <div class="row" style="flex-direction:column;align-items:stretch"><button class="primary" data-act="resume">Resume</button>
+  <button data-act="settings">Settings</button><button data-act="restart">Restart Run</button><button data-act="title">End Run</button></div>`);
  if(name==='upgrade')panel.innerHTML=wrap(`Grow · LV ${run.p.lv}`,'Where will the light go?',
   `<p class="hint" style="margin-top:0">Pick 1 of 3 — combat is paused until you choose.</p>
   <div class="choices">${run.offers.map((i,j)=>upCard(i,j)).join('')}</div>
@@ -1347,10 +1363,13 @@ function show(name){
  if(name==='settings')panel.innerHTML=wrap('Settings','Game settings',
   `<div class="row" style="flex-direction:column;align-items:stretch">
   <button data-act="mute">${muted?'Sound On':'Sound Off'}</button>
-  <label class="setRow">Volume <input type="range" id="volRange" min="0" max="100" value="${Math.round(vol*100)}" data-setting="vol" aria-label="Volume"></label>
+  <label class="setRow">Volume <button class="step" data-act="volDown" aria-label="Volume down">−</button><input type="range" id="volRange" min="0" max="100" value="${Math.round(vol*100)}" data-setting="vol" aria-label="Volume"><button class="step" data-act="volUp" aria-label="Volume up">+</button></label>
   <button data-act="dmgnum">Damage numbers ${dmgOn?'On':'Off'}</button>
   <button data-act="motion">${reducedMotion?'Turn screen shake on':'Reduce screen shake (currently '+(reducedMotion?'Reduced':'On')+')'}</button>
-  <button disabled>Vibration — coming soon</button></div>
+  <button data-act="vib">Vibration ${vibOn?'On':'Off'}</button>
+  <button class="joyRow" data-act="joy">Visible Joystick ${joyOn?'On':'Off'}</button>
+  <button data-act="fullscreen">${document.fullscreenElement?'Exit Fullscreen':'Fullscreen'}</button>
+  <button class="ghost" data-act="resetSettings">Reset settings</button></div>
   <div class="row" style="margin-top:12px"><button class="primary" data-act="back">Back</button></div>`);
  if(name==='guide')panel.innerHTML=wrap('First Vigil Guide','Four things to know',
   `<div class="guideSteps">
@@ -1360,7 +1379,7 @@ function show(name){
   <div class="guideStep"><span class="upIcon">${UP_ICONS[3]}</span><div><b>4 · Risk Combo</b><span>Only dash grazes and kills within 2m build combo. Taking a hit resets it, and combos of 10/25/50 grant bonuses.</span></div></div>
   </div><div class="dots">● ○ ○ ○</div>
   <div class="row"><button class="primary" data-act="guideStart">Got it — Begin the Vigil</button></div>
-  <p class="hint">This guide shows once, on your first run. You can reopen it from Controls on the title screen.</p>`);
+  <p class="hint">This guide shows once, on your first run.</p>`);
 }
 function start(auto){
  audio();botOn=auto;acc=0;beat=-1;shotAt=gemAt=0;
@@ -1444,9 +1463,11 @@ function hud(){
  if(b)$('bossCardBar').style.width=100*b.hp/b.max+'%';
 }
 function togglePause(){if(screen==='play')show('pause');else if(screen==='pause')show('play')}
+function soundIcon(){return muted?'<span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6v4h3l4 3V3L5 6H2z" fill="currentColor" stroke="none"/><path d="M11 5l4 6M15 5l-4 6"/></svg></span>':'<span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6v4h3l4 3V3L5 6H2z" fill="currentColor" stroke="none"/><path d="M11 5.5a4 4 0 0 1 0 5M13 3.5a7 7 0 0 1 0 9"/></svg></span>'}
 function mute(){
  audio();muted=!muted;if(bus)bus.gain.value=muted?0:vol;
- $('sound').innerHTML=muted?'<span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6v4h3l4 3V3L5 6H2z" fill="currentColor" stroke="none"/><path d="M11 5l4 6M15 5l-4 6"/></svg></span>':'<span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6v4h3l4 3V3L5 6H2z" fill="currentColor" stroke="none"/><path d="M11 5.5a4 4 0 0 1 0 5M13 3.5a7 7 0 0 1 0 9"/></svg></span>';
+ $('sound').innerHTML=soundIcon();
+ const ts=document.querySelector('.titleSound');if(ts)ts.innerHTML=soundIcon();
  toast(muted?'Muted':'Sound on');
  if(screen==='pause'||screen==='settings')show(screen);
 }
@@ -1457,7 +1478,7 @@ panel.addEventListener('click',e=>{
  if(b.tagName==='A')e.preventDefault();
  switch(b.dataset.act){
  case 'start':start(false);break;case 'demo':start(true);break;
- case 'resume':show('play');break;case 'mute':mute();break;
+ case 'resume':show('play');break;case 'restart':start(false);break;case 'mute':mute();break;
  case 'title':
   if(screen==='pause'&&!exitArmed){exitArmed=true;b.textContent='Really quit? Tap again to end the run';
    setTimeout(()=>{exitArmed=false;if(screen==='pause')show('pause')},3000);break}
@@ -1472,6 +1493,27 @@ panel.addEventListener('click',e=>{
  case 'reload':location.reload();break;
  case 'motion':reducedMotion=!reducedMotion;
   document.documentElement.classList.toggle('rm',reducedMotion);show('settings');break;
+ case 'volDown':vol=Math.max(0,Math.round((vol-.1)*100)/100);
+  try{localStorage.setItem('neon-vigil-vol',String(vol))}catch(e){}if(bus&&!muted)bus.gain.value=vol;show('settings');break;
+ case 'volUp':vol=Math.min(1,Math.round((vol+.1)*100)/100);
+  try{localStorage.setItem('neon-vigil-vol',String(vol))}catch(e){}if(bus&&!muted)bus.gain.value=vol;show('settings');break;
+ case 'vib':vibOn=!vibOn;
+  try{localStorage.setItem('neon-vigil-vib',vibOn?'1':'0')}catch(e){}show('settings');break;
+ case 'joy':joyOn=!joyOn;
+  try{localStorage.setItem('neon-vigil-joy',joyOn?'1':'0')}catch(e){}
+  document.documentElement.classList.toggle('nojoy',!joyOn);show('settings');break;
+ case 'fullscreen':
+  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}
+  else{document.documentElement.requestFullscreen().catch(()=>{})}
+  break;
+ case 'resetSettings':
+  vol=.38;dmgOn=true;vibOn=true;joyOn=true;muted=false;
+  try{reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){reducedMotion=false}
+  try{localStorage.removeItem('neon-vigil-vol');localStorage.removeItem('neon-vigil-dmgnum');localStorage.removeItem('neon-vigil-vib');localStorage.removeItem('neon-vigil-joy')}catch(e){}
+  document.documentElement.classList.toggle('rm',reducedMotion);document.documentElement.classList.remove('nojoy');
+  if(bus)bus.gain.value=vol;$('sound').innerHTML=soundIcon();
+  const ts2=document.querySelector('.titleSound');if(ts2)ts2.innerHTML=soundIcon();
+  show('settings');break;
  }
 });
 panel.addEventListener('input',e=>{
@@ -1493,7 +1535,7 @@ window.addEventListener('keydown',e=>{
  }
  if(e.repeat)return;
  if(e.code==='KeyJ'&&screen==='play'&&!e.repeat)focusTap=true;
- if(e.code==='KeyP'||e.code==='Escape')togglePause();
+ if(e.code==='KeyP'||e.code==='Escape'){if(screen==='settings')show(returnTo||'title');else togglePause()}
  if(e.code==='KeyM'&&!testing)mute();
  if(e.code==='KeyH'&&!testing&&renderOK)saveShot();
  if(screen==='upgrade'&&/^Digit[123]$/.test(e.code))upgrade(run.offers[+e.code.at(-1)-1]);
@@ -1501,6 +1543,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>holds.delete(e.code));
 window.addEventListener('blur',()=>{if(screen==='play')show('pause');else clearInput()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='play')show('pause')});
+document.addEventListener('fullscreenchange',()=>{if(screen==='settings')show('settings')});
 G.onpointerdown=e=>{
  if(screen!=='play')return;
  if(e.pointerType==='mouse'){focusTap=true;return}
