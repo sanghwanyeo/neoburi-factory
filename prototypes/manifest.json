@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T07:12:42.130Z",
+  "updatedAt": "2026-12-11T07:40:10.469Z",
   "count": 11,
   "prototypes": [
     {
@@ -62,7 +62,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./neon-vigil/",
-      "updatedAt": "2026-12-11T07:12:38.610Z",
+      "updatedAt": "2026-12-11T07:40:08.565Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -174,7 +174,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./animal-kingdom/",
-      "updatedAt": "2026-12-11T07:12:38.748Z",
+      "updatedAt": "2026-12-11T07:40:08.849Z",
       "promotedWorker": null,
       "hubUrl": null
     }
