@@ -7,7 +7,7 @@
 <title>사후세계 환승센터 — 1일 근무</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;700&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
 --night:#3E4A5C;--night-deep:#232B33;--panel:#F5EBD7;--card:#F5EBD7;--line:#3A3340;--line-soft:#8A6B4F;
@@ -21,14 +21,14 @@ html,body{margin:0;min-height:100%;background:#3E4A5C;color:#F5EBD7}
 body{font:15px/1.5 "Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
   font-family:"Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-button{font-family:"Noto Serif KR",serif;font-weight:700;color:#3A3340;background:#F5EBD7;border:2px solid #3A3340;border-radius:6px;
+button{font-family:"Noto Serif KR",serif;font-weight:700;color:#3A3340;background:#F5EBD7 url(./assets/btn-paper-tag.svg) center/100% 100% no-repeat;border:2px solid #3A3340;border-radius:6px;
   min-height:52px;padding:10px 14px;cursor:pointer;touch-action:manipulation;box-shadow:0 2px 0 rgba(58,51,64,.35)}
 button:active{transform:translateY(1px)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible{outline:3px solid #B8934A;outline-offset:2px}
-.primary{background:#8A6B4F;border-color:#3A3340;color:#F5EBD7;font-weight:700}
-.danger{background:#8C2B2B;border-color:#3A3340;color:#F5EBD7}
-.ghost{background:#F5EBD7;border-color:#3A3340}
+.primary{background:#8A6B4F url(./assets/btn-wood-plaque-primary.svg) center/contain no-repeat;border-color:#3A3340;color:#3A3340;font-weight:700}
+.danger{background:#F5EBD7 url(./assets/btn-paper-tag.svg) center/100% 100% no-repeat;border-color:#3A3340;color:#8C2B2B}
+.ghost{background:#F5EBD7 url(./assets/btn-paper-tag.svg) center/100% 100% no-repeat;border-color:#3A3340}
 [hidden]{display:none!important}
 #app{width:min(100%,1120px);margin:0 auto;padding:10px 12px 20px;display:grid;gap:10px}
 h1{font-size:clamp(26px,7vw,38px);line-height:1.1;margin:6px 0}
@@ -50,23 +50,23 @@ p{margin:6px 0}
 .plat h3{margin:0 0 2px;font-size:15px;word-break:keep-all;font-family:"Noto Serif KR",serif}
 .plat .eta{font-size:22px;font-weight:700;font-family:"Black Han Sans",sans-serif}
 .plat .dots{font-size:15px;letter-spacing:2px;min-height:22px}
-.plat button{min-height:40px;width:100%;padding:4px 6px;font-size:13px;margin-top:4px}
+.plat button{min-height:40px;width:100%;padding:4px 6px;font-size:13px;margin-top:4px;background:#F5EBD7 url(./assets/btn-ticket-depart.svg) center/100% 100% no-repeat}
 .plat .leak{color:#8C2B2B;font-weight:700}
-.plat .leakbar{height:6px;background:#E3D7BC;border:1px solid #3A3340;border-radius:3px;overflow:hidden;margin-top:2px}
-.plat .leakbar>div{height:6px;background:#8C2B2B}
-.vote-bar{height:8px;background:#E3D7BC;border:1px solid #3A3340;border-radius:4px;overflow:hidden;margin:2px 0 6px}
-.vote-bar>div{height:8px;background:#B8934A}
+.plat .leakbar{height:12px;background:#F5EBD7 url(./assets/ui-ruled-gauge.svg) center/100% 100% no-repeat;border:2px solid #3A3340;border-radius:6px;overflow:hidden;margin-top:2px}
+.plat .leakbar>div{height:12px;background:#8C2B2B}
+.vote-bar{height:12px;background:#F5EBD7 url(./assets/ui-ruled-gauge.svg) center/100% 100% no-repeat;border:2px solid #3A3340;border-radius:6px;overflow:hidden;margin:2px 0 6px}
+.vote-bar>div{height:12px;background:#B8934A}
 .waiting{font-size:13px;color:#FFC978;min-height:18px;text-align:center}
 .passenger{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;background:#F5EBD7;border:2px solid #3A3340;border-radius:6px;padding:10px}
-.avatar{width:96px;height:120px;border-radius:6px;background:#E3D7BC;
+.avatar{width:96px;height:120px;border-radius:6px;background:#3E4A5C url(./assets/tex-wood-counter.jpg) center/cover;
   border:2px solid #3A3340;overflow:hidden;position:relative}
 .avatar svg{width:100%;height:100%;display:block}
 .keepsake-badge{position:absolute;right:4px;bottom:4px;display:inline-flex;align-items:center;gap:2px;background:#F5EBD7;color:#3A3340;border:1.5px solid #3A3340;border-radius:6px;padding:1px 5px 1px 2px;font-size:11px;font-weight:700;font-family:"Noto Serif KR",serif}
 .keepsake-badge img{width:20px;height:20px}
 .pname{font-size:19px;font-weight:800;font-family:"Noto Serif KR",serif}
-.ptag{display:inline-block;background:#E3D7BC;color:#3A3340;border:1px solid #3A3340;border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 2px 0 0}
-.ptag.bad{background:#8C2B2B;color:#F5EBD7}
-.ptag.good{background:#4E7A5A;color:#F5EBD7}
+.ptag{display:inline-block;background:#F5EBD7 url(./assets/ui-paper-slip-small.svg) center/100% 100% no-repeat;color:#3A3340;border:1px solid #3A3340;border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 2px 0 0}
+.ptag.bad{color:#8C2B2B;font-weight:700}
+.ptag.good{color:#4E7A5A;font-weight:700}
 .clues{display:grid;gap:8px}
 .clue{background:var(--paper);color:var(--paper-ink);border:1px solid var(--brass);border-radius:6px;padding:10px;text-align:left;width:100%;min-height:52px}
 .clue .cname{font-weight:700}
@@ -76,18 +76,20 @@ p{margin:6px 0}
 .clue .hint{font-size:12px;color:var(--paper-red)}
 .stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .stamps button{min-height:64px;font-size:17px;font-weight:800}
-.stamps .heaven,.stamps .rebirth,.stamps .hell,.stamps .return{background:#F5EBD7;border-color:#3A3340;color:#3A3340}
-.stamps .heaven{border-top:6px solid #6E9E7C}
-.stamps .rebirth{border-top:6px solid #6E8DB8}
-.stamps .hell{border-top:6px solid #A84A3F}
-.stamps .return{border-top:6px solid #B8934A}
+.stamps .heaven,.stamps .rebirth,.stamps .hell,.stamps .return{border:2px solid #3A3340;color:#3A3340}
+.stamps .heaven{background:#F5EBD7 url(./assets/btn-stamp-heaven.svg) center/contain no-repeat}
+.stamps .rebirth{background:#F5EBD7 url(./assets/btn-stamp-rebirth.svg) center/contain no-repeat}
+.stamps .hell{background:#F5EBD7 url(./assets/btn-stamp-hell.svg) center/contain no-repeat}
+.stamps .return{background:#F5EBD7 url(./assets/btn-stamp-return.svg) center/contain no-repeat}
 .smuggle{width:100%;border-style:dashed}
-#log{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;font-size:13px}
-#log li{padding:3px 0;border-bottom:1px dashed #8A6B4F}
-#log li.good{color:#4E7A5A}
-#log li.bad{color:#8C2B2B}
-#log li.info{color:#5A4A3A}
-.sheet{padding:14px}
+#log{border-collapse:collapse;width:100%;font-size:13px}
+#log th{font-family:"Noto Serif KR",serif;font-size:12px;text-align:left;color:#5A4A3A;border-bottom:2px solid #3A3340;padding:2px 4px}
+#log td{padding:3px 4px;border-bottom:1px solid #B9A98A;vertical-align:top}
+#log td.log-time{font-family:"IBM Plex Mono",ui-monospace,monospace;white-space:nowrap;color:#5A4A3A}
+#log tr.good td{color:#4E7A5A}
+#log tr.bad td{color:#8C2B2B}
+#log tr.info td{color:#5A4A3A}
+.sheet{padding:14px;background-image:url(./assets/ui-sheet-frame.svg),url(./assets/tex-paper-fiber.jpg);background-size:100% 100%,360px 360px;background-repeat:no-repeat,repeat}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .actions button{flex:1 1 auto}
 .rulebox{background:var(--paper);color:var(--paper-ink);border:1px dashed var(--brass);border-radius:6px;padding:10px;font-size:13.5px;font-family:"Noto Serif KR",serif}
@@ -121,8 +123,7 @@ p{margin:6px 0}
 .plat.departing{border-color:#B8934A;animation:departpulse 1s ease-in-out infinite}
 .plat.departing .eta{color:#8A6D2F}
 @keyframes departpulse{0%,100%{box-shadow:0 0 0 2px rgba(184,147,74,.2),0 0 12px rgba(184,147,74,.25)}50%{box-shadow:0 0 0 2px rgba(184,147,74,.45),0 0 22px rgba(184,147,74,.5)}}
-.plat .headlight{display:inline-block;width:9px;height:9px;border-radius:50%;background:#FFC978;
-  box-shadow:0 0 10px 4px rgba(255,201,120,.85);margin-right:5px;vertical-align:1px}
+.plat .headlight{display:inline-block;width:6px;height:6px;border-radius:50%;background:#FFC978;margin-left:6px;vertical-align:middle}
 .stamps button{transition:box-shadow .15s,transform .1s}
 .stamps .heaven:hover,.stamps .heaven:focus-visible{box-shadow:0 0 0 2px #6E9E7C}
 .stamps .rebirth:hover,.stamps .rebirth:focus-visible{box-shadow:0 0 0 2px #6E8DB8}
@@ -137,7 +138,9 @@ body:has(#screen-ending:not([hidden]))::before{background-image:linear-gradient(
 #screen-title,#screen-ending{background-image:none;background-color:transparent;border-color:transparent;box-shadow:none}
 .stamp-ic{width:30px;height:30px;vertical-align:-7px;margin-right:2px}
 .wax-seal{float:right;width:52px;height:52px;margin:6px 0 8px 10px;border-radius:50%}
-.clues.two-col{grid-template-columns:repeat(2,1fr)}
+.clues.two-col{grid-template-columns:1fr}
+.wall-notices .clue,.wall-notices .cdesc{word-break:keep-all;line-break:strict;line-height:1.5;padding:10px}
+.wall-notices .cdesc{padding:0;margin-top:3px}
 .faction-ic{width:18px;height:18px;vertical-align:-4px;margin-right:3px}
 #screen-guide{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(35,43,51,.82);padding:16px}
 .guide-card{width:min(100%,560px);max-height:90vh;overflow:auto}
@@ -155,7 +158,7 @@ body:has(#screen-ending:not([hidden]))::before{background-image:linear-gradient(
 .ledger-page{position:absolute;left:50%;top:6px;width:56px;height:62px;background:#F5EBD7;border:1px solid #3A3340;border-radius:2px 6px 6px 2px;transform-origin:left center;animation:pageTurn 11s ease-in-out infinite}
 .ledger-turn .small{display:block;margin-top:2px}
 .rulebook-card{position:relative}
-.page-flip{position:absolute;top:10px;right:12px;width:24px;height:32px;background:#F5EBD7 repeating-linear-gradient(180deg,transparent 0 6px,#B9A98A 6px 7px);border:1px solid #3A3340;border-radius:2px 5px 5px 2px;transform-origin:left center;animation:pageTurn 9s ease-in-out infinite}
+.page-flip{position:absolute;top:10px;right:12px;width:16px;height:22px;background:#F5EBD7 repeating-linear-gradient(180deg,transparent 0 6px,#B9A98A 6px 7px);border:1px solid #3A3340;border-radius:2px 5px 5px 2px;transform-origin:left center;animation:pageTurn 9s ease-in-out infinite}
 @keyframes pageTurn{0%,58%{transform:rotateY(0deg)}72%,86%{transform:rotateY(-155deg)}100%{transform:rotateY(0deg)}}
 #screen-result .grade-stamp{animation:selfStamp 7s ease-in-out infinite}
 #screen-ending .wax-seal{animation:selfStamp 9s ease-in-out infinite}
@@ -192,7 +195,7 @@ body:has(#screen-ending:not([hidden]))::before{background-image:linear-gradient(
 .desk-grid{display:grid;grid-template-columns:1fr 300px;gap:10px;align-items:start}
 .desk-side{display:grid;gap:10px;align-content:start}
 .stamp-rail{position:sticky;bottom:8px;z-index:3;background:#6B4E35 url(./assets/tex-worn-wood.svg);background-size:240px 240px;border:2px solid #3A3340;border-radius:6px;padding:8px}
-#screen-game{padding-bottom:120px}
+#screen-game{padding-bottom:8px}
 .call-strip{display:flex;gap:10px;align-items:center;background:#6B4E35 url(./assets/tex-worn-wood.svg);background-size:240px 240px;border:2px solid #3A3340;border-radius:6px;padding:8px}
 .call-strip img{height:56px;width:auto;flex:none}
 .call-strip .number-board-wrap{flex:none}
@@ -200,7 +203,7 @@ body:has(#screen-ending:not([hidden]))::before{background-image:linear-gradient(
 .waiting-card{margin-top:10px;border:2px dashed #8A6B4F;border-radius:6px;padding:14px 10px;text-align:center;color:#5A4A3A;background:#EFE6CF}
 .waiting-card b{color:#3A3340;font-family:"Noto Serif KR",serif}
 .call-strip .waiting{flex:1;text-align:left;min-height:0;color:#F5EBD7}
-.glass-partition{height:40px;background:url(./assets/tex-frosted-glass.svg) repeat-x;background-size:auto 40px;border:2px solid #3A3340;border-radius:6px}
+.glass-partition{height:28px;background:url(./assets/tex-frosted-glass.svg) repeat-x;background-size:auto 28px;border:2px solid #3A3340;border-radius:6px}
 .wall-notices{background:#F5EBD7}
 .wall-notices p{margin:4px 0}
 .faction-tags{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
@@ -240,7 +243,7 @@ body:has(#screen-title:not([hidden])) .bg-scene,body:has(#screen-game:not([hidde
 .title-top .number-board{margin:0;width:200px}
 .board-number{position:absolute;left:70%;top:50%;transform:translate(-50%,-50%);font-family:"Black Han Sans",sans-serif;font-size:30px;color:#3A3340}
 /* T3: 종이 태그 '상점' 버튼 */
-.paper-tag{background:#F5EBD7;border:2px solid #3A3340;border-radius:6px;font-family:"Noto Serif KR",serif}
+.paper-tag{background:#F5EBD7 url(./assets/btn-paper-tag.svg) center/100% 100% no-repeat;border:2px solid #3A3340;border-radius:6px;font-family:"Noto Serif KR",serif}
 /* D4: 스탬프 이름은 Black Han Sans; 지옥만 스탬프 잉크색 이름표 */
 .stamps button{font-family:"Black Han Sans",sans-serif}
 .stamps button .small{font-family:"Noto Serif KR",serif}
@@ -281,7 +284,7 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
 #screen-title.poster .poster-line{margin:12px 0 0;font-family:"Noto Serif KR",serif;font-size:clamp(16px,2.4vw,22px);color:#F5EBD7;text-shadow:0 1px 6px rgba(35,43,51,.9)}
 #screen-title.poster .poster-foot{display:grid;gap:12px;align-content:end}
 #screen-title.poster .poster-actions{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
-#screen-title.poster .poster-primary{flex:0 1 260px;min-height:64px;font-size:20px;font-family:"Noto Serif KR",serif;color:#3A3340;background:#8A6B4F url(./assets/prop-wood-plaque.svg) center/100% 100% no-repeat;border:2px solid #3A3340;border-radius:6px}
+#screen-title.poster .poster-primary{flex:0 1 260px;min-height:64px;font-size:20px;font-family:"Noto Serif KR",serif;color:#3A3340;background:#8A6B4F url(./assets/btn-wood-plaque-primary.svg) center/contain no-repeat;border:2px solid #3A3340;border-radius:6px}
 #screen-title.poster .paper-tag{min-height:64px;font-size:18px}
 #screen-title.poster .faction-tags{margin:0}
 #screen-title.poster .ftag{background:#F5EBD7}
@@ -303,11 +306,11 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
 .topbar .stat .board-number,.topbar .stat .day-pill{font-family:"Noto Serif KR",serif}
 #slowmo{background:#F5EBD7 url(./assets/tex-paper-fiber.jpg);color:#3A3340;box-shadow:0 2px 5px rgba(35,43,51,.3)}
 /* R5: 책상 배경 — 위 석고 벽, 아래 나무 카운터. 스탬프 레일 아래 여유 유지 */
-#screen-game{background:url(./assets/tex-wood-counter.jpg) left bottom/100% 320px no-repeat,url(./assets/tex-wall-plaster.jpg) left top/100% 68% no-repeat,#9DB8A4;padding-bottom:56px}
+#screen-game{background:url(./assets/tex-wood-counter.jpg) left bottom/100% 320px no-repeat,url(./assets/tex-wall-plaster.jpg) left top/100% 68% no-repeat,#9DB8A4;padding:8px 12px}
 #desk{background-color:#6B4E35;background-image:url(./assets/tex-wood-counter.jpg);background-size:cover}
 /* R6: 승객 서류는 줄 친 민원 서식 + 사진함 */
 .passenger{background:#F5EBD7 url(./assets/tex-ruled-paper.svg) left top/280px 280px repeat,#F5EBD7;font-family:"Noto Serif KR",serif}
-.passenger .photo-box{background:#E3D7BC;border:2px solid #3A3340;box-shadow:inset 0 0 0 4px #F5EBD7,0 2px 5px rgba(35,43,51,.3)}
+.passenger .photo-box{background:#3E4A5C url(./assets/tex-wood-counter.jpg) center/cover;border:2px solid #3A3340;box-shadow:inset 0 0 0 4px #F5EBD7,0 2px 5px rgba(35,43,51,.3)}
 .form-fields{display:grid;gap:2px}
 .form-row{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:baseline;border-bottom:1px solid #B9A98A;padding:3px 0}
 .form-label{font-family:"Noto Serif KR",serif;font-size:12.5px;font-weight:700;color:#5A4A3A}
@@ -322,14 +325,14 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
 .plat h3 .faction-ic{filter:none}}
 .plat h3 .faction-ic{filter:brightness(0) invert(1)}
 .plat .eta{font-family:"Black Han Sans",sans-serif}
-.plat .leakbar.ruled-gauge{background:repeating-linear-gradient(90deg,#E3D7BC 0 8px,#D8CBA8 8px 9px)}
+.plat .leakbar.ruled-gauge{background:#F5EBD7 url(./assets/ui-ruled-gauge.svg) center/100% 100% no-repeat}
 /* R8: 스탬프 레일은 나무 레일 + 도장 모양 버튼 */
 .stamp-rail{background-color:#6B4E35;background-image:url(./assets/tex-wood-counter.jpg);background-size:cover;padding:10px}
 .stamps button{min-height:72px;background-color:#F5EBD7;background-image:url(./assets/tex-paper-fiber.jpg);background-size:240px 240px;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(58,51,64,.15),0 2px 0 rgba(35,43,51,.35)}
-.stamps .heaven{background-image:url(./assets/stamp-heaven-accept.svg),url(./assets/tex-paper-fiber.jpg);background-size:44px 44px,240px 240px;background-position:right 6px top 6px,left top;background-repeat:no-repeat,repeat;border:2px solid #6E9E7C}
-.stamps .rebirth{background-image:url(./assets/stamp-rebirth-accept.svg),url(./assets/tex-paper-fiber.jpg);background-size:44px 44px,240px 240px;background-position:right 6px top 6px,left top;background-repeat:no-repeat,repeat;border:2px solid #6E8DB8}
-.stamps .hell{background-image:url(./assets/stamp-hell-accept.svg),url(./assets/tex-paper-fiber.jpg);background-size:44px 44px,240px 240px;background-position:right 6px top 6px,left top;background-repeat:no-repeat,repeat;border:2px solid #A84A3F}
-.stamps .return{background-image:url(./assets/stamp-return-accept.svg),url(./assets/tex-paper-fiber.jpg);background-size:44px 44px,240px 240px;background-position:right 6px top 6px,left top;background-repeat:no-repeat,repeat;border:2px solid #B8934A}
+.stamps .heaven{background-image:url(./assets/btn-stamp-heaven.svg);background-size:contain;background-position:center;background-repeat:no-repeat;border:2px solid #3A3340}
+.stamps .rebirth{background-image:url(./assets/btn-stamp-rebirth.svg);background-size:contain;background-position:center;background-repeat:no-repeat;border:2px solid #3A3340}
+.stamps .hell{background-image:url(./assets/btn-stamp-hell.svg);background-size:contain;background-position:center;background-repeat:no-repeat;border:2px solid #3A3340}
+.stamps .return{background-image:url(./assets/btn-stamp-return.svg);background-size:contain;background-position:center;background-repeat:no-repeat;border:2px solid #3A3340}
 /* R9: aside 3종 구분 — 공지판(나무+쪽지) / 바인더 / 줄 친 장부 */
 .notice-board{background-color:#6B4E35;background-image:url(./assets/tex-wood-counter.jpg);background-size:cover;color:#F5EBD7}
 .notice-board>b{color:#F5EBD7}
@@ -337,16 +340,16 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
 .notice-board .clue:nth-child(odd){transform:rotate(-.6deg)}
 .notice-board .clue:nth-child(even){transform:rotate(.5deg)}
 .notice-board p.small{color:#F5EBD7}
-.binder-card{position:relative;padding-left:56px}
-.binder-card .binder-art{position:absolute;left:8px;top:10px;width:40px;height:50px}
+.binder-card{position:relative;padding-left:84px;min-height:132px}
+.binder-card .binder-art{position:absolute;left:0;top:0;width:64px;height:100%}
 .ruled-ledger{background:#F5EBD7 url(./assets/tex-ruled-paper.svg) left top/280px 280px repeat,#F5EBD7}
-.ruled-ledger #log li{border-bottom:1px solid #B9A98A}
+.ruled-ledger #log td{border-bottom:1px solid #B9A98A}
 /* R10: 관객 투표는 스탬프와 분리된 참고용 채팅판 */
 .audience-board{margin-top:18px;border-top:4px double #3A3340}
 .audience-head{display:flex;align-items:center;gap:6px;font-family:"Noto Serif KR",serif}
-.audience-board .vote-btn{background:#EFE6CF;border:2px dashed #8A6B4F;border-radius:6px;box-shadow:none;min-height:44px;font-size:14px}
-.audience-board .vote-btn.picked{background:#F5EBD7;border:2px solid #3A3340;box-shadow:0 2px 0 rgba(35,43,51,.35)}
-.audience-board .vote-bar{background:repeating-linear-gradient(45deg,#E3D7BC 0 6px,#D8CBA8 6px 7px)}
+.audience-board .vote-btn{background:#F5EBD7 url(./assets/btn-paper-tag-small.svg) center/100% 100% no-repeat;border:2px solid #3A3340;border-radius:6px;box-shadow:none;min-height:44px;font-size:14px}
+.audience-board .vote-btn.picked{background:#F5EBD7 url(./assets/btn-paper-tag-small.svg) center/100% 100% no-repeat;border:2px solid #3A3340;box-shadow:0 2px 0 rgba(35,43,51,.35);outline:2px solid #B8934A;outline-offset:1px}
+.audience-board .vote-bar{background:#F5EBD7 url(./assets/ui-ruled-gauge.svg) center/100% 100% no-repeat}
 .audience-board .vote-bar>div{background:#8A6B4F}
 /* R12: 책상 서체 체계 — 서식/라벨/버튼 세리프, 숫자 모노 */
 #desk,.passenger,.rulecheck,.ledger-card,.wall-notices{font-family:"Noto Serif KR",serif}
@@ -358,7 +361,7 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
 #screen-result .form-table th{font-family:"Noto Serif KR",serif;white-space:nowrap;width:76px;color:#5A4A3A}
 #screen-result .form-table .assign{white-space:nowrap}
 #screen-result .form-table .assign img{width:16px;height:16px}
-.hand-review{margin:10px 0;padding:10px 12px;background:#F5EBD7 url(./assets/tex-ruled-paper.svg) left top/280px 280px repeat;border:2px solid #3A3340;border-radius:6px;font-family:"Noto Serif KR",serif;font-style:italic;transform:rotate(-.4deg)}
+.hand-review{margin:10px 0;padding:10px 12px;background:#F5EBD7 url(./assets/tex-ruled-paper.svg) left top/280px 280px repeat;border:2px solid #3A3340;border-radius:6px;font-family:"Nanum Pen Script","Noto Serif KR",serif;font-style:normal;font-size:19px;transform:rotate(-.4deg)}
 /* R14/R15: 엔딩은 사진 + 우측 영수증 패널 하나만 */
 #screen-ending.poster-ending{position:relative;min-height:100svh;display:flex;justify-content:flex-end;align-items:stretch;background:transparent;border:none;box-shadow:none;padding:24px clamp(16px,4vw,48px)}
 #screen-ending.poster-ending .ending-receipt{float:none;width:min(44cqw,420px);min-width:320px;margin:0;background:#F5EBD7 url(./assets/tex-paper-fiber.jpg);background-size:360px 360px;box-shadow:0 4px 14px rgba(35,43,51,.4)}
@@ -370,8 +373,44 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
 #screen-ending.poster-ending .receipt-edge{display:block;width:100%;height:auto;margin:8px 0 4px}
 #screen-ending.poster-ending .wax-seal{display:none}
 /* R16: 유리 칸막이는 나무틀 유리 스크린 */
-.glass-partition{height:84px;display:grid;place-items:center;background:#B9C4BE url(./assets/tex-frosted-glass.svg) repeat;background-size:auto 84px;border:3px solid #6B4E35;box-shadow:inset 0 0 18px rgba(62,74,92,.35)}
-.glass-label{font-family:"Noto Serif KR",serif;font-size:13px;color:#3A3340;background:rgba(245,235,215,.85);border:1px solid #3A3340;border-radius:6px;padding:2px 10px}
+.glass-partition{height:28px;display:grid;place-items:center;background:#B9C4BE url(./assets/tex-frosted-glass.svg) repeat;background-size:auto 28px;border:2px solid #6B4E35;box-shadow:inset 0 0 8px rgba(62,74,92,.35)}
+.glass-label{font-family:"Noto Serif KR",serif;font-size:13px;color:#3A3340;background:#F5EBD7 url(./assets/ui-paper-slip-small.svg) center/100% 100% no-repeat;border:1px solid #3A3340;border-radius:6px;padding:4px 14px}
+
+/* ===== 방향 B 프레임 fix1 (T1/B1/D1/W1/W5/H1) — CSS/표시만, 로직·수치 불변 ===== */
+/* T1: 타이틀 하단은 오버레이만 — 크림 패널/박스 해제, 캠페인 라인과 안내를 사진 위 그림자 텍스트로 */
+#screen-title.poster .campaign-line{background:none;border:none;padding:0;margin:0;color:#F5EBD7;text-shadow:0 1px 6px rgba(35,43,51,.9);font-size:13.5px}
+#screen-title.poster .title-details{background:none;border:none;padding:0;max-width:640px;color:#F5EBD7;text-shadow:0 1px 6px rgba(35,43,51,.9)}
+#screen-title.poster .title-details .title-intro,#screen-title.poster .title-details p.small,#screen-title.poster .title-details #achievements-box{background:none;border:none;padding:0;color:#F5EBD7;text-shadow:0 1px 6px rgba(35,43,51,.9)}
+#screen-title.poster .title-details summary{color:#F5EBD7}
+#screen-title.poster .poster-foot{gap:8px}
+#screen-title.poster .poster-secondary{gap:8px}
+#screen-title.poster .poster-secondary button{flex:0 0 auto;min-height:40px;min-width:0;padding:4px 14px;font-size:14px;background:#F5EBD7 url(./assets/btn-paper-tag-small.svg) center/100% 100% no-repeat}
+/* B1: 작은 보조 버튼(음소거·힌트 닫기·밀수/뇌물)도 종이 태그 일러스트 버튼 */
+#btn-mute{background:#F5EBD7 url(./assets/btn-paper-tag-small.svg) center/100% 100% no-repeat}
+#first-hint button{background:#F5EBD7 url(./assets/btn-paper-tag-small.svg) center/100% 100% no-repeat}
+#btn-smuggle,#btn-bribe{background:#F5EBD7 url(./assets/btn-paper-tag.svg) center/100% 100% no-repeat}
+/* D1: 책상을 1920x959에 스크롤 없이 — 여백·간격 압축, 스탬프 레일은 마지막 행 */
+#app{gap:8px}
+#screen-game{padding:8px 12px}
+.topbar{padding:6px}
+.call-strip{padding:6px}
+.call-strip img{height:44px}
+.platforms{gap:6px}
+.plat{padding:6px}
+.plat h3{margin:-6px -6px 4px;padding:5px 6px}
+.desk-grid{gap:8px}
+.desk-side{gap:8px}
+#desk{padding:10px}
+.stamp-rail{padding:6px}
+.stamps button{min-height:64px}
+.audience-board{margin-top:10px}
+#screen-game .actions{margin-top:8px}
+/* D2: 초상 눈은 명시적 잉크 채움 (soulSvg fill과 동일) */
+.avatar .eye{fill:#3A3340}
+/* D5: 장부 표 — 줄 친 행, 집계는 표 푸터 */
+.ledger-table{width:100%;border-collapse:collapse}
+.ledger-table tfoot td{border-bottom:none;padding:0}
+.ledger-table tfoot .ledger-tally{margin-top:6px;border-top:1px dashed #8A6B4F}
 @media(max-width:820px){
   #screen-title.poster{min-height:100svh;padding:20px 16px}
   #screen-title.poster .poster-hero{margin:5vh 0 3vh}
@@ -495,6 +534,7 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
       <span class="stat">평판 <b class="mono" id="rep">50</b></span>
       <span class="stat"><b id="done-count">0/9</b>명 처리</span>
       <span class="stat">수당 <b class="mono" id="hud-allowance">0</b></span>
+      <span class="stat">오늘 번 수당 <b class="mono" id="hud-allowance-today">0</b> <span class="small">(정산 시 입금)</span></span>
       <span class="stat">호출 <b class="mono" id="hud-call">001</b> · 대기 <b class="mono" id="hud-waiting">001-009</b></span>
       <span class="stat"><b id="hud-date">1일차 · 밤 11:00</b></span>
       <span id="slowmo">집중 모드 · 열차 0.3배속</span>
@@ -535,10 +575,9 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
         </div>
         <p class="small"><img src="./assets/tex-tape-mark.svg" alt="테이프 자국이 남은 안내문" width="20" height="26" style="vertical-align:-6px;margin-right:4px">벽 안내문 · 테이프 자국</p>
       </div>
-      <div class="card rulebook-card binder-card"><img src="./assets/prop-binder.svg" class="binder-art" alt="수칙서 바인더" width="40" height="50"><b>수칙서</b><i class="page-flip" aria-hidden="true"></i><p class="small">판정 기준은 일일 지침과 근무 수칙 화면에서 확인하세요.</p><img src="./assets/prop-ticket-machine.svg" alt="번호표 기계" width="40" height="50"><span class="small">번호표 기계 — 다음 승객은 번호표를 뽑고 기다립니다.</span></div>
+      <div class="card rulebook-card binder-card"><img src="./assets/prop-binder-v2.svg" class="binder-art" alt="수칙서 바인더" width="72" height="120"><b>수칙서</b><i class="page-flip" aria-hidden="true"></i><p class="small">판정 기준은 일일 지침과 근무 수칙 화면에서 확인하세요.</p><img src="./assets/prop-ticket-machine.svg" alt="번호표 기계" width="40" height="50"><span class="small">번호표 기계 — 다음 승객은 번호표를 뽑고 기다립니다.</span></div>
       <div class="card ledger-card ruled-ledger"><img src="./assets/prop-ledger.svg" class="mini-art" alt="" width="26" height="26"><b>장부 — 본부 전보</b>
-      <ul id="log" aria-live="polite"></ul>
-      <div class="ledger-tally" id="ledger-tally"></div></div>
+      <table class="ledger-table" aria-live="polite"><thead><tr><th>시간</th><th>전보</th></tr></thead><tbody id="log"></tbody><tfoot><tr><td colspan="2"><div class="ledger-tally" id="ledger-tally"></div></td></tr></tfoot></table></div>
     </aside>
     </div>
     <div class="stamp-rail">
@@ -1578,11 +1617,13 @@ function settleAllowance(frac,label){
 function log(msg,cls){
   if(!G)return;
   G.log.push({msg,cls:cls||"info"});
-  const li=document.createElement("li");
-  li.textContent="["+fmt(SHIFT_LEN-G.t)+"] "+msg;
-  li.className=cls||"info";
-  $("log").prepend(li);
-  while($("log").children.length>40)$("log").lastChild.remove();
+  const tr=document.createElement("tr");
+  tr.className=cls||"info";
+  const tdT=document.createElement("td");tdT.className="log-time";tdT.textContent=fmt(SHIFT_LEN-G.t);
+  const tdM=document.createElement("td");tdM.textContent=msg;
+  tr.appendChild(tdT);tr.appendChild(tdM);
+  $("log").prepend(tr);
+  while($("log").children.length>8)$("log").lastChild.remove();
 }
 
 /* ============ 화면 전환 ============ */
@@ -1612,7 +1653,7 @@ function renderPlatforms(){
     const div=document.createElement("div");
     div.className="plat"+(p.cap!==Infinity&&n>=p.cap?" full":"")+(departing?" departing":"");
     const ICO={heaven:"ico-heaven.svg",rebirth:"ico-rebirth.svg",hell:"ico-hell.svg"};
-    div.innerHTML="<h3>"+(departing?"<span class='headlight' aria-hidden='true'></span>":"")+"<img src='./assets/"+ICO[p.key]+"' class='faction-ic' alt=''>"+p.name+"</h3><div class='eta mono'>"+fmt(st.eta)+"</div>"+
+    div.innerHTML="<h3>"+"<img src='./assets/"+ICO[p.key]+"' class='faction-ic' alt=''>"+p.name+"</h3><div class='eta mono'>"+fmt(st.eta)+(departing?"<span class='headlight' aria-hidden='true'></span>":"")+"</div>"+
       "<div class='dots' aria-label='탑승 "+n+"명'>"+dots+"</div><div class='small'>대기 "+capTxt+"</div>"+
       (p.key==="hell"?"<div class='small leak'>악령 유출 "+G.hellLeak+"/10</div><div class='leakbar ruled-gauge'><div style='width:"+(G.hellLeak*10)+"%'></div></div>":"");
     const btn=document.createElement("button");
@@ -1662,9 +1703,9 @@ function soulSvg(p){
   const kind=soulKindFor(p),sh=SOUL_PATHS[kind],ec=soulEyeClass(p);
   const glow=p.echo?"#B9C4BE":p.flags.includes("HEROIC_DEATH")?"#6E8DB8":"#FFC978";
   const body=kind==="fog"
-    ?"<g opacity='.5'><ellipse cx='50' cy='46' rx='34' ry='26' fill='#B9C4BE' opacity='.5'/><ellipse cx='36' cy='66' rx='22' ry='16' fill='#B9C4BE' opacity='.5'/><ellipse cx='64' cy='66' rx='22' ry='16' fill='#B9C4BE' opacity='.5'/><ellipse cx='50' cy='88' rx='28' ry='12' fill='#B9C4BE' opacity='.45'/></g>"
-    :"<path d='"+sh.d+"' fill='url(#av-sg)'"+(sh.t?" transform='"+sh.t+"'":"")+"/>"+sh.x;
-  return "<svg viewBox='0 0 100 120' class='"+ec+"' aria-hidden='true'><defs><linearGradient id='av-sg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#F5EBD7' stop-opacity='.85'/><stop offset='100%' stop-color='"+glow+"' stop-opacity='.55'/></linearGradient></defs>"+body+"<g class='eyes'><circle class='eye' cx='"+sh.e[0]+"' cy='"+sh.e[1]+"' r='4'/><circle class='eye' cx='"+sh.e[2]+"' cy='"+sh.e[3]+"' r='4'/></g></svg>";
+    ?"<g opacity='.9' stroke='#3A3340' stroke-width='1.5'><ellipse cx='50' cy='46' rx='34' ry='26' fill='#B9C4BE' opacity='.9'/><ellipse cx='36' cy='66' rx='22' ry='16' fill='#B9C4BE' opacity='.9'/><ellipse cx='64' cy='66' rx='22' ry='16' fill='#B9C4BE' opacity='.9'/><ellipse cx='50' cy='88' rx='28' ry='12' fill='#B9C4BE' opacity='.85'/></g>"
+    :"<path d='"+sh.d+"' fill='url(#av-sg)' stroke='#3A3340' stroke-width='2'"+(sh.t?" transform='"+sh.t+"'":"")+"/>"+sh.x;
+  return "<svg viewBox='0 0 100 120' class='"+ec+"' aria-hidden='true'><defs><linearGradient id='av-sg' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#F5EBD7' stop-opacity='.98'/><stop offset='100%' stop-color='"+glow+"' stop-opacity='.92'/></linearGradient></defs>"+body+"<g class='eyes'><circle class='eye' cx='"+sh.e[0]+"' cy='"+sh.e[1]+"' r='4.5' fill='#3A3340'/><circle class='eye' cx='"+sh.e[2]+"' cy='"+sh.e[3]+"' r='4.5' fill='#3A3340'/></g></svg>";
 }
 /* 공개된 플래그만 태그로 보여준다. 아직 안 밝힌 숨은 플래그가 있으면
    "미확인 단서 있음" 태그 하나만 보여준다. */
@@ -1800,6 +1841,7 @@ function renderHud(){
   $("done-count").textContent=done+"/"+G.rosterTotal;
   const cn=callNumbers();
   $("hud-allowance").textContent=campaign.allowance;
+  const hat=$("hud-allowance-today");if(hat)hat.textContent=G.allowanceEarned;
   $("hud-call").textContent=pad3(cn.cur);
   $("hud-waiting").textContent=pad3(cn.cur)+"-"+pad3(cn.end);
   const db=$("desk-board-number");if(db)db.textContent=pad3(cn.cur);

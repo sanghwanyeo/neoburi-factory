@@ -131,3 +131,22 @@ Structural round only: title + desk FRAMES rebuilt, settlement/ending only the l
 - **R15 엔딩 서체:** 영수증 안 모든 문구 Noto Serif KR(종이 위), 기록 라인은 모노. 사진 위 text-shadow h2·64px 등급 박스 제거.
 - **R16 유리 칸막이:** 40px 얇은 막대 → 84px 유리 스크린(서리 유리 + 나무틀 + '유리 칸막이 · 서류는 이쪽으로' 새김 라벨).
 - **의도적으로 남겨둔 것:** 반려 스탬프는 8일차부터 표시(기존 게이팅). 타이틀 번호판 숫자는 캠페인 누적 판정 기반 실제 호출 번호(014는 목업 예시). `btn-copy-summary`/`btn-guardian`은 런타임 생성 id라 정적 HTML에 없음(기존 코드가 `if(cb)`/`if(gb)`로 가드 — 변경 없음).
+
+## Frame-fix1 — mockup parity (2026-12-11, branch afterlife-transit-art-b-frame-fix1, audit ~/workspace/at-frame-fix1-audit.json)
+All 15 gaps applied to index.html (CSS/HTML/표시만 — 로직·점수·경제·날짜 게이팅·플랫폼 사이클·정산 설계 불변). `node --check` on the extracted inline script passes, id 중복 0건, 신규 리소스 12종 전부 연결·파일 존재 확인. 모든 기존 id·버튼 핸들러 유지, v2 기능(상점·수칙·비밀·기록·엔드리스·도전과제·관객) 삭제 없이 재표현.
+- **T1 타이틀 포스터 하단:** `.campaign-line`·`.title-details`의 크림 배경/테두리/패딩을 포스터 오버레이 텍스트(그림자)로 교체. 보조 액션 5개를 하단 작은 종이 태그 버튼 한 줄로 압축. 진영 태그 인라인 유지, 장부 96px 우하단 유지.
+- **B1 버튼 일러스트화:** 전역 버튼 → `btn-paper-tag.svg`; primary(출근하기·근무 시작·다음 날 출근하기·근무 재개) → `btn-wood-plaque-primary.svg`(contain, 스트레치 아님); 보조 → `btn-paper-tag.svg`; 판정 스탬프 4종 → 행선지별 `btn-stamp-*.svg`(상단 색 테두리 제거, 도장 일러스트로 대체); 플랫폼 출발 → `btn-ticket-depart.svg`; 관객 투표 → `btn-paper-tag-small.svg`; 음소거·힌트 닫기·밀수/뇌물도 종이 태그. 라벨은 전부 코드 렌더링, id·onclick 불변.
+- **D1 책상 압축:** `#screen-game` 하단 패딩 120px/56px → 8px, 유리 칸막이 84px → 28px 얇은 구분선, topbar/call-strip/플랫폼/책상 여백·간격 압축. 스탬프 레일은 sticky bottom:8px 마지막 행 유지. 타이머·플랫폼 사이클·판정 로직 불변.
+- **D2 승객 초상:** 사진함 배경 크림 → 밤색 `#3E4A5C` + 나무 카운터 텍스처. `soulSvg()` 그라데이션 불투명도 0.85/0.55 → 0.98/0.92, 경로에 잉크 2px 스트로크, 눈은 잉크 `#3A3340` r 4.5 명시 채움, 안개(fog) 불투명도 0.5 → 0.9 + 잉크 아웃라인.
+- **D3 전조등:** 플랫폼 제목 안의 9px 발광 점 → ETA 행 우측 끝의 6px 무발광 점으로 이동.
+- **D4 수칙서 바인더:** `prop-binder.svg`(40×50 아이콘) → `prop-binder-v2.svg` 카드 왼쪽 전체 높이(64px 폭·등뼈+링), padding-left 56px → 84px, `.page-flip` 24×32 → 16×22로 축소.
+- **D5 장부 표:** 스크롤 전보 `<ul id="log">` → 줄 친 `<table>`(시간/전보 열, 최신 8행, 내부 스크롤 없음). 집계는 표 푸터(`<tfoot>`의 `#ledger-tally`, 동일 합계·동일 기준). `log()`만 행 생성 방식을 `<tr>`로 변경, 메시지·클래스·시점 동일.
+- **D6 벽 안내문:** 단서 그리드 2열 → 1열, `.wall-notices .clue/.cdesc`에 `word-break:keep-all` + `line-break:strict`, line-height 1.5, padding 10px.
+- **S1 손글씨 메모:** Google Fonts에 Nanum Pen Script 추가, `.hand-review`를 손글씨체·normal·19px로 변경(줄 친 배경·−0.4deg 회전 유지).
+- **H1 오늘 번 수당:** HUD에 표시 전용 `<span class="stat">오늘 번 수당 <b id="hud-allowance-today">` 추가, `renderHud()`에서 `G.allowanceEarned`로 갱신. 정산 시 입금 문구 병기. 입금 시점·금액·경제 수치 불변.
+- **W1 기능 시트 틀:** 모든 `.sheet`에 `ui-sheet-frame.svg`(종이 서식 틀) + 종이 섬유 배경. 상점·수칙·비밀·기록·일시정지·브리핑·가이드 전부 동일 서식 틀.
+- **W2 관객 투표 막대:** CSS 줄무늬 트랙 → `ui-ruled-gauge.svg` 트랙. JS 폭 로직·금색 채움(데이터) 유지.
+- **W3 플랫폼 유출 막대:** `ui-ruled-gauge.svg` 트랙으로 교체. JS 폭 로직·빨간 채움(데이터) 유지.
+- **W4 서류 태그:** `.ptag`에 `ui-paper-slip-small.svg` 배경. bad/good은 평면 채움 대신 잉크색 굵은 글자로 구분(색상+텍스트, 색상 단독 정보 아님).
+- **W5 유리 칸막이 라벨:** 평문 라벨 → `ui-paper-slip-small.svg` 종이 쪽지. 서리 유리 텍스처·나무틀 유지.
+- **의도적으로 남겨둔 것:** 반려 스탬프는 8일차부터 표시(기존 게이팅 유지, 엔드리스 제외). 벽 안내문 '덕행 90 이상은 천국 심사' 문구는 의도된 함정이라 그대로. 장부 표의 열은 시간/전보 — 전보 문구가 행선지·수당을 서술형으로 담고 있어 별도 열로 쪼개지 않음(원본 메시지 그대로 표시). `.clues.two-col`을 1열로 바꾼 것은 벽 안내문뿐 아니라 승객 단서 버튼에도 적용됨(단서도 단어 중간 꺾임 없이 한 열로 표시).
