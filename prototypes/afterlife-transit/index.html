@@ -140,6 +140,10 @@ body:has(#screen-ending:not([hidden]))::before{background-image:linear-gradient(
 .wax-seal{float:right;width:52px;height:52px;margin:6px 0 8px 10px;border-radius:50%}
 .clues.two-col{grid-template-columns:1fr}
 .wall-notices .clue,.wall-notices .cdesc{word-break:keep-all;line-break:strict;line-height:1.5;padding:10px}
+/* frame-fix2 F2: Korean prose must not break mid-word (rulebook, ledger, dossier, settlement, title details) */
+#screen-game{word-break:keep-all;line-break:strict}
+#screen-result .form-table,#screen-result .hand-review{word-break:keep-all;line-break:strict}
+#screen-title.poster .title-details{word-break:keep-all;line-break:strict}
 .wall-notices .cdesc{padding:0;margin-top:3px}
 .faction-ic{width:18px;height:18px;vertical-align:-4px;margin-right:3px}
 #screen-guide{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(35,43,51,.82);padding:16px}

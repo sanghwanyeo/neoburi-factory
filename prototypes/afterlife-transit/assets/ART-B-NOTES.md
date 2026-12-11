@@ -150,3 +150,9 @@ All 15 gaps applied to index.html (CSS/HTML/표시만 — 로직·점수·경제
 - **W4 서류 태그:** `.ptag`에 `ui-paper-slip-small.svg` 배경. bad/good은 평면 채움 대신 잉크색 굵은 글자로 구분(색상+텍스트, 색상 단독 정보 아님).
 - **W5 유리 칸막이 라벨:** 평문 라벨 → `ui-paper-slip-small.svg` 종이 쪽지. 서리 유리 텍스처·나무틀 유지.
 - **의도적으로 남겨둔 것:** 반려 스탬프는 8일차부터 표시(기존 게이팅 유지, 엔드리스 제외). 벽 안내문 '덕행 90 이상은 천국 심사' 문구는 의도된 함정이라 그대로. 장부 표의 열은 시간/전보 — 전보 문구가 행선지·수당을 서술형으로 담고 있어 별도 열로 쪼개지 않음(원본 메시지 그대로 표시). `.clues.two-col`을 1열로 바꾼 것은 벽 안내문뿐 아니라 승객 단서 버튼에도 적용됨(단서도 단어 중간 꺾임 없이 한 열로 표시).
+
+## Frame-fix2 — mockup parity (2026-12-11, branch afterlife-transit-art-b-frame-fix2, audit ~/workspace/at-frame-fix2-audit.json)
+Live playtest (540×1170 portrait, day 1, 9/9 correct, S 990) found 2 gaps; both fixed with CSS/표시만 — 로직·점수·경제·날짜 게이팅(반려 8일차부터, 엔드리스 제외)·플랫폼 사이클·정산 설계 불변. `node --check` on the extracted inline script passes. D1(1920×959 책상 스크롤 없음)·D3(출발 시 전조등)는 세로 뷰포트라 미확인이라 이번 라운드에서 손대지 않음.
+- **F1 도장 버튼 라벨 가림:** 4개 도장 버튼 전부 원형 엠블럼이 가운데에 있어 라벨 가운데 글자를 가림(천[날개]행·환[미소]행·지[불꽃]행). 수정: `btn-stamp-heaven/rebirth/hell/return.svg` 4종 재생성 — 모티프를 ~40×24로 축소해 우상단(x 약 102–140, y 약 8–32)으로 이동, 버튼 중앙(x 20–130, y 28–64)은 빈 크림 종이로 비움. 도장 본체 이중 테두리·B 매니페스트(2.5px 잉크 #3A3340, 6px 모서리, ink-bleed feTurbulence 0.55 / displacement 1.15, baked-in text 없음) 유지. CSS 배선 변경 없음 — 기존 `center/contain no-repeat` 참조(라인 80–83, 332–335) 그대로, 라벨·id·핸들러 불변. 모티프 bbox 실측: 천국 106–139×9–25, 환생 105–137×12–24, 지옥 113.5–128.5×8–26, 반려 118–137×11–26 — 전부 중앙 라벨 존과 겹치지 않음.
+- **F2 단어 중간 줄바꿈:** keep-all이 4개 셀렉터에만 있어 수칙서·장부·정산 메모·타이틀 소개 등에서 한국어 단어가 중간에 꺾임(확인하세/요, 집/계합니다, 최/고, 넘긴/다). 수정: `#screen-game`(수칙서·장부 셀·단서 본문·서류 텍스트 포함), `#screen-result .form-table`·`.hand-review`, `#screen-title.poster .title-details`에 `word-break:keep-all` + `line-break:strict` 추가. 기존 keep-all(`.plat h3`, `.campaign-line`)은 건드리지 않음. 레이아웃 변경 없음.
+- **의도적으로 남겨둔 것:** 반려 스탬프는 8일차부터 표시(기존 게이팅 유지, 엔드리스 제외). 벽 안내문 함정 문구 그대로. 투표·유출 막대 채움은 코드 구동 데이터 div 그대로(장식이 아님).
