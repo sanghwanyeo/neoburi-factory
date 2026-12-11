@@ -6,7 +6,7 @@
   <g>
     <circle cx="30" cy="58" r="13" fill="#f5eeda"/>
     <path d="M14 78 a16 16 0 0 1 32 0 z" fill="#4a3580"/>
-    <circle cx="30" cy="58" r="13" fill="none" stroke="#ffd34d" stroke-width="2" opacity=".5"/>
+    <circle cx="30" cy="58" r="13" fill="none" stroke="#fbbf24" stroke-width="2" opacity=".5"/>
     <circle cx="62" cy="52" r="13" fill="#f5eeda"/>
     <path d="M46 78 a16 16 0 0 1 32 0 z" fill="#2e2160"/>
     <circle cx="94" cy="52" r="13" fill="#f5eeda"/>
@@ -26,5 +26,5 @@
   <circle cx="122" cy="56" r="1.8" fill="#241505"/>
   <circle cx="130" cy="56" r="1.8" fill="#241505"/>
   <path d="M122 63 q4 3 8 0" stroke="#241505" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-  <rect x="8" y="70" width="144" height="5" rx="2.5" fill="#ffd34d" opacity=".85"/>
+  <rect x="8" y="70" width="144" height="5" rx="2.5" fill="#fbbf24" opacity=".85"/>
 </svg>

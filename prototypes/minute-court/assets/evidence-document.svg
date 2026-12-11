@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="공식 문서">
+  <g fill="none" stroke="#f5eeda" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 8h24l12 12v36H16z"/>
+    <path d="M40 8v12h12"/>
+    <path d="M23 30h18M23 38h18M23 46h12"/>
+  </g>
+  <circle cx="44" cy="48" r="7" fill="none" stroke="#c0392b" stroke-width="3"/>
+  <path d="M41 48h6M44 45v6" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

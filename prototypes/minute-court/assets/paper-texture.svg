@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0"/>
+    </filter>
+    <filter id="fiber">
+      <feTurbulence type="turbulence" baseFrequency="0.012 0.09" numOctaves="2" seed="7"/>
+      <feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.48  0 0 0 0 0.34  0 0 0 0.06 0"/>
+    </filter>
+  </defs>
+  <rect width="180" height="180" fill="#f2e8d5"/>
+  <rect width="180" height="180" filter="url(#fiber)"/>
+  <rect width="180" height="180" filter="url(#grain)"/>
+</svg>

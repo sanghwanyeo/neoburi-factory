@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+  <defs>
+    <filter id="cork">
+      <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="4" seed="11"/>
+      <feColorMatrix values="0 0 0 0 0.13  0 0 0 0 0.10  0 0 0 0 0.07  0 0 0 0.55 0"/>
+    </filter>
+    <filter id="speck">
+      <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="2" seed="4"/>
+      <feColorMatrix values="0 0 0 0 0.98  0 0 0 0 0.76  0 0 0 0 0.45  0 0 0 0.10 0"/>
+    </filter>
+  </defs>
+  <rect width="160" height="160" fill="#221a12"/>
+  <rect width="160" height="160" filter="url(#cork)"/>
+  <rect width="160" height="160" filter="url(#speck)"/>
+</svg>

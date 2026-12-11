@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="빨간 핀">
+  <circle cx="12" cy="9" r="7" fill="#c0392b"/>
+  <circle cx="12" cy="9" r="7" fill="none" stroke="#7e241a" stroke-width="1.5"/>
+  <circle cx="9.5" cy="6.5" r="2" fill="#e57373" opacity=".8"/>
+  <path d="M12 16l-2 6M12 16l2 6M12 16v6" stroke="#8a8a7a" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

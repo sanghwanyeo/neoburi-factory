@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CCTV 녹화본">
+  <g fill="none" stroke="#f5eeda" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="10" y="24" width="30" height="18" rx="3"/>
+    <path d="M40 29l12-6v22l-12-6"/>
+    <path d="M18 42v6M14 48h8"/>
+  </g>
+  <circle cx="25" cy="33" r="6" fill="none" stroke="#fbbf24" stroke-width="3"/>
+  <circle cx="25" cy="33" r="2" fill="#c0392b"/>
+  <circle cx="52" cy="12" r="3" fill="#c0392b"/>
+</svg>

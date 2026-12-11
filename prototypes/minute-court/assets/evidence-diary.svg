@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="일기·편지">
+  <g fill="none" stroke="#f5eeda" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 14c-5-4-13-4-17 1v37c4-5 12-5 17-1 5-4 13-4 17 1V15c-4-5-12-5-17-1z"/>
+    <path d="M32 14v37"/>
+    <path d="M20 24h8M20 30h8M36 24h8M36 30h8"/>
+  </g>
+  <circle cx="52" cy="52" r="6" fill="none" stroke="#c0392b" stroke-width="2.6"/>
+  <path d="M49 52h6" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/>
+</svg>
