@@ -124,15 +124,15 @@ button.primary{color:#161d0c;background:var(--lime);border-color:var(--lime);fon
  width:min(90%,550px);font-weight:850;color:#ffbcdf;letter-spacing:.09em;
  text-shadow:0 2px 10px #08040a,0 0 16px #62074a;
  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#combo{position:absolute;left:50%;top:34%;transform:translateX(-50%);text-align:center;
- width:min(250px,80vw);padding:10px 14px 12px;border:1px solid #d9ff8755;border-radius:14px;
+#combo{position:absolute;left:50%;top:15%;transform:translateX(-50%);text-align:center;
+ width:min(210px,72vw);padding:7px 12px 8px;border:1px solid #d9ff8755;border-radius:14px;
  background:#101021d9;font-variant-numeric:tabular-nums}
-.comboVal{font-weight:900;color:var(--lime);letter-spacing:.1em;font-size:1.05rem;
+.comboVal{font-weight:900;color:var(--lime);letter-spacing:.1em;font-size:.95rem;
  text-shadow:0 2px 10px #000}
-.comboFeed{margin-top:5px;font-size:.68rem;font-weight:700;color:var(--dim);letter-spacing:.04em}
-.comboTrack{height:4px;margin-top:8px;border-radius:20px;background:#ffffff22;overflow:hidden}
+.comboFeed{margin-top:3px;font-size:.68rem;font-weight:700;color:var(--dim);letter-spacing:.04em}
+.comboTrack{height:4px;margin-top:6px;border-radius:20px;background:#ffffff22;overflow:hidden}
 .comboTrack i{display:block;height:100%;width:100%;background:var(--lime)}
-.comboBonus{margin-top:6px;font-size:.72rem;font-weight:800;color:var(--gold)}
+.comboBonus{margin-top:4px;font-size:.72rem;font-weight:800;color:var(--gold)}
 #combo.pop{animation:comboPop 220ms ease-out}
 @keyframes comboPop{0%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.08);border-color:var(--gold)}100%{transform:translateX(-50%) scale(1)}}
 #combo.pop .comboVal{color:var(--gold)}
@@ -156,15 +156,15 @@ button.primary{color:#161d0c;background:var(--lime);border-color:var(--lime);fon
  border:1px dashed #ffffff2e;border-radius:50%}
 @media(pointer:coarse){#stickHome{display:block}}
 #dmgLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
-.dmgNum{position:absolute;font-family:var(--mono);font-weight:800;font-size:.85rem;color:#f2eeff;
- text-shadow:0 2px 6px #000;white-space:nowrap;transform:translate(-50%,-50%);opacity:0}
-.dmgNum.gold{color:var(--gold);font-size:1.05rem}
-.dmgNum.boss{color:var(--magenta);font-size:1.15rem}
-.dmgNum.heal{color:#7ddf7d;font-size:.95rem}
-.dmgNum.xp{color:var(--lime);font-size:.78rem}
-.dmgNum.hurt{color:#ff5b6e;font-size:1rem}
-.dmgNum.show{opacity:1;animation:dmgRise 650ms ease-out forwards}
-@keyframes dmgRise{0%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(-50%,calc(-50% - 36px));opacity:0}}
+.dmgNum{position:absolute;font-family:var(--mono);font-weight:800;font-size:1.05rem;color:#f2eeff;
+ text-shadow:0 1px 0 #000,0 0 6px #000,0 2px 8px #000;white-space:nowrap;transform:translate(-50%,-50%);opacity:0}
+.dmgNum.gold{color:var(--gold);font-size:1.25rem}
+.dmgNum.boss{color:var(--magenta);font-size:1.35rem}
+.dmgNum.heal{color:#7ddf7d;font-size:1.05rem}
+.dmgNum.xp{color:var(--lime);font-size:.9rem}
+.dmgNum.hurt{color:#ff5b6e;font-size:1.1rem}
+.dmgNum.show{opacity:1;animation:dmgRise 950ms ease-out forwards}
+@keyframes dmgRise{0%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(-50%,calc(-50% - 54px));opacity:0}}
 #lowhp{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px #ff2e8844;opacity:0;z-index:2}
 #lowhp.on{opacity:1;animation:lowhpPulse 1s infinite}
 @keyframes lowhpPulse{0%,100%{opacity:.45}50%{opacity:1}}
@@ -187,6 +187,7 @@ h2{font-size:clamp(1.6rem,6vw,2.7rem)}
 p{line-height:1.55;color:var(--dim);margin:.7em 0 1em}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{min-height:44px}
 .hint{font-size:.78rem;margin-top:14px}
+.hintBox{display:inline-block;background:#070711d9;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink)}
 .titleLines{font-size:var(--t-body);color:var(--ink);line-height:1.9}
 .titleLines .ic svg{width:18px;height:18px}
 .titleLines b{color:var(--ink)}
@@ -196,7 +197,7 @@ p{line-height:1.55;color:var(--dim);margin:.7em 0 1em}
 .linkrow{margin-top:10px}
 .linkrow a{color:var(--dim);font-size:.78rem;text-decoration:underline;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
 .controlsRecap{font-size:var(--t-ui);color:var(--dim);line-height:1.9;margin:12px 0}
-.controlsRecap b{color:var(--ink)}
+.controlsRecap b{color:var(--ink);margin-right:6px}
 .guideSteps{display:grid;gap:10px;margin:16px 0}
 .guideStep{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);
  border-radius:14px;padding:12px 14px;background:#ffffff08}
@@ -213,7 +214,7 @@ p{line-height:1.55;color:var(--dim);margin:.7em 0 1em}
 .scoreLine span{color:var(--dim);font-size:.78rem;font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
 .stats div{border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;
- background:#ffffff08}
+ background:#070711d9}
 .stats b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
 .stats span{display:block;margin-top:3px;font-size:.68rem;color:var(--dim);letter-spacing:.06em}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
@@ -349,7 +350,7 @@ function upCard(i,j,extra){
  const owned=kit(run.p,i),max=UP[i][3]??Infinity;
  const tier=owned>=max?'MAX':owned===0?'신규':owned>=max-1?'최대 임박':'보유 '+owned+'회';
  const cls=owned>=max?'max':owned===0?'':'owned';
- const pips=max===Infinity?'●'.repeat(Math.min(owned,5)):'●'.repeat(owned)+'○'.repeat(Math.max(0,Math.min(5,max)-owned));
+ const pips=owned===0?'○○○○○':max===Infinity?'●'.repeat(Math.min(owned,5)):'●'.repeat(owned)+'○'.repeat(Math.max(0,Math.min(5,max)-owned));
  return `<button class="card" data-up="${i}"><span class="rarity ${cls}">${tier}</span><b><span class="upIcon">${UP_ICONS[i]}</span>${j+1} · ${UP[i][0]}</b><span>${extra||UP[i][1]}<br>현재 강화 ${owned}회</span><span class="pips">${pips}</span></button>`;
 }
 const BOSS_PORTRAITS=['boss-portrait.svg','boss-lightning-weaver.svg','boss-iron-sovereign.svg','boss-white-night-eye.svg','boss-twin-moon-devourer.svg'];
@@ -428,7 +429,7 @@ function place(s,r=15){
   if(clear||t===5)return [x,z];
  }
 }
-function damage(s,e,n){if(e.hp>0){e.hp-=n;e.flash=.12}}
+function damage(s,e,n){if(e.hp>0){e.hp-=n;e.flash=.12;if(e.hp<=0)e.lastHit=n}}
 function hurt(s,n){
  const p=s.p;if(p.inv>0)return;
  p.hp=Math.max(0,p.hp-n);p.inv=.62;s.combo=0;s.comboUntil=0;s.ev.push('hurt');fx(s,p.x,p.z,K.red,1.25,.34);
@@ -912,7 +913,7 @@ function vfxScan(s,now){
   VFX.bursts=[];VFX.shocks=[];VFX.tracers=[];VFX.trail=[];
  }
  const p=s.p,cur=new Map();
- for(const e of s.enemies)cur.set(e.id,{hp:e.hp,x:e.x,z:e.z,elite:e.elite,type:e.type,drop:e.drop});
+ for(const e of s.enemies)cur.set(e.id,{hp:e.hp,x:e.x,z:e.z,elite:e.elite,type:e.type,drop:e.drop,ref:e});
  for(const [id,was] of VFX.prev){
   const now2=cur.get(id);
   if(now2&&was.hp>now2.hp){
@@ -920,6 +921,10 @@ function vfxScan(s,now){
    dmgNum(was.x,.9,was.z,Math.round(dmg),dmg>=50?(was.type===4?'boss':'gold'):'');
   }
   if(!now2){
+   // Killing blow: the enemy was filtered out of s.enemies before this
+   // scan, so the hp-diff branch above never fires for it. Emit the
+   // lethal hit (recorded on the enemy by damage()); gold on kill.
+   dmgNum(was.x,.9,was.z,Math.round((was.ref&&was.ref.lastHit)||was.hp),was.type===4?'boss':'gold');
    if(was.elite||was.type===4){
     dmgNum(was.x,1.2,was.z,'+'+(was.drop||1)+' 빛','xp');
    }
@@ -1219,11 +1224,11 @@ try{dmgOn=localStorage.getItem('neon-vigil-dmgnum')!=='0';const v=parseFloat(loc
 let reducedMotion=false,guideShown=false,bossFlashDone=false,returnTo='title';
 try{reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
 if(reducedMotion)document.documentElement.classList.add('rm');
-/* Damage-number pool (VIEW only): 24 pre-created spans, zero per-frame allocation. */
+/* Damage-number pool (VIEW only): 32 pre-created spans, zero per-frame allocation. */
 const dmgPool=[];
 function dmgInit(){
  const layer=$('dmgLayer');if(!layer)return;
- for(let i=0;i<24;i++){const el=document.createElement('span');el.className='dmgNum';layer.append(el);dmgPool.push({el,busy:false})}
+ for(let i=0;i<32;i++){const el=document.createElement('span');el.className='dmgNum';layer.append(el);dmgPool.push({el,busy:false})}
 }
 function projectWorld(x,y,z){
  const w=Math.max(1,G.clientWidth),h=Math.max(1,G.clientHeight),aspect=w/h;
@@ -1245,7 +1250,7 @@ function dmgNum(x,y,z,text,cls){
  el.textContent=text;el.className='dmgNum '+cls;
  el.style.left=pos[0]+'px';el.style.top=pos[1]+'px';
  void el.offsetWidth;el.classList.add('show');
- setTimeout(()=>{el.classList.remove('show');slot.busy=false},660);
+ setTimeout(()=>{el.classList.remove('show');slot.busy=false},960);
 }
 let toastTimer=0,bossCardUntil=0,holds=new Set(),joy=null,dashTap=false,focusTap=false,tapT=0,tapX=0,tapY=0;
 function toast(text){
@@ -1283,15 +1288,15 @@ function show(name){
  if(name==='upgrade')panel.innerHTML=wrap(`성장 · LV ${run.p.lv}`,'빛을 어디에 쓸까요?',
   `<p class="hint" style="margin-top:0">3개 중 1개 선택 — 전투는 멈춰 있습니다. 선택해야 전투가 이어집니다.</p>
   <div class="choices">${run.offers.map((i,j)=>upCard(i,j)).join('')}</div>
-  <p class="hint">키보드 1 · 2 · 3 또는 탭으로 선택</p>`);
- if(name==='won'||name==='lost')panel.innerHTML=wrap(name==='won'?'새벽 도달':'신호 끊김',
-  name==='won'?'밤을 넘어섰다':'폐허에 쓰러졌다',
-  `<div class="scoreLine">점수 ${run.kills*10+run.p.lv*100} · 랭크 ${run.kills*10+run.p.lv*100>=10000?'S':run.kills*10+run.p.lv*100>=6000?'A':run.kills*10+run.p.lv*100>=3000?'B':'C'} <span>처치 ×10 + 레벨 ×100</span></div>
+  <p class="hint hintBox">키보드 1 · 2 · 3 또는 탭으로 선택</p>`);
+ if(name==='won'||name==='lost')panel.innerHTML=wrap(name==='won'?'새벽 도달':'전투 종료',
+  name==='won'?'밤을 넘어섰다':'신호 끊김 — 폐허에 쓰러졌다',
+  `<div class="scoreLine">점수 ${run.kills*10+run.p.lv*100} · 랭크 ${run.kills*10+run.p.lv*100>=10000?'S':run.kills*10+run.p.lv*100>=6000?'A':run.kills*10+run.p.lv*100>=3000?'B':'C'} <span>· 처치 ×10 + 레벨 ×100</span></div>
   <div class="stats"><div><b>${mmss(run.t)}</b><span>생존</span></div>
   <div><b>${run.kills}</b><span>처치</span></div><div><b>LV ${run.p.lv}</b><span>레벨</span></div></div>
   <div class="stats"><div><b>${run.bossDead?'격파':'미격파'}</b><span>종지기</span></div>
   <div><b>×${maxCombo}</b><span>최고 콤보</span></div><div><b>${run.camp?run.camp.stage+'구역':'1구역'}</b><span>도달 구역</span></div></div>
-  <p>${name==='lost'?'폐허에 쓰러졌다. 다음 철야에서는 엘리트를 잡아 체력을 채우고, 대시로 위험을 빠져나오세요.':'종지기 '+ (run.bossDead?'격파':'미격파')}</p>
+  <p>${name==='lost'?'다음 철야에서는 엘리트를 잡아 체력을 채우고, 대시로 위험을 빠져나오세요.':'종지기 '+ (run.bossDead?'격파':'미격파')}</p>
   <div class="row"><button class="primary" data-act="start">다시 시작</button>
   <button data-act="title">타이틀</button></div>
   <p class="linkrow"><a data-act="snap">PNG 저장</a></p>`);
@@ -2062,7 +2067,7 @@ function frame(now){
       panel.innerHTML=`
         <div class="eyebrow">${c.stage}구역 돌파 · 누적 ${c.totalKills} 처치</div>
         <h2>다음 구역: ${maps[next.map].name}</h2>
-        <div class="scoreLine">점수 ${getCampScore(c.stage, c.totalKills)} <span>구역 돌파 ×500 + 처치 ×10</span></div>
+        <div class="scoreLine">점수 ${getCampScore(c.stage, c.totalKills)} <span>· 구역 돌파 ×500 + 처치 ×10</span></div>
         <div class="stats"><div><b>${mmss(run.t)}</b><span>이 구역 생존</span></div>
         <div><b>${run.kills}</b><span>이 구역 처치</span></div><div><b>×${maxCombo}</b><span>최고 콤보</span></div></div>
         <p>주력 적 <strong>${mobs[next.mob].name}</strong> ·
@@ -2082,10 +2087,9 @@ function frame(now){
       panel.querySelector('.eyebrow').textContent='절차 생성 3D 아레나 · 무한 캠페인';
       panel.querySelector('h1').textContent='무한 철야';
       panel.querySelector('p').innerHTML=
-        '보스를 쓰러뜨리고 제한 시간까지 생존하면 다음 구역이 열립니다. '+
-        '<strong>첫 구역 4:30, 이후 1:50~2:20.</strong> '+
-        '구역을 넘어갈 때는 모든 강화를 초기화하고 시작 특전 하나만 선택합니다. '+
-        '위험 콤보(대시·근접 처치만 카운트, 피격 시 초기화)와 집중 사격(J/클릭, 6초)도 추가됐습니다.';
+        '<span class="ic"><svg viewBox="0 0 16 16" fill="#fbbf24"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 11l-3.8 2 .8-4.5-3-3L6 5z"/></svg></span> <b>보스 격파 + 제한 시간 생존 → 다음 구역</b> · 첫 구역 4:30 · 이후 1:50~2:20<br>'+
+        '<span class="ic"><svg viewBox="0 0 16 16" fill="#d9ff87"><path d="M8 1 13 8 8 15 3 8z"/></svg></span> <b>구역 전환 시 강화 초기화 · 특전 하나만 선택</b><br>'+
+        '<span class="ic"><svg viewBox="0 0 16 16" fill="#2de2e6"><path d="M9 1 2 9h4l-1 6 8-9H9l0-5z"/></svg></span> <b>위험 콤보</b> 대시·근접 처치만 카운트 · 피격 시 초기화 · <b>집중 사격</b> J/클릭 6초';
       const button=document.createElement('button');
       button.textContent='캠페인 검사'; button.onclick=campaignQA;
       panel.querySelector('.row').append(button);
