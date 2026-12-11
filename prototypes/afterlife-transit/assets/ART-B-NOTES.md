@@ -99,3 +99,15 @@ All 11 gaps applied to index.html (CSS/HTML/표시만 — 로직·점수·경제
 - **E1 엔딩 영수증:** 우측 44cqw 종이 영수증 패널 추가 — '마지막 번호를 불렀습니다', 새 `stamp-heaven-accept.svg`, 근무 기록(클리어 일수 / 누적 판정 건수 / 최고 등급, 코드 렌더링), 3개 진영 태그(.ftag 재사용). 기존 엔딩 텍스트·통계 유지.
 - **새 리소스 연결:** `stamp-heaven-accept.svg`(엔딩 영수증 도장), `tex-tape-mark.svg`(벽 안내문 푸터 아이콘).
 - **의도적으로 남겨둔 것:** 스탬프 4개 중 반려는 8일차부터 표시(기존 게이팅 유지, 엔드리스 제외). 타이틀 번호판 숫자는 목업 예시 014가 아니라 캠페인 누적 판정 기반의 실제 현재 호출 번호(신규 캠페인 001부터). 날짜판의 밤 시간은 근무 시계에서 파생(밤 11시 시작) — 별도 시계 상태는 없음. 정산 금전운 행은 정산 시점에 아직 금전운 선택 전이라 '오늘 선택 전 · 미선택 시 −10(−5 부적)'으로 표시 (선택은 정산 화면의 기존 금전운 박스에서 그대로 진행).
+
+## Fix2 — mockup parity (2026-12-11, branch afterlife-transit-art-b-fix2)
+Live playtest (1920×959, day 3, 10/10 correct, S 1150) of the parity build found 7 gaps; all fixed with CSS/HTML/표시만 — 로직·점수·경제·날짜 게이팅·플랫폼 사이클 불변. `node --check` on the extracted inline script passes.
+- **F1 타이틀 장부 사진 중앙 가림:** `.ledger-turn`이 타이틀 중앙에 있어 사진 중앙을 덮음. 장부를 타이틀 섹션 최하단 우측 모서리로 이동(HTML을 `#achievements-box` 뒤로), 132px→96px로 축소, 자막은 종이 배경 유지·11.5px로 축소. 사진 중앙은 상하단 그라데이션 + 로고 뒤 방사형 음영만 남음.
+- **F2 책상 번호판 빈 쪽지:** `.call-strip`의 `prop-number-board.svg`에 숫자가 없었음. 타이틀 번호판 패턴 그대로 `.number-board-wrap` + `<span class="board-number" id="desk-board-number">`를 추가하고, `renderHud()`에서 `callNumbers()`의 현재 호출 번호(`pad3`)로 매 틱 갱신. 20px로 축소해 56px 높이 판에 맞춤.
+- **F3 대기 범위 뒤집힘:** `callNumbers()`가 `end=done+remaining`이라 마지막 승객 후 `011-010`이 됨. `end=Math.max(done+remaining, cur)`로 클램프 — 남은 게 없으면 `011-011` 표시.
+- **F4 장부 집계 1씩 적음:** 원인 — `updateLedgerTally()`가 `x.ok && x.chosen===k`로 세는데, 정산(`cntDest`)은 `chosen`만 센다. 밀수(`recordJudgement(p,"heaven", trueDest==="heaven")` — 밀수 영혼은 trueDest가 천국이 아니라서 ok=false)와 오배정이 장부에서 빠졌다. 수정: ok 필터 제거, `chosen`만으로 집계하고 지옥행 행 추가, 반려도 `returnedTotal`(정답 반려만)이 아니라 `chosen==="return"`으로 세어 정산과 완전히 동일하게 맞춤. '정답' 판정 기준은 건드리지 않음.
+- **F5 빈 핀 노트 직사각형:** 벽 안내문 우상단은 `.wall-notices` 배경의 `tex-paper-notice.svg`(빈 서식)가 카드 위로 삐져나온 것 — 배경 이미지 제거(해당 SVG는 이제 미연결). 수칙서 우상단은 빈 `.page-flip` 직사각형 — 줄무늬(ruled lines) 배경을 넣어 페이지가 넘어가는 것으로 읽히게 함. 페이지 넘김 애니메이션 유지.
+- **F6 정산 등급 글자 위치:** 큰 중앙 `<p class="grade" id="grade">`를 제거하고, 등급 도장(`img.grade-stamp`, 우상단 56px) 위에 겹치는 `<span class="grade-stamp-text" id="grade">`로 이동. `endShift`에서 `grade+"등급"` 대신 등급 문자 한 글자만 렌더링. 도장 위치(상단 12px·우측 12px) 그대로라 표 머리 가림 없음. reduced-motion 처리도 함께 추가.
+- **F7 승객 사이 빈 서류 칸:** `#desk`에 점선 테두리의 muted placeholder 카드(`#waiting-card`, '다음 승객을 기다리는 중') 추가. `renderPassenger()`에서 승객이 없을 때만 보이고 승객이 오면 숨김. 새 로직 없음.
+- **F8 지옥 플랫폼 타이머 00:00 (진단만, 변경 없음):** idle-behavior. tick은 승강장에 승객이 없어도 eta를 계속 감소시키고, eta≤0에서 `dispatch()`는 탑승자 없음으로 조기 반환하면서 eta를 리셋하지 않아 `fmt()`가 00:00으로 고정 표시되고 버튼은 `n===0`이라 비활성화됨. 지옥 승객이 없어서 출발할 열차가 없는 상태가 정상이며, 지옥 승객이 탑승하면 다음 틱에 자동 출발하므로 사이클이 멈춘 것은 아님(다만 그 경우 40초 카운트다운 없이 즉시 출발한다는 표시상의 한계가 남음).
+- **F9 엔딩 접수증:** 손대지 않음. `#screen-ending` 마크업·CSS·`ending-grade` 그대로.

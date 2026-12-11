@@ -155,12 +155,12 @@ body:has(#screen-ending:not([hidden]))::before{background-image:linear-gradient(
 .ledger-page{position:absolute;left:50%;top:6px;width:56px;height:62px;background:#F5EBD7;border:1px solid #3A3340;border-radius:2px 6px 6px 2px;transform-origin:left center;animation:pageTurn 11s ease-in-out infinite}
 .ledger-turn .small{display:block;margin-top:2px}
 .rulebook-card{position:relative}
-.page-flip{position:absolute;top:10px;right:12px;width:24px;height:32px;background:#F5EBD7;border:1px solid #3A3340;border-radius:2px 5px 5px 2px;transform-origin:left center;animation:pageTurn 9s ease-in-out infinite}
+.page-flip{position:absolute;top:10px;right:12px;width:24px;height:32px;background:#F5EBD7 repeating-linear-gradient(180deg,transparent 0 6px,#B9A98A 6px 7px);border:1px solid #3A3340;border-radius:2px 5px 5px 2px;transform-origin:left center;animation:pageTurn 9s ease-in-out infinite}
 @keyframes pageTurn{0%,58%{transform:rotateY(0deg)}72%,86%{transform:rotateY(-155deg)}100%{transform:rotateY(0deg)}}
 #screen-result .grade-stamp{animation:selfStamp 7s ease-in-out infinite}
 #screen-ending .wax-seal{animation:selfStamp 9s ease-in-out infinite}
 @keyframes selfStamp{0%,78%{transform:scale(1) rotate(0deg)}82%{transform:scale(1.18) translateY(-6px) rotate(-4deg)}86%{transform:scale(.93) translateY(1px) rotate(-4deg)}90%,100%{transform:scale(1) rotate(0deg)}}
-@media (prefers-reduced-motion:reduce){.fog,.mote,.plat.departing,.ledger-page,.page-flip,#screen-result .grade-stamp,#screen-ending .wax-seal{animation:none}}
+@media (prefers-reduced-motion:reduce){.fog,.mote,.plat.departing,.ledger-page,.page-flip,#screen-result .grade-stamp,#screen-result .grade-stamp-text,#screen-ending .wax-seal{animation:none}}
 /* ===== 캠페인 UI ===== */
 .campaign-line{background:#F5EBD7;color:#3A3340;border:1px dashed #8A6B4F;border-radius:6px;padding:10px;font-size:13.5px;word-break:keep-all}
 #ending-stats{word-break:keep-all}
@@ -195,9 +195,13 @@ body:has(#screen-ending:not([hidden]))::before{background-image:linear-gradient(
 #screen-game{padding-bottom:120px}
 .call-strip{display:flex;gap:10px;align-items:center;background:#6B4E35 url(./assets/tex-worn-wood.svg);background-size:240px 240px;border:2px solid #3A3340;border-radius:6px;padding:8px}
 .call-strip img{height:56px;width:auto;flex:none}
+.call-strip .number-board-wrap{flex:none}
+.call-strip .board-number{font-size:20px}
+.waiting-card{margin-top:10px;border:2px dashed #8A6B4F;border-radius:6px;padding:14px 10px;text-align:center;color:#5A4A3A;background:#EFE6CF}
+.waiting-card b{color:#3A3340;font-family:"Noto Serif KR",serif}
 .call-strip .waiting{flex:1;text-align:left;min-height:0;color:#F5EBD7}
 .glass-partition{height:40px;background:url(./assets/tex-frosted-glass.svg) repeat-x;background-size:auto 40px;border:2px solid #3A3340;border-radius:6px}
-.wall-notices{background:#F5EBD7 url(./assets/tex-paper-notice.svg) no-repeat right top;background-size:86px auto}
+.wall-notices{background:#F5EBD7}
 .wall-notices p{margin:4px 0}
 .faction-tags{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}
 .ftag{display:inline-flex;align-items:center;gap:6px;background:#F5EBD7;color:#3A3340;border:2px solid #3A3340;border-radius:6px;padding:4px 10px;font-family:"Noto Serif KR",serif;font-weight:700;font-size:13.5px}
@@ -211,6 +215,11 @@ body:has(#screen-ending:not([hidden]))::before{background-image:linear-gradient(
 #screen-title .title-intro{background:rgba(245,235,215,.95);color:#3A3340;border:2px solid #3A3340;border-radius:6px;padding:8px 10px}
 #screen-title p.small{background:rgba(245,235,215,.95);color:#3A3340;border:2px solid #3A3340;border-radius:6px;padding:6px 10px}
 #screen-title .ledger-turn span{display:inline-block;background:rgba(245,235,215,.95);color:#3A3340;border:2px solid #3A3340;border-radius:6px;padding:2px 8px}
+/* F1 fix2: 타이틀 장부는 사진 중앙을 가리지 않게 우하단 모서리로, 132px→96px로 축소 */
+#screen-title .ledger-turn{width:96px;margin:10px 0 2px auto;text-align:right}
+#screen-title .ledger-turn img{width:96px}
+#screen-title .ledger-turn .ledger-page{left:50%;top:5px;width:40px;height:44px}
+#screen-title .ledger-turn .small{font-size:11.5px;line-height:1.35}
 #screen-title #achievements-box{background:rgba(245,235,215,.95);color:#3A3340;border:2px solid #3A3340;border-radius:6px;padding:8px 10px}
 #screen-ending h2{color:#F5EBD7;text-shadow:0 1px 4px rgba(35,43,51,.9)}
 #screen-ending .grade{display:table;margin:6px auto;background:#F5EBD7}
@@ -245,6 +254,7 @@ body:has(#screen-title:not([hidden])) .bg-scene,body:has(#screen-game:not([hidde
 body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A,#39445A 55%,#6B4E35)}
 #screen-result{position:relative;width:min(62cqw,760px);margin:0 auto;background:#F5EBD7}
 #screen-result .grade-stamp{position:absolute;top:12px;right:12px;float:none;margin:0}
+#screen-result .grade-stamp-text{position:absolute;top:12px;right:12px;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-family:"Black Han Sans",sans-serif;font-size:28px;line-height:1;color:#8C2B2B;z-index:1;animation:selfStamp 7s ease-in-out infinite}
 /* E1: 엔딩 우측 44cqw 접수 영수증 패널 */
 .ending-receipt{float:right;width:min(44cqw,420px);background:#F5EBD7;color:#3A3340;border:2px solid #3A3340;border-radius:6px;padding:12px;margin:0 0 10px 12px}
 .ending-receipt .receipt-stamp{display:block;margin:4px auto}
@@ -271,7 +281,6 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
       <div class="number-board-wrap"><img src="./assets/prop-number-board.svg" class="number-board" alt="호출 번호판: 현재 호출 번호가 적힌 종이쪽지가 붙은 나무 게시판" width="240" height="120"><span class="board-number mono" id="title-board-number">001</span></div>
       <h1>사후세계 환승센터</h1>
     </div>
-    <div class="ledger-turn" aria-hidden="true"><img src="./assets/prop-ledger.svg" alt="" width="132" height="83"><i class="ledger-page"></i><span class="small">장부가 스스로 페이지를 넘긴다</span></div>
     <p class="title-intro">당신은 저승 환승역의 신입 역무원입니다. 승객의 생전 기억 — 영수증, 티켓, 유품 — 을 대조해&nbsp;<b>천국행 / 환생행 / 지옥행</b> 플랫폼을 배정하세요. 오배정은 벌금, 플랫폼이 꽉 차면 대합실이 아수라장이 됩니다.</p>
     <p class="small"><b>14일 근무 캠페인(월~일 2주) + 최종 심판의 날 엔딩 + 엔드리스 야근</b>. 날마다 명단이 바뀌고, 번 수당으로 영구 업그레이드를 삽니다.</p>
     <p class="campaign-line" id="campaign-line"></p>
@@ -295,6 +304,7 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
     </div>
     <p class="small" id="best-line"></p>
     <div id="achievements-box"></div>
+    <div class="ledger-turn" aria-hidden="true"><img src="./assets/prop-ledger.svg" alt="" width="96" height="60"><i class="ledger-page"></i><span class="small">장부가 스스로 페이지를 넘긴다</span></div>
   </section>
 
   <!-- 일일 지침 (모닝 불레틴) -->
@@ -364,7 +374,7 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
     </div>
     <div id="rush-banner">러시아워 — 승객이 몰려듭니다! 플랫폼이 차기 전에 출발시키세요.</div>
 
-    <div class="call-strip"><img src="./assets/prop-number-board.svg" alt="호출 번호판" width="240" height="120"><div class="waiting" id="lobby-line"></div></div>
+    <div class="call-strip"><div class="number-board-wrap"><img src="./assets/prop-number-board.svg" alt="호출 번호판" width="240" height="120"><span class="board-number mono" id="desk-board-number">001</span></div><div class="waiting" id="lobby-line"></div></div>
     <div class="platforms" id="platforms"></div>
     <div class="glass-partition" aria-hidden="true"></div>
     <div id="first-hint" hidden>
@@ -385,6 +395,7 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
       </div>
       <p class="small" id="p-quote"></p>
       <div class="clues" id="clues"></div>
+      <div class="waiting-card" id="waiting-card" hidden><b>다음 승객을 기다리는 중</b><p class="small">번호표를 뽑은 승객이 곧 창구로 옵니다. 장부를 확인하며 잠시 기다리세요.</p></div>
       <div class="rulecheck" id="rulecheck" hidden></div>
     </div>
     <aside class="desk-side">
@@ -496,7 +507,7 @@ body:has(#screen-result:not([hidden])){background:linear-gradient(180deg,#46536A
   <section id="screen-result" class="card sheet" hidden>
     <h2><span id="result-title">1일 근무 정산서</span></h2>
     <img src="./assets/ico-seal-grade.svg" class="grade-stamp" alt="등급 도장" width="56" height="56">
-    <p class="grade" id="grade">—</p>
+    <span class="grade-stamp-text" id="grade" aria-label="등급">—</span>
     <p class="result-big"><span id="final-score">0</span>점</p>
     <p id="result-line"></p>
     <div class="rulebox" id="result-stats"></div>
@@ -1573,11 +1584,13 @@ function renderPassenger(){
     $("btn-smuggle").hidden=true;
     $("btn-bribe").hidden=true;
     $("rulecheck").hidden=true;
+    $("waiting-card").hidden=false;
     for(const id of ["stamp-heaven","stamp-rebirth","stamp-hell","stamp-return"])$(id).disabled=true;
     renderAudience();
     return;
   }
   $("p-avatar").innerHTML=soulSvg(p)+keepsakeBadgeHtml(p);
+  $("waiting-card").hidden=true;
   $("p-name").textContent=p.name+" · "+p.age+"세";
   renderTags(p);
   $("p-virtue").textContent="영혼 여권 검증 완료 · 덕행 점수 "+leakVirtueShown(p)+"/100";
@@ -1620,7 +1633,8 @@ function pad3(n){return String(Math.max(0,n)).padStart(3,"0");}
 function callNumbers(){
   const done=(G.correct||0)+(G.wrong||0)+(G.smuggled||0)+(G.returned||0);
   const remaining=(G.queue?G.queue.length:0)+(G.waiting?G.waiting.length:0)+(G.current?1:0);
-  return {cur:done+1,end:done+remaining};
+  const cur=done+1;
+  return {cur:cur,end:Math.max(done+remaining,cur)};
 }
 /* 날짜판: 근무 시계 1초 = 소설 속 1분, 야간 근무는 밤 11시(23:00) 시작. */
 function nightTimeText(){
@@ -1631,15 +1645,18 @@ function nightTimeText(){
   const part=h<5?"새벽":"밤";
   return (G.endless?"엔드리스 야근":G.day+"일차")+" · "+part+" "+h12+":"+String(m).padStart(2,"0");
 }
-/* 누적 근무 장부: 정답 배정만 세고, 반려는 returnedTotal에서 가져온다. */
+/* 누적 근무 장부: 정산(cntDest)과 같은 기준으로 배정 건수를 센다 — chosen만 보고
+   ok 여부는 따지지 않는다. ok 필터가 밀수(천국행, trueDest≠heaven이라 ok=false)와
+   오배정을 빼서 정산보다 목적지별 1건씩 적게 세던 것이 원인. 지옥행 행도 추가. */
 function updateLedgerTally(){
   const el=$("ledger-tally");if(!el)return;
   const j=campaign.judgements||[];
-  const n=k=>j.filter(x=>x.ok&&x.chosen===k).length;
+  const n=k=>j.filter(x=>x.chosen===k).length;
   el.innerHTML="<div class='small'><b>근무 장부 — 누적 배정</b></div>"+
     "<div class='tally-row'>천국 "+pad3(n("heaven"))+"</div>"+
     "<div class='tally-row'>환생 "+pad3(n("rebirth"))+"</div>"+
-    "<div class='tally-row'>반려 "+pad3(campaign.returnedTotal||0)+"</div>";
+    "<div class='tally-row'>지옥 "+pad3(n("hell"))+"</div>"+
+    "<div class='tally-row'>반려 "+pad3(n("return"))+"</div>";
 }
 function fortuneLabel(f){return f>=70?"좋음":f>=40?"보통":"나쁨";}
 function renderHud(){
@@ -1653,6 +1670,7 @@ function renderHud(){
   $("hud-allowance").textContent=campaign.allowance;
   $("hud-call").textContent=pad3(cn.cur);
   $("hud-waiting").textContent=pad3(cn.cur)+"-"+pad3(cn.end);
+  const db=$("desk-board-number");if(db)db.textContent=pad3(cn.cur);
   $("hud-date").textContent=nightTimeText();
   updateLedgerTally();
 }
@@ -2013,7 +2031,7 @@ function endShift(reason,opts){
     if(window.Neoburi){try{window.Neoburi.save({best:best,campaign:campaign},"default",{silent:true})}catch(e){}}
   }
   $("result-title").textContent=G.endless?"엔드리스 야근 정산서":G.day+"일차 근무 정산서";
-  $("grade").textContent=grade+"등급";
+  $("grade").textContent=grade;
   $("final-score").textContent=G.score;
   $("result-line").textContent=reason+" 평판 "+G.rep+"/100으로 "+(G.endless?"야근을":G.day+"일차 근무를")+" 마쳤습니다."+
     (G.fired?" 해고되었습니다 — 내일 같은 날 명단으로 다시 출근할 수 있습니다.":G.gaveUp?" 중도 퇴근 — 수당 절반이 정산되었습니다.":"")+
