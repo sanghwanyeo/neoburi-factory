@@ -61,9 +61,9 @@ button.primary{color:#161d0c;background:var(--lime);border-color:var(--lime);fon
 .comboTrack i{display:block;height:100%;width:100%;background:var(--lime)}
 .comboBonus{margin-top:6px;font-size:.7rem;font-weight:800;color:var(--gold)}
 .comboBonus.hot{color:var(--pink)}
-#dash{display:none;position:absolute;right:14px;bottom:max(50px,env(safe-area-inset-bottom));
+#dash{display:none;position:absolute;right:14px;bottom:max(88px,calc(env(safe-area-inset-bottom) + 73px));
  pointer-events:auto;touch-action:none;border-color:#b4ffb877;background:#1b2c2de8;min-height:44px;min-width:64px}
-#focusBtn{display:none;position:absolute;left:14px;bottom:max(50px,env(safe-area-inset-bottom));
+#focusBtn{display:none;position:absolute;left:14px;bottom:max(88px,calc(env(safe-area-inset-bottom) + 73px));
  pointer-events:auto;touch-action:none;border-color:#ffd16677;background:#2c2417e8;
  min-height:44px;min-width:96px;overflow:hidden}
 #focusBtn .fbFill{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--gold)}
@@ -94,7 +94,7 @@ p{line-height:1.55;color:var(--dim);margin:.7em 0 1em}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
 .card{text-align:left;min-height:110px}.card b,.card span{display:block}
 .card b{color:var(--lime);margin-bottom:.4rem}.card span{font-size:.8rem;color:#cfcae2;line-height:1.38}
-#toast{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);pointer-events:none;
+#toast{position:absolute;bottom:max(148px,calc(env(safe-area-inset-bottom) + 133px));left:50%;transform:translateX(-50%);pointer-events:none;
  z-index:4;background:#181828;border:1px solid var(--line);border-radius:10px;
  padding:7px 12px;font-size:.78rem;white-space:nowrap}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;color:#dcdaeb;line-height:1.5}
