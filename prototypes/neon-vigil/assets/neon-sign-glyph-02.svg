@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" role="img" aria-label="네온 간판 기호 2: 종과 번개">
+  <defs><filter id="g" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter></defs>
+  <rect width="120" height="240" fill="#070711"/>
+  <rect x="6" y="6" width="108" height="228" fill="none" stroke="#FF2E88" stroke-width="3" filter="url(#g)"/>
+  <path d="M60 44 c-16 0 -26 12 -26 28 c0 10 5 16 8 22 c3 6 4 10 4 14 h28 c0 -4 1 -8 4 -14 c3 -6 8 -12 8 -22 c0 -16 -10 -28 -26 -28 Z" fill="none" stroke="#FF2E88" stroke-width="4" filter="url(#g)"/>
+  <circle cx="60" cy="48" r="4" fill="#FBBF24" filter="url(#g)"/>
+  <rect x="40" y="112" width="40" height="6" fill="#FF2E88" filter="url(#g)"/>
+  <path d="M66 128 L50 162 h12 L54 190 L74 152 h-12 Z" fill="#FBBF24" filter="url(#g)"/>
+  <text x="60" y="222" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#FF2E88" letter-spacing="2">종지기</text>
+</svg>

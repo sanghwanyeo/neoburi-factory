@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice" role="img" aria-label="폐허 스카이라인 배경 띠">
+  <defs>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070711" stop-opacity="0"/>
+      <stop offset="1" stop-color="#070711" stop-opacity=".9"/>
+    </linearGradient>
+    <filter id="g" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1200" height="120" fill="none"/>
+  <g fill="#1A1B2E">
+    <path d="M0 120 V70 h40 V48 h22 V76 h48 V30 h26 V76 h44 V120 Z"/>
+    <path d="M210 120 V58 h34 V38 h20 V66 h40 V120 Z"/>
+    <path d="M330 120 V80 h30 V20 h24 V52 h28 V120 Z"/>
+    <path d="M470 120 V64 h36 V44 h22 V72 h42 V120 Z"/>
+    <path d="M620 120 V76 h28 V34 h26 V70 h44 V120 Z"/>
+    <path d="M770 120 V60 h32 V40 h22 V68 h40 V120 Z"/>
+    <path d="M900 120 V78 h30 V24 h24 V54 h30 V120 Z"/>
+    <path d="M1040 120 V66 h34 V46 h22 V74 h44 V120 Z"/>
+    <path d="M1150 120 V84 h50 V120 Z"/>
+  </g>
+  <g fill="#070711">
+    <path d="M120 120 V88 h26 V120 Z"/><path d="M420 120 V92 h22 V120 Z"/>
+    <path d="M700 120 V90 h24 V120 Z"/><path d="M990 120 V94 h24 V120 Z"/>
+  </g>
+  <g filter="url(#g)">
+    <rect x="238" y="46" width="6" height="6" fill="#2DE2E6"/><rect x="252" y="46" width="6" height="6" fill="#2DE2E6"/>
+    <rect x="352" y="30" width="6" height="6" fill="#FF2E88"/><rect x="352" y="44" width="6" height="6" fill="#FBBF24"/>
+    <rect x="642" y="44" width="6" height="6" fill="#2DE2E6"/><rect x="656" y="44" width="6" height="6" fill="#FF2E88"/>
+    <rect x="922" y="34" width="6" height="6" fill="#FBBF24"/><rect x="922" y="48" width="6" height="6" fill="#2DE2E6"/>
+    <rect x="1062" y="54" width="6" height="6" fill="#D9FF87"/>
+    <rect x="58" y="58" width="6" height="6" fill="#FF2E88"/>
+  </g>
+  <rect y="112" width="1200" height="3" fill="#2DE2E6" opacity=".55"/>
+  <rect y="115" width="1200" height="5" fill="#070711"/>
+  <rect width="1200" height="120" fill="url(#haze)"/>
+</svg>

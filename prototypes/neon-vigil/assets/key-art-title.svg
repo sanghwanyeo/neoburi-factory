@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="네온 철야 키아트: 비에 젖은 네온 폐허와 새벽">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070711"/><stop offset=".55" stop-color="#12122b"/>
+      <stop offset=".78" stop-color="#3a1c4d"/><stop offset=".92" stop-color="#FF2E88"/>
+      <stop offset="1" stop-color="#FBBF24"/>
+    </linearGradient>
+    <linearGradient id="dawn" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF2E88"/><stop offset=".55" stop-color="#FBBF24"/>
+      <stop offset="1" stop-color="#2DE2E6"/>
+    </linearGradient>
+    <linearGradient id="wet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A1B2E"/><stop offset="1" stop-color="#070711"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowBig" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky)"/>
+  <circle cx="880" cy="470" r="150" fill="#FBBF24" opacity=".14" filter="url(#glowBig)"/>
+  <circle cx="880" cy="470" r="72" fill="#FBBF24" opacity=".85"/>
+  <circle cx="880" cy="470" r="46" fill="#ffe9a8"/>
+  <g fill="#1A1B2E">
+    <path d="M0 470 L0 300 L48 300 L48 250 L70 250 L70 330 L120 330 L120 210 L150 210 L150 470 Z"/>
+    <path d="M180 470 L180 260 L230 260 L230 190 L258 190 L258 300 L300 300 L300 470 Z"/>
+    <path d="M960 470 L960 230 L1000 230 L1000 150 L1030 150 L1030 280 L1080 280 L1080 470 Z"/>
+    <path d="M1100 470 L1100 320 L1150 320 L1150 260 L1200 260 L1200 470 Z"/>
+    <path d="M620 470 L620 330 L660 330 L660 290 L700 290 L700 470 Z"/>
+  </g>
+  <g fill="#070711">
+    <path d="M330 470 L330 180 L360 180 L360 120 L392 120 L392 200 L430 200 L430 470 Z"/>
+    <path d="M470 470 L470 240 L500 240 L500 470 Z"/>
+    <path d="M740 470 L740 200 L775 200 L775 140 L810 140 L810 260 L850 260 L850 470 Z"/>
+  </g>
+  <rect x="0" y="462" width="1200" height="8" fill="url(#dawn)"/>
+  <g font-family="monospace" font-weight="bold" filter="url(#glow)">
+    <text x="352" y="170" font-size="34" fill="#2DE2E6">◐</text>
+    <text x="348" y="215" font-size="20" fill="#2DE2E6">철야</text>
+    <text x="760" y="190" font-size="30" fill="#FF2E88">✦</text>
+    <text x="752" y="232" font-size="18" fill="#FF2E88">새벽</text>
+    <text x="196" y="250" font-size="22" fill="#FBBF24">◆</text>
+    <text x="1010" y="220" font-size="26" fill="#2DE2E6">⌁</text>
+  </g>
+  <g stroke="#2DE2E6" stroke-width="2" opacity=".55">
+    <line x1="120" y1="0" x2="90" y2="675"/><line x1="260" y1="0" x2="230" y2="675"/>
+    <line x1="420" y1="0" x2="390" y2="675"/><line x1="580" y1="0" x2="550" y2="675"/>
+    <line x1="760" y1="0" x2="730" y2="675"/><line x1="940" y1="0" x2="910" y2="675"/>
+    <line x1="1100" y1="0" x2="1070" y2="675"/>
+  </g>
+  <g stroke="#FF2E88" stroke-width="1.4" opacity=".4">
+    <line x1="60" y1="0" x2="40" y2="675"/><line x1="340" y1="0" x2="320" y2="675"/>
+    <line x1="680" y1="0" x2="660" y2="675"/><line x1="1020" y1="0" x2="1000" y2="675"/>
+  </g>
+  <rect y="470" width="1200" height="205" fill="url(#wet)"/>
+  <g opacity=".5">
+    <rect x="0" y="520" width="1200" height="3" fill="#2DE2E6" opacity=".5"/>
+    <rect x="0" y="580" width="1200" height="2" fill="#FF2E88" opacity=".4"/>
+    <rect x="0" y="630" width="1200" height="2" fill="#FBBF24" opacity=".35"/>
+  </g>
+  <g>
+    <ellipse cx="600" cy="640" rx="180" ry="14" fill="#000" opacity=".55"/>
+    <path d="M600 470 L588 500 L578 560 L590 560 L596 640 L604 640 L610 560 L622 560 L612 500 Z" fill="#070711"/>
+    <circle cx="600" cy="452" r="16" fill="#070711"/>
+    <path d="M584 452 Q600 436 616 452 L612 470 L588 470 Z" fill="#070711"/>
+    <path d="M588 500 L560 545 L578 552 L592 512 Z" fill="#070711"/>
+    <path d="M612 500 L640 545 L622 552 L608 512 Z" fill="#070711"/>
+    <rect x="596" y="470" width="8" height="70" fill="#2DE2E6" filter="url(#glow)"/>
+    <circle cx="600" cy="452" r="4" fill="#2DE2E6" filter="url(#glow)"/>
+  </g>
+  <g font-family="sans-serif" font-weight="900">
+    <text x="600" y="640" text-anchor="middle" font-size="15" letter-spacing="6" fill="#D9FF87" opacity=".9">NEON VIGIL · 비에 젖은 네온 폐허, 새벽을 기다리는 철야</text>
+  </g>
+</svg>
