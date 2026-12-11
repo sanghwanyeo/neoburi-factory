@@ -13,7 +13,7 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
 body{font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;justify-content:center;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:var(--ink);background:var(--panel2);border:2px solid #3b4a68;border-radius:12px;
-  padding:12px 14px;min-height:52px;cursor:pointer;touch-action:manipulation}
+  padding:10px 12px;min-height:52px;cursor:pointer;touch-action:manipulation}
 button:active{transform:scale(.97)}
 button:focus-visible,.juror:focus-visible,.tl-frag:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .juror:active{transform:scale(.97)}
@@ -22,69 +22,69 @@ button:disabled{opacity:.45;cursor:not-allowed}
 button.primary{background:var(--gold);color:#241505;border-color:var(--gold);font-weight:700;font-size:17px}
 button.sel{border-color:var(--gold);background:#26314a;outline:2px solid var(--gold)}
 [hidden]{display:none!important}
-#app{width:min(100%,560px);padding:12px 12px 24px}
-h1{font-size:28px;line-height:1.15;margin:8px 0 4px}
-h2{font-size:20px;margin:10px 0 6px}
-p{margin:8px 0}
+#app{width:min(100%,560px);padding:10px 10px 20px}
+h1{font-size:24px;line-height:1.15;margin:6px 0 4px}
+h2{font-size:18px;margin:6px 0 4px}
+p{margin:6px 0}
 small,.mut{color:var(--mut)}
-.card{background:var(--panel);border:1px solid #26314a;border-radius:14px;padding:12px 14px;margin:10px 0}
-.topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);margin:0 -12px;padding:8px 12px 10px;border-bottom:1px solid #26314a}
-.timer{font:700 22px/1 ui-monospace,monospace;color:var(--gold);background:#0d1322;border:1px solid #3b4a68;border-radius:10px;padding:9px 10px;min-width:76px;text-align:center;white-space:nowrap}
+.card{background:var(--panel);border:1px solid #26314a;border-radius:14px;padding:10px 12px;margin:8px 0}
+.topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);margin:0 -10px;padding:6px 10px 8px;border-bottom:1px solid #26314a}
+.timer{font:700 20px/1 ui-monospace,monospace;color:var(--gold);background:#0d1322;border:1px solid #3b4a68;border-radius:10px;padding:7px 8px;min-width:68px;text-align:center;white-space:nowrap}
 .timer.low{color:var(--bad)}
 .jurors{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
-.juror{background:var(--panel);border:1px solid #26314a;border-radius:10px;padding:6px 4px;text-align:center;cursor:pointer}
+.juror{background:var(--panel);border:1px solid #26314a;border-radius:10px;padding:4px 3px;text-align:center;cursor:pointer}
 .juror .face{font-size:26px;line-height:1}
 .juror .nm{font-size:11px;font-weight:700;margin-top:2px}
 .juror .tr{font-size:10px;color:var(--mut)}
-.juror .bar{height:8px;background:#0d1322;border-radius:4px;margin:6px 3px 2px;overflow:hidden}
+.juror .bar{height:8px;background:#0d1322;border-radius:4px;margin:4px 3px 2px;overflow:hidden}
 .juror .fill{height:100%;background:var(--good);width:0%;transition:width .5s}
 .juror .fill.neg{background:var(--bad)}
 .juror .fv{font-size:11px;font-weight:700}
 .juror.won{border-color:var(--good);box-shadow:0 0 0 2px var(--good)}
 .juror.lost{opacity:.6}
-.bubble{min-height:44px;font-size:13px;background:#0d1322;border-radius:10px;padding:8px 10px;margin:8px 0}
+.bubble{min-height:44px;font-size:13px;background:#0d1322;border-radius:10px;padding:6px 10px;margin:6px 0}
 .bubble b{color:var(--gold)}
-.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.slot{min-height:104px;border:2px dashed #3b4a68;border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.slot{min-height:92px;border:2px dashed #3b4a68;border-radius:12px;padding:8px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .slot.filled{border-style:solid;border-color:var(--gold);background:#1b2438}
 .slot .lab{font-size:11px;color:var(--mut)}
 .slot .t{font-weight:700;font-size:13px}
-.slot .x{font-size:12px;font-weight:700;color:var(--bad);background:none;border:none;min-height:44px;padding:10px 8px;width:100%}
-.deck{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ev{text-align:left;min-height:86px}
+.slot .x{font-size:12px;font-weight:700;color:var(--bad);background:none;border:none;min-height:44px;padding:6px 8px;width:100%}
+.deck{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ev{text-align:left;min-height:74px}
 .ev .t{font-weight:700;font-size:14px}
 .ev .d{font-size:12px;color:var(--mut);margin-top:2px}
-.ev .tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
-.tag{font-size:11px;background:#0d1322;border:1px solid #3b4a68;border-radius:20px;padding:2px 8px}
+.ev .tags{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:10px;background:#0d1322;border:1px solid #3b4a68;border-radius:20px;padding:2px 7px}
 .tag.like{border-color:var(--good);color:var(--good)}
 .tag.dislike{border-color:var(--bad);color:var(--bad)}
-.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .actions button{flex:1 1 140px;min-width:140px}
-.verdict{font-size:30px;font-weight:800;text-align:center;margin:12px 0 4px}
+.verdict{font-size:26px;font-weight:800;text-align:center;margin:8px 0 4px}
 .verdict.win{color:var(--good)}
 .verdict.lose{color:var(--bad)}
 .center{text-align:center}
 .big{font-size:18px}
-.score{font:700 26px/1.2 ui-monospace,monospace;color:var(--gold)}
-.share{font:13px/1.6 ui-monospace,monospace;background:#0d1322;border-radius:10px;padding:10px;white-space:pre-wrap;word-break:break-all}
-.hintbox{font-size:13px;background:#0d1322;border:1px dashed #3b4a68;border-radius:10px;padding:10px}
+.score{font:700 24px/1.2 ui-monospace,monospace;color:var(--gold)}
+.share{font:13px/1.6 ui-monospace,monospace;background:#0d1322;border-radius:10px;padding:8px;white-space:pre-wrap;word-break:break-all}
+.hintbox{font-size:13px;background:#0d1322;border:1px dashed #3b4a68;border-radius:10px;padding:8px}
 /* --- 배심원 숨김 + 반응 유추 (§4.1) --- */
 .bubble .rp{color:var(--good);font-weight:700}
 .bubble .rn{color:var(--bad);font-weight:700}
 .bubble .rz{color:var(--mut)}
 .juror .peek{font-size:10px;color:var(--gold);font-weight:700}
 .juror.nod{animation:jurorNod .55s ease}
-.ad-slot{border:2px dashed #3b4a68;border-radius:12px;padding:14px;text-align:center;color:var(--mut);margin:10px 0;font-size:13px}
-.codex-row{margin:4px 0;font-size:13px}
-.ev-table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
-.ev-table th,.ev-table td{border:1px solid #26314a;padding:4px 6px;text-align:center}
+.ad-slot{border:2px dashed #3b4a68;border-radius:12px;padding:10px;text-align:center;color:var(--mut);margin:8px 0;font-size:13px}
+.codex-row{margin:2px 0;font-size:12px}
+.ev-table{width:100%;border-collapse:collapse;font-size:11px;margin:6px 0}
+.ev-table th,.ev-table td{border:1px solid #26314a;padding:3px 4px;text-align:center}
 .ev-table th:first-child,.ev-table td:first-child{text-align:left}
 .ev-table td.pos{color:var(--good);font-weight:700}
 .ev-table td.neg{color:var(--bad);font-weight:700}
 
 /* --- 시간표 재구성 (v2 §3, 모바일 우선 탭 배치) --- */
-.tl-placed,.tl-tray{display:flex;flex-direction:column;gap:8px;margin:8px 0}
-.tl-frag{display:flex;gap:10px;align-items:flex-start;text-align:left;min-height:64px;width:100%}
+.tl-placed,.tl-tray{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.tl-frag{display:flex;gap:8px;align-items:flex-start;text-align:left;min-height:56px;width:100%}
 .tl-frag .tl-num{font:700 18px/1 ui-monospace,monospace;color:var(--gold);min-width:20px;padding-top:2px}
 .tl-frag .tl-time{font:700 15px/1.3 ui-monospace,monospace;color:var(--gold);white-space:nowrap;padding-top:2px}
 .tl-frag .tl-body{flex:1;font-size:13px}
@@ -129,13 +129,13 @@ small,.mut{color:var(--mut)}
 .mute-btn{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;width:52px;height:52px;min-height:52px;
   border-radius:50%;padding:0;font-size:22px;line-height:1;background:var(--panel2);
   border:2px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.5)}
-.asset-row{display:flex;justify-content:center;gap:18px;margin:10px 0 2px}
-.asset-row img{width:56px;height:56px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
-.jury-head{display:flex;align-items:center;gap:8px;margin:12px 0 2px;color:var(--mut);font-size:13px;font-weight:700}
-.jury-head img{width:72px;height:54px}
-.case-icon{float:left;width:52px;height:52px;margin:0 10px 4px 0}
+.asset-row{display:flex;justify-content:center;gap:12px;margin:6px 0 2px}
+.asset-row img{width:40px;height:40px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+.jury-head{display:flex;align-items:center;gap:8px;margin:8px 0 2px;color:var(--mut);font-size:12px;font-weight:700}
+.jury-head img{width:56px;height:42px}
+.case-icon{float:left;width:40px;height:40px;margin:0 10px 4px 0}
 .guide-book{width:56px;height:56px;display:block;margin:0 auto 4px}
-.result-scales{width:84px;height:84px;margin:0 auto}
+.result-scales{width:64px;height:64px;margin:0 auto}
 /* 첫 플레이 가이드 오버레이 */
 .overlay{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));
   background:rgba(10,6,24,.8)}
@@ -155,7 +155,7 @@ small,.mut{color:var(--mut)}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 76px),
     linear-gradient(180deg,#0d1424 0%,#0a0d17 38%,#070a11 100%)}
-.court-backdrop{position:fixed;top:0;left:0;right:0;height:212px;pointer-events:none;z-index:0;opacity:.6}
+.court-backdrop{position:fixed;top:0;left:0;right:0;height:180px;pointer-events:none;z-index:0;opacity:.6}
 .court-backdrop svg{width:100%;height:100%;display:block}
 .card{box-shadow:0 4px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05)}
 /* 종이 서류: 증거 카드·시간표 조각은 크림색 서류지 + 미세 종이결(feTurbulence 인라인 SVG) */
@@ -200,7 +200,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
 @keyframes stampIn{0%{transform:scale(1.8) rotate(-10deg);opacity:0}60%{transform:scale(.96) rotate(-3deg);opacity:1}100%{transform:scale(1) rotate(-4deg);opacity:1}}
 @keyframes stampPop{0%{transform:scale(1.5);opacity:0}60%{transform:scale(.97);opacity:1}100%{transform:scale(1);opacity:1}}
 .verdict{animation:stampPop .45s ease}
-.verdict-stamp{display:inline-block;font:800 26px/1 ui-monospace,monospace;letter-spacing:.12em;padding:10px 18px;border:3px solid currentColor;border-radius:8px;transform:rotate(-4deg);animation:stampIn .4s ease}
+.verdict-stamp{display:inline-block;font:800 22px/1 ui-monospace,monospace;letter-spacing:.12em;padding:8px 14px;border:3px solid currentColor;border-radius:8px;transform:rotate(-4deg);animation:stampIn .4s ease}
 .verdict-stamp.win{color:var(--good)}
 .verdict-stamp.lose{color:var(--bad)}
 .mute-btn svg{display:block;margin:auto}
@@ -208,15 +208,232 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
 /* 배경은 같은 법정 사진 1장이지만 크롭을 나눠 중복 노출을 피한다:
    고정 배경은 상단(램프·벽 패널), 타이틀 히어로는 하단(방청석·재판장석) */
 .court-backdrop img{width:100%;height:100%;object-fit:cover;object-position:center 0%;display:block}
-.court-hero{width:100%;max-width:520px;height:150px;object-fit:cover;object-position:center 100%;display:block;margin:2px auto 0;border-radius:12px;border:1px solid #26314a;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.court-hero{width:100%;max-width:520px;height:120px;object-fit:cover;object-position:center 100%;display:block;margin:2px auto 0;border-radius:12px;border:1px solid #26314a;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .face-photo{width:34px;height:34px;border-radius:50%;object-fit:cover;display:block;margin:0 auto;border:2px solid #5eead4;background:#1b2438}
-.ev-icon{width:30px;height:30px;float:left;margin:0 8px 4px 0;background:#121826;border:1px solid #26314a;border-radius:8px;padding:3px}
-.ev-icon-sm{width:24px;height:24px;margin:0 6px 2px 0;padding:2px}
-.slot-icon{width:22px;height:22px;float:none;display:inline-block;vertical-align:-6px;margin:0 4px 0 0;padding:2px}
-.stamp-mark{display:block;margin:0 auto 6px;width:56px;height:56px}
+.ev-icon{width:28px;height:28px;float:left;margin:0 8px 4px 0;background:#121826;border:1px solid #26314a;border-radius:8px;padding:0;object-fit:cover}
+.ev-icon-sm{width:22px;height:22px;margin:0 6px 2px 0;padding:0}
+.slot-icon{width:20px;height:20px;float:none;display:inline-block;vertical-align:-5px;margin:0 4px 0 0;padding:0}
+.stamp-mark{display:block;margin:0 auto 4px;width:44px;height:44px}
 .tl-thread{width:120px;height:22px;display:block;margin:2px auto}
 #archiveDate{font-size:16px}
-@media (max-width:400px){.face-svg{width:30px;height:30px}.face-photo{width:30px;height:30px}.court-hero{height:120px}.juror .nm{font-size:12px}.juror .tr{font-size:11px;line-height:1.35}.topbar h2{font-size:18px}.topbar small{font-size:11px}.case-icon{width:44px;height:44px}.timer{font-size:20px;min-width:70px}}
+@media (max-width:400px){.face-svg{width:30px;height:30px}.face-photo{width:30px;height:30px}.court-hero{height:84px}.juror .nm{font-size:12px}.juror .tr{font-size:10px;line-height:1.3}.topbar h2{font-size:16px}.topbar small{font-size:11px}.case-icon{width:36px;height:36px}.timer{font-size:18px;min-width:64px}}
+
+/* --- Step 3 모바일 UX (minute-court-mobileux): 레이아웃·CSS만. 로직·수치·타이머·판정·점수 미변경.
+   390px 스크롤 축소: 여백·폰트 컴팩트화, 중복 카드 축소/제거(변론 시간표 요약·평결 근거 카드),
+   긴 허브 카드(도감·커리어·상점)는 접기 UI — 기본 접힘, 요약 줄에 핵심 상태 표시, 한 번 탭하면 펼침.
+   결과 화면의 근거 시트·점수 내역도 접기 UI(평결 화면에서 이미 본 중복 정보). --- */
+@font-face{font-family:"Noto Serif KR";src:url("assets/noto-serif-kr-700-subset.woff2") format("woff2");font-weight:700;font-display:swap}
+h1,.verdict,.verdict-stamp{font-family:"Noto Serif KR",system-ui,sans-serif}
+.topbar h2{font-size:17px;line-height:1.25}
+.topbar small{font-size:11px}
+.card p{margin:6px 0}
+.brief-ev p{margin:5px 0;font-size:13px}
+.brief-ev .tag{font-size:10px;padding:1px 6px}
+.tl-guide p{margin:4px 0;font-size:13px;line-height:1.45}
+.tl-sum{padding:6px 10px}
+.tl-sum p{font-size:12px;margin:0}
+.tl-frag .tl-body{font-size:12px;line-height:1.4}
+.tl-tray{background-color:var(--cork);background-image:url("assets/timeline-board.jpg");background-size:cover;background-position:center top}
+.jury-box{background:url("assets/jury-box-bg.jpg") center/cover;border:1px solid #26314a;border-radius:12px;padding:4px 6px 6px;margin:8px 0}
+.jury-box .jury-head span{color:var(--ink);text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.jury-box .jurors{margin:6px 0 2px}
+.juror .tr{font-size:10px;line-height:1.3}
+.juror .fv{font-size:11px}
+details.card>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::before{content:"▸";color:var(--gold);font-weight:700}
+details.card[open]>summary::before{content:"▾";color:var(--gold);font-weight:700}
+details.card>summary small{font-weight:400}
+.skill-row{padding:6px 0}
+.skill-row button{padding:6px 10px;font-size:13px;min-height:44px}
+.career-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.career-grid button{padding:6px 4px;font-size:12px;min-height:44px}
+.center .big{font-size:16px}
+
+/* --- repair-2 (검증 피드백): 표시·CSS만. 로직·수치·타이머·판정·점수 미변경.
+   (1) 타이틀/변론/평결 스크롤 추가 축소, (2) 배심원석 헤더 대비(어두운 받침+필),
+   (3) 평결 콤보·성향 한 줄 요약 복원(근거 시트 위), (4) 음소거 FAB 상단 이동(덱 겹침 제거 — repair-3에서 HUD 아래 64px로 수정, 타이머 겹침 해소)
+   + 시간표/변론 액션바 sticky bottom(첫 화면에서 항상 보임). --- */
+.jury-box{background:linear-gradient(rgba(7,10,17,.55),rgba(7,10,17,.55)),url("assets/jury-box-bg.jpg") center/cover}
+.jury-box .jury-head span{background:rgba(7,10,17,.82);color:#f5eeda;text-shadow:0 1px 2px #000,0 0 6px #000;padding:3px 8px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.jury-box:not(.reveal) .juror .tr{display:none}
+.actions.sticky-bar{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--bg);border:1px solid #26314a;border-radius:12px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.argue-sum{padding:8px 10px}
+.argue-sum p{font-size:13px;line-height:1.4;margin:4px 0}
+.argue-sum .case-icon{width:28px;height:28px;margin:0 8px 2px 0}
+.argue-sum .tl-line{border-top:1px solid #26314a;padding-top:4px}
+.first-hint{font-size:12px;line-height:1.45;padding:6px 8px}
+.verdict-sum{font-size:12px;line-height:1.5;background:#0d1322;border:1px solid #3b4a68;border-radius:10px;padding:6px 8px;margin:8px 0}
+.verdict-sum b{color:var(--gold)}
+.verdict{font-size:24px;margin:6px 0 2px}
+.ev-table th,.ev-table td{padding:2px 3px}
+@media (max-width:400px){
+.court-hero{height:56px}
+.tl-thread{display:none}
+.asset-row{display:none}
+h1{font-size:22px}
+.center .big{font-size:14px;line-height:1.35}
+.mute-btn{top:calc(64px + env(safe-area-inset-top,0px));bottom:auto;right:10px;width:44px;height:44px;min-height:44px}
+.topbar{padding:6px 54px 8px 10px}
+.ev{min-height:64px}
+.ev .d{font-size:11px}
+.slot{min-height:80px}
+.tl-frag{min-height:52px}
+.jury-head img{width:44px;height:33px}
+.jury-box .jurors{margin:4px 0 2px}
+}
+
+/* --- 2라운드 틀 재구축 (minute-court-mobileux-r2 Step 1): 시안 4화면 구조.
+   토큰 #0a0d17/#121826/#26314a/#5eead4/#fbbf24/#f2e8d5/#1e1a16/#c0392b, 시스템 폰트만, CDN 없음, keep-all.
+   로직·수치·타이머·판정·점수 미변경 — DOM·CSS 구조만. --- */
+:root{--red:#c0392b;--red-dark:#7e241a;--paper2:#f2e8d5;--paper-ink2:#1e1a16}
+body{word-break:keep-all;overflow-wrap:break-word}
+button{word-break:keep-all}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;min-height:56px;font-size:17px;box-shadow:0 6px 0 var(--red-dark)}
+button.primary:active{transform:translateY(3px);box-shadow:0 3px 0 var(--red-dark)}
+button.ghost{background:transparent;border:2px solid #3b4a68;color:var(--ink);min-height:56px;font-size:16px;font-weight:700}
+/* 공통 HUD: 모노 11px 사건명 + 타이머 박스(min-width 88px·모노 22px) + 타이머바 4px teal, 경고 시 빨강 */
+.hud{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);margin:0 -10px;padding:8px 10px 6px;border-bottom:1px solid #26314a}
+.hud-case{font:700 11px/1.5 ui-monospace,monospace;color:var(--mut);letter-spacing:.04em;min-width:0}
+.hud-case b{display:block;font-size:15px;line-height:1.25;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-timer{font:700 22px/1 ui-monospace,monospace;color:var(--gold);background:#0d1322;border:1px solid #3b4a68;border-radius:10px;padding:8px 10px;min-width:88px;text-align:center;white-space:nowrap;flex:none}
+.hud-timer.low{color:var(--bad);border-color:var(--bad)}
+.hud-bar{height:4px;background:#1b2438;border-radius:2px;margin:0 -10px;overflow:hidden}
+.hud-bar>i{display:block;height:100%;background:var(--teal);width:100%;transition:width .9s linear}
+.hud-bar.low>i{background:var(--bad)}
+.hud-grade{font:700 15px/1 ui-monospace,monospace;color:var(--gold);border:2px solid var(--gold);border-radius:10px;padding:10px 12px;min-width:88px;text-align:center;flex:none}
+/* 종이 */
+.paper{background:var(--paper2);color:var(--paper-ink2);border:2px solid #b8a888;border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.45),0 8px 16px rgba(0,0,0,.35)}
+/* S1 타이틀: 법정 일러스트 전면 배경 + 포스터 구조 (cqw 비례, keep-all) */
+.title-screen{container-type:inline-size;position:relative;margin:-10px -10px 0;min-height:560px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border-radius:0 0 16px 16px}
+.title-screen>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
+.title-screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,13,23,.18) 0%,rgba(10,13,23,.42) 46%,rgba(10,13,23,.92) 78%,#0a0d17 100%)}
+.title-body{position:relative;z-index:1;padding:18px 16px 16px;text-align:center}
+.title-docket{font:700 11px/1.6 ui-monospace,monospace;letter-spacing:.14em;color:#cbd5e1}
+.title-name{font-family:"Noto Serif KR",system-ui,sans-serif;font-weight:700;font-size:19cqw;line-height:1.05;margin:8px 0 6px;white-space:nowrap;word-break:keep-all;color:#f5eeda;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.title-name .gold{color:var(--gold)}
+.title-sub{font-size:17px;line-height:1.45;margin:6px 0 0}
+.title-sub b{color:var(--teal)}
+.title-rule{width:56px;height:3px;background:var(--red);margin:14px auto;border:0}
+.title-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.title-meta{font:400 11px/1.7 ui-monospace,monospace;color:#94a3b8;margin:12px 0 0}
+.mc-hub{margin-top:12px}
+.mc-hub>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;list-style:none}
+.mc-hub>summary::-webkit-details-marker{display:none}
+.mc-hub>summary::before{content:"▸";color:var(--gold);font-weight:700}
+.mc-hub[open]>summary::before{content:"▾";color:var(--gold);font-weight:700}
+/* S2 시간표: 코르크보드 + 빨간 실 + 2열 조각 */
+.tl-board{position:relative;border:6px solid #4a3421;border-radius:12px;background-color:#8a6238;background-image:url("assets/cork-texture.svg");background-size:160px 160px;padding:10px;margin:10px 0;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.tl-board-cap{font:700 11px/1.6 ui-monospace,monospace;color:#f2e8d5;letter-spacing:.1em;text-shadow:0 1px 2px rgba(0,0,0,.6);margin:2px 0 4px}
+.tl-board .tl-placed{padding-left:0;margin:0 0 4px}
+.tl-board .tl-placed::before,.tl-board .tl-placed::after{display:none}
+.tl-thread-line{position:relative;z-index:6;display:block;width:100%;height:22px;margin:2px 0}
+.tl-board-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.tl-board-grid .tl-frag{flex-direction:column;align-items:stretch;gap:4px;min-height:140px;padding:10px}
+.tl-board-grid .tl-frag:nth-child(odd){transform:rotate(-2deg)}
+.tl-board-grid .tl-frag:nth-child(even){transform:rotate(2deg)}
+.tl-board-grid .tl-frag .tl-time{font-size:16px}
+.tl-board-grid .tl-frag .tl-body{font-size:13px;line-height:1.45}
+.tl-board-grid .tl-frag.flag-hit{border:2px dashed #b3261e}
+.mc-stamp-mini{display:inline-block;align-self:flex-start;font-family:"Noto Serif KR",system-ui,sans-serif;font-weight:700;font-size:15px;color:#b3261e;border:2px solid #b3261e;border-radius:6px;padding:2px 8px;transform:rotate(-8deg);margin-top:4px}
+.tl-placed-strip{display:flex;flex-direction:column;gap:6px;margin:0 0 4px}
+.tl-placed-strip .tl-frag{min-height:56px}
+.tl-progress{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:8px 2px;font-size:13px}
+.tl-progress b{font:700 15px/1 ui-monospace,monospace;color:var(--gold)}
+.mc-more{margin:8px 0}
+.mc-more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none;color:var(--mut);font-size:13px}
+.mc-more>summary::-webkit-details-marker{display:none}
+.mc-more>summary::before{content:"▸";color:var(--gold);font-weight:700}
+.mc-more[open]>summary::before{content:"▾";color:var(--gold);font-weight:700}
+/* S3 변론: 5열 정사각 초상 + 종이 말풍선 + 설득 미터 + 증거 3열 + 변론 메모 */
+.jury-strip .jurors{grid-template-columns:repeat(5,1fr);gap:6px}
+.jury-strip .juror{padding:0 0 4px;border-radius:10px;overflow:hidden}
+.jury-strip .face-photo{width:100%;height:auto;aspect-ratio:1/1;border-radius:8px 8px 0 0;border-width:0 0 3px 0}
+.jury-strip .nm{font-size:11px;padding:2px 2px 0}
+.jury-strip .tr{display:none}
+.bubble.paper{background:var(--paper2);color:var(--paper-ink2);border:2px solid #b8a888;font-size:14px;min-height:52px}
+.bubble.paper b{color:#8a6d1a}
+.bubble.paper .rp{color:#1e7d32}
+.bubble.paper .rn{color:#b3261e}
+.bubble.paper .rz{color:#6b5f45}
+.persuade-meter{margin:10px 0}
+.persuade-meter .pm-label{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px}
+.persuade-meter .pm-label b{font:700 13px/1 ui-monospace,monospace;color:var(--gold)}
+.persuade-meter .pm-track{height:10px;background:#0d1322;border:1px solid #26314a;border-radius:5px;overflow:hidden}
+.persuade-meter .pm-track>i{display:block;height:100%;background:var(--gold)}
+.deck.mc-ev3{grid-template-columns:repeat(3,1fr)}
+.deck.mc-ev3 .ev{min-height:158px;padding:10px 8px}
+.deck.mc-ev3 .ev-icon{width:44px;height:44px;float:none;display:block;margin:0 0 6px}
+.deck.mc-ev3 .ev .t{font-size:13px;line-height:1.3}
+.deck.mc-ev3 .ev .d{font-size:11px;line-height:1.4}
+.deck.mc-ev3 .ev.sel{border-color:var(--teal);outline:3px solid var(--teal);outline-offset:-3px}
+.deck.mc-ev3 .sel-tag{border-color:var(--teal);color:var(--teal);background:#0d1322}
+.argue-memo{border:2px dashed var(--gold);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--panel);font-size:13px;line-height:1.6}
+.argue-memo b{color:var(--gold)}
+.argue-memo .memo-empty{color:var(--mut)}
+.actions.mc-two-col{display:grid;grid-template-columns:1fr 1fr}
+.actions.mc-two-col button{flex:none;min-width:0}
+/* S4 평결: 종이 문서 + 도장 + 점수 4행 + 합계 */
+.verdict-doc{position:relative;padding:16px 14px 18px;margin:10px 0}
+.verdict-doc h2{font-family:"Noto Serif KR",system-ui,sans-serif;font-size:25px;line-height:1.25;margin:0 0 4px;word-break:keep-all}
+.verdict-doc .vd-meta{font:400 11px/1.6 ui-monospace,monospace;color:#6b5f45;margin:0 0 8px}
+.verdict-doc .vd-body{font-size:14px;line-height:1.6;margin:8px 112px 8px 0}
+.verdict-doc .vd-body p{margin:6px 0}
+.verdict-stamp-big{position:absolute;right:14px;bottom:74px;transform:rotate(-13deg);font-family:"Noto Serif KR",system-ui,sans-serif;font-weight:700;font-size:38px;line-height:1;letter-spacing:.06em;padding:8px 12px;border:4px double currentColor;border-radius:8px;pointer-events:none}
+.verdict-stamp-big.win{color:#1e7d32}
+.verdict-stamp-big.lose{color:#b3261e}
+.vd-scores{margin:10px 112px 0 0;border-top:1px solid #b8a888;padding-top:8px}
+.vd-scores .row{display:flex;justify-content:space-between;font-size:13px;line-height:1.7}
+.vd-scores .row b{font-family:ui-monospace,monospace}
+.vd-total{margin:10px 112px 0 0;border-top:2px solid #b8a888;padding-top:8px;display:flex;justify-content:space-between;align-items:baseline}
+.vd-total .lab{font-size:13px;font-weight:700}
+.vd-total .sum{font:700 34px/1 ui-monospace,monospace;color:#b45309}
+.share{background:#121826}
+@media (max-width:400px){
+.title-screen{min-height:520px}
+.deck.mc-ev3{gap:5px}
+.deck.mc-ev3 .ev{min-height:158px;padding:8px 6px}
+.tl-board-grid{gap:6px}
+.verdict-doc .vd-body{margin-right:104px}
+.vd-scores,.vd-total{margin-right:104px}
+}
+
+/* --- repair-3 (검증 피드백 2차): 표시·CSS만. 로직·수치·타이머·판정·점수 미변경.
+   (1) 음소거 버튼 HUD 아래로(64px, 타이머 겹침 44px 해소 — 하단 덱/액션바 겹침도 피함),
+   (2) 시간표/변론/평결 스크롤 축소(조각·증거 카드 컴팩트화, 여백 축소),
+   (3) 변론·시간표 sticky 액션바 아래 여유 공간(하단바가 증거를 덮지 않게),
+   (4) 평결 recap(요약 말풍선) 접기 UI — 기본 접힘, 내용은 verdict-doc에 이미 있음,
+   (5) 첫 진입 가이드 자동 팝업 제거 — 타이틀 포스터가 첫 화면. --- */
+.tl-board{padding:8px;margin:8px 0}
+.tl-board-grid .tl-frag{min-height:112px;padding:8px}
+.tl-board-grid .tl-frag .tl-body{font-size:12px;line-height:1.4}
+.tl-board-grid .tl-frag .tl-time{font-size:15px}
+.tl-thread-line{height:16px}
+.tl-placed-strip .tl-frag{min-height:48px}
+.tl-progress{margin:6px 2px}
+.bubble.paper{min-height:40px;font-size:13px}
+.actions.sticky-bar{padding:6px}
+.actions.sticky-bar button{min-height:44px;font-size:14px}
+.deck.mc-ev3 .ev{min-height:126px;padding:8px 6px}
+.deck.mc-ev3 .ev-icon{width:36px;height:36px;margin-bottom:4px}
+.slot{min-height:68px}
+.argue-memo{padding:8px 10px;margin:8px 0;font-size:12px;line-height:1.5}
+.persuade-meter{margin:6px 0}
+.persuade-meter .pm-label{margin-bottom:3px}
+.first-hint{padding:4px 8px}
+.verdict-doc{padding:12px 12px 14px}
+.verdict-doc h2{font-size:23px}
+.verdict-doc .vd-body{font-size:13px;line-height:1.45}
+.verdict-doc .vd-body p{margin:4px 0}
+.verdict-stamp-big{font-size:32px;bottom:64px}
+.vd-scores{padding-top:6px}
+.vd-scores .row{line-height:1.5}
+.vd-total{padding-top:6px}
+.vd-total .sum{font-size:28px}
+.jury-box.reveal .juror .tr{font-size:10px;line-height:1.3}
+.verdict-recap{margin:6px 0}
+.verdict-recap>summary{font-size:13px}
+
 </style>
 </head>
 <body>
@@ -935,6 +1152,7 @@ let totalScore = 0, wins = 0, timerId = null, timeLeft = 60;
 let results = []; // {won, persuaded, score, hintUsed}
 let firstHintDismissed = false;
 let tlState = null, tlResult = null, flagMode = false, phaseLeft = 0; // 시간표 단계 상태 (§3)
+let phaseTotal = 0; // 2라운드: 타이머바 전체 시간(표시 전용 — 타이머 값 미변경)
 let peeked = {}; // {jurorId: 공개된 선호 태그 1개} — 1재판 1인까지 (§4.1)
 let peekUsed = false, peekMode = false, codexRecorded = false;
 let hintCurrency = 20; // 힌트 재화 (proto 시작값 20 — 속마음 엿보기 1회분 10의 2배)
@@ -1103,7 +1321,7 @@ function scoreBreakdownHtml(v){
     perfect: v.perfect ? 50 : 0, time: v.timeBonus || 0, total: v.caseScore};
   return `<div class="card"><p style="margin:0"><b>점수 내역</b></p>
     <p style="margin:6px 0 0">${breakdownLine(b)}${v.result && v.result.combo ? ` · 콤보는 호감도에 반영(점수 직접 가산 없음)` : ""}</p>
-    <p style="margin:4px 0 0"><small>설계 분산 80~320점 — 시간표·퍼펙트·시간 보너스가 점수를 벌립니다. 패배는 설득 ×15 + 모순 ×20 (최대 99).</small></p></div>`;
+</div>`;
 }
 /* --- 근거 시트 (§7): 카드별 배심원 기여도 표 + 콤보·시간표 공개. --- */
 function evidenceSheetHtml(v){
@@ -1134,7 +1352,7 @@ function evidenceSheetHtml(v){
     <table class="ev-table"><thead><tr><th>카드</th>${jurors.map(j => `<th>${esc(j.name)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>
     <p style="margin:4px 0 0">콤보: 이 사건은 「${esc(v.c.combo.label)}」 — 당신 ${r.comboMatched}/3 일치${r.combo ? " (전원 +" + r.combo.level + ")" : " (+0)"}</p>
     <p style="margin:4px 0 0">시간표 순서 정답률 ${orderRate} · 모순 적중 ${hitRate}${tl && tl.perfect ? " · 순서 완벽" : ""}</p>
-    <p style="margin:4px 0 0"><small>호감도는 −2~8로 제한되어 표 합계와 최종 호감도가 다를 수 있습니다. 배심원 성향은 평결 때 공개됩니다.</small></p></div>`;
+    <p style="margin:4px 0 0"><small>호감도는 −2~8 제한으로 표 합계와 최종이 다를 수 있습니다.</small></p></div>`;
 }
 /* 주간 시간 단축(45초) 단계별 시간: 브리핑 7초·시간표 18초·변론 20초. */
 function phaseSeconds(kind){
@@ -1369,37 +1587,37 @@ function doReroll(c, via){
 function careerCardHtml(){
   const rk = RANKS[rankIndex()];
   const totalWins = Object.values(career.results).filter(r => r.won).length;
-  let html = `<div class="card"><p style="margin:0 0 6px"><b>커리어 — 30사건 캠페인</b><br><small>랭크 <b>${rk.name}</b> · 명성 ${fame} · 법정 포인트 ${points} · 퍼펙트 ${career.perfects}회 · 스킬 슬롯 ${skills.equipped.length}/${skillSlots()}개 · 진행 ${Object.keys(career.results).length}/30 (승 ${totalWins})</small></p>`;
+  let html = `<details class="card"><summary><b>커리어 — 30사건 캠페인</b> <small>랭크 <b>${rk.name}</b> · 명성 ${fame} · 진행 ${Object.keys(career.results).length}/30 (승 ${totalWins}) · 스킬 슬롯 ${skills.equipped.length}/${skillSlots()}개</small></summary><p style="margin:0 0 6px"><small>법정 포인트 ${points} · 퍼펙트 ${career.perfects}회</small></p>`;
   if (career.ending) html += `<p style="margin:6px 0"><b>${esc(career.ending.name)}</b> — ${esc(career.ending.text)}</p>`;
   CAREER_CHAPTERS.forEach((ch, ci) => {
     const unlocked = careerChapterUnlocked(ci);
     const w = careerChapterWins(ci);
     html += `<p style="margin:8px 0 4px"><b>${esc(ch.name)}</b> — ${esc(ch.theme)} · ${unlocked ? ("승 " + w + "/6" + (w >= 4 ? " · 다음 장 해금" : "")) : "잠김 (이전 장 4승 필요)"}</p>`;
-    html += `<div style="display:flex;flex-wrap:wrap;gap:6px">` + ch.defendants.map((d, i) => {
+    html += `<div class="career-grid">` + ch.defendants.map((d, i) => {
       const key = ci + "-" + i;
       const r = career.results[key];
       const mark = r ? (r.won ? "승" : "패") : (unlocked ? "·" : "잠김");
       return `<button data-career="${ci}-${i}" ${unlocked ? "" : "disabled"} style="min-height:44px;padding:6px 8px;font-size:12px">${mark} ${i + 1}. ${esc(d)}</button>`;
     }).join("") + `</div>`;
   });
-  html += `<p style="margin:8px 0 0"><small>한 장 6사건 중 4승 이상이면 다음 장 해금. 패소 사건은 재도전 가능(명성 절반). 30사건 완료 시 승률·퍼펙트 수로 엔딩 3종 중 1개가 결정됩니다.</small></p></div>`;
+  html += `<p style="margin:8px 0 0"><small>한 장 6사건 중 4승 이상이면 다음 장 해금. 패소 사건은 재도전 가능(명성 절반). 30사건 완료 시 승률·퍼펙트 수로 엔딩 3종 중 1개가 결정됩니다.</small></p></details>`;
   return html;
 }
 function shopCardHtml(){
-  let html = `<div class="card"><p style="margin:0 0 6px"><b>상점 — 변론 스킬 (확정 구매)</b><br><small>명성 ${fame} · 장착 ${skills.equipped.length}/${skillSlots()}개 (랭크 슬롯 수만큼) · 스킬은 데일리·주간 첫 시도에 미적용</small></p>`;
+  let html = `<details class="card"><summary><b>상점 — 변론 스킬 (확정 구매)</b> <small>명성 ${fame} · 장착 ${skills.equipped.length}/${skillSlots()}개</small></summary><p style="margin:0 0 6px"><small>스킬은 데일리·주간 첫 시도에 미적용</small></p>`;
   SKILLS.forEach(s => {
     const owned = skills.owned[s.id] || {lv:0, invested:0};
     const lv = owned.lv;
     const equipped = skills.equipped.indexOf(s.id) >= 0;
     const nextCost = lv < 3 ? s.costs[lv] : null;
-    html += `<div style="border-top:1px solid #26314a;padding:8px 0"><p style="margin:0"><b>${esc(s.name)}</b> Lv ${lv}/3${equipped ? " · 장착 중" : ""}</p>`
+    html += `<div class="skill-row" style="border-top:1px solid #26314a;padding:6px 0"><p style="margin:0"><b>${esc(s.name)}</b> Lv ${lv}/3${equipped ? " · 장착 중" : ""}</p>`
       + `<p style="margin:2px 0"><small>현재: ${esc(s.lvDesc[Math.max(0, lv - 1)])}${lv < 3 ? `<br>다음 Lv${lv + 1}: ${esc(s.lvDesc[lv])} — 명성 ${nextCost}` : " · 최대 레벨"}</small></p>`
       + `<div style="display:flex;gap:6px;flex-wrap:wrap">`
       + (nextCost != null ? `<button data-buy="${s.id}" ${fame >= nextCost ? "" : "disabled"} style="min-height:44px">구매·강화 (명성 ${nextCost})</button>` : "")
       + (lv > 0 ? `<button data-equip="${s.id}" style="min-height:44px">${equipped ? "장착 해제" : "장착"}</button><button data-refund="${s.id}" style="min-height:44px">환불 (70% · ${Math.floor(owned.invested * 0.7)} 반환)</button>` : "")
       + `</div></div>`;
   });
-  html += `<p style="margin:6px 0 0"><small>가챠·스태미나 없음. 스킬은 명성(플레이 재화)으로만 구매합니다. IAP(광고 제거·사건 팩·스킨·법정 꾸미기·시즌패스)는 사업자등록 완료 후 2단계로 보류 — 1단계는 광고만.</small></p></div>`;
+  html += `<p style="margin:6px 0 0"><small>가챠·스태미나 없음. 스킬은 명성(플레이 재화)으로만 구매합니다. IAP(광고 제거·사건 팩·스킨·법정 꾸미기·시즌패스)는 사업자등록 완료 후 2단계로 보류 — 1단계는 광고만.</small></p></details>`;
   return html;
 }
 let suppressGuideOnce = false;
@@ -1413,7 +1631,7 @@ function guideHtml(){
   return `<div class="overlay" id="guideOverlay" role="dialog" aria-modal="true" aria-label="게임 방법">
     <div class="guide">
       <button class="x" id="guideClose" aria-label="닫기">✕</button>
-      <img class="guide-book" src="assets/gavel.svg" alt="의사봉">
+      <img class="guide-book" src="assets/guide-book.svg" alt="사건 서류철">
       <h2>1분 법정 — 게임 방법</h2>
       <p class="goal">목표: 배심원 5명 중 3명 이상을 설득해 무죄를 받아내세요!</p>
       <ol class="steps">
@@ -1447,31 +1665,33 @@ function showTitle(){
   const tomorrowMod = WEEKDAY_MODS[kstWeekday(addDaysStr(todayStr, 1))];
   const yesterdayStr = addDaysStr(todayStr, -1);
   app.innerHTML = `
-    <div class="center" style="margin-top:24px">
-      <img class="court-hero" src="assets/courtroom-bg.jpg" alt="야간 법정">
-      <img class="tl-thread" src="assets/thread.svg" alt="" aria-hidden="true">
-      <div class="asset-row">
-        <img src="assets/scales.svg" alt="저울">
-        <img src="assets/law-book.svg" alt="법전">
-        <img src="assets/witness-stand.svg" alt="증인대">
+    <section class="title-screen">
+      <img class="bg" src="assets/courtroom-bg.jpg" alt="야간 법정">
+      <div class="title-body">
+        <p class="title-docket">사건 #${todayCase ? todayCase.no : "—"} · ${todayStr} · 1분 법정</p>
+        <h1 class="title-name"><span class="gold">1분</span> 법정</h1>
+        <p class="title-sub"><b>60초</b> 안에 시간표를 맞춰<br>알리바이를 뒤집어라</p>
+        <hr class="title-rule">
+        <div class="title-actions">
+          <button class="primary" id="startBtn">재판 시작</button>
+          <button class="ghost" id="howBtn">진행 방식 보기</button>
+        </div>
+        <p class="title-meta">최고 기록 ${best}점 · 오늘의 사건 「${todayCase ? esc(todayCase.title) : "—"}」</p>
       </div>
-      <h1>1분 법정</h1>
-      <p class="big"><b>60초 안에 시간표를 맞춰 알리바이를 뒤집어라</b></p>
-      <p>황당한 판타지 사건, 뒤섞인 시간표 조각.<br>가치관이 다른 배심원 5명 중 <b>3명 이상</b>을 설득하면 무죄!</p>
-    </div>
-    <div class="actions" style="margin-top:14px"><button class="primary" id="startBtn">클래식 3연전 시작</button><button id="howBtn">방법 보기</button></div>
+    </section>
+    <details class="card mc-hub"><summary><b>다른 재판 · 기록</b> <small>데일리 · 주간 · 아카이브 · 연습 · 커리어 · 상점 · 도감</small></summary>
     <div class="card">
       <p><b>재판은 60초.</b> 브리핑 8초 → 시간표 20초 → 변론 22초.<br>시간표 조각을 순서대로 늘어놓고 안 맞는 조각을 찾으세요.</p>
-      <p>배심원 성향은 <b>숨겨져 있습니다</b>. 카드 공개 때 말풍선의 색·표정으로 유추하세요 —<br>초록 좋아함(+2) · 빨강 싫어함(−2) · 회색 무관심(0).<br>속마음 엿보기(보상형 광고 1회 또는 힌트 10)로 1재판 1인의 선호 태그 1개를 확인할 수 있습니다.</p>
+      <p>배심원 성향은 <b>숨겨져 있습니다</b>. 카드 공개 때 말풍선 색·표정으로 유추하세요 — 초록 좋아함(+2) · 빨강 싫어함(−2) · 회색 무관심(0).</p>
       <p>클래식 3연전 최고 기록: <b>${best}점</b> · 힌트 ${hintCurrency} · 명성 ${fame}</p>
       <div class="actions"><button id="hintAdBtn">광고 보고 힌트 +10 (오늘 보상형 ${rewardedLeft()}/3 남음)</button></div>
     </div>
-    <div class="card"><p style="margin:0 0 6px"><b>배심원 도감 ${Object.keys(codex).length}/9</b> <small>— 평결에서 밝혀진 유형의 일반 성향만 기록됩니다.</small></p>
+    <details class="card"><summary><b>배심원 도감 ${Object.keys(codex).length}/9</b> <small>— 평결에서 밝혀진 유형의 일반 성향만 기록됩니다.</small></summary>
       ${JUROR_POOL.map(j => {
         const known = codex[j.trait];
         return `<p class="codex-row">• ${known ? `<b>${esc(j.trait)}</b> — 좋아함: ${known.like.map(esc).join(", ")} / 싫어함: ${known.dislike.map(esc).join(", ")}` : `??? — 아직 만나지 못한 유형`}</p>`;
       }).join("")}
-    </div>
+    </details>
     <div class="card"><p style="margin:0 0 6px"><b>데일리 재판 — ${todayStr}${todayCase ? " (" + esc(todayCase.modifier.name) + ")" : ""}</b></p>
       ${todayCase ? `<p style="margin:0">「${esc(todayCase.title)}」 — ${esc(todayCase.modifier.desc)}<br><small>연속 승소 ${streakNow.count}일 · ${triedToday ? "오늘은 이미 1판을 했습니다. 다시 하면 연습으로 기록됩니다." : "첫 시도만 스트릭·랭킹에 기록됩니다."}</small></p>
       <p style="margin:6px 0 0"><small>내일 모디파이어 예고: <b>${esc(tomorrowMod.name)}</b> — ${esc(tomorrowMod.desc)}</small></p>
@@ -1489,6 +1709,7 @@ function showTitle(){
     </div>
     ${careerCardHtml()}
     ${shopCardHtml()}
+    </details>
     <p class="center"><small>LLM 없이 동작하는 결정론적 배심원 엔진 · proto</small></p>`;
   document.getElementById("startBtn").onclick = () => { window.CourtAudio.unlock(); window.CourtAudio.transition(); caseIdx = 0; totalScore = 0; wins = 0; results = []; showCase(); };
   document.getElementById("howBtn").onclick = () => { window.CourtAudio.blip(); openGuide(false); };
@@ -1516,7 +1737,9 @@ function showTitle(){
   app.querySelectorAll("[data-buy]").forEach(el => { el.onclick = () => { window.CourtAudio.blip(); buySkill(el.dataset.buy); suppressGuideOnce = true; showTitle(); }; });
   app.querySelectorAll("[data-equip]").forEach(el => { el.onclick = () => { window.CourtAudio.blip(); toggleEquip(el.dataset.equip); suppressGuideOnce = true; showTitle(); }; });
   app.querySelectorAll("[data-refund]").forEach(el => { el.onclick = () => { window.CourtAudio.blip(); refundSkill(el.dataset.refund); suppressGuideOnce = true; showTitle(); }; });
-  if (suppressGuideOnce){ suppressGuideOnce = false; } else openGuide(true);
+  /* repair-3: 첫 진입 가이드 자동 팝업 제거 — 모달이 타이틀 포스터를 가려 S1 첫인상과 충돌.
+     가이드는 "진행 방식 보기" 버튼으로 연다. 닫기(✕)는 타이틀로 돌아간다(openGuide(false)). */
+  if (suppressGuideOnce){ suppressGuideOnce = false; }
 }
 
 /* 배심원 성향은 기본 숨김 (§4.1): 유형명은 "?"로, 평결(reveal) 때만 공개한다.
@@ -1526,11 +1749,8 @@ function showTitle(){
 function jurorFaceSvg(j, f){
   const mood = f >= 3 ? "pos" : f <= -1 ? "neg" : "neu";
   const ring = mood === "pos" ? "#7ee081" : mood === "neg" ? "#ff7a7a" : "#5eead4";
-  /* Step 3: j1-j5는 승인 초상 사진, j6-j9는 초상 없어 종이 명찰 모노그램
-     (사진과 같은 원형 프레임·기분 링 — 프레임 언어 통일, pickJurors 미변경) */
-  if (/^j[1-5]$/.test(j.id)) return `<img class="face-photo" src="assets/juror-${j.id}.jpg" alt="${esc(j.name)} 배심원 초상" style="border-color:${ring}">`;
-  const mouth = mood === "pos" ? "M12 24 q6 5 12 0" : mood === "neg" ? "M12 26 q6 -5 12 0" : "M12 25 h12";
-  return `<svg class="face-svg" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#f2e8d5" stroke="${ring}" stroke-width="2"/><text x="18" y="17" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1a16">${esc(j.name.slice(0, 1))}</text><path d="${mouth}" stroke="${ring}" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+  /* Step 3 (mobileux): j1–j9 전원 승인 초상 사진(원형 프레임·기분 링 유지, pickJurors 미변경) */
+  return `<img class="face-photo" src="assets/juror-${j.id}.jpg" alt="${esc(j.name)} 배심원 초상" style="border-color:${ring}">`;
 }
 /* Step 3: 증거 제목 키워드 -> 승인 증거 아이콘 6종 (표시용 매핑, 판정 무관).
    순서 주의: 영수증/일기 키워드를 문서/진술보다 먼저 본다. */
@@ -1545,14 +1765,22 @@ function evidenceIconFor(title){
   return "document";
 }
 function evidenceIconImg(title, cls){
-  return `<img class="ev-icon${cls ? " " + cls : ""}" src="assets/evidence-${evidenceIconFor(title)}.svg" alt="">`;
+  return `<img class="ev-icon${cls ? " " + cls : ""}" src="assets/ev-${evidenceIconFor(title)}.jpg" alt="">`;
 }
 function jurorHtml(favorsNow, persuadedNow, opts){
   opts = opts || {};
+  /* 2라운드: 변론 단계용 정사각 초상 스트립 — 납득 teal / 의심 gold / 관망 muted 링, 사진+이름만. */
+  if (opts.compact){
+    return `<div class="jury-box jury-strip"><div class="jurors">` + activeJurors.map((j, i) => {
+      const f = favorsNow ? favorsNow[i] : 0;
+      const ring = persuadedNow ? (persuadedNow[i] ? "#5eead4" : "#94a3b8") : (f >= 3 ? "#5eead4" : f <= -1 ? "#fbbf24" : "#3b4a68");
+      return `<div class="juror" data-j="${i}" role="button" tabindex="0" aria-label="${esc(j.name)} 배심원"><div class="face"><img class="face-photo" src="assets/juror-${j.id}.jpg" alt="${esc(j.name)} 배심원 초상" style="border-color:${ring}"></div><div class="nm">${esc(j.name)}</div></div>`;
+    }).join("") + `</div></div>`;
+  }
   const reveal = !!opts.reveal;
   const thresholds = opts.thresholds || activeJurors.map(() => opts.threshold || 3);
   const anyStrong = thresholds.some(t => t >= 4);
-  return `<div class="jury-box"><div class="jury-head"><img src="assets/jury-box.svg" alt="배심원석"><span>배심원단 — 성향은 숨겨져 있습니다. 반응을 보고 유추하세요${anyStrong ? " · 강경 배심원 있음(설득 임계값 4)" : ""}</span></div><div class="jurors">` + activeJurors.map((j, i) => {
+  return `<div class="jury-box${reveal ? " reveal" : ""}"><div class="jury-head"><img src="assets/jury-box.svg" alt="배심원석"><span>배심원단 · 성향 숨김 — 반응으로 유추하세요${anyStrong ? " · 강경 배심원 있음(임계값 4)" : ""}</span></div><div class="jurors">` + activeJurors.map((j, i) => {
     const f = favorsNow ? favorsNow[i] : 0;
     const pct = Math.max(0, Math.min(100, ((f + 2) / 10) * 100));
     const cls = persuadedNow ? (persuadedNow[i] ? "won" : "lost") : "";
@@ -1574,11 +1802,14 @@ function jurorHtml(favorsNow, persuadedNow, opts){
 function startPhaseTimer(seconds, onExpire){
   stopTimer();
   phaseLeft = seconds;
+  phaseTotal = seconds;
   timerId = setInterval(() => {
     phaseLeft--;
     timeLeft = phaseLeft;
     const t = document.getElementById("timer");
     if (t){ t.textContent = phaseLeft + "초"; if (phaseLeft <= 10) t.classList.add("low"); }
+    const bar = document.getElementById("timerBar");
+    if (bar){ bar.style.width = Math.max(0, Math.round(phaseLeft / phaseTotal * 100)) + "%"; const bw = document.getElementById("timerBarWrap"); if (bw) bw.classList.toggle("low", phaseLeft <= 10); }
     if (phaseLeft <= 10 && phaseLeft > 0 && screen !== "briefing") window.CourtAudio.tick();
     if (phaseLeft <= 0){ stopTimer(); onExpire(); }
   }, 1000);
@@ -1643,18 +1874,25 @@ function beginCase(c){
   startPhaseTimer(phaseSeconds("briefing"), () => showTimeline(c));
 }
 
+/* 2라운드 틀 재구축: 공통 HUD(사건명 모노 11px + 타이머 박스 88px·모노 22px + 타이머바 4px).
+   표시 전용 — 타이머 값·판정·점수는 startPhaseTimer/phaseSeconds가 그대로 정한다. */
+function hudHtml(caseNo, label, title, timerText, left, total){
+  const pct = total > 0 ? Math.max(0, Math.min(100, Math.round(left / total * 100))) : 100;
+  const low = left <= 10;
+  return `<div class="hud"><div class="hud-case">사건 #${caseNo} · ${esc(label)}<b>${esc(title)}</b></div><div class="hud-timer${low ? " low" : ""}" id="timer">${esc(timerText)}</div></div><div class="hud-bar${low ? " low" : ""}" id="timerBarWrap"><i id="timerBar" style="width:${pct}%"></i></div>`;
+}
+/* 평결 등급(표시 전용, 설득 인원에서 유도): 5=S, 4=A, 3=B, 그 외=C */
+function gradeFor(persuaded){ return persuaded >= 5 ? "S" : persuaded >= 4 ? "A" : persuaded >= 3 ? "B" : "C"; }
+
 function renderBriefing(c){
   const mod = (playCtx && playCtx.modifier) || null;
   const modeLabel = playCtx.mode === "classic" ? ` · ${caseIdx + 1} / ${CASES.length}` : playCtx.mode === "career" ? ` · 커리어 ${playCtx.chapter + 1}장 ${playCtx.caseInChapter + 1}/6${playCtx.reliefApplied ? " · 고랭크 보정(임계값 4→3)" : ""}` : playCtx.mode === "daily" ? " · 데일리 첫 시도" : playCtx.mode === "daily-retry" ? " · 데일리 재도전(연습)" : playCtx.mode === "archive" ? " · 아카이브" : playCtx.mode === "weekly" ? " · 주간 챌린지 첫 시도" : playCtx.mode === "weekly-retry" ? " · 주간 재도전(연습)" : " · 연습";
   app.innerHTML = `
-    <div class="topbar">
-      <div><small>사건 #${c.no}${modeLabel} · ① 브리핑</small><h2 style="margin:0">${esc(c.title)}</h2></div>
-      <div class="timer" id="timer">${phaseSeconds("briefing")}초</div>
-    </div>
+    ${hudHtml(c.no, "① 브리핑" + modeLabel, c.title, phaseSeconds("briefing") + "초", phaseSeconds("briefing"), phaseSeconds("briefing"))}
     <div class="card" style="margin-top:8px"><img class="case-icon" src="assets/scales.svg" alt="저울"><p style="margin:0">${esc(c.summary)}</p></div>
     ${mod ? `<div class="card"><p style="margin:0"><b>${esc(mod.name)}</b> — ${esc(mod.desc)}${playCtx.mode === "daily" ? " · 첫 시도만 스트릭·랭킹에 기록됩니다." : " · 연습 기록입니다."}</p></div>` : ""}
     ${playCtx.weeklyRule ? `<div class="card"><p style="margin:0"><b>주간 규칙 — ${esc(playCtx.weeklyRule.name)}</b> — ${esc(playCtx.weeklyRule.desc)}${playCtx.mode === "weekly" ? " · 첫 시도 승리 시 명성 +100 · 최고 점수만 기록됩니다." : " · 연습 기록입니다."}</p></div>` : ""}
-    <div class="card"><p style="margin:0 0 6px"><b>증거 ${c.cards.length}장 전체 공개</b> <small>— 시간표 단계에서 미리 살펴두세요.</small></p>
+    <div class="card brief-ev"><p style="margin:0 0 6px"><b>증거 ${c.cards.length}장 전체 공개</b> <small>— 시간표 단계에서 미리 살펴두세요.</small></p>
       ${c.cards.map(card => `<p style="margin:6px 0">${evidenceIconImg(card.t, "ev-icon-sm")}<b>${esc(card.t)}</b> — ${esc(card.d)}<br><span class="tags">${card.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</span></p>`).join("")}
     </div>
     <p class="center"><small>브리핑 ${phaseSeconds("briefing")}초 → 시간표 ${phaseSeconds("timeline")}초 → 변론 ${phaseSeconds("argue")}초 · 평결은 시간 제한 없음</small></p>
@@ -1684,17 +1922,15 @@ function tlSummaryText(tl, c){
 function renderTimeline(c, bubble){
   const placedSet = new Set(tlState.placed);
   const order = scoreTimelineOrder(tlState.placed, c);
+  const threadPct = Math.max(2, Math.min(98, Math.round(tlState.placed.length / c.timeline.length * 100)));
+  const threadSvg = `<svg class="tl-thread-line" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true"><line x1="2" y1="11" x2="${threadPct}" y2="11" stroke="#c0392b" stroke-width="3"/><line x1="${threadPct}" y1="11" x2="98" y2="11" stroke="#c0392b" stroke-width="3" stroke-dasharray="5 4" opacity=".7"/><circle cx="${threadPct}" cy="11" r="4" fill="#c0392b"/></svg>`;
   app.innerHTML = `
-    <div class="topbar">
-      <div><small>사건 #${c.no} · ${caseLabel()} · ② 시간표 재구성</small><h2 style="margin:0">${esc(c.title)}</h2></div>
-      <div class="timer" id="timer">${phaseLeft}초</div>
-    </div>
-    <div class="card" style="margin-top:8px"><p style="margin:0"><b>조각을 탭해 시간 순서대로 늘어놓으세요.</b> 안 맞는 조각이 보이면 <b>모순 표시</b> 모드에서 탭하세요. 지적은 <b>2회</b>, 틀리면 <b>−5초</b>·해당 조각 잠금.</p>
-    <p style="margin:6px 0 0"><small>지적 기회 ${2 - tlState.flagsUsed}회 남음 · 결정적 단서 게이지 ${tlState.clueGauge}/${c.contradictions.length}개 · 현재 순서 이웃 정답 ${order.orderPoints}개</small></p></div>
-    <div class="bubble" id="bubble">${bubble || "시간 순서대로 조각을 탭하세요. 아래 조각을 탭하면 위 시간표에 차례로 쌓입니다."}</div>
+    ${hudHtml(c.no, "② 시간표 재구성 · " + caseLabel(), c.title, phaseLeft + "초", phaseLeft, phaseTotal > 0 ? phaseTotal : phaseLeft)}
+    <div class="bubble paper" id="bubble">${bubble || "시간 순서대로 조각을 탭하세요. 아래 조각을 탭하면 위 시간표에 차례로 쌓입니다."}</div>
     ${!(playCtx.weeklyRule && playCtx.weeklyRule.id === "silent") && tlState.nodIds && tlState.nodIds.length ? `<div class="jurors">${activeJurors.map(j => `<div class="juror ${tlState.nodIds.indexOf(j.id) >= 0 ? "nod" : ""}"><div class="face">${jurorFaceSvg(j, tlState.nodIds.indexOf(j.id) >= 0 ? 3 : 0)}</div><div class="nm">${esc(j.name)}</div><div class="tr">${tlState.nodIds.indexOf(j.id) >= 0 ? "크게 끄덕" : "?"}</div></div>`).join("")}</div>` : ""}
-    <h2>내 시간표 (${tlState.placed.length}/${c.timeline.length})</h2>
-    <div class="tl-placed">${tlState.placed.length ? tlState.placed.map((id, i) => {
+    <div class="tl-board">
+    <div class="tl-board-cap">내 시간표</div>
+    <div class="tl-placed-strip">${tlState.placed.length ? tlState.placed.map((id, i) => {
       const f = c.timeline.find(x => x.id === id);
       const flag = tlState.flags[id];
       return `<button class="tl-frag placed" data-unplace="${id}">
@@ -1703,22 +1939,26 @@ function renderTimeline(c, bubble){
         ${flag === "hit" ? `<span class="tl-flag hit">적중</span>` : flag === "miss" ? `<span class="tl-flag miss">빗나감</span>` : ""}
         <span class="tl-x">✕ 빼기</span></button>`;
     }).join("") : `<div class="tl-empty">아직 놓은 조각이 없습니다. 아래 조각을 탭하세요.</div>`}</div>
-    <img class="tl-thread" src="assets/thread.svg" alt="" aria-hidden="true">
-    <h2>뒤섞인 조각</h2>
-    <div class="tl-tray">${tlState.display.filter(f => !placedSet.has(f.id)).map(f => {
+    ${threadSvg}
+    <div class="tl-board-cap">뒤섞인 조각</div>
+    <div class="tl-board-grid">${tlState.display.filter(f => !placedSet.has(f.id)).map(f => {
       const flag = tlState.flags[f.id];
       const locked = tlState.locked.indexOf(f.id) >= 0;
       return `<button class="tl-frag ${flag === "hit" ? "flag-hit" : ""} ${locked ? "locked" : ""}" data-frag="${f.id}">
         <span class="tl-time">${esc(f.time)}</span>
         <span class="tl-body"><b>${esc(f.place)}</b> — ${esc(f.action)}<br><small>${esc(f.source)}</small></span>
-        ${flag === "hit" ? `<span class="tl-flag hit">안 맞는 조각 적중</span>` : flag === "miss" ? `<span class="tl-flag miss">빗나감 · 잠금</span>` : ""}</button>`;
+        ${flag === "hit" ? `<span class="mc-stamp-mini">모순?</span>` : flag === "miss" ? `<span class="tl-flag miss">빗나감 · 잠금</span>` : ""}</button>`;
     }).join("") || `<div class="tl-empty">모든 조각을 시간표에 올렸습니다.</div>`}</div>
-    <div class="actions">
+    </div>
+    <div class="tl-progress"><span>연결 <b>${tlState.placed.length}/${c.timeline.length}</b></span><span>지적 ${2 - tlState.flagsUsed}회 남음 · 단서 게이지 ${tlState.clueGauge}/${c.contradictions.length}</span></div>
+    <div class="actions sticky-bar">
       <button id="flagModeBtn" class="${flagMode ? "sel" : ""}">${flagMode ? "모순 표시 모드: 켜짐 — 조각을 탭해 지적" : "모순 표시 모드 켜기"}</button>
       ${luckAllowed() && skillCase && !skillCase.extendUsed ? `<button id="extendBtn">+10초 (힌트 15 · 보유 ${hintCurrency})</button>` : ""}
-      <button class="primary" id="toArgueBtn">변론 단계로 →</button>
+      <button class="primary" id="toArgueBtn">순서 확정</button>
     </div>
-    <p class="center"><small>시간이 다 되면 안 올린 조각·못 찾은 모순은 0점으로 넘어갑니다.</small></p>`;
+    <details class="card mc-more"><summary>시간표 방법 보기</summary><p style="margin:6px 0 0">조각을 탭해 시간 순서대로 늘어놓으세요. 안 맞는 조각이 보이면 <b>모순 표시</b> 모드에서 탭하세요. 지적은 <b>2회</b>, 틀리면 <b>−5초</b>·해당 조각 잠금. 현재 순서 이웃 정답 ${order.orderPoints}개.</p></details>
+    <p class="center"><small>시간이 다 되면 안 올린 조각·못 찾은 모순은 0점으로 넘어갑니다.</small></p>
+    <div style="height:40px" aria-hidden="true"></div>`;
   app.querySelectorAll("[data-frag]").forEach(el => {
     el.onclick = () => {
       const id = el.dataset.frag;
@@ -1878,35 +2118,32 @@ function renderPlay(c, bubble){
   const picked = new Set(slots.filter(Boolean).map(x => x.id));
   const slotNames = ["1. 도입", "2. 핵심", "3. 마무리"];
   app.innerHTML = `
-    <div class="topbar">
-      <div><small>사건 #${c.no} · ${caseLabel()} · ③ 배심원 변론</small><h2 style="margin:0">${esc(c.title)}</h2></div>
-      <div class="timer" id="timer">${timeLeft}초</div>
-    </div>
-    <div class="card" style="margin-top:8px"><img class="case-icon" src="assets/scales.svg" alt="저울"><p style="margin:0">${esc(c.summary)}</p></div>
-    ${tlResult ? `<div class="card" style="margin-top:8px"><p style="margin:0">${tlSummaryText(tlResult, c)}</p></div>` : ""}
-    ${jurorHtml(null, null, {thresholds: activeThresholds})}
-    <div class="bubble" id="bubble">${bubble || "배심원 성향은 숨겨져 있습니다. 증거를 3장 골라 슬롯에 배치하고, 카드 공개 때 말풍선 색·표정을 보세요."}</div>
-    ${caseIdx === 0 && !firstHintDismissed ? `<div class="hintbox first-hint" id="firstHint"><button class="x" id="firstHintX" aria-label="힌트 닫기">✕</button><b>배심원 읽는 법</b><br>카드 공개 때 배심원 반응을 보세요. 초록 크게 끄덕 = 좋아함(+2), 빨강 고개 저음 = 싫어함(−2), 회색 = 무관심(0). 이 사건의 콤보는 평결 후에야 밝혀집니다.</div>` : ""}
+    ${hudHtml(c.no, "③ 배심원 변론 · " + caseLabel(), c.title, timeLeft + "초", timeLeft, phaseSeconds("argue"))}
+    ${jurorHtml(null, null, {compact: true, thresholds: activeThresholds})}
+    <div class="bubble paper" id="bubble">${bubble || "배심원 성향은 숨겨져 있습니다. 증거를 3장 골라 슬롯에 배치하고, 카드 공개 때 말풍선 색·표정을 보세요."}</div>
+    ${(() => { const mod = (playCtx && playCtx.modifier) || null; const proj = timelineFavorsFor(tlResult, activeJurors, mod); const pct = Math.max(0, Math.min(100, Math.round(proj.reduce((a, b) => a + b, 0) / (activeJurors.length * 2) * 100))); return `<div class="persuade-meter"><div class="pm-label"><span>설득 미터 · 시간표 기반</span><b>${pct}%</b></div><div class="pm-track"><i style="width:${pct}%"></i></div></div>`; })()}
+    ${caseIdx === 0 && !firstHintDismissed ? `<div class="hintbox first-hint" id="firstHint"><button class="x" id="firstHintX" aria-label="힌트 닫기">✕</button><b>배심원 읽는 법</b> — 카드 공개 때 반응을 보세요. 초록 끄덕 좋아함(+2) · 빨강 고개 저음 싫어함(−2) · 회색 무관심(0).</div>` : ""}
     <div class="slots">${slots.map((s, i) => s ? `
       <div class="slot filled"><span class="lab">${slotNames[i]}</span><span class="t">${evidenceIconImg(s.t, "slot-icon")}${esc(s.t)}</span>
       <button class="x" data-unslot="${i}">✕ 빼기</button></div>`
       : `<div class="slot"><span class="lab">${slotNames[i]}</span><span class="mut">카드 선택</span></div>`).join("")}</div>
-    <div class="deck">${c.cards.map(card => `
+    <div class="deck mc-ev3">${c.cards.map(card => `
       <button class="ev ${picked.has(card.id) ? "sel" : ""}" data-card="${card.id}" ${picked.has(card.id) ? "disabled" : ""}>
         ${evidenceIconImg(card.t)}<span class="t">${esc(card.t)}</span><span class="d">${esc(card.d)}</span>
-        <span class="tags">${card.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</span>
+        <span class="tags">${card.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}${picked.has(card.id) ? `<span class="tag sel-tag">선택 중</span>` : ""}</span>
       </button>`).join("")}</div>
+    <div class="argue-memo"><b>변론 메모</b> — ${["도입", "핵심", "마무리"].map((n, i) => `${n}: ${slots[i] ? "「" + esc(slots[i].t) + "」" : `<span class="memo-empty">아직 비어 있음</span>`}`).join(" · ")}</div>
     ${(() => { const row = [];
       if (luckAllowed() && c.spare && skillCase && !skillCase.rerollUsed) row.push(`<button id="rerollBtn">증거 리롤 (힌트 10 / 광고)</button>`);
       if (skillCase && skillCase.discardsLeft > 0) row.push(`<button id="discardBtn" class="${discardMode ? "sel" : ""}">증거 제외 (${skillCase.discardsLeft}장 남음)</button>`);
       if (luckAllowed() && skillCase && !skillCase.extendUsed) row.push(`<button id="extendBtn2">+10초 (힌트 15)</button>`);
       return row.length ? `<div class="actions">${row.join("")}</div>` : ""; })()}
-    <div class="actions">
+    <div class="actions sticky-bar">
       <button id="peekBtn" class="${peekMode ? "sel" : ""}" ${peekUsed ? "disabled" : ""}>속마음 엿보기${peekUsed ? " (사용 완료)" : " (1재판 1인)"}</button>
-      <button class="primary" id="argueBtn" ${slots.some(Boolean) ? "" : "disabled"}>변론 시작! (${slots.filter(Boolean).length}/3)</button>
+      <button class="primary" id="argueBtn" ${slots.some(Boolean) ? "" : "disabled"}>이 증거로 변론 (${slots.filter(Boolean).length}/3)</button>
     </div>
-    <p class="center"><small>힌트 ${hintCurrency} · 엿보기는 보상형 광고 1회 또는 힌트 10으로 선호 태그 1개만 공개</small></p>
-    <p class="center"><small>점수 ${totalScore}점 · 승소 ${wins}건 · 최고 ${best}점</small></p>`;
+    <p class="center"><small>힌트 ${hintCurrency} · 엿보기 광고 1회 또는 힌트 10 · 점수 ${totalScore}점 · 승소 ${wins}건 · 최고 ${best}점</small></p>
+    <div style="height:56px" aria-hidden="true"></div>`;
   app.querySelectorAll("[data-j]").forEach(el => {
     const show = () => {
       window.CourtAudio.blip();
@@ -2052,27 +2289,34 @@ function argue(c, timedOut){
         + (won ? "과반수 설득 성공!" : "과반수 설득 실패…");
     if (step === 3 && !codexRecorded){ recordCodex(); codexRecorded = true; } // 평결 때 성향 공개 → 도감에 유형별 일반 성향만 기록
     app.innerHTML = `
-      <div class="topbar"><div><small>사건 #${c.no} · 변론 중</small><h2 style="margin:0">${esc(c.title)}</h2></div>
-      <div class="timer">${timedOut ? "시간 초과" : timeLeft + "초 남음"}</div></div>
+      <div class="hud"><div class="hud-case">사건 #${c.no} · 평결<b>${esc(c.title)}</b></div><div class="hud-grade">등급 ${step === 3 ? gradeFor(persuadedCount) : "?"}</div></div>
       ${jurorHtml(shownFavors, step === 3 ? result.persuaded : null, {reveal: step === 3, thresholds: activeThresholds})}
-      <div class="bubble">${bubble}</div>
+      ${step === 3 ? `<details class="card mc-more verdict-recap"><summary>평결 요약 보기 — 콤보 · 시간표 결과</summary><p style="margin:6px 0 0;font-size:13px;line-height:1.5">${bubble}</p></details>` : `<div class="bubble paper">${bubble}</div>`}
       <div class="slots">${slots.map((s, i) => `
         <div class="slot ${i < step ? "filled" : ""} ${i === step - 1 ? "reveal" : ""}"><span class="lab">${["1. 도입","2. 핵심","3. 마무리"][i]}</span>
         <span class="t">${i < step ? (s ? esc(s.t) : "빈 슬롯") : "?"}</span>
         <span class="mut">${i < step ? (s ? s.tags.map(esc).join(" · ") : "선택 안 함 — 0점") : "공개 대기"}</span></div>`).join("")}</div>
       ${step === 3 ? `
-        <div class="card"><p style="margin:0"><b>판정 근거 — 전부 공개</b></p>
-          <p style="margin:6px 0 0">콤보: 이 사건은 「${esc(c.combo.label)}」 — 당신 ${result.comboMatched}/3 일치 (${result.combo ? "전원 +" + result.combo.level : "+0"})</p>
-          <p style="margin:4px 0 0">${tlResult ? esc(tlSummaryText(tlResult, c)) : "시간표 단계 없음"}</p>
-          <p style="margin:4px 0 0">배심원 성향 공개: ${activeJurors.map((j, ji) => `${esc(j.name)}(${esc(j.trait)} · 호감 ${result.favors[ji]} · 임계값 ${c.threshold})`).join(" · ")}</p>
-          <p style="margin:4px 0 0"><small>밝혀진 유형은 배심원 도감에 기록됩니다. (유형별 일반 성향만 저장)</small></p>
+        <div class="paper verdict-doc">
+          <h2>${esc(c.title)}</h2>
+          <p class="vd-meta">사건 #${c.no} · ${(playCtx.dateStr || kstTodayStr())} · ${esc(caseLabel())}</p>
+          <div class="vd-body">
+            <p>${won ? "배심원 과반수가 설득되어 무죄 평결이 내려졌습니다." : "과반수 설득에 실패해 유죄 평결이 내려졌습니다."}</p>
+            <p>설득한 배심원 <b>${persuadedCount} / 5</b> · 콤보 「${esc(c.combo.label)}」 ${result.comboMatched}/3 일치${result.combo ? " · 전원 +" + result.combo.level : ""}</p>
+            <p>시간표 순서 ${tlResult ? tlResult.orderPoints + "/" + Math.max(1, tlResult.total - 1) : "—"} · 모순 ${tlResult ? tlResult.hits + "/" + tlResult.contradictionsTotal : "—"}</p>
+          </div>
+          <span class="verdict-stamp-big ${won ? "win" : "lose"}">${won ? "무죄" : "유죄"}</span>
+          <div class="vd-scores">
+            <div class="row"><span>승소</span><b>+${breakdown.win}점</b></div>
+            <div class="row"><span>설득 ${persuadedCount}인</span><b>+${breakdown.persuaded}점</b></div>
+            <div class="row"><span>시간표 · 모순 ${tlResult ? tlResult.hits : 0}개${tlResult && tlResult.perfect ? " · 순서 완벽" : ""}${isPerfect ? " · 퍼펙트" : ""}</span><b>+${breakdown.hits + breakdown.orderPerfect + breakdown.perfect}점</b></div>
+            <div class="row"><span>시간 보너스</span><b>+${breakdown.time}점</b></div>
+          </div>
+          <div class="vd-total"><span class="lab">합계</span><span class="sum">${caseScore}점</span></div>
         </div>
-        ${evidenceSheetHtml(lastVerdict)}${scoreBreakdownHtml(lastVerdict)}
-        <div class="center"><img class="gavel-knock" src="assets/gavel.svg" width="72" height="56" alt="의사봉"></div>
-        <img class="stamp-mark" src="assets/stamp.svg" alt="평결 도장">
-        <div class="verdict ${won ? "win" : "lose"}">${won ? "무죄! 승소" : "유죄… 패소"}</div>
-        <p class="center">설득한 배심원 <b>${persuadedCount} / 5</b> · 이번 사건 <b>+${caseScore}점</b> · 총점 <b>${totalScore}점</b></p>
-        <div class="actions"><button class="primary" id="nextBtn">${playCtx.mode !== "classic" ? "결과 보기" : (caseIdx + 1 < CASES.length ? "다음 사건으로" : "최종 결과 보기")}</button></div>`
+        <details class="card mc-more"><summary>근거 시트 보기</summary>${evidenceSheetHtml(lastVerdict)}</details>
+        <div class="actions"><button class="primary" id="nextBtn">${playCtx.mode !== "classic" ? "결과 보기" : (caseIdx + 1 < CASES.length ? "다음 사건으로" : "최종 결과 보기")}</button></div>
+        <p class="center"><small>총점 <b>${totalScore}점</b> · 승소 ${wins}건</small></p>`
       : `<p class="center"><small>배심원이 한 장씩 반응합니다…</small></p>`}`;
     if (step > 0 && step < 3 && !silentCourt){
       document.querySelectorAll(".juror").forEach((el, ji) => {
@@ -2126,26 +2370,28 @@ function showResult(){
     try { window.Neoburi.submitScore(totalScore, {wins: wins, cases: CASES.length}); } catch(e){}
   }
   app.innerHTML = `
-    <div class="center" style="margin-top:20px">
-      <img class="result-scales" src="assets/scales.svg" alt="저울">
-      <img class="stamp-mark" src="assets/stamp.svg" alt="평결 도장">
-      <div><span class="verdict-stamp ${wins >= 2 ? "win" : "lose"}">${wonAll ? "전승" : wins >= 2 ? "승소" : "패소"}</span></div>
-      <h1>${wonAll ? "전승 변호사!" : wins >= 2 ? "유능한 변호사" : "수습 변호사"}</h1>
-      <p class="big">3개 사건 중 <b>${wins}건 승소</b></p>
-      <p class="score">${totalScore}점</p>
-      <p><small>최고 기록 ${best}점</small></p>
-    </div>
-    <div class="card">${results.map((r, i) => `
-      <p>사건 #${CASES[i].no} ${esc(CASES[i].title)} — ${r.won ? "승소" : "패소"} · 설득 ${r.persuaded}/5 · +${r.score}점${r.tl ? `<br><small>시간표 순서 이웃 ${r.tl.orderPoints}개${r.tl.perfect ? " · 순서 완벽" : ""} · 안 맞는 조각 ${r.tl.hits}/${r.tl.contradictionsTotal}개 적중</small>` : ""}${r.breakdown ? `<br><small>${breakdownLine(r.breakdown)}</small>` : ""}</p>`).join("")}
+    <div class="paper verdict-doc">
+      <h2>${wonAll ? "전승 변호사!" : wins >= 2 ? "유능한 변호사" : "수습 변호사"}</h2>
+      <p class="vd-meta">클래식 3연전 · ${kstTodayStr()} · 최고 기록 ${best}점</p>
+      <div class="vd-body">
+        <p>3개 사건 중 <b>${wins}건 승소</b>${wonAll ? " — 전승입니다." : ""}</p>
+        ${results.map((r, i) => `<p>사건 #${CASES[i].no} ${esc(CASES[i].title)} — ${r.won ? "승소" : "패소"} · 설득 ${r.persuaded}/5 · +${r.score}점${r.tl ? ` · 시간표 순서 ${r.tl.orderPoints}개 · 모순 ${r.tl.hits}/${r.tl.contradictionsTotal}개` : ""}</p>`).join("")}
+      </div>
+      <span class="verdict-stamp-big ${wins >= 2 ? "win" : "lose"}">${wonAll ? "전승" : wins >= 2 ? "승소" : "패소"}</span>
+      <div class="vd-scores">
+        ${results.map((r, i) => `<div class="row"><span>사건 #${CASES[i].no}</span><b>+${r.score}점</b></div>`).join("")}
+        <div class="row"><span>최고 기록</span><b>${best}점</b></div>
+      </div>
+      <div class="vd-total"><span class="lab">합계</span><span class="sum">${totalScore}점</span></div>
     </div>
     <p class="center"><small>공유 미리보기 — 복사하면 이모지가 포함된 원문이 복사됩니다</small></p>
     <div class="share">${esc(shareDisplay(shareText))}</div>
     ${interstitialHtml(showInter)}
-    <div class="actions" style="margin-top:12px">
-      <button id="copyBtn">결과 복사</button>
-      <button id="hintAdBtn2">광고 보고 힌트 +10</button>
-      <button class="primary" id="againBtn">다시 재판하기</button>
+    <div class="actions mc-two-col" style="margin-top:12px">
+      <button class="ghost" id="copyBtn">문구 복사</button>
+      <button class="primary" id="againBtn">다음 사건</button>
     </div>
+    <div class="actions"><button id="hintAdBtn2">광고 보고 힌트 +10</button></div>
     <p class="center"><small>proto: 서버 통계는 미구현 · 광고는 stub · IAP 없음(2단계 보류)</small></p>`;
   document.getElementById("copyBtn").onclick = async () => {
     window.CourtAudio.blip();
@@ -2243,32 +2489,40 @@ function showSingleResult(){
     try { window.Neoburi.submitScore(v.caseScore, {won: v.won, mode: ctx.mode, date: ctx.dateStr || null}); } catch(e){}
   }
   app.innerHTML = `
-    <div class="center" style="margin-top:20px">
-      <img class="stamp-mark" src="assets/stamp.svg" alt="평결 도장">
-      <div><span class="verdict-stamp ${v.won ? "win" : "lose"}">${v.won ? "무죄" : "유죄"}</span></div>
-      <h1>${v.won ? "무죄! 승소" : "유죄… 패소"}</h1>
-      <p class="big">${esc(v.c.title)}</p>
-      <p>${modeName}${ctx.dateStr ? " · " + ctx.dateStr : ""}${mod ? " · " + esc(mod.name) : ""}</p>
-      <p>설득한 배심원 <b>${v.persuadedCount} / 5</b> · 이번 사건 <b>+${v.caseScore}점</b></p>
-      <p class="score">${v.caseScore}점</p>
-      <p>명성 +${fameGain} (총 ${fame})${streakNote ? " · " + streakNote : ""}${careerNote}${pointsNote}</p>
-      ${(ctx.mode === "daily" || ctx.mode === "weekly") ? `<p><small>첫 시도 기록 완료 — 스트릭·랭킹에 반영됩니다.</small></p>` : `<p><small>연습 기록 — 스트릭·랭킹에는 반영되지 않습니다.</small></p>`}
-      <p><small>내일 모디파이어 예고: <b>${esc(tomorrowMod.name)}</b> — ${esc(tomorrowMod.desc)}</small></p>
+    <div class="paper verdict-doc">
+      <h2>${esc(v.c.title)}</h2>
+      <p class="vd-meta">사건 #${v.c.no} · ${modeName}${ctx.dateStr ? " · " + ctx.dateStr : ""}${mod ? " · " + esc(mod.name) : ""}</p>
+      <div class="vd-body">
+        <p>${v.won ? "배심원 과반수가 설득되어 무죄 평결이 내려졌습니다." : "과반수 설득에 실패해 유죄 평결이 내려졌습니다."}</p>
+        <p>설득한 배심원 <b>${v.persuadedCount} / 5</b> · 명성 +${fameGain} (총 ${fame})${streakNote ? " · " + streakNote : ""}${careerNote}${pointsNote}</p>
+        <p>${(ctx.mode === "daily" || ctx.mode === "weekly") ? "첫 시도 기록 완료 — 스트릭·랭킹에 반영됩니다." : "연습 기록 — 스트릭·랭킹에는 반영되지 않습니다."}</p>
+      </div>
+      <span class="verdict-stamp-big ${v.won ? "win" : "lose"}">${v.won ? "무죄" : "유죄"}</span>
+      <div class="vd-scores">
+        <div class="row"><span>승소</span><b>+${v.breakdown.win}점</b></div>
+        <div class="row"><span>설득 ${v.persuadedCount}인</span><b>+${v.breakdown.persuaded}점</b></div>
+        <div class="row"><span>시간표 · 모순 ${tlInfo ? tlInfo.hits : 0}개${tlInfo && tlInfo.perfect ? " · 순서 완벽" : ""}${v.perfect ? " · 퍼펙트" : ""}</span><b>+${v.breakdown.hits + v.breakdown.orderPerfect + v.breakdown.perfect}점</b></div>
+        <div class="row"><span>시간 보너스</span><b>+${v.breakdown.time}점</b></div>
+      </div>
+      <div class="vd-total"><span class="lab">합계</span><span class="sum">${v.caseScore}점</span></div>
     </div>
     <div class="card">${tlInfo ? `<p style="margin:0">시간표 순서 이웃 ${tlInfo.orderPoints}개${tlInfo.perfect ? " · 순서 완벽" : ""} · 안 맞는 조각 ${tlInfo.hits}/${tlInfo.contradictionsTotal}개 적중</p>` : ""}
       <p style="margin:6px 0 0">콤보: 이 사건은 「${esc(v.c.combo.label)}」 — 당신 ${v.result.comboMatched}/3 일치${v.result.combo ? " (전원 +" + v.result.combo.level + ")" : ""}</p>
       ${duelHtml(duelKey(ctx), v.caseScore)}
       ${(ctx.mode === "weekly" || ctx.mode === "weekly-retry") ? weeklyRankHtml() : ""}
+      <p style="margin:6px 0 0"><small>내일 모디파이어 예고: <b>${esc(tomorrowMod.name)}</b> — ${esc(tomorrowMod.desc)}</small></p>
     </div>
-    ${evidenceSheetHtml(v)}${scoreBreakdownHtml(v)}
+    <details class="card"><summary><b>근거 시트 · 점수 내역 보기</b> <small>— 평결 화면에서 본 내용과 같습니다.</small></summary>${evidenceSheetHtml(v)}${scoreBreakdownHtml(v)}</details>
     <p class="center"><small>공유 미리보기 — 복사하면 이모지가 포함된 원문이 복사됩니다</small></p>
     <div class="share">${esc(shareDisplay(shareText))}</div>
     ${interstitialHtml(showInter)}
-    <div class="actions" style="margin-top:12px">
-      <button id="copyBtn">결과 복사</button>
+    <div class="actions mc-two-col" style="margin-top:12px">
+      <button class="ghost" id="copyBtn">문구 복사</button>
+      <button class="primary" id="againBtn">${ctx.mode === "practice" ? "다른 연습 사건" : "다음 사건"}</button>
+    </div>
+    <div class="actions">
       ${(!v.won && !retrialUsed) ? `<button id="retrialBtn">광고 보고 즉각 재심 (stub)</button>` : ""}
       <button id="hintAdBtn2">광고 보고 힌트 +10</button>
-      <button class="primary" id="againBtn">${ctx.mode === "practice" ? "다른 연습 사건" : "다시 하기"}</button>
       <button id="titleBtn">타이틀로</button>
     </div>`;
   document.getElementById("copyBtn").onclick = async () => {
