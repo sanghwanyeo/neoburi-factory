@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" role="img" aria-label="네온 간판 기호 1: 초승달과 망루">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" role="img" aria-label="Neon sign glyph 1: crescent moon and watchtower">
   <defs><filter id="g" x="-60%" y="-60%" width="220%" height="220%">
     <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter></defs>
@@ -10,5 +10,5 @@
     <path d="M60 168 v18 M48 186 h24"/>
   </g>
   <circle cx="60" cy="118" r="5" fill="#FBBF24" filter="url(#g)"/>
-  <text x="60" y="222" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#2DE2E6" letter-spacing="2">철야</text>
+  <text x="60" y="222" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#2DE2E6" letter-spacing="2">VIGIL</text>
 </svg>

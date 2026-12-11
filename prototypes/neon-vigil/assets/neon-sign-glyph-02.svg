@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" role="img" aria-label="네온 간판 기호 2: 종과 번개">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" role="img" aria-label="Neon sign glyph 2: bell and lightning">
   <defs><filter id="g" x="-60%" y="-60%" width="220%" height="220%">
     <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter></defs>
@@ -8,5 +8,5 @@
   <circle cx="60" cy="48" r="4" fill="#FBBF24" filter="url(#g)"/>
   <rect x="40" y="112" width="40" height="6" fill="#FF2E88" filter="url(#g)"/>
   <path d="M66 128 L50 162 h12 L54 190 L74 152 h-12 Z" fill="#FBBF24" filter="url(#g)"/>
-  <text x="60" y="222" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#FF2E88" letter-spacing="2">종지기</text>
+  <text x="60" y="222" text-anchor="middle" font-family="monospace" font-size="13" font-weight="bold" fill="#FF2E88" letter-spacing="2">BELL</text>
 </svg>

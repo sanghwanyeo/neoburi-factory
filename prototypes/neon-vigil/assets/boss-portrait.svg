@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" role="img" aria-label="보스 초상: 공허의 종지기">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" role="img" aria-label="Boss portrait: Bellkeeper of the Void">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#070711"/><stop offset=".6" stop-color="#1A1B2E"/>
@@ -28,6 +28,6 @@
   <path d="M150 420 L120 560 M330 420 L360 560" stroke="#070711" stroke-width="26" stroke-linecap="round"/>
   <circle cx="240" cy="470" r="26" fill="none" stroke="#2DE2E6" stroke-width="4" filter="url(#g)"/>
   <path d="M240 452 L240 488 M222 470 L258 470" stroke="#2DE2E6" stroke-width="4" filter="url(#g)"/>
-  <text x="240" y="52" text-anchor="middle" font-family="monospace" font-size="20" font-weight="bold" fill="#FF2E88" letter-spacing="4">공허의 종지기</text>
+  <text x="240" y="52" text-anchor="middle" font-family="monospace" font-size="20" font-weight="bold" fill="#FF2E88" letter-spacing="4">BELLKEEPER OF THE VOID</text>
   <text x="240" y="592" text-anchor="middle" font-family="monospace" font-size="12" fill="#D9FF87" letter-spacing="3">VOID BELLKEEPER · 04:30</text>
 </svg>
