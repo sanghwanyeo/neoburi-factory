@@ -6372,7 +6372,7 @@ try {
     // v1.6 perf: 납품량/목표에 스킬 보너스를 얹는다. 반짝 ×2는 납품량에 이미 들어갔고, 여기에
     //   반짝 수확·약점 명중·해충 퇴치·가득 납품을 조금씩 더한다(합 최대 +0.3). 잘한 판 ≈ 1.2~1.5, 서툰 판 ≈ 0.5~0.8.
     const skill = 0.02 * Math.min(sparkN, 6) + 0.03 * Math.min(weakN, 4) + 0.01 * Math.min(pestN, 6) + 0.02 * Math.min(fullDelivers, 3);
-    const stats = [['수확량', delivered], ['목표', goal], ['밭 싹쓸이', sweeps + '번'], ['황금 작물', goldN], ['반짝 수확', sparkN + '번'], ['약점 명중', weakN + '번'], ['가득 납품', fullDelivers + '번'], ['해충 퇴치', pestN + '마리']];
+    const stats = [['수확량', delivered], ['목표', goal], ['완전 싹쓸이', sweeps + '번'], ['황금 작물', goldN], ['반짝 수확', sparkN + '번'], ['약점 명중', weakN + '번'], ['가득 납품', fullDelivers + '번'], ['해충 퇴치', pestN + '마리']];
     G.game.finish({ win: won, perf: Math.min(1.5, delivered / goal + skill), stats: stats });
   }
 
@@ -9780,11 +9780,14 @@ try {
     S(); g.circle(0, ly, 27, P.white, 0.9); N();
     art.icon('lock', 0, ly, 38);
     // 가격표 — 실루엣 위에 띄운다. 마탑만 키가 커서 농장 라벨과
-    // 겹치므로 옆 빈 공간으로 옮긴다. 오른쪽(+105)은 농장 퀘스트
-    // 태그(라벨 오른쪽)와 겹쳐서 왼쪽(-120)으로 둔다(P2).
+    // 겹치므로 옆으로 옮긴다. 오른쪽(+105)은 농장 퀘스트 태그와
+    // 겹쳤고, 왼쪽(-120)은 농장 라벨 높이에서 여우 옆에 떠서
+    // 어느 건물 가격표인지 안 보였다(라이브 실기 확인, fix2).
+    // 그래서 왼쪽으로 조금만(-90) 옮기고 아래로 내려(-top+40)
+    // 마탑 몸통 왼쪽 아랫부분에 붙인다.
     const cost = E.buildCost(id), k = Object.keys(cost)[0];
-    const bx = id === 'tower' ? -120 : 0;
-    const by = -top - 34 + (can ? -abs(sin(t * 4)) * 8 : 0);
+    const bx = id === 'tower' ? -90 : 0;
+    const by = (id === 'tower' ? -top + 40 : -top - 34) + (can ? -abs(sin(t * 4)) * 8 : 0);
     if (can) g.glow(bx, by, 60, P.yellow, 0.35);
     S(); g.rrect(bx - 58, by - 22, 116, 44, 20, can ? 0xfff6c8 : P.white);
     g.tri(bx - 9, by + 20, bx + 9, by + 20, bx, by + 33, can ? 0xfff6c8 : P.white);
