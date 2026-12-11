@@ -559,6 +559,100 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
 .ledger-card img.mini-art{width:18px;height:18px}
 #log th{font-size:10.5px;padding:0 4px}
 #log td{line-height:1.25}
+
+/* ===== 방향 B 프레임 fix5 (D1/W1/H1/S1/M1) — CSS/표시만, 로직·수치 불변 ===== */
+/* D1: overflow must be discoverable — visible B-palette scrollbar (track + thumb) */
+html{scrollbar-width:auto;scrollbar-color:#F5EBD7 #6B4E35;overflow-y:auto}
+::-webkit-scrollbar{width:12px}
+::-webkit-scrollbar-track{background:#6B4E35 url(./assets/tex-wood-counter.jpg) center/cover;border-left:2px solid #3A3340}
+::-webkit-scrollbar-thumb{background:#F5EBD7;border:2px solid #3A3340;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#E3D7BC}
+/* D1: base desk compression — vertical rhythm first */
+#app{gap:6px}
+#screen-game{padding:4px 10px}
+.topbar{padding:2px 6px}
+.topbar .stat{padding:1px 6px}
+.call-strip{padding:3px 6px}
+.call-strip img{height:36px}
+.plat .eta{font-size:16px;line-height:1.1}
+.plat .dots{min-height:15px}
+.plat button{min-height:26px}
+.glass-partition{height:18px}
+/* D1: dossier — clue cards and rulecheck slimmed, portrait kept visible */
+#desk{padding:6px}
+.passenger{padding:8px;gap:8px}
+.avatar{width:88px;height:110px}
+.form-row{padding:2px 0}
+.form-row .pname{font-size:18px}
+#p-quote{margin:3px 0}
+#desk .clues{gap:6px}
+#desk .clue{padding:6px 8px;min-height:0}
+#desk .clue .cdesc{font-size:13px;line-height:1.4}
+#desk .clue .hint{font-size:11.5px}
+.rulecheck{padding:6px 8px;font-size:12.5px;margin-top:6px}
+/* D1: aside column — all four cards slimmed, nothing removed */
+.desk-side{gap:5px}
+.wall-notices{padding:4px 10px}
+.wall-notices .clue{line-height:1.25}
+.rulebook-card{padding:6px 10px}
+.binder-card .binder-art{width:32px;height:40px}
+.rulebook-card img[alt="번호표 기계"]{width:22px;height:28px}
+.ledger-card{padding:5px 10px}
+#log td{padding:0 4px;line-height:1.2}
+.ledger-table tfoot .ledger-tally{margin-top:2px;padding-top:2px}
+.audience-board{padding:5px 10px}
+.desk-side .audience-board .vote-btn{min-height:24px}
+.aud-row .vote-bar{height:8px}
+.aud-row .vote-bar>div{height:8px}
+/* D1: stamp rail + worst-state chrome (hint / rush banner stay visible, slimmer) */
+.stamp-rail{padding:4px 6px}
+.stamp-rail .stamps button{min-height:48px;font-size:15px}
+#first-hint{padding:6px 10px;font-size:13px;line-height:1.4}
+#first-hint button{min-height:28px}
+#rush-banner{padding:4px 10px;font-size:13px}
+/* W1: separator between wall-notice label and body (HTML carries ' · ', CSS keeps the gap) */
+.wall-notices .clue .cname{margin-right:2px}
+/* H1: platform header icon gets its own slot; name sits on a cream paper slip so
+   dark ink stays readable on the dark ticket board */
+.plat h3{display:flex;align-items:center;justify-content:center;gap:6px}
+.plat h3 .faction-ic{flex:none;width:18px;height:18px;margin:0}
+.plat h3 .plat-name{background:#F5EBD7;border:1px solid #3A3340;border-radius:4px;padding:0 6px;line-height:1.5}
+/* S1: slowmo badge fits the topbar's single line — nowrap, no shrink, no protrusion */
+#slowmo{flex:none;white-space:nowrap;font-size:11px;line-height:1.3;padding:1px 6px;align-self:center}
+/* M1: settlement next-day label clears its frame — plaque stretched to the button,
+   label on one line with room around it */
+#screen-result #btn-next-day{white-space:nowrap;line-height:1.35;padding:12px 20px;min-height:56px;background-size:100% 100%}
+
+/* ===== 방향 B 프레임 fix5 round 2 (D1: base 872 -> <=850) — aside 4종 추가 압축, 내용·행 유지 ===== */
+.desk-side{gap:4px}
+.wall-notices{padding:3px 10px}
+.wall-notices .clues.two-col{gap:0}
+.wall-notices .clue{font-size:10.5px;line-height:1.2}
+.wall-notices .clue .cname{font-size:10.5px}
+.wall-notices .clue .cdesc{font-size:10.5px;line-height:1.2}
+.rulebook-card{padding:4px 10px}
+.binder-card .binder-art{width:28px;height:36px}
+.rulebook-card p.small,.rulebook-card span.small{line-height:1.25}
+.ledger-card{padding:4px 10px}
+.ledger-card>b{font-size:12px}
+#log th{font-size:10px}
+#log td{line-height:1.15}
+.tally-line{font-size:10.5px}
+.audience-board{padding:4px 10px}
+.desk-side .audience-board .vote-btn{min-height:22px;font-size:12px;padding:1px 4px}
+.aud-row{margin:0}
+.audience-board p.small{margin:0}
+
+/* ===== 방향 B 프레임 fix5 round 3 (S1: slowmo 표시 시 topbar가 책상 폭을 넘지 않게) ===== */
+.topbar{gap:2px}
+.topbar .stat{padding:1px 5px}
+.topbar-actions button{padding:1px 6px}
+#slowmo{font-size:10.5px}
+
+/* ===== 방향 B 프레임 fix5 round 4 (S1: topbar 잔여 6px 오버플로 제거) ===== */
+.topbar{gap:1px}
+.topbar .day-pill{padding:1px 5px}
+.topbar-actions{gap:4px}
 </style>
 <script src="/neoburi-sdk.js"></script>
 </head>
@@ -676,7 +770,7 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
       <span class="stat">오늘 번 수당 <b class="mono" id="hud-allowance-today">0</b> <span class="small">(정산 시 입금)</span></span>
       <span class="stat">호출 <b class="mono" id="hud-call">001</b> · 대기 <b class="mono" id="hud-waiting">001-009</b></span>
       <span class="stat"><b id="hud-date">1일차 · 밤 11:00</b></span>
-      <span id="slowmo">집중 모드 · 열차 0.3배속</span>
+      <span id="slowmo" title="집중 모드 · 열차 0.3배속">집중 모드 0.3배속</span>
       <span class="topbar-actions"><button id="btn-pause" class="ghost">Ⅱ 일시정지</button><button id="btn-giveup" class="ghost" title="중도 퇴근 (지금까지 번 수당의 절반 정산)">중도 퇴근</button></span>
     </div>
     <div id="rush-banner">러시아워 — 승객이 몰려듭니다! 플랫폼이 차기 전에 출발시키세요.</div>
@@ -708,10 +802,10 @@ body:has(#screen-ending:not([hidden])) #app{width:100%;max-width:none;padding:0}
     <aside class="desk-side">
       <div class="card wall-notices notice-board"><div class="wall-head"><b>벽 안내문</b><p class="small"><img src="./assets/tex-tape-mark.svg" alt="테이프 자국이 남은 안내문" width="20" height="26" style="vertical-align:-6px;margin-right:4px">벽 안내문 · 테이프 자국</p></div>
         <div class="clues two-col">
-          <div class="clue"><div class="cname">번호표</div><div class="cdesc">번호표를 뽑고 차례를 기다리세요.</div></div>
-          <div class="clue"><div class="cname">오늘의 공지</div><div class="cdesc">환생 창구가 혼잡합니다. 덕행 90 이상은 천국 심사로 바로 올려 주세요.</div></div>
-          <div class="clue"><div class="cname">서류</div><div class="cdesc">서류는 원본만 받습니다.</div></div>
-          <div class="clue"><div class="cname">02번 창구</div><div class="cdesc">02번 창구는 오늘 쉽니다.</div></div>
+          <div class="clue"><div class="cname">번호표</div> · <div class="cdesc">번호표를 뽑고 차례를 기다리세요.</div></div>
+          <div class="clue"><div class="cname">오늘의 공지</div> · <div class="cdesc">환생 창구가 혼잡합니다. 덕행 90 이상은 천국 심사로 바로 올려 주세요.</div></div>
+          <div class="clue"><div class="cname">서류</div> · <div class="cdesc">서류는 원본만 받습니다.</div></div>
+          <div class="clue"><div class="cname">02번 창구</div> · <div class="cdesc">02번 창구는 오늘 쉽니다.</div></div>
         </div>
       </div>
       <div class="card rulebook-card binder-card"><img src="./assets/prop-binder-v2.svg" class="binder-art" alt="수칙서 바인더" width="72" height="120"><b>수칙서</b><i class="page-flip" aria-hidden="true"></i><p class="small">판정 기준은 일일 지침과 근무 수칙 화면에서 확인하세요.</p><img src="./assets/prop-ticket-machine.svg" alt="번호표 기계" width="40" height="50"><span class="small">번호표 기계 — 다음 승객은 번호표를 뽑고 기다립니다.</span></div>
@@ -1788,7 +1882,7 @@ function renderPlatforms(){
     const div=document.createElement("div");
     div.className="plat"+(p.cap!==Infinity&&n>=p.cap?" full":"")+(departing?" departing":"");
     const ICO={heaven:"ico-heaven.svg",rebirth:"ico-rebirth.svg",hell:"ico-hell.svg"};
-    div.innerHTML="<h3>"+"<img src='./assets/"+ICO[p.key]+"' class='faction-ic' alt=''>"+p.name+"</h3><div class='eta mono'>"+fmt(st.eta)+(departing?"<span class='headlight' aria-hidden='true'></span>":"")+"</div>"+
+    div.innerHTML="<h3>"+"<img src='./assets/"+ICO[p.key]+"' class='faction-ic' alt=''>"+"<span class='plat-name'>"+p.name+"</span></h3><div class='eta mono'>"+fmt(st.eta)+(departing?"<span class='headlight' aria-hidden='true'></span>":"")+"</div>"+
       "<div class='dots' aria-label='탑승 "+n+"명'>"+dots+"</div><div class='small'>대기 "+capTxt+(p.key==="hell"?" · <span class='leak'>악령 유출 "+G.hellLeak+"/10</span>":"")+"</div>"+
       (p.key==="hell"?"<div class='leakbar ruled-gauge'><div style='width:"+(G.hellLeak*10)+"%'></div></div>":"");
     if(n===0&&st.eta<=0)div.innerHTML=div.innerHTML.replace(fmt(st.eta),"대기 중"); // P1: 빈 승강장 만료 ETA는 '대기 중'으로 표시 (출발 타이밍·로직 불변)
