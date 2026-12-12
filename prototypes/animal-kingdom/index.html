@@ -214,7 +214,8 @@ try {
   let ma = 1, mb = 0, mc = 0, md = 1, me = 0, mf = 0;   // current matrix: x' = ma*x + mc*y + me ; y' = mb*x + md*y + mf
   let curS = 1, aaPad = 1;                             // device px per local unit, 1 device px in local units
   let strokeW = 0, strokeCol = 0, addMode = 0;
-  const STK = 9, MAXSTK = 64;
+  let tintCol = 0, tintK = 0;   // 전역 색 틴트(잠긴 건물 탈색용). k=0이면 무효
+  const STK = 11, MAXSTK = 64;
   const stack = new Float64Array(STK * MAXSTK);
   let sp = 0;
   let clipOn = false;
@@ -228,11 +229,19 @@ try {
   function now() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
   function prand() { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return ((rs >>> 0) / 4294967296) * 2 - 1; }
 
+  function mixTint(col) {
+    if (!tintK) return col;
+    const r = ((col >> 16) & 0xff) + ((((tintCol >> 16) & 0xff) - ((col >> 16) & 0xff)) * tintK);
+    const gg = ((col >> 8) & 0xff) + ((((tintCol >> 8) & 0xff) - ((col >> 8) & 0xff)) * tintK);
+    const b = (col & 0xff) + (((tintCol & 0xff) - (col & 0xff)) * tintK);
+    return ((r | 0) << 16) | ((gg | 0) << 8) | (b | 0);
+  }
   function pack(col, a) {
     a = a === undefined ? 1 : a < 0 ? 0 : a > 1 ? 1 : a;
+    col = mixTint(col);
     return (((a * 255 + 0.5) | 0) << 24) | ((col & 0xff) << 16) | (col & 0xff00) | ((col >> 16) & 0xff);
   }
-  function packFlag(col, add) { return (add ? 0xff000000 : 0) | ((col & 0xff) << 16) | (col & 0xff00) | ((col >> 16) & 0xff); }
+  function packFlag(col, add) { col = mixTint(col); return (add ? 0xff000000 : 0) | ((col & 0xff) << 16) | (col & 0xff00) | ((col >> 16) & 0xff); }
 
   function V(px, py, lx, ly, lz, col) {
     const i = vi;
@@ -955,7 +964,7 @@ void main(){
 
     // reset all per-frame state
     ma = 1; mb = 0; mc = 0; md = 1; me = 0; mf = 0; sp = 0;
-    strokeW = 0; strokeCol = G.PAL.line; addMode = 0; clipOn = false;
+    strokeW = 0; strokeCol = G.PAL.line; addMode = 0; clipOn = false; tintK = 0;
     vi = 0; nq = 0; draws = 0; quads = 0;
 
     // shake / flash timers (real time)
@@ -1104,6 +1113,7 @@ void main(){
     const i = sp * STK;
     stack[i] = ma; stack[i + 1] = mb; stack[i + 2] = mc; stack[i + 3] = md; stack[i + 4] = me; stack[i + 5] = mf;
     stack[i + 6] = strokeW; stack[i + 7] = strokeCol; stack[i + 8] = addMode;
+    stack[i + 9] = tintCol; stack[i + 10] = tintK;
     sp++;
   };
   g.pop = function () {
@@ -1113,6 +1123,7 @@ void main(){
     const i = sp * STK;
     ma = stack[i]; mb = stack[i + 1]; mc = stack[i + 2]; md = stack[i + 3]; me = stack[i + 4]; mf = stack[i + 5];
     strokeW = stack[i + 6]; strokeCol = stack[i + 7]; addMode = stack[i + 8];
+    tintCol = stack[i + 9]; tintK = stack[i + 10];
     updS();
   };
   g.translate = function (x, y) { me += ma * x + mc * y; mf += mb * x + md * y; };
@@ -1134,6 +1145,9 @@ void main(){
   };
   g.noStroke = function () { strokeW = 0; };
   g.blend = function (m) { addMode = m === 'add' ? 1 : 0; };
+  // 이후 그리는 모든 색을 col 쪽으로 k(0~1)만큼 섞는다. k 생략/0이면 해제.
+  // push/pop으로 저장·복원된다.
+  g.tint = function (col, k) { tintCol = col || 0; tintK = k ? Math.min(1, Math.max(0, k)) : 0; };
 
   g.circle = function (x, y, r, col, a) {
     if (!(r > 0)) return;
@@ -9428,7 +9442,7 @@ try {
     D28[26] = cx + hw; D28[27] = by;
     g.poly(D28, col, a);
   }
-  function S(w) { g.stroke(w || 3, P.line); }
+  function S(w) { g.stroke((w || 3) * 0.85, 0x6b4a3a); }   // 트렌드 라운드: 외곽선을 얇고 부드럽게
   function N() { g.noStroke(); }
   function flag(x, y, h, col, t) {
     const wv = sin(t * 4 + x) * 3;
@@ -9488,6 +9502,10 @@ try {
         else if (l >= 2) { N(); g.line(px, py, px, py - 12, 2, 0xd9a441); g.ellipse(px, py - 14, 3.5, 6, 0xffd93b); g.ellipse(px - 3, py - 10, 2.5, 4, 0xf2c14e, 1, -0.5); g.ellipse(px + 3, py - 10, 2.5, 4, 0xf2c14e, 1, 0.5); }
         else { g.ellipse(px - 3, py - 5, 4.5, 2.6, 0x5fd068, 1, -0.6); g.ellipse(px + 3, py - 5, 4.5, 2.6, 0x7be07a, 1, 0.6); }
       }
+      // 트렌드 라운드: 울타리 + 해바라기(1레벨부터)
+      N(); for (let i = 0; i < 4; i++) g.rrect(-96 + i * 13, -26, 5, 26, 2, 0xc98f52);
+      g.line(-98, -20, -52, -20, 4, 0xd9a066); g.line(-98, -9, -52, -9, 4, 0xd9a066);
+      for (let i = 0; i < 2; i++) { const fx = -88 + i * 22; g.line(fx, 0, fx, -34, 3, 0x4a9a4a); g.circle(fx, -40, 8, 0xffc93c); g.circle(fx, -40, 4, 0x8a5a2b); }
       if (l >= 2) { S(2.5); g.ellipse(-58, -12, 17, 12, 0xf2cf6b); N(); g.ellipse(-58, -12, 9, 6, 0xe0b54a); }
       if (l >= 5) {            // 풍차 날개
         g.push(); g.translate(10, -142); g.rotate(t * 1.1);
@@ -9510,6 +9528,15 @@ try {
       N(); g.tri(-22, -60, 22, -60, 0, -108, 0x7fb8ff, 0.8);
       S(2.5); for (let i = 0; i < 6; i++) g.circle(-50 + i * 20, -57, 8, i % 2 ? P.white : P.blue);
       S(); arch(0, 0, 15, 44, 0x5a4336);
+      // 트렌드 라운드: 텐트 양쪽 가랜드(1레벨부터)
+      {
+        const cs = [P.red, P.yellow, P.green, P.pink, P.blue];
+        for (let s = -1; s <= 1; s += 2) {
+          N(); g.line(s * 58, -56, s * 86, -30, 2, P.line);
+          S(1.8); for (let i = 0; i < 3; i++) { const k = 0.25 + i * 0.28, bx = s * (58 + 28 * k), by = -56 + 26 * k + sin(k * PI) * 5; g.tri(bx - 5, by, bx + 5, by, bx, by + 11, cs[(i + (s > 0 ? 2 : 0)) % cs.length]); }
+          N();
+        }
+      }
       flag(0, -110, 26, P.red, t);
       // P2: 출발선(체커무늬)
       for (let i = 0; i < 8; i++) { N(); g.rrect(-40 + i * 10, 4, 10, 5, 1, i % 2 ? P.white : P.line, 0.9); }
@@ -9543,6 +9570,9 @@ try {
       N(); g.line(-30, -h - 34, 30, -h - 34, 3, 0x6b4a8a, 0.7); g.line(-20, -h - 48, 20, -h - 48, 3, 0x6b4a8a, 0.7);
       twinkle(-46, -h - 22, 7, t, 0); twinkle(48, -h - 30, 7, t, 2); twinkle(0, -h - 74, 7, t, 4);
       if (l < 3) { const by = -h - 30 + sin(t * 2) * 4, bx = -50; g.glow(bx, by, 16, 0x9be8ff, 0.35); S(2); quad(bx, by - 9, bx + 6, by, bx, by + 9, bx - 6, by, 0x7fe3ff); N(); }
+      // 트렌드 라운드: 담쟁이 + 문 앞 돌계단
+      N(); for (let i = 0; i < 5; i++) g.ellipse(-24 + (i % 2) * 7, -18 - i * 15, 6, 4, i % 2 ? 0x5cb85c : 0x4a9a4a, 0.9, i * 0.7);
+      g.ellipse(0, 2, 24, 6, 0xb4bac8); g.ellipse(0, 0, 17, 4.5, 0xd3d7e0);
       S(); arch(0, 0, 11, 30, 0x6b4a8a);
       g.rrect(-34, -h - 8, 68, 15, 5, 0xa893d6);
       g.tri(-40, -h - 6, 40, -h - 6, 0, -h - 64, P.purple);
@@ -9579,6 +9609,9 @@ try {
       g.tri(-6, -58, 6, -58, 0, -40, 0xb9a582);
       S(2); for (let i = 0; i < 5; i++) g.circle(-20 + i * 10, -4 - (i % 2) * 5, 5.5, P.gold); N();
       g.glow(52, -52, 18, 0xffc93c, 0.5); S(2.5); g.rrect(47, -58, 10, 12, 3, 0x8a5a2b); N(); g.tri(52, -58, 47, -46, 57, -46, 0xffd93b);
+      // 트렌드 라운드: 입구 팻말
+      N(); g.line(-66, 0, -66, -26, 4, 0x8a5a2b);
+      S(2); g.rrect(-82, -42, 32, 18, 4, 0xd9a066); N(); g.star(-66, -33, 6, 2.6, 5, P.gold);
       art.prop('chest', 60, 0, l >= 5 ? 46 : 36, { open: l >= 5, t: t, shadow: false });
       if (l >= 5) { S(2); quad(-62, -14, -54, -4, -62, 4, -70, -4, 0x4dc3ff); quad(-48, -8, -42, -1, -48, 4, -54, -1, P.pink); N(); }
       if (l >= 7) { flag(-20, -h + 6, 30, P.gold, t); twinkle(-62, -20, 8, t, 0); twinkle(22, -18, 9, t, 2); twinkle(64, -40, 8, t, 4); }
@@ -9606,6 +9639,9 @@ try {
       S(2); for (let i = 0; i < Math.min(4, 1 + ((l + 1) >> 1)); i++) g.circle(cx - 9 + i * 6, -26 - (i % 2) * 4, 6, oc[i]);
       S(2.5); quad(cx - 18, -26, cx + 18, -26, cx + 14, -8, cx - 14, -8, 0x9c6b43);
       g.circle(cx - 9, -5, 5, 0x5d6677); g.circle(cx + 9, -5, 5, 0x5d6677); N();
+      // 트렌드 라운드: 입구 등불
+      g.glow(16, -40, 20, 0xffc93c, 0.55); N(); g.line(16, -56, 16, -48, 3, P.line);
+      S(2); g.rrect(10, -48, 12, 15, 3, 0x8a5a2b); N(); g.tri(16, -48, 10, -35, 22, -35, 0xffd93b);
       // P2: 곡괭이 + 광맥 반짝임
       N(); g.line(72, -2, 84, -30, 4, 0x8a5a2b); g.line(84, -30, 72, -38, 4, 0x8a5a2b);
       S(2.5); g.rrect(66, -42, 20, 7, 3, 0x9aa0a8); N();
@@ -9639,6 +9675,9 @@ try {
       // 모루
       S(2.5); g.rrect(30, -14, 22, 14, 3, 0x5d6677); quad(20, -26, 60, -26, 54, -14, 28, -14, 0x7a8496); N();
       g.rect(26, -24, 26, 3, P.white, 0.35);
+      // 트렌드 라운드: 장작더미 + 물통
+      N(); for (let i = 0; i < 3; i++) { S(2); g.circle(-76 + i * 11, -7, 6, 0xd9a066); N(); g.circle(-76 + i * 11, -7, 2.6, 0xb57e45); }
+      S(2); g.rrect(66, -22, 20, 22, 4, 0x9c6b43); N(); g.ellipse(76, -22, 10, 3.5, 0x7fb8ff); g.line(66, -12, 86, -12, 3, 0x6b6f7a);
       // P2: 말굽(문 위) + 벽 망치 + 떠오르는 불씨
       N(); g.arc(-18, -56, 9, 3, PI * 1.1, PI * 1.9, 0x8a8f9a, 0.95);
       g.line(-48, -52, -48, -28, 4, 0x8a5a2b); S(2.5); g.rrect(-54, -58, 12, 8, 3, 0x5d6677); N();
@@ -9664,6 +9703,9 @@ try {
       N(); g.circle(-34, -78, 10, P.white, 0.9); g.circle(8, -98, 8, P.white, 0.9); g.circle(40, -72, 7, P.white, 0.9); g.circle(-8, -68, 5, P.white, 0.9);
       g.ellipse(-30, -96, 16, 7, P.white, 0.25, -0.5);
       S(); arch(-14, 0, 14, 38, 0x8f6be0);
+      // 트렌드 라운드: 창틀 꽃상자
+      N(); g.rrect(12, -14, 28, 8, 3, 0x9c6b43);
+      for (let i = 0; i < 4; i++) g.circle(17 + i * 7, -16, 3.6, [P.pink, P.yellow, 0xc3a5ff, P.white][i]);
       N(); g.circle(-6, -17, 2.5, P.gold);
       S(2.5); g.circle(26, -30, 13, 0xbdf5d0); N(); g.pie(26, -30, 9.5, 0.2, PI - 0.2, 0x5fd068, 0.9);
       // P2: 버섯 무리 + 걸린 약초
@@ -9694,6 +9736,9 @@ try {
       S(2); g.rrect(-52, -58, 16, 30, 3, P.red); N(); g.star(-44, -46, 6, 2.5, 5, P.gold);
       N(); g.rrect(-64, -48, 5, 14, 2, 0x5a5378, 0.9); g.rrect(24, -48, 5, 14, 2, 0x5a5378, 0.9); g.rrect(64, -48, 5, 14, 2, 0x5a5378, 0.9);
       for (let s = -1; s <= 1; s += 2) { N(); g.line(s * 58, -58, s * 58, -40, 3.5, 0x8a5a2b); g.glow(s * 58, -46, 14, 0xffa040, 0.7); g.tri(s * 58 - 4, -40, s * 58 + 4, -40, s * 58, -52, P.yellow); }
+      // 트렌드 라운드: 두 번째 현수막 + 성벽 아래 풀포기
+      S(2); g.rrect(36, -58, 16, 30, 3, P.blue); N(); g.star(44, -46, 6, 2.5, 5, P.white);
+      for (let i = 0; i < 6; i++) { const gx = -84 + i * 34; g.line(gx, 0, gx - 4, -12, 2.5, 0x4a9a4a); g.line(gx + 4, 0, gx + 8, -10, 2.5, 0x5cb85c); }
       S(2.5); g.circle(0, -30, 19, l >= 7 ? P.gold : 0xc98f52); N(); art.icon('shield', 0, -30, 30);
       if (l >= 2) art.animal('chick', -30, -58, 30, { t: t, shadow: false, pose: 'idle' });
       if (l >= 5) art.animal('bunny', 28, -58, 30, { t: t + 1, shadow: false, pose: 'idle', face: -1 });
@@ -9718,6 +9763,9 @@ try {
       for (let i = 0; i < 3; i++) { const a = t * 0.7 + i * TAU / 3; const fx = cos(a) * 56, fy = -50 + sin(a * 1.4) * 30; g.glow(fx, fy, 10, 0xc8ff5c, 0.5 + 0.3 * sin(t * 3 + i)); g.circle(fx, fy, 2.5, 0xeaffa0, 0.9); }
       N(); g.line(-38, 0, -30, -18, 3, 0x3d7a3d); g.line(38, 0, 30, -18, 3, 0x3d7a3d);
       g.ellipse(-34, -10, 5, 3, 0x5cb85c, 1, -0.6); g.ellipse(34, -10, 5, 3, 0x5cb85c, 1, 0.6);
+      // 트렌드 라운드: 초승달 + 발광 버섯(1레벨부터)
+      N(); g.glow(52, -128, 26, 0xfff3b0, 0.5); g.circle(52, -128, 13, 0xfff6c8); g.circle(47, -132, 3, 0xf2dfa0); g.circle(57, -123, 2.4, 0xf2dfa0);
+      g.glow(-44, -8, 14, 0x7fffe0, 0.5); S(2); g.rrect(-46.5, -8, 5, 9, 2, P.cream); dome(-44, -7, 8, 8, 0x7fffe0); N();
       // 돌 아치 + 보랏빛 문
       const pu = 0.6 + 0.4 * sin(t * 2.4);
       g.glow(0, -34, 56 + (l >= 7 ? 22 : 0), P.purple, 0.35 + 0.25 * pu);
@@ -9752,6 +9800,8 @@ try {
         if (l >= 3) { S(2.5); quad(s * 78 - 11, -th + 54, s * 78 + 11, -th + 54, s * 78 + 11, -th + 88, s * 78 - 11, -th + 88, P.red); g.tri(s * 78 - 11, -th + 88, s * 78 + 11, -th + 88, s * 78, -th + 100, P.red); g.star(s * 78, -th + 70, 7, 3.2, 5, P.gold); N(); }
       }
       S(); arch(0, 0, 34, 66, 0x9c6b43);
+      // 트렌드 라운드: 성문 앞 붉은 카펫
+      N(); quad(-26, 2, 26, 2, 40, 16, -40, 16, 0xd9483c, 0.9); g.line(-30, 9, 30, 9, 3, P.gold, 0.8);
       N(); g.line(0, -2, 0, -62, 3, P.line); g.line(-17, -2, -17, -56, 2.5, 0x7a4f2e); g.line(17, -2, 17, -56, 2.5, 0x7a4f2e);
       g.line(-30, -22, 30, -22, 4, 0x6b6f7a); g.line(-30, -42, 30, -42, 4, 0x6b6f7a);
       g.circle(-7, -24, 3, P.gold); g.circle(7, -24, 3, P.gold);
@@ -9773,12 +9823,18 @@ try {
   const LOCK_HW = { farm: 92, runner: 88, tower: 58, pin: 90, match3: 94, forge: 85, potion: 75, mergedef: 90, survivor: 85, raid: 116 };
   function drawPlot(id, t) {
     const e = G.ECON[id], can = E.canPay(E.buildCost(id));
-    const top = bH(id, 1), hw = LOCK_HW[id] || 90;
+    const top = bH(id, 1), s = bScale(id);
+    // 트렌드 라운드: 회색 베일 박스 대신 건물 자체를 탈색한다(렌더러 틴트).
+    g.tint(0x9aa3ad, 0.72);
     DRAW[id](1, t);   // 잠겨도 건물 형태가 보이는 파노라마 실루엣
-    N(); g.rrect(-hw, -top - 8, hw * 2, top + 14, 18, 0x9aa0a8, 0.42);   // 채도 낮추는 베일
+    g.tint(0, 0);
     const ly = -top * 0.52;
-    S(); g.circle(0, ly, 27, P.white, 0.9); N();
-    art.icon('lock', 0, ly, 38);
+    // 자물쇠·가격표는 건물 스케일과 무관하게 화면에서 같은 크기로(역스케일).
+    g.push(); g.translate(0, ly); g.scale(1 / s);
+    N(); g.circle(0, 3, 25, P.black, 0.16);
+    S(2); g.circle(0, 0, 25, P.white, 0.95); N();
+    art.icon('lock', 0, 0, 34);
+    g.pop();
     // 가격표 — 실루엣 위에 띄운다. 마탑만 키가 커서 농장 라벨과
     // 겹치므로 옆으로 옮긴다. 오른쪽(+105)은 농장 퀘스트 태그와
     // 겹쳤고, 왼쪽(-120)은 농장 라벨 높이에서 여우 옆에 떠서
@@ -9789,11 +9845,13 @@ try {
     const bx = id === 'tower' ? -90 : 0;
     const by = (id === 'tower' ? -top + 40 : -top - 34) + (can ? -abs(sin(t * 4)) * 8 : 0);
     if (can) g.glow(bx, by, 60, P.yellow, 0.35);
-    S(); g.rrect(bx - 58, by - 22, 116, 44, 20, can ? 0xfff6c8 : P.white);
-    g.tri(bx - 9, by + 20, bx + 9, by + 20, bx, by + 33, can ? 0xfff6c8 : P.white);
-    N(); g.rect(bx - 8, by + 16, 16, 6, can ? 0xfff6c8 : P.white);
-    art.icon(k, bx - 32, by, 36);
-    g.text(G.fmt(cost[k]), bx + 12, by + 1, 26, can ? 0x3d9a4a : 0xc0675a, { outline: null });
+    g.push(); g.translate(bx, by); g.scale(1 / s);
+    N(); g.rrect(-47, -16, 96, 38, 19, P.black, 0.16);
+    S(2); g.rrect(-48, -19, 96, 38, 19, can ? 0xfff6c8 : P.white, 0.97);
+    N(); g.tri(-8, 17, 8, 17, 0, 29, can ? 0xfff6c8 : P.white);
+    art.icon(k, -27, 0, 30);
+    g.text(G.fmt(cost[k]), 11, 1, 24, can ? 0x3d9a4a : 0xc0675a, { outline: null });
+    g.pop();
     void e;
   }
 
@@ -9801,12 +9859,14 @@ try {
     const b = B[id], e = G.ECON[id], l = G.lvl(id);
     const tw = g.textW(e.name, 20), pw = tw + (l > 0 ? 54 : 30), px = b.x - pw / 2, py = b.y + 10;
     g.push();
-    N(); g.rrect(px + 1, py + 4, pw, 32, 16, P.black, 0.2);
-    S(); g.rrect(px, py, pw, 32, 16, l > 0 ? G.col.dark(e.col, 0.12) : 0x9a948f); N();
-    g.text(e.name, b.x + (l > 0 ? 13 : 0), py + 16, 20, P.white, { outline: P.line, ow: 4 });
+    // 트렌드 라운드: 진한 갈색 알약 → 흰 글래스 알약 + 잉크 글자.
+    N(); g.rrect(px + 1, py + 4, pw, 32, 16, P.black, 0.14);
+    g.stroke(2, P.white); g.rrect(px, py, pw, 32, 16, P.white, l > 0 ? 0.94 : 0.82); N();
+    g.text(e.name, b.x + (l > 0 ? 13 : 0), py + 16, 20, l > 0 ? 0x4a3428 : 0x8a8378, { outline: null });
     if (l > 0) {
-      S(2.5); g.circle(px + 16, py + 16, 17, l >= 7 ? P.gold : P.cream); N();
-      g.text(String(l), px + 16, py + 17, 20, P.line, { outline: null });
+      N(); g.circle(px + 16, py + 16, 15, l >= 7 ? P.gold : 0xff8a3d);
+      g.circle(px + 11, py + 10, 5, P.white, 0.45);
+      g.text(String(l), px + 16, py + 17, 19, P.white, { outline: null });
       if (id !== sel && l < G.BAL.maxLvl && E.canPay(E.upgradeCost(id))) {
         if (goalC && goalC.kind === 'up' && goalC.id === id) {      // 지금 올리면 좋은 건물만 크게 알린다
           const uy = py + 16 - abs(sin(t * 3 + b.x)) * 4;
@@ -9855,11 +9915,14 @@ try {
     const p = popT[id];
     let sx = 1, sy = 1;
     if (p) { const k = Math.exp(-p.t * 5.5) * cos(p.t * 17) * p.a; sx = 1 - k * 0.7; sy = 1 + k; }
+    else if (l >= 1) { const br = sin(t * 1.6 + b.x * 0.05) * 0.006; sx = 1 - br * 0.6; sy = 1 + br; }   // 트렌드 라운드: 지어진 건물의 미세한 숨쉬기
     g.push();
     g.translate(b.x, b.y);
     N();
     if (id === sel) { const r = 1 + 0.05 * sin(t * 5); g.ellipse(0, 6, 108 * s * r, 30 * s * r, P.yellow, 0.55); g.ellipse(0, 6, 96 * s * r, 25 * s * r, 0xfff6c8, 0.5); }
-    g.ellipse(0, 2, 92 * s, 17 * s, P.black, 0.13);
+    // 트렌드 라운드: 건물 아래 밝은 광장 디스크 + 부드러운 그림자로 지면에 붙인다.
+    g.ellipse(0, 4, 104 * s, 24 * s, 0xf7e3ae, 0.4);
+    g.ellipse(0, 3, 88 * s, 17 * s, P.black, 0.16);
     g.scale(s * sx, s * sy);
     if (l < 1) drawPlot(id, t); else DRAW[id](l, t);
     g.pop();
@@ -9867,8 +9930,13 @@ try {
 
   // ------------------------------------------------------------ 마을
   function drawLane(pts) {
-    for (let pass = 0; pass < 2; pass++) for (let i = 0; i + 3 < pts.length; i += 2)
-      g.line(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], pass ? 40 : 50, pass ? P.sand : 0xd4b06e);
+    for (let pass = 0; pass < 2; pass++) {
+      const w = pass ? 40 : 52, c = pass ? P.sand : 0xd9ba7c;
+      for (let i = 0; i + 3 < pts.length; i += 2) {
+        g.line(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], w, c);
+        g.circle(pts[i], pts[i + 1], w / 2, c);
+      }
+    }
   }
   const order = [];
   function drawVillage() {
@@ -9894,9 +9962,13 @@ try {
     g.pop();
     g.translate(0, camY);
     g.ellipse(80, 400, 280, 70, 0x7fcf63); g.ellipse(640, 404, 300, 76, 0x7fcf63);
-    g.grad(0, 372, W, 500, 0x9be065, 0x8ad45a); g.rect(0, 870, W, 1000, 0x8ad45a);
+    g.grad(0, 372, W, 500, 0xa5e26e, 0x8ad45a); g.rect(0, 870, W, 1000, 0x8ad45a);
+    // 트렌드 라운드: 잔디 깎은 줄무늬(사선 밝은 띠)로 평면을 깨고 깊이를 준다.
+    g.push(); g.translate(360, 860); g.rotate(-0.32);
+    for (let i = -6; i < 7; i += 2) g.rect(-560, i * 74, 1120, 74, P.white, 0.055);
+    g.pop();
     // §2: 뒤쪽 언덕 마운드 — 뒤줄 건물들이 언덕 위에 선 파노라마 전경
-    g.ellipse(360, 555, 430, 165, 0x93dc6e);
+    g.ellipse(360, 555, 430, 165, 0x93dc6e, 0.55);
     for (let i = 0; i < 9; i++) g.ellipse((i * 197 + 60) % W, 470 + i * 86, 70, 20, 0xa8e874, 0.55);
     // P2: 언덕 가장자리 들꽃·풀잎(건물·길과 안 겹치는 양쪽 여백에만)
     for (let i = 0; i < 12; i++) {
@@ -9911,20 +9983,40 @@ try {
       if (abs(x - 360) < 120) continue;
       art.prop(i % 3 === 1 ? 'bush' : 'tree', x, 396 + (i % 2) * 8, i % 3 === 1 ? 50 : 86 + (i % 3) * 10, { t: t + i, fruit: i % 4 === 0 });
     }
-    // 길
+    // 길 — 트렌드 라운드: 이음매 원으로 둥글게 잇고, 자갈 점으로 질감을 준다.
     N();
     for (let pass = 0; pass < 2; pass++) {
-      const w = pass ? 34 : 44, c = pass ? P.sand : 0xd4b06e;
+      const w = pass ? 34 : 46, c = pass ? P.sand : 0xd9ba7c;
       for (let i = 0; i < IDS.length; i++) {
         const b = B[IDS[i]], y = b.y + 24;
         if (IDS[i] === 'raid') { g.line(242, 440, 300, 420, w, c); g.line(300, 420, 420, 420, w, c); g.line(420, 420, 478, 440, w, c); }
         else if (b.x < 300) g.line(b.x + 40, y, 240, y, w, c);
         else if (b.x > 420) g.line(b.x - 40, y, 480, y, w, c);
         else g.line(240, y, 480, y, w, c);
+        g.circle(b.x < 300 ? 240 : b.x > 420 ? 480 : 360, y, w / 2, c);
       }
     }
     drawLane(LANE_L); drawLane(LANE_R);
+    // 자갈: 길 위에 결정적 패턴으로 작은 돌을 흩뿌린다.
+    for (let i = 0; i < 46; i++) {
+      const left = i % 2 === 0, y = 452 + i * 15.5, x = laneX(left, y) + ((i * 37) % 25) - 12;
+      g.ellipse(x, y, 5 + (i % 3), 3.5, i % 3 ? 0xe8d096 : 0xcbb27a, 0.85);
+    }
     for (let i = 0; i < 12; i++) g.ellipse(i % 2 ? 236 + (i % 3) * 6 : 474 + (i % 3) * 5, 470 + i * 58, 7, 4, 0xe2c88a, 0.9);
+    // 꽃밭 패치: 길·건물을 피해 가장자리와 빈틈에 무리로 심는다.
+    {
+      const patches = [[64, 596], [656, 606], [58, 830], [664, 836], [70, 1064], [652, 1058], [360, 724], [356, 952]];
+      const fc = [P.pink, P.yellow, P.white, 0xff9f43, 0xc3a5ff];
+      for (let p = 0; p < patches.length; p++) {
+        const px = patches[p][0], py = patches[p][1];
+        g.ellipse(px, py + 6, 42, 13, 0x6fbf4e, 0.5);
+        for (let i = 0; i < 9; i++) {
+          const fx = px + ((i * 29 + p * 13) % 64) - 32, fy = py + ((i * 17 + p * 7) % 18) - 9;
+          g.circle(fx, fy, 4.5, fc[(i + p) % fc.length], 0.95);
+          g.circle(fx, fy, 1.8, 0xfff3b0, 0.95);
+        }
+      }
+    }
 
     // 깊이 정렬
     order.length = 0;
@@ -9953,16 +10045,22 @@ try {
       N(); g.tri(f.x, f.y, f.x - fl, f.y - 7, f.x - fl, f.y + 5, f.col); g.tri(f.x, f.y, f.x + fl, f.y - 7, f.x + fl, f.y + 5, f.col);
       g.line(f.x, f.y - 3, f.x, f.y + 4, 2.5, P.line);
     }
+    // 트렌드 라운드: 전경 덤불·풀포기로 화면 아래쪽에 깊이를 준다(탭바 뒤로 살짝).
+    art.prop('bush', 36, 1152, 92, { t: t, fruit: true });
+    art.prop('bush', 688, 1146, 104, { t: t + 2, fruit: false });
+    art.prop('bush', 120, 1178, 64, { t: t + 4 });
+    art.prop('bush', 606, 1182, 70, { t: t + 1 });
     for (let i = 0; i < IDS.length; i++) drawLabel(IDS[i], (gl.id === IDS[i] && ob() >= 9) || (ob() >= 1 && ob() <= 3 && TUT[ob() - 1].id === IDS[i]), t);
     // 주인공 이름표(항상 맨 위, 전투력 포함)
     {
       const nm = heroName(), ps = String(pw()), nw = g.textW(nm, 19), w2 = nw + g.textW(ps, 19) + 46;
       const nx = G.clamp(hero.x, w2 / 2 + 6, W - w2 / 2 - 6), ny = hero.y - 118, k = 1 + powPunch * 0.5;
       g.push(); g.translate(nx, ny); g.scale(k);
-      N(); g.rrect(-w2 / 2, -15, w2, 30, 15, 0x4a3428, 0.82);
-      g.text(nm, -w2 / 2 + 10, 1, 19, P.white, { align: 'left', outline: null });
+      N(); g.rrect(-w2 / 2 + 1, -12, w2, 30, 15, P.black, 0.14);
+      g.stroke(2, P.white); g.rrect(-w2 / 2, -15, w2, 30, 15, P.white, 0.92); N();
+      g.text(nm, -w2 / 2 + 10, 1, 19, 0x4a3428, { align: 'left', outline: null });
       art.icon('bolt', -w2 / 2 + nw + 24, 0, 22);
-      g.text(ps, -w2 / 2 + nw + 36, 1, 19, P.yellow, { align: 'left', outline: null });
+      g.text(ps, -w2 / 2 + nw + 36, 1, 19, 0xd9821e, { align: 'left', outline: null });
       g.pop();
     }
     // 튜토리얼 화살표
@@ -10226,16 +10324,19 @@ try {
   }
   function drawTabs() {
     g.push(); N();
-    g.rect(0, 1160, W, 120, 0x6b5142); g.rect(0, 1160, W, 5, P.line); g.rect(0, 1165, W, 4, 0x8a6d58);
+    // 트렌드 라운드: 갈색 고정 바 → 떠 있는 흰 글래스 바 + 활성 주황 알약.
+    g.rrect(14, 1178, W - 28, 96, 30, P.black, 0.18);
+    g.stroke(2, P.white); g.rrect(12, 1172, W - 24, 96, 30, P.white, 0.94); N();
     for (let i = 0; i < 4; i++) {
-      const tb = TABS[i], on = tab === tb[0], x = 8 + i * 177;
-      if (ui.button(x, 1174, 172, 98, '', { col: on ? P.orange : 0xb89a7c })) { setTab(tb[0]); }
+      const tb = TABS[i], on = tab === tb[0], x = 20 + i * 170, cx = x + 82;
+      if (on) { N(); g.rrect(x, 1180, 164, 80, 24, 0xff8a3d); g.rrect(x + 8, 1185, 148, 30, 15, P.white, 0.22); }
+      if (ui.tapped(x, 1172, 164, 96)) { sfx('click'); setTab(tb[0]); }
       const dy = on ? -2 : 0;
-      ui.icon(tb[2], x + 86, 1206 + dy, on ? 50 : 42);
-      g.text(tb[1], x + 86, 1243 + dy, 22, P.white, { outline: P.line, ow: 4.5 });
+      ui.icon(tb[2], cx, 1206 + dy, on ? 48 : 42, on ? undefined : { a: 0.55 });
+      g.text(tb[1], cx, 1242 + dy, 21, on ? P.white : 0x9a7b63, { outline: null });
       if (i === 1 && ob() >= 9) {       // 어느 탭에서나 보이는 전투력
         const ps = String(pw()), bw = g.textW(ps, 19) + 36, k = 1 + powPunch * 0.6;
-        g.push(); g.translate(x + 172 - bw / 2 - 4, 1182); g.scale(k);
+        g.push(); g.translate(x + 164 - bw / 2 - 2, 1180); g.scale(k);
         S(2.5); g.rrect(-bw / 2, -14, bw, 28, 14, 0x6a4fc0); N();
         art.icon('bolt', -bw / 2 + 13, 0, 20); g.text(ps, 9, 1, 19, P.yellow, { outline: null });
         g.pop();
@@ -10354,11 +10455,11 @@ try {
     N(); g.ellipse(190, 566, 110, 20, P.black, 0.12);
     art.hero(190, 566, 290, { pose: hero.atk > 0 ? 'attack' : hero.cheer > 0 ? 'cheer' : 'idle', t: t, look: getLook() });
     // 이름·레벨
-    g.text(heroName(), 372, 226, 36, P.white, { align: 'left', outline: P.line, ow: 6, maxW: 210 });
-    if (ui.button(610, 196, 70, 62, '', { col: 0xb89a7c, icon: 'pencil' })) openName(372, 200, 228, 54);
+    g.text(heroName(), 372, 226, 36, 0x4a3428, { align: 'left', outline: null, maxW: 210 });
+    if (ui.button(610, 196, 70, 62, '', { col: 0xffb03c, icon: 'pencil' })) openName(372, 200, 228, 54);
     powerBadge(190, 590, 1);
     S(2.5); g.rrect(372, 262, 112, 40, 16, P.purple); N();
-    g.text('Lv.' + s.level, 428, 283, 26, P.white, { outline: P.line, ow: 4.5 });
+    g.text('Lv.' + s.level, 428, 283, 26, P.white, { outline: null });
     const ad = animalDef(h.animal);
     g.text(ad ? ad.name : '', 496, 283, 22, BROWN, { align: 'left', outline: null });
     // P5: 능력치 2x2 글래스 카드 (목업 구성). 값은 전부 G.hero.stats()에서 온다.
@@ -10391,12 +10492,12 @@ try {
     }
     // 장비 / 도감
     ui.panel(20, 680, 680, 472);
-    if (ui.button(130, 630, 220, 68, '장비', { col: heroSub === 'gear' ? P.blue : 0xb89a7c, size: 28, icon: 'shield' })) heroSub = 'gear';
-    if (ui.button(370, 630, 220, 68, '도감', { col: heroSub === 'book' ? P.orange : 0xb89a7c, size: 28, icon: 'trophy' })) heroSub = 'book';
+    if (ui.button(130, 630, 220, 68, '장비', { col: heroSub === 'gear' ? P.blue : 0xc3ccd8, size: 28, icon: 'shield' })) heroSub = 'gear';
+    if (ui.button(370, 630, 220, 68, '도감', { col: heroSub === 'book' ? P.orange : 0xc3ccd8, size: 28, icon: 'trophy' })) heroSub = 'book';
     if (heroSub === 'book') { drawBook(); return; }
     for (let i = 0; i < 3; i++) {
       const gs = GEAR_SLOTS[i], slot = gs[0], tier = h.gear[slot], ry = 712 + i * 142;
-      N(); g.rrect(40, ry, 640, 130, 20, P.uiD, 0.45);
+      ui.glass(40, ry, 640, 130, { r: 22, a: 0.75 }); N();
       S(); g.circle(98, ry + 65, 44, tier >= 5 ? P.gold : tier > 0 ? 0xdff1ff : P.white); N();
       ui.icon(gs[2], 98, ry + 65, 60);
       g.text(gs[1], 158, ry + 30, 22, BROWN, { align: 'left', outline: null });
@@ -10428,7 +10529,7 @@ try {
     g.text('모험 기록  ' + full(tp) + '판 · ' + full(tw) + '승', 92, 825, 22, P.line, { align: 'left', outline: null });
     for (let i = 0; i < IDS.length; i++) {
       const id = IDS[i], r = st().games[id] || {}, x = 40 + (i % 2) * 324, y = 850 + ((i / 2) | 0) * 58;
-      g.rrect(x, y, 316, 50, 16, P.uiD, ((i / 2) | 0) % 2 ? 0.3 : 0.55);
+      g.rrect(x, y, 316, 50, 16, P.white, ((i / 2) | 0) % 2 ? 0.45 : 0.75);
       const nm = G.ECON[id].name, pwid = g.textW(nm, 19) + 22;
       pill(x + 8 + pwid / 2, y + 25, nm, G.lvl(id) > 0 ? G.col.dark(G.ECON[id].col, 0.1) : 0x9a948f, 19);
       g.text(r.plays ? (r.plays + '판 ' + (r.wins || 0) + '승') : G.lvl(id) > 0 ? '아직 0판' : '미건설', x + 306, y + 26, 20, r.plays ? P.line : BROWN, { align: 'right', outline: null, maxW: 300 - pwid });
