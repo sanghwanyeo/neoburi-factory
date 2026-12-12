@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="핫스팟">
+  <circle cx="12" cy="12" r="10" fill="none" stroke="#fbbf24" stroke-width="1.6" opacity=".45"/>
+  <circle cx="12" cy="12" r="6.4" fill="#fbbf24" opacity=".28"/>
+  <circle cx="12" cy="12" r="4" fill="#fbbf24" stroke="#3d2712" stroke-width="1.2"/>
+  <circle cx="12" cy="12" r="1.5" fill="#fff7e0"/>
+</svg>
