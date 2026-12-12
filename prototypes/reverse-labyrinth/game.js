@@ -1717,6 +1717,7 @@ function shareText(r,score){
 
 function resetRound(){
   closeUnitPopup();
+  document.querySelectorAll(".legend-details[open]").forEach(d=>d.removeAttribute("open"));
   /* 배틀 화면으로 전환: 허브(재화 바·보스 배너·탭바) 숨기고 보드·덱·액션바 표시 */
   document.body.classList.remove("hub","hub-view-deck","hub-view-records","sim");
   document.body.classList.add("battle");
