@@ -666,6 +666,13 @@ html{scrollbar-width:auto;scrollbar-color:#F5EBD7 #6B4E35;overflow-y:auto}
 #fortune-box .guardian-row{margin:8px 0 2px}
 /* N4: 손글씨 메모 윗 여백 (첫 줄이 상단 테두리에 붙지 않게) */
 .hand-review{padding:16px 12px 10px;line-height:1.55}
+/* ===== 방향 B 프레임 fix7 (M1/N4b/G1 — audit ~/workspace/at-frame-fix7-audit.json) ===== */
+/* M1: 플라크 SVG에 preserveAspectRatio="none" 추가 (assets/btn-wood-plaque-primary.svg)
+   — 기본 meet 때문에 background-size:100% 100%여도 contain처럼 렌더링되던 근본 원인.
+   contain 사용처(.primary/.poster-primary)는 균일 스케일 박스라 영향 없음(픽셀 검증).
+   N4b: 메모 줄높이를 괘선 간격 28px에 정확히 맞추고 첫 베이스라인을 괘선에 정렬
+   (타일 tex-ruled-paper.svg는 서류·장부와 공유라 수정하지 않음, .hand-review만). */
+.hand-review{line-height:28px;background-position:0 11px}
 /* N5: 러시아워 배너는 자리(높이)를 항상 예약 — display 토글 → visibility 토글.
    배너가 나타나/사라져도 아래 레이아웃이 밀리지 않아 전환 순간 도장 클릭이 씹히지 않음. */
 #rush-banner{display:block;visibility:hidden}
@@ -2517,7 +2524,7 @@ function endShift(reason,opts){
   if(G.mistakes.length){
     mk.hidden=false;
     mk.innerHTML="<b>오배정 복기 — 왜 틀렸는지</b><ul>"+
-      G.mistakes.map(m=>"<li><b>"+m.name+"</b>: "+DEST[m.chosen]+"로 보냈으나 <span style='white-space:nowrap'>정답은 <b>"+DEST[m.correct]+"</b></span><br><span class='small'>"+m.reason+"</span></li>").join("")+"</ul>";
+      G.mistakes.map(m=>"<li><b>"+m.name+"</b>: "+DEST[m.chosen]+(((DEST[m.chosen].charCodeAt(DEST[m.chosen].length-1)-0xAC00)%28)?"으로":"로")+" 보냈으나 <span style='white-space:nowrap'>정답은 <b>"+DEST[m.correct]+"</b></span><br><span class='small'>"+m.reason+"</span></li>").join("")+"</ul>";
   }else{mk.hidden=true;}
   $("best-result-line").textContent=isBest?"새 최고 기록을 저장했습니다.":"최고 기록 "+best+"점에 "+(best-G.score)+"점 모자랍니다.";
   renderFortuneBox();
