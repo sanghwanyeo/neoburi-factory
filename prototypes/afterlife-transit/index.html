@@ -738,6 +738,70 @@ html{scrollbar-width:auto;scrollbar-color:#F5EBD7 #6B4E35;overflow-y:auto}
 .stamp-rail .stamps button{min-height:66px;font-size:15px;padding:0 6px;line-height:1.1}
 .stamp-rail .stamp-ic{width:18px;height:18px;vertical-align:-4px}
 .stamp-rail .stamps button .small{font-size:10.5px;margin-top:0;line-height:1.1}
+
+/* ===== 방향 B 프레임 fix9 (Q1-Q6 — audit ~/workspace/at-frame-fix9-audit.json) ===== */
+/* Q1: .primary 플라크는 라벨 비율대로 — fix8 min-width 240px가 4글자 라벨(잉크 ~52px)을
+   넓은 바로 만들었다. min-width를 걷어 내용 너비+패딩만으로 크기를 정한다(돌아가기 패턴).
+   긴 라벨(다음 날 출근하기·수호신 파견)은 max-content라 그대로 커지고 프레임 여유 유지.
+   타이틀 포스터(.poster-primary)는 건드리지 않는다. */
+.actions .primary{min-width:0;padding:12px 36px}
+#fortune-box #btn-guardian{min-width:0}
+/* Q2: 밀수/뇌물 제안 상태가 959 안에 들어오게 — 두 버튼을 스탬프 레일 아래 한 행
+   좌우로 나란히(float) 놓고, 하나만 제안될 때는 가운데로. 제안 상태에서는 책상
+   여백(aside 카드·호출줄·승강장·스탬프 버튼)을 압축해 행 높이를 벌어 온다.
+   숨김 상태는 기존대로 display:none이라 기본 책상은 밀리지 않는다(N5). */
+#btn-smuggle{float:left;margin:6px 0 0;padding:9px 30px 9px 72px}
+#btn-bribe{float:right;margin:6px 0 0;padding:9px 30px 9px 72px}
+#screen-game:has(#btn-smuggle[hidden]) #btn-bribe{float:none;margin:6px auto 0}
+#screen-game:has(#btn-bribe[hidden]) #btn-smuggle{float:none;margin:6px auto 0}
+#screen-game::after{content:"";display:block;clear:both}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) .call-strip{padding:2px 6px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) .call-strip img{height:30px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) .plat{padding:4px 6px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) .plat button{min-height:24px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) .desk-side{gap:3px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) .wall-notices{padding:2px 10px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) .wall-notices .clue{line-height:1.15}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) .rulebook-card{padding:3px 10px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) .ledger-card{padding:3px 10px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) #log td{line-height:1.1}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) .audience-board{padding:3px 10px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) .desk-side .audience-board .vote-btn{min-height:20px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) .stamp-rail .stamps button{min-height:54px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])) #first-hint{padding:4px 10px}
+/* Q2 최악 상태(제안+힌트 동시 표시)만 한 단계 더 압축 */
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) .topbar{padding:1px 6px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) #rush-banner{padding:2px 10px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) .plat h3{padding:1px 6px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) .plat .eta{font-size:15px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) .plat .dots{min-height:13px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) .wall-notices .clue{font-size:10px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) .binder-card .binder-art{height:32px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) .tally-line{font-size:10px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) .aud-row .vote-bar{height:7px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) .stamp-rail .stamps button{min-height:50px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) .glass-partition{height:20px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) #first-hint button{min-height:24px}
+#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) #btn-bribe,#screen-game:has(#btn-bribe:not([hidden]),#btn-smuggle:not([hidden])):has(#first-hint:not([hidden])) #btn-smuggle{padding-top:7px;padding-bottom:7px}
+/* Q3: 유리 칸막이 라벨 쪽지가 칸막이(18px)보다 커서 아래로 삐져나와 힌트 바에
+   가려졌다 — 칸막이를 라벨 높이에 맞추고 힌트 바에 윗 여백을 준다. 호출 번호판
+   숫자(18px)가 오른쪽 쪽지 밖으로 넘쳐 나무에 걸리던 것은 쪽지 안에 맞춘다. */
+.glass-partition{height:22px}
+.glass-label{line-height:1.25;padding:2px 12px}
+#first-hint{margin-top:6px}
+.call-strip .board-number{font-size:14px;left:72.5%}
+/* Q4: 소리 켬(fixed 좌상단)이 타이틀 상단 문구 첫 글자를 덮었다 — 문구를 버튼
+   오른쪽으로 들여쓰고, 보조 버튼 행은 포스터 왼쪽 정렬로 맞춘다. 캠페인 줄은
+   줄높이를 벌려 진영 바와 겹치지 않게 한다. */
+#screen-title.poster .poster-kicker{margin-left:92px}
+#screen-title.poster .poster-secondary{justify-content:flex-start}
+#screen-title.poster .campaign-line{line-height:1.55}
+#screen-title.poster .campaign-line .faction-bars{margin-top:6px}
+/* Q5: 엔딩 영수증 패널을 전폭 배경 가운데로 — 우측 쏠림·전높이 stretch를 풀어
+   내용 높이만큼만 차지하게 하고, 지그재그 영수증 가장자리 그림은 얇은 띠로 자른다. */
+#screen-ending.poster-ending{justify-content:center;align-items:center;padding:24px}
+#screen-ending.poster-ending .ending-receipt{width:min(92vw,460px);max-height:calc(100svh - 48px);overflow:auto}
+#screen-ending.poster-ending .receipt-edge{height:22px;object-fit:cover;object-position:bottom}
 </style>
 <script src="/neoburi-sdk.js"></script>
 </head>
