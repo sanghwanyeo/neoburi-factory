@@ -77,7 +77,7 @@ button.primary{color:#161d0c;background:var(--lime);border-color:var(--lime);fon
 #vignette{position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(ellipse at 50% 48%,transparent 43%,#05040a95 100%)}
 #hud{position:absolute;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left))}
-.top{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:start}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(148px,1fr);gap:8px;align-items:start}
 .top>div{min-width:0}
 .brand{font-weight:900;letter-spacing:.16em;font-size:clamp(.68rem,2vw,.92rem)}
 .sub{color:var(--dim);font-size:.72rem;margin-top:4px;text-shadow:0 1px 4px #000;
@@ -256,6 +256,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;color:#dcdaeb;l
 #bars{width:min(430px,86vw)}
  .stats{grid-template-columns:repeat(3,1fr);gap:6px}.stats b{font-size:.92rem}
 .elite{font-size:.66rem}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr) auto 44px}
+.actions{flex-direction:column}
+#photo{display:grid}
+#pause{order:-1}
+.brand{letter-spacing:.08em}
+.sub{white-space:normal;line-height:1.35}
+.clock small{letter-spacing:.06em}}
 </style>
 <script src="/neoburi-sdk.js"></script>
 </head>
@@ -1896,6 +1903,15 @@ function frame(now){
   function getCampScore(stagesCleared, kills) {
     return Math.max(0, Math.round(kills * 10 + Math.max(0, stagesCleared) * 500));
   }
+  function localBestScore(score) {
+    let best = 0;
+    try { best = Number(localStorage.getItem('neon-vigil-best')) || 0; } catch (e) {}
+    if (score > best) {
+      best = score;
+      try { localStorage.setItem('neon-vigil-best', String(best)); } catch (e) {}
+    }
+    return best;
+  }
   function persistCampaign(c) {
     if (!c || !c.plan || botOn) return;
     const snap = {
@@ -1910,6 +1926,7 @@ function frame(now){
     };
     savedCampaign = snap;
     if (window.Neoburi) window.Neoburi.save(snap, 'default', { silent: false });
+    else try { localStorage.setItem('neon-vigil-campaign', JSON.stringify(snap)); } catch (e) {}
   }
   window.__neoburiNeonSetSaved = (data) => {
     savedCampaign = data && data.stage >= 2 && data.plan ? data : null;
@@ -2152,13 +2169,16 @@ function frame(now){
         advance(priority.find(i=>c.choices.includes(i)));
         return;
       }
+      let best=0;
       if(window.Neoburi){
         window.Neoburi.submitScore(getCampScore(c.stage, c.totalKills), { stage: c.stage, kills: c.totalKills });
+      } else {
+        best=localBestScore(getCampScore(c.stage, c.totalKills));
       }
       panel.innerHTML=`
         <div class="eyebrow">Zone ${c.stage} cleared · ${c.totalKills} total kills</div>
         <h2>Next zone: ${maps[next.map].name}</h2>
-        <div class="scoreLine">Score ${getCampScore(c.stage, c.totalKills)} <span>· Zone clear ×500 + Kills ×10</span></div>
+        <div class="scoreLine">Score ${getCampScore(c.stage, c.totalKills)} <span>· Zone clear ×500 + Kills ×10</span>${best?` · Best ${best}`:''}</div>
         <div class="stats"><div><b>${mmss(run.t)}</b><span>Survived here</span></div>
         <div><b>${run.kills}</b><span>Kills here</span></div><div><b>×${maxCombo}</b><span>Best Combo</span></div></div>
         <p class="resultScrim">Main enemy <strong>${mobs[next.mob].name}</strong> ·
@@ -2188,15 +2208,21 @@ function frame(now){
     if(name==='lost' && run.camp){
       const c=run.camp;
       const totalKills=c.totalKills+run.kills;
-      if(!botOn && window.Neoburi){
-        window.Neoburi.submitScore(getCampScore(c.stage-1, totalKills), { stage: c.stage, kills: totalKills });
+      let best=0;
+      if(!botOn){
+        if(window.Neoburi){
+          window.Neoburi.submitScore(getCampScore(c.stage-1, totalKills), { stage: c.stage, kills: totalKills });
+          window.Neoburi.clearSave();
+        } else {
+          best=localBestScore(getCampScore(c.stage-1, totalKills));
+          try{localStorage.removeItem('neon-vigil-campaign')}catch(e){}
+        }
         savedCampaign=null;
-        window.Neoburi.clearSave();
       }
       panel.querySelector('p').innerHTML=
         `<strong>Zone ${c.stage} · ${maps[c.plan.map].name}</strong> — run ended<br>`+
         `${c.stage-1} zones cleared · ${totalKills} total kills · `+
-        `${mmss(c.totalTime+run.t)} total survived`;
+        `${mmss(c.totalTime+run.t)} total survived${best?` · Best ${best}`:''}`;
     }
   };
 
@@ -2302,6 +2328,11 @@ if (window.Neoburi) {
   }).then(() => window.Neoburi.load('default', 'neon-vigil')).then((cloudSave) => {
     if (cloudSave && window.__neoburiNeonSetSaved) window.__neoburiNeonSetSaved(cloudSave);
   });
+} else if (window.__neoburiNeonSetSaved) {
+  try {
+    const localCampaign = localStorage.getItem('neon-vigil-campaign');
+    if (localCampaign) window.__neoburiNeonSetSaved(JSON.parse(localCampaign));
+  } catch (e) {}
 }
 
 dmgInit();try{initGL();show('title');requestAnimationFrame(frame)}
