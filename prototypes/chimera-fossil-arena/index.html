@@ -112,17 +112,29 @@ h1.game-title{font-family:var(--serif);font-size:38px;margin:10px 0 2px;letter-s
 .cell.g-legend{border:2px solid var(--gold);box-shadow:0 0 12px rgba(242,179,61,.45) inset,0 0 10px rgba(242,179,61,.3)}
 .cell.damaged .part-ic{opacity:.55;filter:grayscale(.6)}
 .cell .crack{position:absolute;inset:0;color:var(--red);opacity:.85;pointer-events:none}
-.sumcell{display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:var(--gold);
-  background:rgba(242,179,61,.07);border:1px dashed var(--line);border-radius:9px;min-height:44px}
+.sumcell{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--gold);line-height:1.15;
+  background:rgba(242,179,61,.07);border:1px dashed var(--line);border-radius:9px;min-height:44px;padding:1px 0}
+.sumcell .orig{font-size:9px;color:var(--dim);font-weight:600}
+.sumcell.zeroed{opacity:.42}
+.sumcell.zeroed .rem{text-decoration:line-through}
+.cell .num.unknown{color:var(--dim)}
+.cell .scoutbadge{position:absolute;top:2px;left:3px;z-index:2;min-width:17px;height:17px;padding:0 3px;border-radius:9px;
+  background:rgba(15,11,8,.78);border:1px solid var(--gold);color:var(--gold);font-size:11px;font-weight:900;
+  display:flex;align-items:center;justify-content:center}
+.cell .markpin{position:absolute;right:3px;top:2px;z-index:2;width:16px;height:16px;color:var(--gold);pointer-events:none}
+.cell .markx{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:var(--dim);opacity:.75;pointer-events:none}
+.cell .markx svg{width:26px;height:26px}
+.cell.missed{border:2px solid var(--gold)!important;box-shadow:0 0 10px rgba(242,179,61,.4) inset}
+.cell .misslbl{font-size:10.5px;font-weight:900;color:var(--gold);line-height:1.1}
 .sumcell.corner{background:none;border:none}
 .depthline{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--dim);margin:5px auto 0;max-width:338px;width:100%}
 .depthline .clue{flex:1;text-align:center;word-break:keep-all}
-.tools{display:flex;gap:8px;margin-top:8px}
+.tools{display:flex;gap:6px;margin-top:8px}
 .tool{flex:1;min-height:78px;border:1.5px solid var(--line);border-radius:13px;background:var(--panel);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:5px 4px}
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:5px 2px;min-width:0}
 .tool svg{width:20px;height:20px;color:var(--ivory)}
 .tool b{font-size:14px;line-height:1.25}
-.tool span{font-size:10.5px;color:var(--muted);line-height:1.3;text-align:center;word-break:keep-all;white-space:nowrap}
+.tool span{font-size:10px;color:var(--muted);line-height:1.3;text-align:center;word-break:keep-all}
 .tool.sel{border-color:var(--gold);background:rgba(242,179,61,.1);box-shadow:0 0 0 1px var(--gold)}
 .tool.sel svg{color:var(--gold)}
 .invstrip{display:flex;align-items:center;gap:6px;margin-top:7px;min-height:38px;padding:4px 10px}
@@ -177,6 +189,40 @@ h1.game-title{font-family:var(--serif);font-size:38px;margin:10px 0 2px;letter-s
 .invcard svg{width:28px;height:28px}
 .invcard .q{font-size:10.5px;font-weight:700}
 .invcard .eq{position:absolute;top:2px;left:4px;font-size:9px;color:var(--gold);font-weight:800}
+.invcard .fusebadge{position:absolute;top:15px;right:3px;font-size:9px;color:#2A1D08;background:var(--gold);
+  border-radius:6px;padding:0 4px;font-weight:900}
+.invcard .lv2{position:absolute;bottom:16px;right:3px;font-size:9px;color:var(--gold);font-weight:900}
+.fusebtn{margin-top:7px;min-height:44px;width:100%;border:1.5px solid var(--gold);border-radius:11px;
+  background:rgba(242,179,61,.12);color:var(--gold);font-weight:800;font-size:13.5px}
+.scoutline{font-size:12px;color:var(--muted);line-height:1.5;word-break:keep-all}
+.scoutline b{color:var(--text)}
+.ruleline{color:var(--gold);font-weight:700}
+.tacticrow{display:flex;gap:6px;margin-bottom:8px}
+.tactic{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);
+  padding:7px 4px;text-align:center;min-height:62px}
+.tactic b{display:block;font-size:13.5px}
+.tactic span{display:block;font-size:10px;color:var(--muted);line-height:1.3;word-break:keep-all;margin-top:2px}
+.tactic.sel{border-color:var(--gold);background:rgba(242,179,61,.12);box-shadow:0 0 0 1px var(--gold)}
+.tactic.sel b{color:var(--gold)}
+.diagpanel{margin-top:10px;text-align:left}
+.diagpanel h4{margin:0 0 5px;font-size:13px;color:var(--gold);letter-spacing:.06em}
+.diagpanel .diagmain{font-size:14px;font-weight:700;line-height:1.45;word-break:keep-all}
+.diagpanel .diaghint{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:3px;word-break:keep-all}
+.jbars{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}
+.jbar{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
+.jbar .jn{width:32px;flex:none}
+.jbar .track{flex:1;height:9px;border-radius:5px;background:var(--rock2);border:1px solid var(--line);overflow:hidden}
+.jbar .track i{display:block;height:100%;background:linear-gradient(90deg,var(--ochre),var(--gold))}
+.jbar .jv{width:26px;flex:none;text-align:right;font-weight:700;color:var(--text)}
+.rewardpick{margin-top:10px}
+.rewardpick h4{margin:0 0 8px;font-size:13.5px;color:var(--gold)}
+.rewardcards{display:flex;gap:6px}
+.rewardcard{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:13px;background:var(--panel);
+  padding:9px 4px;text-align:center;min-height:96px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.rewardcard svg{width:30px;height:30px;color:var(--gold)}
+.rewardcard b{font-size:12.5px;line-height:1.3;word-break:keep-all}
+.rewardcard span{font-size:10.5px;color:var(--muted);line-height:1.3;word-break:keep-all}
+.rewardcard:active{border-color:var(--gold)}
 .invcard.g-rare{border-color:var(--ochre)}.invcard.g-hero{border-color:var(--ivory)}
 .invcard.g-legend{border-color:var(--gold);box-shadow:0 0 8px rgba(242,179,61,.35)}
 .invcard.hl{outline:2px solid var(--gold);outline-offset:1px}
@@ -239,17 +285,18 @@ h1.game-title{font-family:var(--serif);font-size:38px;margin:10px 0 2px;letter-s
 .speedbtn{min-width:52px;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-weight:800;font-size:15px}
 .speedbtn.sel{border-color:var(--gold);color:var(--gold);background:rgba(242,179,61,.1)}
 /* 결과 */
-.result-hero{text-align:center;padding:16px 0 4px;position:relative}
-.result-hero .big{font-family:var(--serif);font-size:46px;letter-spacing:.14em;margin:0}
+#scr-result .body,#scr-assemble .body{padding-bottom:96px}
+.result-hero{text-align:center;padding:8px 0 2px;position:relative}
+.result-hero .big{font-family:var(--serif);font-size:40px;letter-spacing:.14em;margin:0}
 .result-hero .big.win{color:var(--gold);text-shadow:0 0 26px rgba(242,179,61,.45)}
 .result-hero .big.lose{color:var(--red)}
 .result-hero .vs{color:var(--muted);font-size:14px;margin-top:4px}
 .trophy{width:74px;height:74px;color:var(--gold);margin:0 auto}
-.track10{display:flex;gap:5px;justify-content:center;margin:14px 0 4px}
+.track10{display:flex;gap:5px;justify-content:center;margin:8px 0 2px}
 .track10 .slot{width:29px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--rock2);
   display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--dim);font-weight:700}
 .track10 .slot.fill{background:rgba(242,179,61,.16);border-color:var(--gold);color:var(--gold)}
-.hearts{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.hearts{display:flex;gap:8px;justify-content:center;margin:4px 0}
 .hearts svg{width:30px;height:30px;color:var(--gold)}
 .hearts svg.lost{color:var(--red);opacity:.5}
 .rewardlist{margin-top:10px}
@@ -351,6 +398,7 @@ h1.game-title{font-family:var(--serif);font-size:38px;margin:10px 0 2px;letter-s
 <symbol id="tag-heavy" viewBox="0 0 60 60"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><path d="M30 6 L50 13 L50 30 Q50 46 30 54 Q10 46 10 30 L10 13 Z"/><path d="M30 14 L42 18 L42 30 Q42 41 30 46 Q18 41 18 30 L18 18 Z" opacity=".6"/></g></symbol>
 <symbol id="tag-venom" viewBox="0 0 60 60"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><path d="M18 8 Q16 34 30 52 Q36 32 34 10 Q26 16 18 8 Z"/><path d="M44 10 Q44 28 50 40" stroke-linecap="round"/></g></symbol>
 <symbol id="tag-rush" viewBox="0 0 60 60"><g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M8 20 L38 20 Q48 20 46 12 M6 32 L46 32 Q56 32 52 42 M10 44 L34 44"/></g></symbol>
+<symbol id="tool-mark" viewBox="0 0 60 60"><g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 54 L18 8"/><path d="M18 10 L46 17 L18 26 Z" fill="currentColor" stroke="none"/></g></symbol>
 <!-- 지층 패턴 -->
 <symbol id="strata-pat" viewBox="0 0 120 80"><g fill="none" stroke="#8A5A33" stroke-width="1.6" opacity=".55"><path d="M0 14 Q30 8 60 14 T120 12 M0 34 Q34 28 64 34 T120 32 M0 54 Q28 48 58 54 T120 52 M0 72 Q36 66 66 72 T120 70"/></g></symbol>
 </defs></svg>
@@ -418,23 +466,64 @@ const START_PARTS=["venom-head","feather-wing","hoof-front","lizard-hind","feath
 const DEPTH_GRADE=[[70,25,5,0],[48,36,14,2],[28,40,25,7],[14,36,36,14]];
 const DEPTH_QUALITY=[[45,75],[50,82],[55,90],[60,98]];
 const ENEMY_NAMES=["발굴단 견습의 키메라","모래언덕 사냥꾼","황토 협곡의 파수꾼","지층 경비대장","박물관 수석 복원사","심층 탐사대장","화석 도굴왕","고대 전시실의 수호자","지층의 제왕","최초의 키메라"];
-const ENEMY_MULT=[0.72,0.78,0.84,0.90,0.96,1.01,1.05,1.06,1.10,1.15];
+const ENEMY_MULT=[0.90,1.16,1.20,1.23,1.26,1.28,1.31,1.34,1.36,1.295]; /* gameplay-v2: 초반 상향·후반 소폭 하향 */
 const JOINT_WEIGHT={rib:30,front:15,hind:15,head:15,wing:12,tail:13};
+const GRADE_WEIGHT={common:1,rare:2,hero:2,legend:3}; /* 발굴 가중합 무게 */
+const TACTICS={
+  joint:{name:"관절집중",desc:"적 최약 관절 60% 타격 · 내 피해 -10%"},
+  rush:{name:"속공",desc:"속도 +8 · 안정도 -10"},
+  hold:{name:"버티기",desc:"내 최약 관절 피해 50% · 내 피해 -10%"}};
+const RULES={
+  "first-break":{name:"첫 관절파괴 무효",desc:"적의 첫 관절 파괴 1회 방지"},
+  "wing-seal":{name:"날개 봉인",desc:"내 날개 태그가 시너지에서 제외"},
+  "quake":{name:"지층 진동",desc:"12액션 이후 4액션마다 양쪽 본체 10 피해"},
+  "venom-stratum":{name:"독성 지층",desc:"양쪽 독 피해 6 → 9"}};
 let uidSeq=1;
-function makePart(partId,grade,quality){return{uid:uidSeq++,partId,grade,quality}}
-function effStat(inst,key){const p=PARTS[inst.partId];return Math.trunc(p[key]*GRADE_MULT[inst.grade]*(0.75+inst.quality/200))}
-function jointHp(inst){const p=PARTS[inst.partId];return Math.round((36+p.def*4)*GRADE_MULT[inst.grade]*(0.75+inst.quality/200))}
+function makePart(partId,grade,quality){return{uid:uidSeq++,partId,grade,quality,lv:1}}
+function lvMult(inst){return (inst&&inst.lv>=2)?1.10:1}
+function effStat(inst,key){const p=PARTS[inst.partId];return Math.trunc(p[key]*GRADE_MULT[inst.grade]*(0.75+inst.quality/200)*lvMult(inst))}
+function jointHp(inst){const p=PARTS[inst.partId];return Math.round((36+p.def*4)*GRADE_MULT[inst.grade]*(0.75+inst.quality/200)*((inst.lv>=2)?1.25:1))}
+/* 중복 파츠 융합: 품질 높은 쪽 생존(동률이면 장착 중), 생존 Lv2 */
+function fusePair(inv,a,b,equipped){
+  if(!a||!b||a===b||a.partId!==b.partId||a.lv>=2||b.lv>=2)return null;
+  let survivor,consumed;
+  if(a.quality!==b.quality){survivor=a.quality>b.quality?a:b}
+  else if(equipped){const sock=PARTS[a.partId].socket;
+    survivor=equipped[sock]===b.uid?b:a}
+  else survivor=a;
+  consumed=survivor===a?b:a;
+  survivor.lv=2;survivor.quality=Math.min(100,survivor.quality+8);
+  const ix=inv.indexOf(consumed);if(ix>=0)inv.splice(ix,1);
+  if(equipped){const sock=PARTS[survivor.partId].socket;
+    if(equipped[sock]===consumed.uid)equipped[sock]=survivor.uid}
+  return survivor;
+}
+function botFuse(inv){
+  let guard=0;
+  while(guard++<20){
+    let done=true;
+    for(const inst of inv){
+      if(inst.lv>=2)continue;
+      const dup=inv.find(o=>o!==inst&&o.partId===inst.partId&&o.lv<2);
+      if(dup){fusePair(inv,inst,dup,null);done=false;break}
+    }
+    if(done)break;
+  }
+}
 /* build: {socket: inst|null} → 스탯/안정도/태그 */
-function calcBuild(build,mult){
-  mult=mult||1;
+function calcBuild(build,mult,opts){
+  mult=mult||1;opts=opts||{};
   let atk=CORE.atk,def=CORE.def,spd=CORE.spd,stabSum=0,totalW=CORE.weight;
   const w={};const tagCount={};TAGS.forEach(t=>tagCount[t]=0);
   SOCKETS.forEach(s=>{const inst=build[s];w[s]=inst?PARTS[inst.partId].weight:0;
     if(inst){atk+=effStat(inst,"atk");def+=effStat(inst,"def");spd+=effStat(inst,"spd");
       stabSum+=effStat(inst,"stab");totalW+=w[s];tagCount[PARTS[inst.partId].tag]++}});
   const front=w.head+w.front,back=w.tail+w.hind;
-  const stability=clamp(100-Math.abs(front-back)*4-Math.max(0,totalW-52)*2+stabSum,5,100);
+  let stability=clamp(100-Math.abs(front-back)*4-Math.max(0,totalW-52)*2+stabSum,5,100);
+  if(opts.sealWing&&build.wing)tagCount[PARTS[build.wing.partId].tag]--;
+  if(opts.tactic==="rush")stability=clamp(stability-10,5,100);
   atk=Math.round(atk*mult);def=Math.round(def*mult);spd=Math.round(spd*mult);
+  if(opts.tactic==="rush")spd+=8;
   const hp=188+def*4+stability;
   return{atk,def,spd,stability,hp,tagCount,totalW};
 }
@@ -472,12 +561,13 @@ function genEnemy(wins){
         build[s]=makePart(pick(mc).id,build[s].grade,build[s].quality);mainCount++;}}
   }
   const mult=ENEMY_MULT[clamp(wins,0,9)];
-  return{name:ENEMY_NAMES[clamp(wins,0,9)],mainTag,build,mult,stats:calcBuild(build,mult)};
+  const rule=wins>=6?pick(Object.keys(RULES)):null;
+  return{name:ENEMY_NAMES[clamp(wins,0,9)],mainTag,build,mult,rule,stats:calcBuild(build,mult)};
 }
 /* 발굴 보드 생성: 5x4, 화석 6(소켓 4종 이상, 파츠 중복 금지), 보물 1 */
 function genDig(){
   const cells=[];
-  for(let r=0;r<4;r++)for(let c=0;c<5;c++)cells.push({r,c,kind:"empty",open:false,inst:null,brushed:false,damaged:false,collected:false});
+  for(let r=0;r<4;r++)for(let c=0;c<5;c++)cells.push({r,c,kind:"empty",open:false,inst:null,brushed:false,damaged:false,collected:false,infoKnown:false,brushedInfo:false,mark:0});
   const idx=shuffle(cells.map((_,i)=>i));
   const fossilIdx=idx.slice(0,6),treasureIdx=idx[6];
   const sockets=shuffle(SOCKETS).slice(0,ri(4,6));
@@ -496,30 +586,66 @@ function genDig(){
   cells[treasureIdx].kind="treasure";
   return cells;
 }
-function adjFossils(cells,r,c){let n=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+function cellWeight(cell){return cell.kind==="fossil"&&cell.inst?GRADE_WEIGHT[cell.inst.grade]:0}
+function adjWeight(cells,r,c){let n=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
   if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;
-  if(rr>=0&&rr<4&&cc>=0&&cc<5&&cells[rr*5+cc].kind==="fossil")n++}return n}
-function rowSum(cells,r){let n=0;for(let c=0;c<5;c++)if(cells[r*5+c].kind==="fossil")n++;return n}
-function colSum(cells,c){let n=0;for(let r=0;r<4;r++)if(cells[r*5+c].kind==="fossil")n++;return n}
+  if(rr>=0&&rr<4&&cc>=0&&cc<5)n+=cellWeight(cells[rr*5+cc])}return n}
+/* 잔여 인접 가중합: 이미 열린 인접 화석 무게 차감 */
+function adjRemain(cells,r,c){let n=adjWeight(cells,r,c);
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+    if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;
+    if(rr>=0&&rr<4&&cc>=0&&cc<5){const nb=cells[rr*5+cc];
+      if(nb.open&&nb.kind==="fossil")n-=cellWeight(nb)}}
+  return Math.max(0,n)}
+function lineInfo(cells,isRow,ix){
+  let count=0,weight=0,remCount=0,remWeight=0;
+  for(let i=0;i<(isRow?5:4);i++){const cell=isRow?cells[ix*5+i]:cells[i*5+ix];
+    if(cell.kind==="fossil"){count++;weight+=cellWeight(cell);
+      if(!cell.open){remCount++;remWeight+=cellWeight(cell)}}}
+  return{count,weight,remCount,remWeight};
+}
+function rowSum(cells,r){return lineInfo(cells,true,r).count}
+function colSum(cells,c){return lineInfo(cells,false,c).count}
 /* 전투 시뮬레이션 (결정론 이벤트 목록) */
-function makeUnit(build,mult,name){
+function makeUnit(build,mult,name,opts){
   const joints={};SOCKETS.forEach(s=>{joints[s]=build[s]?{hp:jointHp(build[s]),max:jointHp(build[s]),broken:false}:null});
-  const st=calcBuild(build,mult);
+  const st=calcBuild(build,mult,opts);
   const shield=synergyTier(st.tagCount,"heavy")>=3?Math.round(st.hp*0.15):0;
-  return{name,build,mult,joints,hp:st.hp,maxHp:st.hp,shield,poison:0,poisonDmg:6,turns:0};
+  return{name,build,mult,opts:opts||{},joints,hp:st.hp,maxHp:st.hp,shield,poison:0,poisonDmg:6,turns:0};
 }
 function unitStats(u){
   const build={};SOCKETS.forEach(s=>{build[s]=(u.build[s]&&u.joints[s]&&!u.joints[s].broken)?u.build[s]:null});
-  return calcBuild(build,u.mult);
+  return calcBuild(build,u.mult,u.opts);
 }
-function simBattle(myBuild,enemy){
-  const A=makeUnit(myBuild,1,"내 키메라");
+function weakestSocket(build,joints){
+  let best=null,bestHp=1e9;
+  SOCKETS.forEach(s=>{if(build[s]&&(!joints||(joints[s]&&!joints[s].broken))){
+    const hp=joints?joints[s].hp:jointHp(build[s]);
+    if(hp<bestHp){bestHp=hp;best=s}}});
+  return best;
+}
+function simBattle(myBuild,enemy,tactic){
+  tactic=TACTICS[tactic]?tactic:"joint";
+  const rule=enemy.rule||null;
+  const A=makeUnit(myBuild,1,"내 키메라",{tactic,sealWing:rule==="wing-seal"});
   const B=makeUnit(enemy.build,enemy.mult,enemy.name);
+  const holdSocket=weakestSocket(myBuild,A.joints);
+  let firstBreakUsed=false,actionSeq=0;
+  const diag={jointDmg:{},firstBreak:null,lostSyn:[],foeDmg:{normal:0,crit:0,second:0,poison:0},
+    myStumbles:0,myEvades:0};
+  SOCKETS.forEach(s=>diag.jointDmg[s]=0);
+  const noteBreak=(unit,socket,lostSyn)=>{
+    if(unit!==A)return;
+    if(!diag.firstBreak)diag.firstBreak={socket,action:actionSeq};
+    lostSyn.forEach(t=>{if(!diag.lostSyn.some(x=>x.tag===t))
+      diag.lostSyn.push({socket,tag:t})});
+  };
   const events=[];
   const snap=()=>({hp:[Math.max(0,A.hp),Math.max(0,B.hp)],shield:[A.shield,B.shield],
     broken:[SOCKETS.filter(s=>A.joints[s]&&A.joints[s].broken),SOCKETS.filter(s=>B.joints[s]&&B.joints[s].broken)],
     joints:[SOCKETS.filter(s=>A.joints[s]&&!A.joints[s].broken).length,SOCKETS.filter(s=>B.joints[s]&&!B.joints[s].broken).length]});
-  events.push({type:"start",log:"전투 시작 — "+enemy.name+" 등장",snap:snap()});
+  events.push({type:"start",log:"전투 시작 — "+enemy.name+" 등장 · 전술 "+TACTICS[tactic].name+
+    (rule?" · 변형 규칙: "+RULES[rule].name:""),snap:snap()});
   const spdOf=u=>{const st=unitStats(u);let sp=st.spd;
     if(synergyTier(st.tagCount,"fly")>=3)sp+=6;
     if(st.stability>=80)sp+=4;
@@ -529,9 +655,11 @@ function simBattle(myBuild,enemy){
   let guard=0;
   function applyDamage(att,def,dmg,isSecond){
     const dst=unitStats(def);
+    actionSeq++;
     if(synergyTier(dst.tagCount,"fly")>=2){
       const ev=synergyTier(dst.tagCount,"fly")>=3?0.25:0.15;
-      if(R()<ev){events.push({type:"evade",actor:att===A?0:1,log:def.name+" 회피!",snap:snap()});return}
+      if(R()<ev){if(def===A)diag.myEvades++;
+        events.push({type:"evade",actor:att===A?0:1,log:def.name+" 회피!",snap:snap()});return}
     }
     const ast=unitStats(att);
     let crit=false;
@@ -543,26 +671,40 @@ function simBattle(myBuild,enemy){
     /* 타격 관절 가중 선택 */
     const alive=SOCKETS.filter(s=>def.joints[s]&&!def.joints[s].broken);
     let joint=null;
-    if(alive.length){let tot=0;alive.forEach(s=>tot+=JOINT_WEIGHT[s]);let x=R()*tot;
+    if(alive.length&&att===A&&tactic==="joint"&&R()<0.60){
+      joint=weakestSocket(def.build,def.joints);
+    }else if(alive.length){let tot=0;alive.forEach(s=>tot+=JOINT_WEIGHT[s]);let x=R()*tot;
       for(const s of alive){x-=JOINT_WEIGHT[s];if(x<=0){joint=s;break}}if(!joint)joint=alive[alive.length-1]}
     let rest=dmg;
     if(def.shield>0){const absorbed=Math.min(def.shield,rest);def.shield-=absorbed;rest-=absorbed}
     def.hp-=rest;
-    let broke=null;const lostSyn=[];
+    if(att===B){if(isSecond)diag.foeDmg.second+=dmg;
+      else if(crit)diag.foeDmg.crit+=dmg;else diag.foeDmg.normal+=dmg}
+    let broke=null;const lostSyn=[];let nullified=false;
     if(joint){const before=unitStats(def).tagCount;
-      def.joints[joint].hp-=dmg;
+      let jdmg=dmg;
+      if(def===A&&tactic==="hold"&&joint===holdSocket)jdmg=Math.ceil(dmg*0.5);
+      if(def===A)diag.jointDmg[joint]+=jdmg;
+      def.joints[joint].hp-=jdmg;
       if(def.joints[joint].hp<=0&&!def.joints[joint].broken){
-        def.joints[joint].broken=true;broke=joint;
-        const after=unitStats(def).tagCount;
-        TAGS.forEach(t=>{if(synergyTier(before,t)>=2&&synergyTier(after,t)<2)lostSyn.push(t)});
+        if(def===B&&rule==="first-break"&&!firstBreakUsed){
+          firstBreakUsed=true;def.joints[joint].hp=1;nullified=true;
+        }else{
+          def.joints[joint].broken=true;broke=joint;
+          const after=unitStats(def).tagCount;
+          TAGS.forEach(t=>{if(synergyTier(before,t)>=2&&synergyTier(after,t)<2)lostSyn.push(t)});
+          noteBreak(def,joint,lostSyn);
+        }
       }}
     /* 독 부여 */
     const venT=synergyTier(ast.tagCount,"venom");
     if(venT>=2&&def.hp>0){const cap=venT>=3?8:5;
-      def.poison=Math.min(cap,def.poison+1);def.poisonDmg=venT>=3?10:6}
+      def.poison=Math.min(cap,def.poison+1);def.poisonDmg=venT>=3?10:(rule==="venom-stratum"?9:6)}
     events.push({type:"hit",actor:att===A?0:1,dmg,crit,joint,broke,lostSyn,isSecond:!!isSecond,
       log:att.name+" 공격"+(isSecond?" (이중공격)":"")+" — "+dmg+" 피해"+(crit?" 크리티컬!":"")+(joint?" · "+SOCKET_NAME[joint]+" 타격":""),
       snap:snap()});
+    if(nullified)events.push({type:"rule",actor:att===A?0:1,
+      log:"변형 규칙 — 첫 관절파괴 무효 ("+SOCKET_NAME[joint]+" 관절 생존)",snap:snap()});
     if(broke){const pname=PARTS[def.build[broke].partId].name;
       events.push({type:"break",actor:att===A?0:1,joint:broke,
         log:def.name+"의 "+SOCKET_NAME[broke]+" 관절 파괴 — "+pname+" 능력 상실",snap:snap()});
@@ -573,17 +715,24 @@ function simBattle(myBuild,enemy){
   function takeTurn(att,def){
     att.turns++;
     if(att.poison>0){const pd=att.poison*att.poisonDmg;att.hp-=pd;
+      if(att===A)diag.foeDmg.poison+=pd;
       events.push({type:"poison",actor:att===A?1:0,dmg:pd,log:att.name+" 독 피해 "+pd+" (중첩 "+att.poison+")",snap:snap()});
       if(att.hp<=0)return}
     const ast=unitStats(att);
     if(ast.stability<30&&R()<0.15){
+      if(att===A)diag.myStumbles++;
       const alive=SOCKETS.filter(s=>att.joints[s]&&!att.joints[s].broken);
       let joint=null,broke=null;const lostSyn=[];
       if(alive.length){joint=pick(alive);const before=unitStats(att).tagCount;
+        if(att===A)diag.jointDmg[joint]+=10;
         att.joints[joint].hp-=10;
-        if(att.joints[joint].hp<=0){att.joints[joint].broken=true;broke=joint;
-          const after=unitStats(att).tagCount;
-          TAGS.forEach(t=>{if(synergyTier(before,t)>=2&&synergyTier(after,t)<2)lostSyn.push(t)})}}
+        if(att.joints[joint].hp<=0){
+          if(att===B&&rule==="first-break"&&!firstBreakUsed){
+            firstBreakUsed=true;att.joints[joint].hp=1;
+          }else{att.joints[joint].broken=true;broke=joint;
+            const after=unitStats(att).tagCount;
+            TAGS.forEach(t=>{if(synergyTier(before,t)>=2&&synergyTier(after,t)<2)lostSyn.push(t)});
+            noteBreak(att,joint,lostSyn)}}}
       events.push({type:"stumble",actor:att===A?0:1,joint,broke,lostSyn,
         log:att.name+" 비틀거림 — 공격 취소"+(joint?" · "+SOCKET_NAME[joint]+" 손상":""),snap:snap()});
       if(broke)events.push({type:"break",actor:att===A?1:0,joint:broke,
@@ -593,22 +742,33 @@ function simBattle(myBuild,enemy){
     let atk=ast.atk;
     if(ast.stability>=30&&ast.stability<50)atk=Math.round(atk*0.9);
     const dst=unitStats(def);
-    const base=Math.max(5,Math.round(atk*0.55*(0.9+R()*0.2)-dst.def*0.18));
+    let base=Math.max(5,Math.round(atk*0.55*(0.9+R()*0.2)-dst.def*0.18));
+    if(att===A&&(tactic==="joint"||tactic==="hold"))base=Math.max(1,Math.round(base*0.9));
     applyDamage(att,def,base,false);
     if(def.hp>0){const rushT=synergyTier(ast.tagCount,"rush");
       const p=rushT>=3?0.35:rushT>=2?0.20:0;
       if(p&&R()<p){const second=Math.max(1,Math.round(base*(rushT>=3?0.8:0.6)));
         applyDamage(att,def,second,true)}}
   }
+  let quakeDone=0;
+  const quakeCheck=()=>{
+    if(rule!=="quake"||A.hp<=0||B.hp<=0)return;
+    const total=A.turns+B.turns;
+    if(total>12&&(total-12)%4===0&&quakeDone!==total){
+      quakeDone=total;A.hp-=10;B.hp-=10;
+      events.push({type:"quake",actor:0,log:"지층 진동 — 양쪽 본체 10 피해",snap:snap()});
+    }};
   while(A.hp>0&&B.hp>0&&A.turns<30&&B.turns<30&&guard++<200){
     const def=cur===A?B:A;
     takeTurn(cur,def);
+    quakeCheck();
     if(A.hp<=0||B.hp<=0)break;
     /* 속도 차 20 이상: 빠른 쪽 3턴마다 추가 턴 */
     const fast=spdOf(A)>=spdOf(B)?A:B,slow=fast===A?B:A;
     if(Math.abs(spdOf(A)-spdOf(B))>=20&&cur===fast&&fast.turns%3===0){
       events.push({type:"extra",actor:fast===A?0:1,log:fast.name+" 속도 우위 — 추가 턴",snap:snap()});
       takeTurn(fast,slow);
+      quakeCheck();
       if(A.hp<=0||B.hp<=0)break;
     }
     cur=def;
@@ -621,7 +781,43 @@ function simBattle(myBuild,enemy){
   return{events,win,myHp:Math.max(0,A.hp),myMaxHp:A.maxHp,foeHp:Math.max(0,B.hp),
     myBroken:SOCKETS.filter(s=>A.joints[s]&&A.joints[s].broken).length,
     foeBroken:SOCKETS.filter(s=>B.joints[s]&&B.joints[s].broken).length,
-    actions:events.filter(e=>e.type==="hit"||e.type==="evade").length};
+    actions:events.filter(e=>e.type==="hit"||e.type==="evade").length,
+    tactic,rule,diag};
+}
+/* 패배 진단 한 줄 + 대응 힌트 (승리 시 약점) */
+function makeDiagnosis(bt){
+  const d=bt.diag;
+  const foeTotal=d.foeDmg.normal+d.foeDmg.crit+d.foeDmg.second+d.foeDmg.poison;
+  const share=k=>foeTotal>0?d.foeDmg[k]/foeTotal:0;
+  if(d.lostSyn.length&&d.firstBreak&&d.firstBreak.action<=8){
+    const x=d.lostSyn[0];
+    return{cat:"synergy",
+      main:SOCKET_NAME[x.socket]+" 관절이 부서져 "+TAG_NAME[x.tag]+" 시너지를 잃음"+
+        (d.firstBreak?" ("+d.firstBreak.action+"번째 액션)":""),
+      hint:SOCKET_NAME[x.socket]+" 내구 파츠를 올리거나 버티기 전술을 써보세요"};
+  }
+  const comps=[["crit","크리티컬","중갑 파츠로 받는 피해를 줄여보세요"],
+    ["second","이중공격","비행 회피나 중갑으로 연타를 흘려보세요"],
+    ["poison","독","속공으로 독이 쌓이기 전에 끝내보세요"]];
+  comps.sort((a,b)=>share(b[0])-share(a[0]));
+  if(share(comps[0][0])>=0.30){
+    return{cat:comps[0][0],
+      main:"상대 피해의 "+Math.round(share(comps[0][0])*100)+"%가 "+comps[0][1]+"에서 나옴",
+      hint:comps[0][2]};
+  }
+  if(d.myStumbles>=2){
+    return{cat:"stability",main:"비틀거림 "+d.myStumbles+"회 — 안정도가 무너짐",
+      hint:"무게중심을 맞춰 안정도를 50% 이상으로 올려보세요"};
+  }
+  if(!bt.win){
+    return{cat:"power",main:"전력 부족 — 상대 HP "+bt.foeHp+"를 남기고 패배",
+      hint:"발굴에서 심층 고등급 파츠를 노리고, 보상 파츠로 약한 소켓을 교체해보세요"};
+  }
+  let weak=null,weakDmg=-1;
+  SOCKETS.forEach(s=>{if(d.jointDmg[s]>weakDmg){weakDmg=d.jointDmg[s];weak=s}});
+  return{cat:"weak-joint",
+    main:"약점 — "+SOCKET_NAME[weak]+" 관절이 가장 많이 맞음 (피해 "+weakDmg+")",
+    hint:SOCKET_NAME[weak]+" 내구 파츠나 버티기 전술로 다음 상대를 준비하세요"};
 }
 /* ===== 상태 ===== */
 const SAVE_KEY="chimera-fossil-arena.save";
@@ -634,7 +830,7 @@ let lastResult=null,codexFrom="title",digSkipNext=false;
 function defaultRun(){
   const inv=START_PARTS.map(id=>makePart(id,"common",70));
   const equipped={};inv.forEach(inst=>equipped[PARTS[inst.partId].socket]=inst.uid);
-  return{wins:0,losses:0,streak:0,gold:0,shovelBonus:0,inventory:inv,equipped,codexNew:[],phase:"dig"};
+  return{wins:0,losses:0,streak:0,gold:0,shovelBonus:0,inventory:inv,equipped,codexNew:[],phase:"dig",tactic:"joint",pendingReward:null,heartSaved:false,enemy:null};
 }
 function myBuild(){const b={};SOCKETS.forEach(s=>{const uid=run.equipped[s];
   b[s]=run.inventory.find(i=>i.uid===uid)||null});return b}
@@ -665,7 +861,22 @@ function applySave(d){
   meta={best:d.best||meta.best,codex:d.codex||{},muted:!!d.muted,speed:d.speed||1,
     guideSeen:!!d.guideSeen,run:d.run||null,savedAt:d.savedAt||0};
   run=meta.run;
-  if(run){run.inventory.forEach(i=>{if(i.uid>=uidSeq)uidSeq=i.uid+1})}
+  if(run){
+    /* gameplay-v2 구 세이브 방어: 신규 필드 기본값 */
+    if(!TACTICS[run.tactic])run.tactic="joint";
+    if(!("pendingReward" in run))run.pendingReward=null;
+    if(run.pendingReward&&(!run.pendingReward.part||!PARTS[run.pendingReward.part.partId]))
+      run.pendingReward=null;
+    run.heartSaved=!!run.heartSaved;
+    run.shovelBonus=run.shovelBonus||0;run.codexNew=run.codexNew||[];
+    run.equipped=run.equipped||{};run.inventory=run.inventory||[];
+    if(run.enemy&&!("rule" in run.enemy))run.enemy.rule=null;
+    run.inventory.forEach(i=>{if(!i.lv)i.lv=1;if(i.uid>=uidSeq)uidSeq=i.uid+1});
+    if(run.pendingReward&&run.pendingReward.part.uid>=uidSeq)
+      uidSeq=run.pendingReward.part.uid+1;
+    if(run.enemy&&run.enemy.build)SOCKETS.forEach(sk=>{
+      const i=run.enemy.build[sk];if(i&&i.uid>=uidSeq)uidSeq=i.uid+1});
+  }
   return true;
 }
 function loadLocalSave(){
@@ -774,7 +985,7 @@ function showTitle(){
   const hasRun=run&&(run.wins>0||run.losses>0||run.phase!=="dig"||run.inventory.length>6||run.gold>0);
   const guide=meta.guideSeen?"":'<div class="panel guide"><button class="close" id="guide-close">닫기</button>'+
     "<h3>처음 오셨나요?</h3><p>화석을 캐서 키메라를 조립하고, 10승 우승에 도전하세요.</p>"+
-    "<ol><li>단서를 보고 도구로 발굴</li><li>소켓에 파츠 장착</li><li>전투는 자동 — 관절 파괴를 지켜보기</li></ol></div>";
+    "<ol><li>개수·가중합 단서로 발굴 (망치는 숫자가 가려지고, 붓은 정찰)</li><li>상대를 정찰하고 전술을 골라 조립</li><li>전투는 자동 — 관절 파괴를 지켜보기</li></ol></div>";
   $("#scr-title").innerHTML='<div class="strata"><i></i><i></i><i></i><i></i></div><div class="spot"></div>'+
     '<div class="topbar" style="position:relative;z-index:2"><h2></h2>'+
     '<button class="iconbtn" id="mute-btn" aria-label="음소거 토글">'+icon(meta.muted?"ic-sound-off":"ic-sound-on")+"</button></div>"+
@@ -795,7 +1006,7 @@ function showTitle(){
   const start=()=>{SFX.tap();run=defaultRun();digSkipNext=false;saveAll();startDig()};
   const bs=$("#btn-start");if(bs)bs.onclick=start;
   const bc=$("#btn-continue");if(bc)bc.onclick=()=>{SFX.tap();
-    if(run.phase==="assemble")showAssemble();else startDig()};
+    if(run.phase==="assemble"||run.phase==="result")showAssemble();else startDig()};
   const bn=$("#btn-new");if(bn)bn.onclick=()=>{showSheet("<h3>새 토너먼트</h3><p>진행 중인 런("+run.wins+"승 "+run.losses+
     '패)이 사라집니다. 계속할까요?</p><div class="btnrow"><button class="btn" id="sheet-cancel">취소</button>'+
     '<button class="btn gold" id="sheet-ok">새로 시작</button></div>');
@@ -804,11 +1015,18 @@ function showTitle(){
   $("#btn-codex").onclick=()=>{SFX.tap();codexFrom="title";showCodex()};
 }
 /* ===== 발굴 ===== */
+function autoSkipPending(){
+  if(run&&run.pendingReward){
+    run.pendingReward=null;run.gold+=20;
+    toast("미선택 보상 스킵 — 골드 +20");
+  }
+}
 function startDig(){
+  autoSkipPending();
   run.phase="dig";
-  const shovels=9+Math.min(3,run.shovelBonus);
+  const shovels=9+Math.min(5,run.shovelBonus);
   run.shovelBonus=0;
-  dig={cells:genDig(),shovels,shovelsMax:shovels,collapse:0,tool:"drill",collected:[],done:false,collapsed:false,endReason:null,lostCount:0};
+  dig={cells:genDig(),shovels,shovelsMax:shovels,collapse:0,tool:"drill",collected:[],done:false,collapsed:false,endReason:null,lostCount:0,revealed:false};
   saveAll();renderDig();show("scr-dig");
 }
 function exposedFossils(){return dig.cells.filter(c=>c.kind==="fossil"&&c.open&&!c.collected)}
@@ -816,13 +1034,35 @@ function renderDig(){
   const scrEl=$("#scr-dig");
   const keepScroll=scrEl.classList.contains("on")?scrEl.scrollTop:null;
   const cells=dig.cells;
+  const sumHtml=info=>'<span class="rem">'+info.remCount+"·"+info.remWeight+'</span>'+
+    '<span class="orig">('+info.count+"·"+info.weight+")</span>";
   let board="";
   for(let r=0;r<4;r++){
     for(let c=0;c<5;c++){
       const cell=cells[r*5+c];
-      if(!cell.open){board+='<button class="cell closed r'+r+'" data-cell="'+(r*5+c)+'" aria-label="미발굴 칸"></button>'}
-      else if(cell.kind==="empty"){const n=adjFossils(cells,r,c);
-        board+='<div class="cell open r'+r+'"><span class="num'+(n===0?" zero":"")+'">'+n+"</span></div>"}
+      const scout=(!cell.open&&cell.brushedInfo)?
+        '<span class="scoutbadge" aria-label="정찰 인접 가중합">'+adjRemain(cells,r,c)+"</span>":"";
+      const pin=(!cell.open&&cell.mark===1)?
+        '<svg class="markpin" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 L18 17 L2 17 Z" fill="currentColor"/></svg>':
+        (!cell.open&&cell.mark===2)?'<span class="markx">'+icon("ic-x")+"</span>":"";
+      if(dig.revealed&&!cell.open){
+        if(cell.kind==="fossil"){const inst=cell.inst;
+          board+='<div class="cell open missed '+gradeCls(inst.grade)+'" aria-label="놓친 화석 '+
+            PARTS[inst.partId].name+'">'+partIcon(inst.partId,"part-ic")+
+            '<span class="misslbl">놓침</span></div>'}
+        else if(cell.kind==="treasure"){
+          board+='<div class="cell open" style="color:var(--gold)">'+icon("ic-gold","part-ic")+
+            '<span class="misslbl">보물</span></div>'}
+        else{const n=adjWeight(cells,r,c);
+          board+='<div class="cell open r'+r+'"><span class="num zero">'+n+"</span></div>"}
+      }
+      else if(!cell.open){board+='<button class="cell closed r'+r+'" data-cell="'+(r*5+c)+
+        '" aria-label="미발굴 칸">'+scout+pin+"</button>"}
+      else if(cell.kind==="empty"){
+        if(cell.infoKnown||dig.revealed){const n=adjRemain(cells,r,c);
+          board+='<div class="cell open r'+r+'"><span class="num'+(n===0?" zero":"")+'">'+n+"</span></div>"}
+        else board+='<button class="cell open r'+r+'" data-cell="'+(r*5+c)+
+          '" aria-label="숫자 가려진 빈 칸 — 붓으로 공개"><span class="num unknown">?</span></button>'}
       else if(cell.kind==="treasure"){board+='<div class="cell open r'+r+'" style="color:var(--gold)">'+icon("ic-gold","part-ic")+'<span class="qual gold">+30</span></div>'}
       else if(cell.collected){board+='<div class="cell open r'+r+'"><span class="dim" style="font-size:11px;word-break:keep-all">수거 완료</span></div>'}
       else{const inst=cell.inst;
@@ -832,25 +1072,31 @@ function renderDig(){
           partIcon(inst.partId,"part-ic")+'<span class="qual">품질 '+inst.quality+"</span>"+
           (cell.damaged?icon("ic-crack","crack"):"")+"</button>"}
     }
-    board+='<div class="sumcell" aria-label="'+(r+1)+'행 화석 수">'+rowSum(cells,r)+"</div>";
+    const ri2=lineInfo(cells,true,r);
+    board+='<div class="sumcell'+(ri2.remCount===0?" zeroed":"")+'" aria-label="'+(r+1)+
+      '행 잔여 개수·가중합">'+sumHtml(ri2)+"</div>";
   }
-  for(let c=0;c<5;c++)board+='<div class="sumcell" aria-label="'+(c+1)+'열 화석 수">'+colSum(cells,c)+"</div>";
+  for(let c=0;c<5;c++){const ci2=lineInfo(cells,false,c);
+    board+='<div class="sumcell'+(ci2.remCount===0?" zeroed":"")+'" aria-label="'+(c+1)+
+      '열 잔여 개수·가중합">'+sumHtml(ci2)+"</div>"}
   board+='<div class="sumcell corner"></div>';
   let shovels="";for(let i=0;i<dig.shovelsMax;i++)
     shovels+='<span class="'+(i<dig.shovels?"":"used")+'">'+icon("ic-shovel")+"</span>";
   const danger=dig.collapse>=70;
   const tools=[
-    ["hammer","망치","3칸 동시 · 붕괴 +18<br>파손 위험"],
-    ["drill","드릴","1칸 정밀 · 붕괴 +5<br>안전"],
-    ["brush","붓","노출 화석 품질 +18<br>붕괴 +2"]];
+    ["hammer","망치","3칸 · 숫자 가려짐<br>붕괴+18 파손위험"],
+    ["drill","드릴","1칸 · 숫자 공개<br>붕괴+5"],
+    ["brush","붓","정찰/숫자 공개<br>품질+18 · 붕괴+2"],
+    ["mark","표시","화석? 핀 / 빈칸 X<br>비용 없음"]];
   const strip=dig.collected.length?dig.collected.map(inst=>
     '<span class="mini '+gradeCls(inst.grade)+'" title="'+PARTS[inst.partId].name+'">'+partIcon(inst.partId)+"</span>").join("")
     :'<span class="dim" style="font-size:12px">아직 수거한 화석이 없습니다</span>';
   const uncollected=exposedFossils().length;
   const endBanner=dig.endReason?'<div class="panel" id="dig-end-banner" role="status" style="border-color:var(--gold);text-align:center;font-weight:700">'+
-    (dig.endReason==="collapsed"?"암반 붕괴! 미수거 화석 "+dig.lostCount+"개 소실 — 수거 "+dig.collected.length+"개. 발굴 마치기를 눌러 조립으로 이동하세요"
-     :dig.endReason==="exhausted"?"삽 소진 — 발굴 완료, 수거 "+dig.collected.length+"개. 발굴 마치기를 눌러 조립으로 이동하세요"
-     :"발굴 완료 — 수거 "+dig.collected.length+"개. 발굴 마치기를 눌러 조립으로 이동하세요")+"</div>":"";
+    (dig.revealed?"전체 공개 — 놓친 화석을 확인하세요. 조립으로 이동 버튼을 누르세요"
+     :dig.endReason==="collapsed"?"암반 붕괴! 미수거 화석 "+dig.lostCount+"개 소실 — 수거 "+dig.collected.length+"개. 발굴 마치기를 눌러 전체 공개를 확인하세요"
+     :dig.endReason==="exhausted"?"삽 소진 — 수거 "+dig.collected.length+"개. 발굴 마치기를 눌러 전체 공개를 확인하세요"
+     :"발굴 완료 — 수거 "+dig.collected.length+"개. 발굴 마치기를 눌러 전체 공개를 확인하세요")+"</div>":"";
   $("#scr-dig").innerHTML=topbar("발굴 — "+(run.wins+1)+"라운드")+
     '<div class="body"><div class="dig-head">'+
     '<span class="chip">'+icon("ic-gold")+" <b>"+run.gold+"</b></span>"+
@@ -861,13 +1107,13 @@ function renderDig(){
     '<div class="warnline">'+(danger?"균열이 번지고 있습니다 — 붕괴 임박!":(dig.shovels===0&&uncollected>0?"삽 소진 — 노출된 화석을 수거하세요":""))+"</div></div>"+
     endBanner+
     '<div class="board" id="board">'+board+"</div>"+
-    '<div class="depthline"><span>표층 ↑</span><span class="clue">외곽 숫자 = 행/열 화석 수 · 열린 칸 숫자 = 인접 화석 수</span><span>심층 ↓</span></div>'+
+    '<div class="depthline"><span>표층 ↑</span><span class="clue">외곽 = 잔여 개수·가중합 (일반1 희귀·영웅2 전설3) · 열린 칸 = 인접 잔여 가중합</span><span>심층 ↓</span></div>'+
     '<div class="tools">'+tools.map(t=>'<button class="tool'+(dig.tool===t[0]?" sel":"")+'" data-tool="'+t[0]+
-      '" '+((dig.shovels<=0||dig.done)?"disabled":"")+">"+icon("tool-"+t[0])+"<b>"+t[1]+"</b><span>"+t[2]+"</span></button>").join("")+"</div>"+
+      '" '+(((dig.shovels<=0&&t[0]!=="mark")||dig.done||dig.revealed)?"disabled":"")+">"+icon("tool-"+t[0])+"<b>"+t[1]+"</b><span>"+t[2]+"</span></button>").join("")+"</div>"+
     '<div class="panel invstrip"><span class="lbl">수거함</span><div class="items">'+strip+"</div></div>"+
     "</div>"+
-    '<div class="foot"><button class="btn'+(dig.endReason?" gold":"")+'" id="btn-finish-dig">'+
-    (dig.endReason?"조립 화면으로 이동 (수거 "+dig.collected.length+"개)":"발굴 마치기"+
+    '<div class="foot"><button class="btn'+((dig.endReason||dig.revealed)?" gold":"")+'" id="btn-finish-dig">'+
+    (dig.revealed?"조립으로 이동 (수거 "+dig.collected.length+"개)":"발굴 마치기 — 전체 공개"+
     (uncollected>0?' <span class="sub">(미수거 '+uncollected+"개 소실)</span>":""))+"</button></div>";
   bindMute();
   document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{dig.tool=b.dataset.tool;SFX.tap();renderDig()});
@@ -887,10 +1133,11 @@ function hammerTargets(cells,cell){
     if(r<0||r>3||c<0||c>4)continue;
     const t=cells[r*5+c];
     if(seen.has(t)||t.open)continue;
+    if(t.mark===1&&t!==cell)continue; /* 석고 잠금: 핀 칸 제외 (중심 직접 탭은 포함) */
     seen.add(t);out.push(t);
     if(out.length>=3)return out;
   }
-  const rest=cells.filter(t=>!t.open&&!seen.has(t))
+  const rest=cells.filter(t=>!t.open&&!seen.has(t)&&!(t.mark===1&&t!==cell))
     .sort((a,b)=>(Math.abs(a.r-cell.r)+Math.abs(a.c-cell.c))-(Math.abs(b.r-cell.r)+Math.abs(b.c-cell.c)));
   for(const t of rest){out.push(t);if(out.length>=3)break}
   return out;
@@ -898,6 +1145,7 @@ function hammerTargets(cells,cell){
 function openCell(cell,byHammer){
   if(cell.open)return;
   cell.open=true;
+  cell.infoKnown=!byHammer; /* 망치로 연 빈 칸 숫자는 ? 로 가림 */
   if(cell.kind==="treasure"){run.gold+=30;SFX.gold();toast("보물 발견 — 골드 +30")}
   if(cell.kind==="fossil"&&byHammer&&R()<0.35){
     cell.damaged=true;cell.inst.quality=Math.max(20,cell.inst.quality-30);
@@ -905,8 +1153,20 @@ function openCell(cell,byHammer){
   }
 }
 function onCellTap(i){
-  if(dig.done)return;
+  if(dig.done||dig.revealed)return;
   const cell=dig.cells[i];
+  if(dig.tool==="mark"){
+    if(cell.open){toast("표시는 닫힌 칸에만 할 수 있습니다");return}
+    cell.mark=(cell.mark+1)%3;SFX.tap();renderDig();return;
+  }
+  if(cell.open&&cell.kind==="empty"&&!cell.infoKnown){
+    if(dig.tool!=="brush"){toast("붓으로 숫자를 공개할 수 있습니다");return}
+    if(dig.shovels<=0){toast("삽이 없습니다");return}
+    dig.shovels--;dig.collapse=Math.min(100,dig.collapse+2);
+    cell.infoKnown=true;cell.brushedInfo=true;SFX.brush();
+    toast("숫자 공개 — 인접 잔여 가중합 "+adjRemain(dig.cells,cell.r,cell.c));
+    afterDigAction();return;
+  }
   if(cell.open&&cell.kind==="fossil"&&!cell.collected){
     if(dig.tool==="brush"&&dig.shovels>0){
       if(cell.brushed){toast("이미 세척한 화석입니다");return}
@@ -925,7 +1185,13 @@ function onCellTap(i){
   }
   if(cell.open)return;
   if(dig.shovels<=0){toast("삽이 없습니다");return}
-  if(dig.tool==="brush"){toast("붓은 노출된 화석에만 쓸 수 있습니다");return}
+  if(dig.tool==="brush"){
+    if(cell.brushedInfo){toast("이미 정찰한 칸입니다");return}
+    dig.shovels--;dig.collapse=Math.min(100,dig.collapse+2);
+    cell.brushedInfo=true;SFX.brush();
+    toast("정찰 — 인접 잔여 가중합 "+adjRemain(dig.cells,cell.r,cell.c));
+    afterDigAction();return;
+  }
   dig.shovels--;
   if(dig.tool==="hammer"){
     dig.collapse=Math.min(100,dig.collapse+18);SFX.hammer();
@@ -961,7 +1227,16 @@ function afterDigAction(){
   renderDig();
 }
 function finishDig(collapsed){
-  if(dig.finished)return;dig.finished=true;dig.done=true;
+  if(dig.finished)return;
+  if(!dig.revealed){
+    /* 1단계: 전체 공개 (표시만, 놓친 화석 미지급). 이동은 다음 버튼 클릭으로만 */
+    dig.revealed=true;dig.done=true;
+    if(!dig.endReason)dig.endReason="complete";
+    const missed=dig.cells.filter(c=>c.kind==="fossil"&&!c.collected).length;
+    toast("전체 공개 — 놓친 화석 "+missed+"개");
+    renderDig();return;
+  }
+  dig.finished=true;dig.done=true;
   const n=dig.collected.length;
   toast("발굴 종료 — 수거 "+n+"개"+(collapsed?" · 붕괴 발생":""));
   run.phase="assemble";saveAll();
@@ -971,7 +1246,7 @@ function finishDig(collapsed){
 function ensureEnemy(){
   if(!run.enemy||run.enemy.forWins!==run.wins){
     const e=genEnemy(run.wins);
-    run.enemy={name:e.name,mainTag:e.mainTag,mult:e.mult,build:e.build,forWins:run.wins};
+    run.enemy={name:e.name,mainTag:e.mainTag,mult:e.mult,build:e.build,rule:e.rule||null,forWins:run.wins};
   }
   return run.enemy;
 }
@@ -985,12 +1260,23 @@ function statDelta(inst){
 function showAssemble(){
   const scrEl=$("#scr-assemble");
   const keepScroll=scrEl.classList.contains("on")?scrEl.scrollTop:null;
+  autoSkipPending();
   run.phase="assemble";
+  if(!TACTICS[run.tactic])run.tactic="joint";
   const enemy=ensureEnemy();
   const build=myBuild();const st=calcBuild(build);
   const foeSt=calcBuild(enemy.build,enemy.mult);
   const foePower=foeSt.atk+foeSt.def+foeSt.spd,myPower=st.atk+st.def+st.spd;
   const powerLabel=foePower<myPower*0.85?"전력 우세":foePower>myPower*1.15?"전력 열세":"전력 비슷";
+  const weakSock=weakestSocket(enemy.build,null);
+  const weakInst=weakSock?enemy.build[weakSock]:null;
+  const foeSyn=TAGS.filter(t=>synergyTier(foeSt.tagCount,t)>=2)
+    .map(t=>TAG_NAME[t]+(synergyTier(foeSt.tagCount,t)>=3?" 강화":"")).join(" · ")||"없음";
+  const foeStabBand=foeSt.stability>=80?"높음":foeSt.stability>=50?"보통":"낮음";
+  const scoutHtml='<div class="scoutline">정찰 — 최약 관절 <b>'+(weakInst?SOCKET_NAME[weakSock]+" · "+
+    PARTS[weakInst.partId].name+" ("+GRADE_NAME[weakInst.grade]+")":"없음")+"</b><br>적 시너지 <b>"+foeSyn+
+    "</b> · 적 안정도 <b>"+foeStabBand+"</b>"+
+    (enemy.rule?'<br><span class="ruleline">변형 규칙: '+RULES[enemy.rule].name+" — "+RULES[enemy.rule].desc+"</span>":"")+"</div>";
   let sockets="";
   SOCKETS.forEach(s=>{const pos=PIECE_POS[s];const inst=build[s];
     sockets+='<button class="socketbtn'+(inst?" filled":"")+(selSocket===s?" sel":"")+'" data-socket="'+s+
@@ -1012,18 +1298,23 @@ function showAssemble(){
       '<div class="c">'+(tier>=3?"강화 발동":tier>=2?"발동":c===1?"1개 더":"미발동")+"</div></div>"}).join("");
   const inv=run.inventory.map(inst=>{const p=PARTS[inst.partId];
     const isEq=run.equipped[p.socket]===inst.uid;
+    const canFuse=inst.lv<2&&run.inventory.some(o=>o!==inst&&o.partId===inst.partId&&o.lv<2);
     return'<button class="invcard '+gradeCls(inst.grade)+(p.socket===selSocket?" hl":" dimmed")+
       '" data-part="'+inst.uid+'" aria-label="'+p.name+" "+GRADE_NAME[inst.grade]+" 품질 "+inst.quality+'">'+
-      (isEq?'<span class="eq">장착중</span>':"")+partIcon(inst.partId)+
+      (isEq?'<span class="eq">장착중</span>':"")+
+      (canFuse?'<span class="fusebadge">융합</span>':"")+
+      (inst.lv>=2?'<span class="lv2">Lv2</span>':"")+partIcon(inst.partId)+
       '<span class="q">'+GRADE_NAME[inst.grade]+" "+inst.quality+"</span></button>"}).join("");
   let info;
   if(selInst){const p=PARTS[selInst.partId];const d=statDelta(selInst);
     const isEq=run.equipped[p.socket]===selInst.uid;
-    info="<b>"+p.name+"</b> · "+GRADE_NAME[selInst.grade]+" · 품질 "+selInst.quality+" · "+SOCKET_NAME[p.socket]+
+    const dupInst=selInst.lv<2?run.inventory.find(o=>o!==selInst&&o.partId===selInst.partId&&o.lv<2):null;
+    info="<b>"+p.name+"</b>"+(selInst.lv>=2?' <span class="gold">융합 Lv2</span>':"")+" · "+GRADE_NAME[selInst.grade]+" · 품질 "+selInst.quality+" · "+SOCKET_NAME[p.socket]+
       " · "+TAG_NAME[p.tag]+" 태그 · 무게 "+p.weight+"<br>공격 "+effStat(selInst,"atk")+" 방어 "+effStat(selInst,"def")+
       " 속도 "+effStat(selInst,"spd")+" 안정 "+effStat(selInst,"stab")+
       (d?" · 장착 시 공격 "+(d.atk>=0?"+":"")+d.atk+" 방어 "+(d.def>=0?"+":"")+d.def+" 속도 "+(d.spd>=0?"+":"")+d.spd:"")+
-      (isEq?' · <span class="gold">다시 탭하면 해제</span>':' · <span class="gold">탭하면 장착</span>');
+      (isEq?' · <span class="gold">다시 탭하면 해제</span>':' · <span class="gold">탭하면 장착</span>')+
+      (dupInst?'<button class="fusebtn" id="btn-fuse">같은 파츠 융합 — 스탯 ×1.10 · 관절 HP ×1.25 · 품질 +8 (되돌리기 없음)</button>':"");
   }else info='<span class="muted">소켓을 고르고 아래 파츠를 탭해 장착하세요. 파츠를 탭하면 상세 정보가 표시됩니다.</span>';
   const eqCount=equippedCount();
   $("#scr-assemble").innerHTML=topbar("키메라 조립")+
@@ -1036,14 +1327,18 @@ function showAssemble(){
     (st.stability<30?" — 비틀거림 위험":st.stability<50?" — 공격·속도 감소":st.stability>=80?" — 속도·크리티컬 보너스":"")+"</span></div>"+
     '<div class="gauge'+(st.stability<30?" danger":"")+'"><i style="width:'+st.stability+'%"></i></div></div>'+
     '<div class="synrow">'+syn+"</div>"+
-    '<div class="oppbox"><div class="opp-line">다음 상대 <b style="color:var(--text)">'+enemy.name+"</b><br>주력 "+TAG_NAME[enemy.mainTag]+" · "+powerLabel+"</div>"+
+    '<div class="oppbox"><div class="opp-line">다음 상대 <b style="color:var(--text)">'+enemy.name+"</b><br>주력 "+TAG_NAME[enemy.mainTag]+" · "+powerLabel+scoutHtml+"</div>"+
     '<button class="boxbtn" id="btn-box" '+(run.gold<60?"disabled":"")+">"+icon("ic-box")+
     "<span>파츠 상자<br><span class=\"right\">60G · 보유 "+run.gold+"G"+(run.gold<60?" ("+(60-run.gold)+" 부족)":"")+"</span></span></button></div>"+
 
+    '<div class="tacticrow" role="group" aria-label="전술 선택" style="margin-top:8px">'+
+    Object.keys(TACTICS).map(k=>'<button class="tactic'+(run.tactic===k?" sel":"")+'" data-tactic="'+k+
+      '"><b>'+TACTICS[k].name+"</b><span>"+TACTICS[k].desc+"</span></button>").join("")+"</div>"+
     '<div class="invgrid">'+inv+"</div>"+
     '<div class="partinfo panel">'+info+"</div>"+
     "</div>"+
-    '<div class="foot"><button class="btn gold" id="btn-arena" '+(eqCount<4?"disabled":"")+">아레나 입장"+
+    '<div class="foot">'+
+    '<button class="btn gold" id="btn-arena" '+(eqCount<4?"disabled":"")+">아레나 입장"+
     (eqCount<4?' <span class="sub">(소켓 4곳 이상 장착 필요 — 현재 '+eqCount+")</span>":"")+"</button></div>";
   bindMute();
   document.querySelectorAll("[data-socket]").forEach(b=>b.onclick=()=>{
@@ -1058,6 +1353,15 @@ function showAssemble(){
       saveAll();
     }else{selPartUid=uid;selSocket=sock;SFX.tap()}
     showAssemble()});
+  document.querySelectorAll("[data-tactic]").forEach(b=>b.onclick=()=>{
+    run.tactic=b.dataset.tactic;SFX.tap();saveAll();showAssemble()});
+  const bf=$("#btn-fuse");if(bf)bf.onclick=()=>{
+    const a=run.inventory.find(i=>i.uid===selPartUid);if(!a)return;
+    const dup=run.inventory.find(o=>o!==a&&o.partId===a.partId&&o.lv<2);if(!dup)return;
+    const survivor=fusePair(run.inventory,a,dup,run.equipped);
+    if(survivor){selPartUid=survivor.uid;selSocket=PARTS[survivor.partId].socket;
+      SFX.equip();toast(PARTS[survivor.partId].name+" 융합 Lv2 완료 — 품질 "+survivor.quality)}
+    saveAll();showAssemble()};
   const bb=$("#btn-box");if(bb)bb.onclick=openBox;
   const ba=$("#btn-arena");if(ba)ba.onclick=()=>{SFX.tap();startBattle()};
   show("scr-assemble");
@@ -1068,6 +1372,11 @@ function rollBoxPart(){
   const sock=pick(SOCKETS);const def=pick(PARTS_BY_SOCKET[sock]);
   const grade=gradeByWeights([38,36,20,6]);
   return makePart(def.id,grade,ri(55,95));
+}
+function rollRewardPart(win){
+  const sock=pick(SOCKETS);const def=pick(PARTS_BY_SOCKET[sock]);
+  if(win)return makePart(def.id,gradeByWeights([38,36,20,6]),ri(55,95));
+  return makePart(def.id,gradeByWeights([20,38,30,12]),ri(60,98));
 }
 function openBox(){
   if(run.gold<60)return;
@@ -1082,7 +1391,7 @@ function openBox(){
 function stopBattle(){if(battleTimer){clearTimeout(battleTimer);battleTimer=null}}
 function startBattle(){
   const enemy=ensureEnemy();
-  battle=simBattle(myBuild(),enemy);
+  battle=simBattle(myBuild(),enemy,run.tactic);
   battle.enemy=enemy;battleIdx=0;battleDone=false;
   renderArena();show("scr-arena");
   battleTimer=setTimeout(stepBattle,650);
@@ -1093,7 +1402,7 @@ function arenaSnapshot(){
 }
 function renderArena(){
   const enemy=battle.enemy;const snap=arenaSnapshot();
-  const mySt=calcBuild(myBuild());const foeSt=calcBuild(enemy.build,enemy.mult);
+  const mySt=calcBuild(myBuild(),1,{tactic:battle.tactic,sealWing:enemy.rule==="wing-seal"});const foeSt=calcBuild(enemy.build,enemy.mult);
   const hpBar=(hp,max,shield)=>'<div class="hpbar"><i style="width:'+clamp(hp/max*100,0,100)+'%"></i>'+
     (shield>0?'<span class="shield" style="width:'+clamp(shield/max*100,0,100)+'%"></span>':"")+"</div>";
   const jointLine=(broken,alive)=>"관절 "+alive+" 온전"+
@@ -1155,7 +1464,7 @@ function floatDmg(side,text,cls){
 }
 function refreshArenaHud(snap){
   const enemy=battle.enemy;
-  const mySt=calcBuild(myBuild());const foeSt=calcBuild(enemy.build,enemy.mult);
+  const mySt=calcBuild(myBuild(),1,{tactic:battle.tactic,sealWing:enemy.rule==="wing-seal"});const foeSt=calcBuild(enemy.build,enemy.mult);
   const set=(id,html)=>{const e=document.getElementById(id);if(e)e.innerHTML=html};
   const bar=(hp,max,shield)=>'<div class="hpbar"><i style="width:'+clamp(hp/max*100,0,100)+'%"></i>'+
     (shield>0?'<span class="shield" style="width:'+clamp(shield/max*100,0,100)+'%"></span>':"")+"</div>";
@@ -1198,29 +1507,31 @@ function stepBattle(){
 function finishBattle(){
   if(battleDone)return;battleDone=true;stopBattle();
   const win=battle.win;const enemy=battle.enemy;
-  const rewards=[];let freeBox=null;
+  const rewards=[];let heartSavedNow=false;
   if(win){
     run.wins++;run.streak++;
-    const gold=40+run.wins*10;run.gold+=gold;
+    const gold=30+run.wins*5;run.gold+=gold;
     rewards.push({icon:"ic-gold",label:"승리 골드",amt:"+"+gold+"G"});
-    if([3,6,9].includes(run.wins)){freeBox=rollBoxPart();
-      const isNew=!meta.codex[freeBox.partId];addToInventory(freeBox);
-      rewards.push({icon:"ic-box",label:"파츠 상자 무료 개봉 — "+PARTS[freeBox.partId].name+
-        " ("+GRADE_NAME[freeBox.grade]+")"+(isNew?" 도감 신규":""),amt:""});
-    }
-    if(run.streak%2===0&&run.shovelBonus<3){run.shovelBonus++;
-      rewards.push({icon:"ic-shovel",label:"2연승 보상 — 다음 발굴 삽 +1",amt:""})}
     if(run.wins>=10){run.gold+=300;rewards.push({icon:"ic-trophy",label:"우승 상금",amt:"+300G"})}
     SFX.win();
   }else{
     run.losses++;run.streak=0;run.gold+=20;
     rewards.push({icon:"ic-gold",label:"패배 위로 골드",amt:"+20G"});
+    if(run.losses===2&&run.wins<=1&&!run.heartSaved){
+      run.heartSaved=true;run.losses=1;heartSavedNow=true;
+      rewards.push({icon:"ic-heart",label:"조기 탈락 방지 — 하트 1개 회복 (런당 1회)",amt:""});
+    }
     SFX.lose();
   }
   run.enemy=null;
   const champion=run.wins>=10,eliminated=run.losses>=3;
+  if(!champion&&!eliminated){
+    run.pendingReward={win,part:rollRewardPart(win)};
+    run.phase="result";
+  }else run.pendingReward=null;
   lastResult={win,enemyName:enemy.name,rewards,champion,eliminated,winsAtEnd:run.wins,lossesAtEnd:run.losses,
     myHp:battle.myHp,myMaxHp:battle.myMaxHp,myBroken:battle.myBroken,foeBroken:battle.foeBroken,
+    diag:battle.diag,diagnosis:makeDiagnosis(battle),heartSavedNow,
     codexNew:run.codexNew.slice()};
   run.codexNew=[];
   if(champion||eliminated){
@@ -1237,6 +1548,32 @@ function finishBattle(){
   saveAll();
   setTimeout(showResult,win?500:650);
 }
+function chooseReward(kind){
+  if(!run||!run.pendingReward)return;
+  const pr=run.pendingReward;const part=pr.part;
+  let label="";
+  if(kind==="part"){
+    const isNew=!meta.codex[part.partId];
+    addToInventory(part);
+    if(isNew&&lastResult&&!lastResult.codexNew.includes(part.partId))
+      lastResult.codexNew.push(part.partId);
+    label="보상 파츠 — "+PARTS[part.partId].name+" ("+GRADE_NAME[part.grade]+" 품질 "+part.quality+")";
+    SFX.collect();
+  }else if(kind==="gold"){
+    const amt=pr.win?70:90;run.gold+=amt;label="보상 골드 +"+amt+"G";SFX.gold();
+  }else if(kind==="shovel"){
+    run.shovelBonus+=2;
+    if(!pr.win){run.gold+=30;label="보상 — 다음 발굴 삽 +2 · 골드 +30G"}
+    else label="보상 — 다음 발굴 삽 +2";
+    SFX.tap();
+  }else{
+    run.gold+=20;label="보상 스킵 — 골드 +20G";SFX.tap();
+  }
+  run.pendingReward=null;
+  if(lastResult)lastResult.rewards.push({icon:"ic-box",label,amt:""});
+  toast(label);
+  saveAll();showResult();
+}
 /* ===== 결과 ===== */
 function showResult(){
   const r=lastResult;
@@ -1250,6 +1587,31 @@ function showResult(){
   const newCard=r.codexNew.length?'<div class="newcard"><h4>도감 신규 등록</h4><div class="items">'+
     r.codexNew.map(id=>'<div class="it">'+partIcon(id)+"<span>"+PARTS[id].name+"</span></div>").join("")+"</div></div>":"";
   const ended=r.champion||r.eliminated;
+  const pending=(!ended&&run&&run.pendingReward)?run.pendingReward:null;
+  let diagHtml="";
+  if(r.diagnosis&&r.diag){
+    const maxJ=Math.max(1,...SOCKETS.map(sk=>r.diag.jointDmg[sk]||0));
+    const bars=SOCKETS.map(sk=>'<div class="jbar"><span class="jn">'+SOCKET_NAME[sk]+
+      '</span><span class="track"><i style="width:'+Math.round((r.diag.jointDmg[sk]||0)/maxJ*100)+
+      '%"></i></span><span class="jv">'+(r.diag.jointDmg[sk]||0)+"</span></div>").join("");
+    diagHtml='<div class="panel diagpanel"><h4>'+(r.win?"약점 진단":"패배 진단")+'</h4>'+
+      '<div class="diagmain">'+r.diagnosis.main+'</div>'+
+      '<div class="diaghint">대응 — '+r.diagnosis.hint+"</div>"+
+      '<div class="jbars" aria-label="관절별 받은 피해">'+bars+"</div></div>";
+  }
+  let rewardPickHtml="";
+  if(pending){
+    const p=pending.part;
+    rewardPickHtml='<div class="panel rewardpick"><h4>'+(pending.win?"승리 보상 선택":"패배 역전 보상 선택")+
+      ' — 하나를 고르세요</h4><div class="rewardcards">'+
+      '<button class="rewardcard" data-reward="part">'+partIcon(p.partId)+"<b>"+PARTS[p.partId].name+
+      "</b><span>"+GRADE_NAME[p.grade]+" · 품질 "+p.quality+" · "+SOCKET_NAME[PARTS[p.partId].socket]+"</span></button>"+
+      '<button class="rewardcard" data-reward="gold">'+icon("ic-gold")+"<b>골드 +"+(pending.win?70:90)+
+      "G</b><span>파츠 상자 60G</span></button>"+
+      '<button class="rewardcard" data-reward="shovel">'+icon("ic-shovel")+"<b>다음 발굴 삽 +2</b><span>"+
+      (pending.win?"더 깊이 파기":"삽 +2 · 골드 +30G")+"</span></button></div>"+
+      '<div style="text-align:center"><button class="textbtn" data-reward="skip">스킵 — 골드 +20G</button></div></div>';
+  }
   let particles="";
   if(r.champion){for(let i=0;i<26;i++)
     particles+='<span class="particle" style="left:'+(4+Math.random()*92)+"%;top:"+(Math.random()*30)+
@@ -1263,19 +1625,23 @@ function showResult(){
     '<div class="track10">'+track+'</div><div class="hearts">'+hearts+"</div>"+
     '<p style="text-align:center;margin:2px 0 0" class="muted">'+shownWins+"승 "+losses+"패"+
     (ended?" · 최종 점수 <b class=\"gold\">"+r.score+"</b>":" · 10승 우승 / 3패 탈락")+"</p>"+
+    diagHtml+rewardPickHtml+
     '<div class="panel rewardlist">'+rewardRows+"</div>"+newCard+
     "</div>"+
     '<div class="foot">'+(ended?
       '<button class="btn gold" id="btn-again">새 토너먼트</button>'+
       '<button class="btn" id="btn-home" style="margin-top:8px">타이틀로</button>':
-      '<button class="btn gold" id="btn-next">다음 상대 <span class="sub">(발굴부터)</span></button>'+
-      '<button class="btn" id="btn-reassemble" style="margin-top:8px">조립으로 돌아가기 <span class="sub">(발굴 생략)</span></button>')+
+      '<button class="btn gold" id="btn-next" '+(pending?"disabled":"")+">다음 상대 "+
+      (pending?'<span class="sub">(보상을 먼저 선택하세요)</span>':'<span class="sub">(발굴부터)</span>')+"</button>"+
+      '<button class="btn" id="btn-reassemble" style="margin-top:8px" '+(pending?"disabled":"")+
+      ">조립으로 돌아가기 "+(pending?'<span class="sub">(보상 선택 후)</span>':'<span class="sub">(발굴 생략)</span>')+"</button>")+
     "</div>";
   show("scr-result");bindMute();
   if(ended){
     $("#btn-again").onclick=()=>{SFX.tap();run=defaultRun();saveAll();startDig()};
     $("#btn-home").onclick=()=>{SFX.tap();showTitle()};
   }else{
+    document.querySelectorAll("[data-reward]").forEach(b=>b.onclick=()=>chooseReward(b.dataset.reward));
     $("#btn-next").onclick=()=>{SFX.tap();startDig()};
     $("#btn-reassemble").onclick=()=>{SFX.tap();run.phase="assemble";saveAll();showAssemble()};
   }
@@ -1305,61 +1671,92 @@ function showCodex(){
 }
 /* ===== 자동 플레이테스트 하네스 (?test=1) ===== */
 function botDig(cells,shovels){
-  /* 탐욕 봇: 단서 추론 + 망치/붓 사용, 가끔 차선 선택 (좋은 인간 플레이 근사) */
-  let collapse=0;const collected=[];
+  /* 탐욕 봇: 공개 정보만 사용 — 행/열 개수·가중합, 드릴/붓으로 공개된 인접 가중합.
+     망치로 연 ? 칸 숫자는 쓰지 않는다. 붓 정찰·숫자 공개도 삽 예산 안에서 사용. */
+  let collapse=0,scouts=0;const collected=[];
   const collectExposed=()=>{cells.filter(c=>c.kind==="fossil"&&c.open&&!c.collected)
     .forEach(c=>{c.collected=true;collected.push(c.inst)})};
+  const openBot=(cell,byHammer)=>{cell.open=true;cell.infoKnown=!byHammer;
+    if(cell.kind==="fossil"&&byHammer&&R()<0.35)
+      cell.inst.quality=Math.max(20,cell.inst.quality-30)};
   let guard=0;
   while(shovels>0&&guard++<60){
-    collectExposed();
-    if(cells.every(c=>c.kind!=="fossil"||c.collected))break;
-    /* 노출된 고등급 화석은 붓으로 세척 */
+    /* 노출 고등급 화석 붓 세척 (수거 전) */
     const brushTarget=cells.find(c=>c.kind==="fossil"&&c.open&&!c.collected&&!c.brushed&&
-      (c.inst.grade==="hero"||c.inst.grade==="legend")&&c.inst.quality<90);
+      (c.inst.grade==="hero"||c.inst.grade==="legend")&&c.inst.quality<88);
     if(brushTarget&&shovels>=4){shovels--;collapse+=2;brushTarget.brushed=true;
       brushTarget.inst.quality=Math.min(100,brushTarget.inst.quality+18);
       if(collapse>=100)break;continue}
     collectExposed();
+    if(cells.every(c=>c.kind!=="fossil"||c.collected))break;
     const scored=[];
     for(const cell of cells){
       if(cell.open)continue;
-      let score=0;
-      const rRem=rowSum(cells,cell.r)-cells.filter(c=>c.r===cell.r&&c.kind==="fossil"&&c.open).length;
-      const cRem=colSum(cells,cell.c)-cells.filter(c=>c.c===cell.c&&c.kind==="fossil"&&c.open).length;
+      const ri2=lineInfo(cells,true,cell.r),ci2=lineInfo(cells,false,cell.c);
+      if(ri2.remCount===0||ci2.remCount===0)continue;
       const rClosed=cells.filter(c=>c.r===cell.r&&!c.open).length;
       const cClosed=cells.filter(c=>c.c===cell.c&&!c.open).length;
-      if(rRem===0||cRem===0)continue;
-      score+=rRem/Math.max(1,rClosed)+cRem/Math.max(1,cClosed);
+      let score=ri2.remCount/Math.max(1,rClosed)+ci2.remCount/Math.max(1,cClosed)
+        +(ri2.remWeight/Math.max(1,rClosed)+ci2.remWeight/Math.max(1,cClosed))*0.22;
+      let impossible=false;
       for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
         const rr=cell.r+dr,cc=cell.c+dc;
         if(rr<0||rr>3||cc<0||cc>4)continue;
         const nb=cells[rr*5+cc];
-        if(nb.open&&nb.kind==="empty"){
-          const need=adjFossils(cells,rr,cc);
-          const found=cells.filter(x=>Math.abs(x.r-rr)<=1&&Math.abs(x.c-cc)<=1&&x.kind==="fossil"&&x.open).length;
-          const closedNb=cells.filter(x=>Math.abs(x.r-rr)<=1&&Math.abs(x.c-cc)<=1&&!x.open).length;
-          if(need-found<=0)score=-99;
-          else score+=(need-found)/Math.max(1,closedNb)*1.4;
-        }}
-      score+=cell.r*0.03+(R()-0.5)*0.7; /* 인간형 인지 노이즈 */
-      if(score>-50)scored.push({cell,score});
+        const clueKnown=(nb.open&&nb.kind==="empty"&&nb.infoKnown)||(!nb.open&&nb.brushedInfo);
+        if(!clueKnown)continue;
+        const need=adjRemain(cells,rr,cc);
+        const closedNb=cells.filter(x=>Math.abs(x.r-rr)<=1&&Math.abs(x.c-cc)<=1&&!x.open&&x!==nb).length;
+        if(need<=0){impossible=true;break}
+        score+=need/Math.max(1,closedNb)*0.6;
+      }
+      if(impossible)continue;
+      score+=cell.r*0.04+(R()-0.5)*2.8; /* 인간형 인지 노이즈 */
+      scored.push({cell,score});
     }
     if(!scored.length)break;
     scored.sort((a,b)=>b.score-a.score);
-    const top=scored.slice(0,3);
+    /* 붓 정찰: 상위 후보가 애매하면 후보 이웃 닫힌 칸을 정찰 */
+    if(scouts<5&&shovels>=4&&scored.length>1&&scored[0].score-scored[1].score<0.55&&R()<0.9){
+      const top=scored[0].cell;
+      const nb=cells.filter(x=>!x.open&&!x.brushedInfo&&x!==top&&
+        Math.abs(x.r-top.r)<=1&&Math.abs(x.c-top.c)<=1)[0];
+      if(nb){shovels--;collapse+=2;scouts++;nb.brushedInfo=true;
+        if(collapse>=100)break;continue}
+    }
+    /* 붓 숫자 공개: ? 빈 칸이 상위 후보에 붙어 있으면 공개 */
+    const unknownAdj=cells.find(x=>x.open&&x.kind==="empty"&&!x.infoKnown&&
+      Math.abs(x.r-scored[0].cell.r)<=1&&Math.abs(x.c-scored[0].cell.c)<=1);
+    if(unknownAdj&&shovels>=4&&R()<0.7){
+      shovels--;collapse+=2;unknownAdj.infoKnown=true;unknownAdj.brushedInfo=true;
+      if(collapse>=100)break;continue;
+    }
+    const top3=scored.slice(0,3);
     const pickRoll=R();
-    const chosen=top[pickRoll<0.62||top.length===1?0:(pickRoll<0.87||top.length===2?1:2)].cell;
-    const useHammer=collapse<=80&&scored[0].score>0.9&&
-      [chosen.c-1,chosen.c+1].some(cc=>cc>=0&&cc<5&&!cells[chosen.r*5+cc].open);
+    const chosen=top3[pickRoll<0.45||top3.length===1?0:(pickRoll<0.78||top3.length===2?1:2)].cell;
+    const hammerTargetsBot=hammerTargets(cells,chosen);
+    const remFossils=[0,1,2,3].reduce((a,r)=>a+lineInfo(cells,true,r).remCount,0);
+    const gamble=shovels<=4&&remFossils>=2&&collapse>=45;
+    const useHammer=collapse<=90&&shovels>=1&&scored[0].score>0.55&&
+      hammerTargetsBot.length>=2&&R()<(gamble?0.92:0.55);
     shovels--;
-    if(useHammer){collapse+=18;
-      hammerTargets(cells,chosen).forEach(cell=>{cell.open=true;
-        if(cell.kind==="fossil"&&R()<0.35)cell.inst.quality=Math.max(20,cell.inst.quality-30)});
-    }else{collapse+=5;chosen.open=true}
+    if(useHammer){collapse+=18;hammerTargetsBot.forEach(cell=>openBot(cell,true))}
+    else{collapse+=5;openBot(chosen,false)}
     if(collapse>=100)break; /* 붕괴: 미수거 노출 화석 소실 */
   }
   if(collapse<100)collectExposed();
   return{collected,collapse};
+}
+function botTactic(build,enemy){
+  /* 정찰 정보 기반 휴리스틱 */
+  if(enemy.rule==="first-break")return"joint";
+  if(enemy.rule==="quake")return"hold";
+  if(enemy.rule==="venom-stratum")return"hold";
+  if(enemy.rule==="wing-seal")return"joint";
+  if(enemy.mainTag==="beast"||enemy.mainTag==="venom")return"hold";
+  const weak=weakestSocket(enemy.build,null);
+  if(weak&&jointHp(enemy.build[weak])<=40)return"joint";
+  return"rush";
 }
 function botEquip(inventory){
   /* 탐욕 봇 장착: 스탯 합 + 시너지 가치를 최대화하는 조합 탐색 */
@@ -1368,7 +1765,7 @@ function botEquip(inventory){
     const cands=inventory.filter(i=>PARTS[i.partId].socket===s);
     cands.sort((a,b)=>(effStat(b,"atk")+effStat(b,"def")+effStat(b,"spd"))-
       (effStat(a,"atk")+effStat(a,"def")+effStat(a,"spd")));
-    return cands.slice(0,4);
+    return cands.slice(0,3);
   });
   let best=null,bestScore=-1e9;
   const idx=[0,0,0,0,0,0];
@@ -1390,38 +1787,94 @@ function simulateRuns(n,seed){
   const savedRng=rng;rng=mulberry32(seed||12345);
   let firstWin=0,champions=0,digTotal=0,digRounds=0,collapses=0,actions=0,battles=0;
   const lvlBattles={},lvlWins={};let winsTotal=0;
+  const tacticCount={joint:0,rush:0,hold:0};
+  const rewardCount={part:0,gold:0,shovel:0,skip:0};
+  const diagCount={};let lossCount=0,diagMade=0;
+  const ruleBattles={},ruleWins={};
   for(let i=0;i<n;i++){
     const inv=START_PARTS.map(id=>makePart(id,"common",70));
-    let wins=0,losses=0,gold=0,shovelBonus=0,streak=0,first=true;
+    let wins=0,losses=0,gold=0,shovelBonus=0,streak=0,first=true,heartSaved=false;
     while(wins<10&&losses<3){
       const cells=genDig();
-      const res=botDig(cells,9+Math.min(3,shovelBonus));shovelBonus=0;
+      const res=botDig(cells,9+Math.min(5,shovelBonus));shovelBonus=0;
       digTotal+=res.collected.length;digRounds++;
       if(res.collapse>=100)collapses++;
       res.collected.forEach(inst=>{if(inv.length<18)inv.push(inst);else gold+=15});
-      while(gold>=60){gold-=60;const inst=rollBoxPart();if(inv.length<18)inv.push(inst)}
+      botFuse(inv);
+      while(gold>=110&&inv.length<15){gold-=60;const inst=rollBoxPart();inv.push(inst);botFuse(inv)}
       const build=botEquip(inv);
       const enemy=genEnemy(wins);
-      const bt=simBattle(build,enemy);
+      const tactic=botTactic(build,enemy);tacticCount[tactic]++;
+      const bt=simBattle(build,enemy,tactic);
       battles++;actions+=bt.actions;
       lvlBattles[wins]=(lvlBattles[wins]||0)+1;if(bt.win)lvlWins[wins]=(lvlWins[wins]||0)+1;
+      if(enemy.rule){ruleBattles[enemy.rule]=(ruleBattles[enemy.rule]||0)+1;
+        if(bt.win)ruleWins[enemy.rule]=(ruleWins[enemy.rule]||0)+1}
       if(first){if(bt.win)firstWin++;first=false}
-      if(bt.win){wins++;streak++;gold+=40+wins*10;
-        if([3,6,9].includes(wins)){const inst=rollBoxPart();if(inv.length<18)inv.push(inst)}
-        if(streak%2===0&&shovelBonus<3)shovelBonus++;
-      }else{losses++;streak=0;gold+=20}
+      if(!bt.win){lossCount++;const dg=makeDiagnosis(bt);
+        if(dg&&dg.main){diagMade++;diagCount[dg.cat]=(diagCount[dg.cat]||0)+1}}
+      if(bt.win){wins++;streak++;gold+=30+wins*5;
+        if(wins>=10){gold+=300;break}
+      }else{losses++;streak=0;gold+=20;
+        if(losses===2&&wins<=1&&!heartSaved){heartSaved=true;losses=1}
+        if(losses>=3)break;
+      }
+      /* 보상 3택 휴리스틱 */
+      const rewardPart=rollRewardPart(bt.win);
+      let choice;
+      if(!bt.win)choice=inv.length<16?"part":(gold<70?"gold":"shovel");
+      else if(gold<35)choice="gold";
+      else if(inv.length<16&&R()<0.75)choice="part";
+      else if(shovelBonus===0&&R()<0.6)choice="shovel";
+      else choice=inv.length<16?"part":"gold";
+      rewardCount[choice]++;
+      if(choice==="part"){if(inv.length<18)inv.push(rewardPart);else gold+=15;botFuse(inv)}
+      else if(choice==="gold")gold+=bt.win?70:90;
+      else{shovelBonus+=2;if(!bt.win)gold+=30}
     }
     winsTotal+=wins;
     if(wins>=10)champions++;
   }
   rng=savedRng;
   const lvlWinRate={};Object.keys(lvlBattles).forEach(k=>lvlWinRate[k]=+(lvlWins[k]/lvlBattles[k]).toFixed(3));
-  return{runs:n,avgWins:+(winsTotal/n).toFixed(2),lvlWinRate,firstWinRate:+(firstWin/n).toFixed(3),championRate:+(champions/n).toFixed(3),
+  const dist=(obj,total)=>{const o={};Object.keys(obj).forEach(k=>o[k]=total?+(obj[k]/total).toFixed(3):0);return o};
+  const rewardTotal=Object.values(rewardCount).reduce((a,b)=>a+b,0);
+  const ruleWinRate={};Object.keys(ruleBattles).forEach(k=>
+    ruleWinRate[k]=+( (ruleWins[k]||0)/ruleBattles[k]).toFixed(3));
+  return{runs:n,seed:seed||12345,avgWins:+(winsTotal/n).toFixed(2),lvlWinRate,
+    firstWinRate:+(firstWin/n).toFixed(3),championRate:+(champions/n).toFixed(3),
     avgDig:+(digTotal/digRounds).toFixed(2),collapseRate:+(collapses/digRounds).toFixed(3),
-    avgActions:+(actions/battles).toFixed(1)};
+    avgActions:+(actions/battles).toFixed(1),
+    tacticDist:dist(tacticCount,battles),rewardDist:dist(rewardCount,rewardTotal),
+    diagRate:lossCount?+(diagMade/lossCount).toFixed(3):1,
+    diagDist:dist(diagCount,diagMade),ruleWinRate,ruleBattles};
+}
+function tacticTest(n,seed){
+  /* 고정 빌드·고정 적 대조: 같은 시드 쌍으로 전술만 바꿔 500전 */
+  n=n||500;seed=seed||4242;
+  const mk=(id,g,q)=>makePart(id,g,q);
+  const build={head:mk("tyranno-head","hero",80),wing:mk("feather-wing","hero",80),
+    front:mk("raptor-front","hero",80),hind:mk("kangaroo-hind","hero",80),
+    tail:mk("whip-tail","hero",80),rib:mk("beast-rib","hero",80)};
+  const enemy={name:"고정 대조 상대",mainTag:"heavy",mult:1.02,rule:null,
+    build:{head:mk("tricera-head","hero",78),wing:mk("plate-wing","hero",78),
+      front:mk("rhino-front","hero",78),hind:mk("turtle-hind","hero",78),
+      tail:mk("mace-tail","hero",78),rib:mk("heavy-rib","hero",78)}};
+  const savedRng=rng;const out={};
+  for(const tactic of Object.keys(TACTICS)){
+    let wins=0;
+    for(let i=0;i<n;i++){rng=mulberry32(seed+i);
+      if(simBattle(build,enemy,tactic).win)wins++}
+    out[tactic]=+(wins/n).toFixed(3);
+  }
+  rng=savedRng;
+  const vals=Object.values(out);
+  out.spread=+(Math.max(...vals)-Math.min(...vals)).toFixed(3);
+  out.n=n;
+  return out;
 }
 if(params.get("test")==="1"){
-  window.__test={simulateRuns,genDig,genEnemy,simBattle,calcBuild,botDig,botEquip,hammerTargets,
+  window.__test={simulateRuns,tacticTest,makeDiagnosis,genDig,genEnemy,simBattle,calcBuild,botDig,botEquip,hammerTargets,
     getState:()=>({run,meta,dig})};
   if(params.has("sim")){
     const out=simulateRuns(parseInt(params.get("sim"),10)||100,parseInt(params.get("seed")||"12345",10));
