@@ -922,6 +922,22 @@ details.card>summary::before,.mc-hub>summary::before,.mc-more>summary::before{co
   .lb-currency .cur small{display:inline}}
 .hud,.topbar{padding-right:66px}
 .lobby-help-btn{min-width:48px;min-height:48px}
+/* 온보딩 가이드: 본문 흐름이 아닌 화면 위 플로팅 오버레이.
+   하단 탭바 위에 떠서 로비 UI를 밀지 않고, 상단 소리 버튼과 겹치지 않는다. */
+#lbOnboardHost .lb-onboard{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(108px + env(safe-area-inset-bottom,0px));z-index:45;
+  width:min(calc(100% - 28px),402px);margin:0;padding:12px 14px;
+  background:linear-gradient(180deg,rgba(51,39,22,.96),rgba(38,29,18,.96));
+  border:1px solid rgba(251,191,36,.55);border-radius:16px;
+  box-shadow:0 16px 36px rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+/* 가이드가 떠 있는 동안 마지막 콘텐츠가 카드 뒤에 숨지 않게 스크롤 여유만 늘린다 */
+#app:has(#lbOnboardHost .lb-onboard) .lb-shell{padding-bottom:270px}
+/* 진행 중 의뢰 카드: 필수 준비 상태 배지·경고 (종이 카드 위) */
+.lobby-prep-badge{display:inline-flex;align-items:center;font-size:12.5px;font-weight:900;
+  border-radius:999px;padding:4px 10px;line-height:1.3}
+.lobby-prep-badge.warn{background:#fbe3dc;color:#b3261e;border:1.5px solid #d96a5a}
+.lobby-prep-badge.done{background:#e2f2e4;color:#1e6b34;border:1.5px solid #7fb98d}
+.lobby-prep-warn{color:#b3261e;font-size:12.5px;font-weight:700;margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -5496,16 +5512,28 @@ function LobbyFilesHtml(){
 function LobbyAcceptedCardHtml(st, comm){
   const C = lobbyCaseConst(), prep = C.prepTypes[comm.requiredPrep];
   const file = lobbyCommissionFile(st, comm.id);
+  const prepDone = !!file && file.status === "done";
   const prepState = !file ? "파일 없음"
     : file.status === "done" ? (file.result === "great" ? "대성공 완료" : "준비 완료")
     : file.status === "working" ? "준비 중 " + file.turnsLeft + "턴"
     : file.status === "failed" ? "준비 실패" : "준비 대기";
   const extend = (comm.grade === "vip" || comm.grade === "urgent") && comm.deadlineDay != null
     ? `<button class="sub-btn" data-extend="${comm.id}">광고 기한 +1일</button>` : "";
+  const badge = prepDone
+    ? `<span class="lobby-prep-badge done">준비 완료 · ${esc(prep.label)}${file.result === "great" ? " (대성공)" : ""}</span>`
+    : `<span class="lobby-prep-badge warn">필수 준비 미완료 · ${esc(prep.label)} (${prepState})</span>`;
+  const mainBtn = prepDone
+    ? `<button class="primary" data-trial="${comm.id}">재판 시작 (집중력 1)</button>`
+    : `<button class="primary" data-go-prep="${comm.id}">준비하러 가기</button>
+       <button class="sub-btn" data-trial="${comm.id}">재판 시작 (집중력 1)</button>`;
+  const warn = prepDone ? ""
+    : `<p class="lobby-prep-warn">준비 없이 시작하면 불이익이 있습니다 (시간표 -5초, 배심원 반응 중립화).</p>`;
   return `<div class="card lobby-comm lobby-comm-compact">
     <p style="margin:0">${LobbyGradeBadge(comm.grade)} <b>${esc(LobbyCommissionTitle(comm))}</b></p>
-    <p class="mut" style="margin:4px 0 0">${LobbyDeadlineText(comm)} · 필수 준비 ${esc(prep.label)} ${prepState}</p>
-    <div class="actions"><button class="primary" data-trial="${comm.id}">재판 시작 (집중력 1)</button>${extend}
+    <p style="margin:6px 0 0">${badge}</p>
+    <p class="mut" style="margin:4px 0 0">${LobbyDeadlineText(comm)}</p>
+    ${warn}
+    <div class="actions">${mainBtn}${extend}
       <button class="sub-btn" data-cancel="${comm.id}">자진 취소</button></div></div>`;
 }
 function LobbyTrialHtml(){
@@ -6035,6 +6063,7 @@ function LobbyBindCases(sub){
     LobbyCaseRerender();
   });
   on("[data-trial]", el => LobbyStartCommissionTrial(el.dataset.trial));
+  on("[data-go-prep]", () => { if (typeof showLobby === "function") showLobby("cases", "files"); });
   on("[data-extend]", el => {
     const comm = st.commissions.find(c => c.id === el.dataset.extend);
     LobbyCaseWatchAd("deadlineExtend", () => {
