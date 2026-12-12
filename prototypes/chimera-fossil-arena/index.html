@@ -744,8 +744,11 @@ function topbar(title){
 }
 function bindMute(){const b=$("#mute-btn");if(b)b.onclick=()=>{meta.muted=!meta.muted;saveAll();
   b.innerHTML=icon(meta.muted?"ic-sound-off":"ic-sound-on");if(!meta.muted)SFX.tap()}}
-function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
-  const el=document.getElementById(id);if(el)el.scrollTop=0}
+function show(id){const el=document.getElementById(id);
+  const same=!!(el&&el.classList.contains("on"));
+  const keep=same?el.scrollTop:0;
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+  if(el)el.scrollTop=keep}
 /* 키메라 합성: 소켓별 고정 transform (left%, top%, 크기px, 회전) */
 const PIECE_POS={
   rib:{x:47,y:52,s:100,r:0},core:{x:47,y:44,s:132,r:0},
@@ -805,11 +808,13 @@ function startDig(){
   run.phase="dig";
   const shovels=9+Math.min(3,run.shovelBonus);
   run.shovelBonus=0;
-  dig={cells:genDig(),shovels,shovelsMax:shovels,collapse:0,tool:"drill",collected:[],done:false,collapsed:false};
+  dig={cells:genDig(),shovels,shovelsMax:shovels,collapse:0,tool:"drill",collected:[],done:false,collapsed:false,endReason:null,lostCount:0};
   saveAll();renderDig();show("scr-dig");
 }
 function exposedFossils(){return dig.cells.filter(c=>c.kind==="fossil"&&c.open&&!c.collected)}
 function renderDig(){
+  const scrEl=$("#scr-dig");
+  const keepScroll=scrEl.classList.contains("on")?scrEl.scrollTop:null;
   const cells=dig.cells;
   let board="";
   for(let r=0;r<4;r++){
@@ -842,6 +847,10 @@ function renderDig(){
     '<span class="mini '+gradeCls(inst.grade)+'" title="'+PARTS[inst.partId].name+'">'+partIcon(inst.partId)+"</span>").join("")
     :'<span class="dim" style="font-size:12px">아직 수거한 화석이 없습니다</span>';
   const uncollected=exposedFossils().length;
+  const endBanner=dig.endReason?'<div class="panel" id="dig-end-banner" role="status" style="border-color:var(--gold);text-align:center;font-weight:700">'+
+    (dig.endReason==="collapsed"?"암반 붕괴! 미수거 화석 "+dig.lostCount+"개 소실 — 수거 "+dig.collected.length+"개. 발굴 마치기를 눌러 조립으로 이동하세요"
+     :dig.endReason==="exhausted"?"삽 소진 — 발굴 완료, 수거 "+dig.collected.length+"개. 발굴 마치기를 눌러 조립으로 이동하세요"
+     :"발굴 완료 — 수거 "+dig.collected.length+"개. 발굴 마치기를 눌러 조립으로 이동하세요")+"</div>":"";
   $("#scr-dig").innerHTML=topbar("발굴 — "+(run.wins+1)+"라운드")+
     '<div class="body"><div class="dig-head">'+
     '<span class="chip">'+icon("ic-gold")+" <b>"+run.gold+"</b></span>"+
@@ -850,18 +859,41 @@ function renderDig(){
     '<div class="gauge-wrap"><div class="gauge-label"><span>암반 붕괴 리스크</span><span>'+dig.collapse+" / 100</span></div>"+
     '<div class="gauge'+(danger?" danger":"")+'"><i style="width:'+dig.collapse+'%"></i></div>'+
     '<div class="warnline">'+(danger?"균열이 번지고 있습니다 — 붕괴 임박!":(dig.shovels===0&&uncollected>0?"삽 소진 — 노출된 화석을 수거하세요":""))+"</div></div>"+
+    endBanner+
     '<div class="board" id="board">'+board+"</div>"+
     '<div class="depthline"><span>표층 ↑</span><span class="clue">외곽 숫자 = 행/열 화석 수 · 열린 칸 숫자 = 인접 화석 수</span><span>심층 ↓</span></div>'+
     '<div class="tools">'+tools.map(t=>'<button class="tool'+(dig.tool===t[0]?" sel":"")+'" data-tool="'+t[0]+
-      '" '+(dig.shovels<=0?"disabled":"")+">"+icon("tool-"+t[0])+"<b>"+t[1]+"</b><span>"+t[2]+"</span></button>").join("")+"</div>"+
+      '" '+((dig.shovels<=0||dig.done)?"disabled":"")+">"+icon("tool-"+t[0])+"<b>"+t[1]+"</b><span>"+t[2]+"</span></button>").join("")+"</div>"+
     '<div class="panel invstrip"><span class="lbl">수거함</span><div class="items">'+strip+"</div></div>"+
     "</div>"+
-    '<div class="foot"><button class="btn" id="btn-finish-dig">발굴 마치기'+
-    (uncollected>0?' <span class="sub">(미수거 '+uncollected+"개 소실)</span>":"")+"</button></div>";
+    '<div class="foot"><button class="btn'+(dig.endReason?" gold":"")+'" id="btn-finish-dig">'+
+    (dig.endReason?"조립 화면으로 이동 (수거 "+dig.collected.length+"개)":"발굴 마치기"+
+    (uncollected>0?' <span class="sub">(미수거 '+uncollected+"개 소실)</span>":""))+"</button></div>";
   bindMute();
   document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{dig.tool=b.dataset.tool;SFX.tap();renderDig()});
   document.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>onCellTap(parseInt(b.dataset.cell,10)));
-  $("#btn-finish-dig").onclick=()=>{SFX.tap();finishDig(false)};
+  $("#btn-finish-dig").onclick=()=>{SFX.tap();finishDig(dig.collapsed)};
+  if(keepScroll!==null)scrEl.scrollTop=keepScroll;
+}
+/* 망치: 가로 3칸이 원칙이나 가장자리·이미 열린 칸으로 부족하면
+   중심 아래 → 위 → 대각/인접 순으로 채워 항상 닫힌 칸 3개를 연다 */
+function hammerTargets(cells,cell){
+  const cand=[[cell.r,cell.c],[cell.r,cell.c-1],[cell.r,cell.c+1],
+    [cell.r+1,cell.c],[cell.r-1,cell.c],
+    [cell.r+1,cell.c-1],[cell.r+1,cell.c+1],[cell.r-1,cell.c-1],[cell.r-1,cell.c+1],
+    [cell.r,cell.c-2],[cell.r,cell.c+2],[cell.r+2,cell.c],[cell.r-2,cell.c]];
+  const seen=new Set(),out=[];
+  for(const [r,c] of cand){
+    if(r<0||r>3||c<0||c>4)continue;
+    const t=cells[r*5+c];
+    if(seen.has(t)||t.open)continue;
+    seen.add(t);out.push(t);
+    if(out.length>=3)return out;
+  }
+  const rest=cells.filter(t=>!t.open&&!seen.has(t))
+    .sort((a,b)=>(Math.abs(a.r-cell.r)+Math.abs(a.c-cell.c))-(Math.abs(b.r-cell.r)+Math.abs(b.c-cell.c)));
+  for(const t of rest){out.push(t);if(out.length>=3)break}
+  return out;
 }
 function openCell(cell,byHammer){
   if(cell.open)return;
@@ -888,8 +920,7 @@ function onCellTap(i){
     addToInventory(cell.inst);SFX.collect();
     toast(PARTS[cell.inst.partId].name+" ("+GRADE_NAME[cell.inst.grade]+") 수거"+(isNew?" — 도감 신규 등록!":""));
     saveAll();
-    if(dig.cells.every(c=>c.kind!=="fossil"||c.collected)){finishDig(false);return}
-    if(dig.shovels<=0&&exposedFossils().length===0){finishDig(false);return}
+    if(checkDigEnd())toast(digEndToast());
     renderDig();return;
   }
   if(cell.open)return;
@@ -898,25 +929,35 @@ function onCellTap(i){
   dig.shovels--;
   if(dig.tool==="hammer"){
     dig.collapse=Math.min(100,dig.collapse+18);SFX.hammer();
-    [cell.c-1,cell.c,cell.c+1].forEach(cc=>{
-      if(cc>=0&&cc<5)openCell(dig.cells[cell.r*5+cc],true)});
+    hammerTargets(dig.cells,cell).forEach(t=>openCell(t,true));
   }else{
     dig.collapse=Math.min(100,dig.collapse+5);SFX.drill();
     openCell(cell,false);
   }
   afterDigAction();
 }
+/* 발굴 종료 판정: 자동 전환 없이 발굴 화면에 머물고 안내만 표시.
+   조립 이동은 오직 "발굴 마치기" 버튼 클릭으로만 한다 */
+function checkDigEnd(){
+  if(dig.done)return dig.endReason;
+  if(dig.cells.every(c=>c.kind!=="fossil"||c.collected)){dig.done=true;dig.endReason="complete"}
+  else if(dig.shovels<=0&&exposedFossils().length===0){dig.done=true;dig.endReason="exhausted"}
+  return dig.endReason;
+}
+function digEndToast(){
+  return dig.endReason==="collapsed"?"암반 붕괴! 미수거 화석 "+dig.lostCount+"개 소실 — 수거 "+dig.collected.length+"개"
+    :"발굴 완료 — 수거 "+dig.collected.length+"개. 발굴 마치기를 눌러 조립으로 이동하세요";
+}
 function afterDigAction(){
   if(dig.collapse>=100){
-    dig.collapsed=true;SFX.collapse();
-    const lost=exposedFossils().length;
+    dig.collapsed=true;dig.done=true;dig.endReason="collapsed";SFX.collapse();
+    dig.lostCount=exposedFossils().length;
     renderDig();
     const board=$("#board");if(board)board.classList.add("shake");
-    toast("암반 붕괴! 미수거 화석 "+lost+"개 소실");
-    setTimeout(()=>finishDig(true),900);
-    dig.done=true;return;
+    toast(digEndToast());
+    return;
   }
-  if(dig.shovels<=0&&exposedFossils().length===0){renderDig();setTimeout(()=>finishDig(false),450);dig.done=true;return}
+  if(checkDigEnd())toast(digEndToast());
   renderDig();
 }
 function finishDig(collapsed){
@@ -924,7 +965,7 @@ function finishDig(collapsed){
   const n=dig.collected.length;
   toast("발굴 종료 — 수거 "+n+"개"+(collapsed?" · 붕괴 발생":""));
   run.phase="assemble";saveAll();
-  setTimeout(()=>showAssemble(),collapsed?150:350);
+  showAssemble();
 }
 /* ===== 조립 ===== */
 function ensureEnemy(){
@@ -942,6 +983,8 @@ function statDelta(inst){
   return d;
 }
 function showAssemble(){
+  const scrEl=$("#scr-assemble");
+  const keepScroll=scrEl.classList.contains("on")?scrEl.scrollTop:null;
   run.phase="assemble";
   const enemy=ensureEnemy();
   const build=myBuild();const st=calcBuild(build);
@@ -1017,7 +1060,9 @@ function showAssemble(){
     showAssemble()});
   const bb=$("#btn-box");if(bb)bb.onclick=openBox;
   const ba=$("#btn-arena");if(ba)ba.onclick=()=>{SFX.tap();startBattle()};
-  show("scr-assemble");saveAll();
+  show("scr-assemble");
+  if(keepScroll!==null)scrEl.scrollTop=keepScroll;
+  saveAll();
 }
 function rollBoxPart(){
   const sock=pick(SOCKETS);const def=pick(PARTS_BY_SOCKET[sock]);
@@ -1308,8 +1353,7 @@ function botDig(cells,shovels){
       [chosen.c-1,chosen.c+1].some(cc=>cc>=0&&cc<5&&!cells[chosen.r*5+cc].open);
     shovels--;
     if(useHammer){collapse+=18;
-      [chosen.c-1,chosen.c,chosen.c+1].forEach(cc=>{if(cc<0||cc>4)return;
-        const cell=cells[chosen.r*5+cc];if(cell.open)return;cell.open=true;
+      hammerTargets(cells,chosen).forEach(cell=>{cell.open=true;
         if(cell.kind==="fossil"&&R()<0.35)cell.inst.quality=Math.max(20,cell.inst.quality-30)});
     }else{collapse+=5;chosen.open=true}
     if(collapse>=100)break; /* 붕괴: 미수거 노출 화석 소실 */
@@ -1377,7 +1421,7 @@ function simulateRuns(n,seed){
     avgActions:+(actions/battles).toFixed(1)};
 }
 if(params.get("test")==="1"){
-  window.__test={simulateRuns,genDig,genEnemy,simBattle,calcBuild,botDig,botEquip,
+  window.__test={simulateRuns,genDig,genEnemy,simBattle,calcBuild,botDig,botEquip,hammerTargets,
     getState:()=>({run,meta,dig})};
   if(params.has("sim")){
     const out=simulateRuns(parseInt(params.get("sim"),10)||100,parseInt(params.get("seed")||"12345",10));
