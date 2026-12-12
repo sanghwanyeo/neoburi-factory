@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T09:51:15.000Z",
+  "updatedAt": "2026-12-12T10:32:41.000Z",
   "items": [
     {
       "id": "window-cleaner",
@@ -222,25 +222,25 @@
       "architecture": "100% 로컬 싱글 + 일일 시드 챌린지(Firestore 랭킹)",
       "bm": "순수 광고형 (보상형 비상 차단기/발전기, 전면 광고)",
       "scores": {
-        "originality": 23,
-        "techCost": 25,
-        "monetization": 21,
-        "viral": 22,
-        "total": 91
+        "originality": 20,
+        "techCost": 23,
+        "monetization": 16,
+        "viral": 17,
+        "total": 76
       },
-      "grade": "S",
+      "grade": "B",
       "status": "proto_ready",
       "createdAt": "2026-12-04",
       "parentIds": [],
       "ideaPath": "ideas/1bit-signalman.md",
-      "reviewPath": null,
+      "reviewPath": "reviews/1bit-signalman.md",
       "specPath": "specs/1bit-signalman.md",
       "protoPath": "prototypes/1bit-signalman/index.html",
       "protoUrl": "https://neoburi.racoon.workers.dev/proto/1bit-signalman/",
       "promotedRepo": null,
       "promotedWorker": null,
       "hubUrl": null,
-      "notes": "프로토타입으로 일원화 (기존 개별 리포 정리, GDD v1.1은 specs/1bit-signalman-gdd.md에 보존)"
+      "notes": "프로토타입으로 일원화 (기존 개별 리포 정리, GDD v1.1은 specs/1bit-signalman-gdd.md에 보존) | 2026-12-12 재평가: 원안 대조 보강(PR #71) 후 라이브 실플레이 기준 91(S)→76(B). 보강 전 체감 72, 구현 복원으로 +4, 나머지는 Phase 4 약속(광고·아카이브·랭킹) 선반영 인플레이션. 상세 reviews/1bit-signalman.md"
     },
     {
       "id": "necromancer-excel",

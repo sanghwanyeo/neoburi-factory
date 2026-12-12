@@ -145,7 +145,7 @@ small,.micro{font:10px/1.3 ui-monospace,monospace;letter-spacing:.09em}
     <div class="rx">
       <div class="scope"><canvas id="crt" aria-label="수신기 파형"></canvas><small id="lock">RX / 대기</small></div>
       <div class="telemetry">
-        <small>REC / 완료 묶음 [수신 중]</small>
+        <small>REC / 완료=왼쪽 · [수신 중]</small>
         <strong id="id">접촉 없음</strong>
         <div id="trace" aria-label="수신된 모스 부호">대기</div>
         <small id="signal">수신 대기</small>
@@ -712,7 +712,7 @@ function seedFor(day,isCampaign){
   return murmur(isCampaign?"CAMPAIGN-v1-"+day:dailyKey);
 }
 function brief(day,isCampaign){
-  mode="brief";briefDay=day;campaignMode=isCampaign;closeBook();lastContactLayout="";
+  mode="brief";briefDay=day;campaignMode=isCampaign;closeBook();lastContactLayout="";$("contacts").replaceChildren();
   s=makeShift(seedFor(day,isCampaign),day);
   headline="전보 수신 · 근무 시작을 기다립니다";
   const hints=[
@@ -887,7 +887,7 @@ function sync(q,r,m){
   set("hp",s?"■".repeat(s.hp)+"□".repeat(2-s.hp):"■■");
   set("fuel",Math.ceil(s?.fuel??100)+"%");
   set("trust",s?.trust??100);set("score",String(s?.score??0).padStart(4,"0"));
-  set("protocol",s?`${freq(s.basis)} Hz  /  ${marks(s.code)}`:"금일 규칙 미수신");
+  set("protocol",s?`기준 ${freq(s.basis)} Hz / 암호 ${marks(s.code)}`:"금일 규칙 미수신");
   set("weather",s?.day===6?"BLACKOUT / 정전 폭풍":s?.day===7?"DUAL CHANNEL / 양각 접근":"NORTH BREAKWATER / 북방파제");
   set("beaconval",(s?.lit??true)?"점등":"소등");
   $("beacon").setAttribute("aria-pressed",String(s?.lit??true));
@@ -913,7 +913,7 @@ function sync(q,r,m){
   set("trace",!q?"대기":r.locked?
     (rec.done?marks(rec.done)+" ["+marks(rec.partial||"…")+"]":"["+marks(rec.partial||"…")+"]"):
     (rec.done?marks(rec.done)+" ▒▒":"▒▒▒ 잡음"));
-  set("lock",q?(r.locked?"RX / 잠금":"RX / 탐색 · 잡음"):"RX / 대기");
+  set("lock",q?(r.locked?"RX / 잠금":Math.abs(s.dial-q.hz)<=300?"RX / 탐색 · 잠금 임박":"RX / 탐색 · 잡음"):"RX / 대기");
   set("signal",q?(seen?"선체·ID 관측 중":s.day===6?"탐조등 정전 · 번개 대기":"안개 속 접근 · 탐조등 조준"):"수신 대기");
   set("ticker",headline);
   const A=s?active(s):[], next=s?.ships.find(w=>!w.outcome&&w.start>s.t);
