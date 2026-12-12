@@ -167,7 +167,8 @@ const CURRENT_SCALE=0.7, CURRENT_PULL=0.9; // 해류: 표시 유속의 0.7배 �
 const GATE_ACC=300;    // 수류 게이트 가속
 const HOVER_VALVE=0.40;// 중립 부력 밸브 (0.40*175 = 70 = G)
 const TIME_LIMIT=60;
-const AIR_DRAIN=1.8;   // 밸브 100% 기준 초당 공기 소모 (%p)
+const AIR_DRAIN=3.0;   // 밸브 100% 기준 초당 공기 소모 (%p)
+const AIR_BASE=0.7;    // 화물 산소 기본 소모 (%p/초, 밸브와 무관)
 const MAX_SPEED=320;
 const VALVE_STEPS=[0,0.25,0.5,0.75,1];
 const VALVE_DESC=["0% · 자유 낙하","25% · 천천히 하강","50% · 살짝 상승","75% · 빠르게 상승","100% · 급상승"];
@@ -211,13 +212,22 @@ function rockX(rk){
   return cx + rk.side*(hw - rk.r*0.15);
 }
 const CHECKPOINTS_Y=[800,1600];
+/* 수직 해류: 밸브를 올리고 내려야 통과할 수 있는 구간 (밸브·호버 사용처) */
+const JETS=[
+  {y0:880,  y1:1080, vy:100, label:"하향류 ↓", hint:"⬇ 하향류! 밸브를 올리거나 호버로 속도를 잡으세요"},
+  {y0:1780, y1:1980, vy:-62, label:"상향류 ↑", hint:"⬆ 상향류! 밸브를 낮춰 뚫고 내려가세요"}
+];
+const JET_PULL=0.5;
+/* 공기 방울: 중심선에서 벗어난 수집품 — 호버+게이트 정밀 정렬 보상 */
+const AIR_BUBBLES=[380,760,1120,1420,1720,2080].map((y,i)=>({y, off:i%2?58:-58}));
 const DEST={ x:tubeCenter(DEST_Y), y:DEST_Y };
 
 /* ---- 상태 / 물리 ---- */
 function createState(){
   return {
     t:0, score:0, air:100, hearts:3, over:false, cleared:false, reason:"",
-    cpBonus:0, checkpoints:CHECKPOINTS_Y.map(y=>({y, done:false})),
+    cpBonus:0, bonus:0, checkpoints:CHECKPOINTS_Y.map(y=>({y, done:false})),
+    airBubbles:AIR_BUBBLES.map(b=>({y:b.y, off:b.off, done:false})), jetsSeen:JETS.map(()=>false),
     invuln:0, shake:0, flash:0,
     cap:{ x:tubeCenter(START_Y), y:START_Y, vx:0, vy:0 },
     events:[]
@@ -228,10 +238,10 @@ function finish(st, cleared, reason){
   st.over=true; st.cleared=cleared; st.reason=reason||"";
   const timeLeft=Math.max(0, TIME_LIMIT-st.t);
   if(cleared){
-    st.score = 400 + Math.ceil(timeLeft)*15 + st.hearts*250 + Math.round(st.air)*4 + st.cpBonus;
+    st.score = 400 + Math.ceil(timeLeft)*15 + st.hearts*250 + Math.round(st.air)*4 + st.cpBonus + st.bonus;
   }else{
     const prog=clamp((st.cap.y-START_Y)/(DEST_Y-START_Y),0,1);
-    st.score = Math.round(prog*300) + st.cpBonus;
+    st.score = Math.round(prog*300) + st.cpBonus + st.bonus;
   }
   st.events.push({kind: cleared?"clear":"fail", text:""});
 }
@@ -298,7 +308,7 @@ function stepState(st, inp, dt){
   const level=depthLevel(p.y), vSafe=safeSpeed(level);
   let valve = inp.hover ? HOVER_VALVE : inp.valve;
   if(st.air<=0) valve=0;
-  if(valve>0) st.air=Math.max(0, st.air - valve*AIR_DRAIN*dt);
+  st.air=Math.max(0, st.air - (AIR_BASE + valve*AIR_DRAIN)*dt);
   // 수직 가속: (부력 - 중력) - 항력  (기획서 수식)
   let ax=0, ay=G - valve*BUOY;
   ax += inp.gate*GATE_ACC;
@@ -307,6 +317,12 @@ function stepState(st, inp, dt){
   ax -= DRAG*p.vx*Math.abs(p.vx) + LIN_DRAG_X*p.vx;
   ay -= DRAG*p.vy*Math.abs(p.vy) + LIN_DRAG_Y*p.vy;
   if(inp.hover) ay -= HOVER_DAMP*p.vy;
+  JETS.forEach((j,i)=>{
+    if(p.y>=j.y0 && p.y<=j.y1){
+      ay += (j.vy - p.vy)*JET_PULL;
+      if(!st.jetsSeen[i]){ st.jetsSeen[i]=true; st.events.push({kind:"click", text:j.hint}); }
+    }
+  });
   if(inp.brake){ ax -= 2.2*p.vx; ay -= 2.2*p.vy; }
   p.vx+=ax*dt; p.vy+=ay*dt;
   const sp=Math.hypot(p.vx,p.vy);
@@ -318,8 +334,14 @@ function stepState(st, inp, dt){
   collideRocks(st, vSafe);
   for(const cp of st.checkpoints){
     if(!cp.done && p.y>=cp.y){
-      cp.done=true; st.cpBonus+=150; st.air=Math.min(100, st.air+8);
-      st.events.push({kind:"checkpoint", text:"📍 체크포인트 통과! +150점 · 공기 +8%"});
+      cp.done=true; st.cpBonus+=150; st.air=Math.min(100, st.air+5);
+      st.events.push({kind:"checkpoint", text:"📍 체크포인트 통과! +150점 · 공기 +5%"});
+    }
+  }
+  for(const b of st.airBubbles){
+    if(!b.done && Math.hypot(p.x-(tubeCenter(b.y)+b.off), p.y-b.y) < 26){
+      b.done=true; st.bonus+=50; st.air=Math.min(100, st.air+5);
+      st.events.push({kind:"collect", text:"🫧 공기 방울! +50점 · 공기 +5%"});
     }
   }
   if(Math.hypot(p.x-DEST.x, p.y-DEST.y) < 50){ finish(st,true,""); return; }
@@ -520,6 +542,40 @@ function paint(st, dt, time){
     ctx.fillText(dir>0 ? "해류 →" : "← 해류", cx0, c.y0+18);
     ctx.restore();
   }
+  // 수직 해류 구간
+  for(const j of JETS){
+    if(j.y1<y0 || j.y0>y1) continue;
+    const cx0=tubeCenter((j.y0+j.y1)/2), hw=halfWidth((j.y0+j.y1)/2);
+    const down=j.vy>0;
+    ctx.save(); ctx.globalAlpha=0.12; ctx.fillStyle=down?"#ffb35c":"#6cf2c8";
+    ctx.fillRect(cx0-hw, j.y0, hw*2, j.y1-j.y0); ctx.restore();
+    ctx.save(); ctx.globalAlpha=0.7; ctx.strokeStyle=down?"#ffb35c":"#6cf2c8"; ctx.lineWidth=3;
+    ctx.fillStyle=down?"#ffb35c":"#6cf2c8"; ctx.font="bold 15px system-ui"; ctx.textAlign="center";
+    const dir=down?1:-1;
+    for(let yy=j.y0+30; yy<j.y1-16; yy+=52){
+      const off=((time*52 + yy)%104)-52;
+      const ay2=yy+off*dir*0.5;
+      for(const dx of [-38,0,38]){
+        ctx.beginPath();
+        ctx.moveTo(cx0+dx, ay2-9*dir); ctx.lineTo(cx0+dx, ay2+9*dir);
+        ctx.moveTo(cx0+dx, ay2+9*dir); ctx.lineTo(cx0+dx-5, ay2+2*dir);
+        ctx.moveTo(cx0+dx, ay2+9*dir); ctx.lineTo(cx0+dx+5, ay2+2*dir);
+        ctx.stroke();
+      }
+    }
+    ctx.fillText(j.label, cx0, j.y0+20);
+    ctx.restore();
+  }
+  // 공기 방울 수집품
+  for(const b of (st?st.airBubbles:AIR_BUBBLES.map(x=>({y:x.y,off:x.off,done:false})))){
+    if(b.done || b.y<y0-40 || b.y>y1+40) continue;
+    const bx=tubeCenter(b.y)+b.off, pulse=1+Math.sin(time*4+b.y)*0.1;
+    const g=ctx.createRadialGradient(bx-4, b.y-4, 1, bx, b.y, 15*pulse);
+    g.addColorStop(0,"rgba(220,250,255,0.95)"); g.addColorStop(0.6,"rgba(140,220,255,0.45)"); g.addColorStop(1,"rgba(140,220,255,0.08)");
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(bx, b.y, 15*pulse, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle="#bfeaff"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(bx, b.y, 15*pulse, 0, 6.2832); ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,0.9)"; ctx.beginPath(); ctx.arc(bx-5, b.y-6, 3.5, 0, 6.2832); ctx.fill();
+  }
   // 배관 벽 (암석)
   for(const side of [-1,1]){
     ctx.beginPath();
@@ -692,7 +748,8 @@ function title(){
     +'<div class="guide"><b>🎯 목표</b> — 60초 안에 초롱아귀를 심해 1,140m 아래 목적지까지 무사히 배달하세요.'
     +'<ol><li><b>부력 밸브</b>: 0%면 가라앉고, 100%면 떠올라요. 뜨고 가라앉는 것만으로 이동합니다.</li>'
     +'<li><b>수류 게이트 ◀ ▶</b>: 꾹 눌러 좌우로 미세요. 해류(→)를 타면 빠르게 이동해요.</li>'
-    +'<li><b>호버 · 브레이크</b>: 꾹 눌러 제자리 유지·감속. 캡슐 주위 속도 링이 <b>빨개지면 위험</b>!</li></ol></div>'
+    +'<li><b>호버 · 브레이크</b>: 꾹 눌러 제자리 유지·감속. 캡슐 주위 속도 링이 <b>빨개지면 위험</b>!</li>'
+    +'<li><b>수직 해류</b>: 하향류(주황 ↓)에선 밸브를 올리고, 상향류(초록 ↑)에선 밸브를 낮춰야 통과해요. 공기 방울은 모으면 +50점·공기 +5%.</li></ol></div>'
     +'<p>유리 캡슐 속 심해어는 <b>직접 조종할 수 없습니다.</b><br>'
     +'기포 노즐과 수류 게이트만으로 수압과 해류를 뚫고 배달하세요.</p><hr>'
     +'<p>🐠 오늘의 화물: <b>초롱아귀</b> · 내구도 ♥♥♥ · 공기 100%</p>'
@@ -715,7 +772,8 @@ function help(back){
     +'<li><b>브레이크 (꾹)</b>: 물의 저항을 키워 속도를 줄입니다. 고압 구간 진입 전에 쓰세요.</li></ul>'
     +'<p>⚠️ <b>속도 링</b>이 캡슐 주위에 뜹니다. 초록 안전 → 노랑 주의 → <b>빨강 점멸은 위험</b>. '
     +'수심이 깊어질수록 안전 속도가 낮아집니다. 안전 속도보다 빠르게 벽·암석에 부딪히면 캡슐이 깨집니다(♥ −1).</p>'
-    +'<p>💨 공기는 밸브를 열수록 빨리 닳습니다. 공기가 바닥나면 부력을 쓸 수 없습니다. 체크포인트를 지나면 공기가 조금 찹니다.</p>'
+    +'<p>🌊 <b>하향류(주황 ↓)</b>는 아래로 끌어당겨요. 밸브를 올리거나 호버로 속도를 잡으세요. <b>상향류(초록 ↑)</b>는 위로 밀어 올려서 밸브 25%로는 못 내려갑니다. 밸브를 0%로 낮춰 뚫으세요.</p>'
+    +'<p>💨 공기는 시간과 밸브 개방량에 따라 닳습니다. 공기가 바닥나면 부력을 쓸 수 없습니다. 체크포인트와 공기 방울(🫧 +50점)로 조금씩 채우세요.</p>'
     +'<p class="mono">키보드: 1~5 밸브 · ← → 게이트 · Space 호버 · B 브레이크 · P 일시정지</p>'
     +buttons([["back","돌아가기",1]]));
   bind("back",back);
@@ -729,7 +787,7 @@ function brief(){
     +'질량 1.25 · 캡슐 내구도 ♥♥♥ · 산소 소모율 보통<br>'
     +'깊은 바닷속에서만 사는 빛나는 물고기. 충격에 약하니 부드럽게 다뤄주세요.</div>'
     +'<p>📍 경로: 표층(저압) → 중층(고압) → 심층(초고압) · 총 수심 약 1,140m</p>'
-    +'<p>🌊 해류 구간 5곳 · 암석 7개 · 체크포인트 2곳 · 제한 시간 <b>60초</b></p>'
+    +'<p>🌊 해류 5곳 · 수직 해류 2곳(하향류·상향류) · 암석 7개 · 체크포인트 2곳 · 공기 방울 6개 · 제한 시간 <b>60초</b></p>'
     +'<p>점수 = 기본 400 + 남은 시간 + 내구도 보너스 + 잔여 공기 + 체크포인트</p>'
     +buttons([["go","출발!",1],["back2","처음으로"]]));
   bind("go",()=>{
@@ -776,9 +834,9 @@ function endGame(){
     ? [["기본 점수","400"],["남은 시간 보너스 (+15/초)",Math.ceil(timeLeft)*15+"  ("+timecode(timeLeft)+" 남음)"],
        ["내구도 보너스 (+250/♥)",st.hearts*250+"  (♥".repeat(st.hearts)+")"],
        ["잔여 공기 보너스 (+4/%)",Math.round(st.air)*4+"  ("+Math.round(st.air)+"%)"],
-       ["체크포인트",st.cpBonus]]
+       ["체크포인트",st.cpBonus],["공기 방울",st.bonus]]
     : [["도달 진행도",Math.round(clamp((st.cap.y-START_Y)/(DEST_Y-START_Y),0,1)*300)+"  (수심 "+Math.round(st.cap.y*0.5)+"m까지)"],
-       ["체크포인트",st.cpBonus]];
+       ["체크포인트",st.cpBonus],["공기 방울",st.bonus]];
   const endArt = st.cleared
     ? '<img src="./assets/treasure.svg" class="sheet-art" alt="심해 보물상자" width="200" height="160">'
     : '<img src="./assets/kelp.svg" class="sheet-art" alt="심해 해초" width="90" height="150">';
