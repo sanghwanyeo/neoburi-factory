@@ -74,7 +74,7 @@ small,.micro{font:10px/1.3 ui-monospace,monospace;letter-spacing:.09em}
 .telemetry{border:1px solid #fff;padding:4px 6px;display:flex;flex-direction:column;
   justify-content:center;overflow:hidden;min-width:0}
 .telemetry strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#trace{font:bold 16px/1.15 ui-monospace,monospace;letter-spacing:.13em;white-space:nowrap}
+#trace{font:bold 14px/1.15 ui-monospace,monospace;letter-spacing:.08em;white-space:nowrap}
 #signal{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rules{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .rules button{min-height:28px;padding:3px 6px;font-size:11px}
@@ -145,7 +145,7 @@ small,.micro{font:10px/1.3 ui-monospace,monospace;letter-spacing:.09em}
     <div class="rx">
       <div class="scope"><canvas id="crt" aria-label="수신기 파형"></canvas><small id="lock">RX / 대기</small></div>
       <div class="telemetry">
-        <small>REC / 최근 점멸</small>
+        <small>REC / 완료 묶음 [수신 중]</small>
         <strong id="id">접촉 없음</strong>
         <div id="trace" aria-label="수신된 모스 부호">대기</div>
         <small id="signal">수신 대기</small>
@@ -159,13 +159,13 @@ small,.micro{font:10px/1.3 ui-monospace,monospace;letter-spacing:.09em}
   </section>
   <section id="deck" aria-label="조작 데크">
     <div class="tuner">
-      <label for="dial"><small>주파수 · ±2 Hz 잠금 <span class="hint">· 휠 / ← →</span></small><output id="hz" for="dial">135.00 Hz</output></label>
+      <label for="dial"><small>주파수 · ±1 Hz 잠금 <span class="hint">· 휠 / ← →</span></small><output id="hz" for="dial">135.00 Hz</output></label>
       <input id="dial" type="range" min="10000" max="17000" step="1" value="13500" aria-label="수신 주파수">
       <div class="band" aria-hidden="true"><span id="bandwin" hidden></span></div>
     </div>
     <div class="deckactions">
       <button id="beacon" class="machine" aria-pressed="true"><small>01 / 등대 [L]</small><b id="beaconval">점등</b></button>
-      <button id="gate" class="machine" data-cover="closed"><small>02 / 방벽 [G]</small><b id="gateval">커버 닫힘</b></button>
+      <button id="gate" class="machine" data-cover="closed"><small>02 / 방벽 [G]</small><b id="gateval">커버 열기</b></button>
     </div>
   </section>
   <aside id="book" hidden>
@@ -234,29 +234,32 @@ function makeShift(seed,day){
   const random=rng(seed);
   const basis=day===1?13500:11800+Math.floor(random()*3800);
   const code=day===1?".-.":CODES[Math.floor(random()*CODES.length)];
-  const n=day<=2?6:7, ships=[];
+  const n=day<=2?7:8, ships=[];
   let z=0;
   function add(start,end,lane,type){
     const offset=type==="drift"?(random()<.5?-1:1)*(470+Math.floor(random()*160))
-      :Math.floor(random()*125)-62;
+      :Math.floor(random()*361)-180;
     const pattern=type==="rhythm"?code.slice(0,-1):code;
-    const tape=[];
+    const gapSec=type==="rhythm"?.5:.2, tape=[];
     let duration=0;
     for(const c of pattern){
       duration+=c==="."?.2:.6;
       tape.push({end:duration,c});
-      duration+=.2;
+      duration+=gapSec;
     }
-    duration+=.9;
-    const id="S"+String(++z).padStart(2,"0")+"-"+String(10+Math.floor(random()*90));
-    ships.push({id,start,end,lane,type,hz:basis+offset,tape,cycle:duration,pattern,
+    duration+=1.1-gapSec;
+    let suffix=10+Math.floor(random()*90);
+    if(((Math.floor(suffix/10)+suffix%10)%2===1)!==(type==="voice"))
+      suffix=Math.floor(suffix/10)*10+((suffix%10)^1);
+    const id="S"+String(++z).padStart(2,"0")+"-"+suffix;
+    ships.push({id,start,end,lane,type,hz:basis+offset,tape,cycle:duration,pattern,gapSec,
       gap:type==="rhythm",distort:type==="voice",oddHull:type==="hull",
       dist:0,outcome:""});
   }
   const advanced=day===3?["rhythm","voice"]:day===4?["rhythm","voice","drift"]:
     day===5?["voice","drift","hull"]:["rhythm","voice","drift","hull"];
   for(let i=0;i<n;i++){
-    const start=(n===6?4+i*28:3+i*24), end=start+(n===6?23:21);
+    const start=day<=2?4+i*24:3+i*21, end=start+(day<=2?20:18);
     let type="civil";
     if(day<=2){if((day===1?[1,4]:[1,3,5]).includes(i))type="rhythm"}
     else if(i===1||i===3||i===5) type=advanced[(i===1?0:i===3?1:2)+(day===6?1:0) < advanced.length
@@ -269,7 +272,8 @@ function makeShift(seed,day){
   }
   return {seed,day,basis,code,ships,t:0,fuel:100,hp:2,trust:100,score:0,
     dial:basis-650,aim:0,lit:true,cover:false,gateUntil:0,readyAt:0,gateLane:0,
-    focus:null,over:false,passed:false,log:[],events:[]};
+    focus:null,over:false,passed:false,log:[],events:[],
+    rec:{id:null,done:"",partial:"",cycle:-1,count:0}};
 }
 const active = s => s.ships.filter(q=>!q.outcome&&s.t>=q.start&&s.t<q.end);
 const selected = s => active(s).find(q=>q.id===s.focus)||active(s)[0]||null;
@@ -281,14 +285,21 @@ function command(s,action,value){
   }
   if(action==="dial"){s.dial=clamp(Math.round(value),10000,17000);return true}
   if(action==="aim"){s.aim=clamp(value,-.5,.5);return true}
-  if(action==="focus"){if(active(s).some(q=>q.id===value)){s.focus=value;return true}return false}
+  if(action==="focus"){
+    if(active(s).some(q=>q.id===value)){
+      if(s.rec.id!==value)s.rec={id:value,done:"",partial:"",cycle:-1,count:0};
+      s.focus=value;return true;
+    }
+    return false;
+  }
   if(action==="gate"){
+    if(s.t<s.gateUntil-1e-7)return false;
     if(s.t+1e-7<s.readyAt)return false;
     if(!s.cover){s.cover=true;return true}
     const q=selected(s);
     if(!q)return false;
-    s.cover=false;s.gateLane=q.lane;s.gateUntil=s.t+5;s.readyAt=s.t+15;
-    s.events.push({kind:"gate",text:(q.lane<0?"좌현":"우현")+" 방벽 폐쇄 · 5초"});
+    s.cover=false;s.gateLane=q.lane;s.gateUntil=q.end;s.readyAt=s.t+15;
+    s.events.push({kind:"gate",text:(q.lane<0?"좌현":"우현")+" 방벽 차단 · 판정까지 유지"});
     return true;
   }
   return false;
@@ -309,6 +320,30 @@ function adjudicate(s,q){
   const item={kind:q.outcome,text,id:q.id,type:q.type,t:q.end};
   s.log.push(item);s.events.push(item);
 }
+function checksumOk(id){const n=id.slice(-2);return (+n[0]+ +n[1])%2===0}
+function recordInterval(s,t0,t1){
+  const q=s.ships.find(w=>!w.outcome&&w.start<=t0&&t0<w.end&&w.id===s.focus)
+    ||s.ships.find(w=>!w.outcome&&w.start<=t0&&t0<w.end)||null;
+  if(!q){if(s.rec.id!==null)s.rec={id:null,done:"",partial:"",cycle:-1,count:0};return}
+  if(s.rec.id!==q.id)s.rec={id:q.id,done:"",partial:"",cycle:-1,count:0};
+  if(Math.abs(s.dial-q.hz)>100)return;
+  const r=s.rec, k0=Math.max(0,Math.floor((t0-q.start)/q.cycle)),
+    k1=Math.max(0,Math.floor((t1-q.start)/q.cycle));
+  for(let k=k0;k<=k1;k++)for(const part of q.tape){
+    const at=q.start+k*q.cycle+part.end;
+    if(at<=t0||at>t1)continue;
+    if(k!==r.cycle){
+      if(r.cycle>=0&&r.count===q.pattern.length)r.done=r.partial;
+      r.partial="";r.count=0;r.cycle=k;
+    }
+    r.partial+=part.c;r.count++;
+  }
+}
+function recView(s,q){
+  if(!q||!s||s.rec.id!==q.id)return {done:"",partial:""};
+  const r=s.rec, full=r.count===q.pattern.length;
+  return {done:r.done||(full?r.partial:""),partial:full?"":r.partial};
+}
 function tick(s,dt){
   if(s.over||!(dt>0))return;
   const stop=Math.min(180,s.t+dt);
@@ -323,6 +358,7 @@ function tick(s,dt){
       s.fuel=Math.max(0,s.fuel-powered*FUEL_BURN);
       if(s.fuel<1e-8){s.fuel=0;s.lit=false}
     }
+    recordInterval(s,s.t,end);
     s.t=end;
   };
   for(const q of s.ships){
@@ -338,16 +374,16 @@ function tick(s,dt){
   }
 }
 function morse(q,t){
-  if(!q)return {on:false,text:"",sym:""};
+  if(!q)return {on:false,text:"",sym:"",done:"",partial:""};
   const elapsed=Math.max(0,t-q.start), phase=elapsed%q.cycle;
   let from=0,on=false,text="",sym="";
   for(const part of q.tape){
     if(phase>=from&&phase<part.end){on=true;sym=part.c}
     if(phase>=part.end)text+=part.c;
-    from=part.end+.2;
+    from=part.end+(q.gapSec??.2);
   }
   if(!text&&elapsed>=q.cycle)text=q.pattern;
-  return {on,text,sym};
+  return {on,text,sym,done:elapsed>=q.cycle?q.pattern:"",partial:text};
 }
 function boatX(q){return q.lane*(.30-.105*q.dist)}
 function lightning(s){return !!s&&s.day===6&&(s.t+.7)%3.8<.38}
@@ -356,8 +392,9 @@ function revealed(s,q,steady=false){
 }
 function reception(s,q){
   if(!q)return {quality:0,locked:false,warped:false};
-  const error=Math.abs(s.dial-q.hz);
-  return {quality:Math.exp(-error/320),locked:error<=200,warped:q.distort};
+  const error=Math.abs(s.dial-q.hz), locked=error<=100;
+  return {quality:locked?1-error/400:Math.max(0,.30-error/2000),
+    locked,warped:locked&&q.distort};
 }
 
 /* ART / procedural raster programs */
@@ -647,25 +684,25 @@ function title(){
   const top=store.get("campaignBest",0),best=Number.isFinite(top)?top:0;
   const saved=savedCampaign();
   const glmsg=graphicsError?'<p role="alert">WebGL2를 열지 못했습니다. 하드웨어 가속이 켜진 브라우저에서 다시 열어 주세요.</p>':"";
-  const acts=[...(saved?[["cont","이어하기 (DAY "+saved.day+")",1]]:[]),
-    ["new",saved?"새 캠페인":"캠페인 시작",saved?0:1],["daily","오늘의 교대"],["how","조작 안내"],["lab","검증실"]];
+  const acts=[...(saved?[["cont","이어하기 (DAY "+saved.day+" · 누적 "+saved.score+"점)",1]]:[]),
+    ["new",saved?"새 캠페인":"캠페인 시작",saved?0:1],["daily","오늘의 교대"],["how","조작 안내"]];
   show(`<small>항만청 기밀 · 야간 근무 기록 № 01</small>
     <h1>1비트 신호수<br>마지막 등대</h1>
     <p>안개 속에서 배가 등불을 깜빡인다.<br>규칙을 흉내 낼 줄 아는 건 사람뿐이 아니다.</p><hr>
-    <p><b>7일 캠페인</b> / 교대당 3분 · 최고 누적 ${best}점</p>
+    <p><b>7일 캠페인</b> / 교대당 3분 · 캠페인 완주 최고 ${best}점${saved?" · 진행 중 DAY "+saved.day+" 누적 "+saved.score+"점":""}</p>
     <p><b>일일 교대</b> / ${today()} UTC · 같은 날짜, 같은 선박</p>${glmsg}
     ${buttons(acts)}`);
   bind("cont",()=>{if(graphicsError||!saved)return;sound.open();campaign=saved.day;runScore=saved.score;brief(campaign,true)});
   bind("new",()=>{if(graphicsError)return;sound.open();store.put("campaignSave",null);campaign=1;runScore=0;brief(1,true)});
   bind("daily",()=>{if(graphicsError)return;sound.open();dailyKey=today();brief(7,false)});
-  bind("how",()=>help(title));bind("lab",lab);
+  bind("how",()=>help(title));
 }
 function help(back){
   show(`<small>OPERATOR MANUAL</small><h2>선박을 들이기 전에</h2>
-    <p><b>1. 점멸 대조.</b> 짧은 빛은 ·, 긴 빛은 —. 수신기에 찍힌 한 묶음을 금일 암호와 비교하세요.</p>
-    <p><b>2. 주파수 대조.</b> 다이얼 또는 ← →로 맞춥니다. 기준 대역을 벗어나야 잠기거나, 잠금 상태에서 파형에 스파이크가 섞이면 의심하세요. 소리를 꺼도 판별할 수 있습니다.</p>
-    <p><b>3. 선체 확인.</b> 해상을 드래그하거나 관측창 아래 탐조등 슬라이더를 움직입니다. 정상선에는 갑판과 조타실만 보입니다. 정전 때는 번개가 선체를 드러냅니다.</p>
-    <p><b>판정.</b> 정상선은 도착할 때 점등 유지. 미믹은 소등하고, 남은 시간이 <b>5초 이하</b>일 때 커버를 열고 방벽을 한 번 더 누르세요. 방벽은 선택한 선박의 항로만 막습니다.</p>
+    <p><b>1. 주파수 튜닝.</b> 선박마다 주파수가 다릅니다. 다이얼 또는 ← →로 ±1 Hz 안에 맞춰 <b>잠금</b>해야 REC가 기록되고 파형이 선명해집니다. 미잠금 상태에서는 잡음만 보입니다. 정상 신호는 기준 ±1.8 Hz 안에서 잠기고, 대역 밖에서만 잠기면 의심하세요. 잠금 상태에서 파형에 스파이크가 섞여도 의심하세요. 소리를 꺼도 판별할 수 있습니다.</p>
+    <p><b>2. 점멸 대조.</b> 짧은 빛은 ·, 긴 빛은 —. REC의 완료 묶음은 상시 표시되고, 대괄호 안은 수신 중인 부분입니다. 완료 묶음을 금일 암호와 비교하세요. 끝 음이 빠지거나 음 간격이 느리면 의심하세요.</p>
+    <p><b>3. 선체·ID 확인.</b> 해상을 드래그하거나 탐조등 슬라이더로 조준하면 선체와 선박 ID가 보입니다. 정상 ID는 뒷자리 두 숫자 합이 짝수입니다. 정상선에는 갑판과 조타실만 보입니다. 정전 때는 번개가 선체와 ID를 드러냅니다.</p>
+    <p><b>판정.</b> 정상선은 점등 유지로 입항시킵니다. 미믹은 소등하고 커버를 열어 레버를 당기세요. 방벽은 선택한 항로를 그 선박의 판정 시점까지 차단하므로 일찍 당겨도 유효하고, 재기동은 당긴 시점부터 15초입니다. 소등만으로는 미믹을 막을 수 없고, 민간선이 차단된 항로로 도착하면 회항합니다.</p>
     <p>소등하면 배의 화면상 전진이 멈추지만 판정 시계는 계속 갑니다. 교대 통과에는 내구도 1 이상, 신뢰 40 이상, 민간선 입항 1회 이상이 필요합니다.</p>
     <p class="mono">L 점등 / G 방벽 / R 수첩 / 1·2 선박 선택 / Esc 일시정지</p>
     ${buttons([["helpback","돌아가기",1]])}`);
@@ -679,19 +716,23 @@ function brief(day,isCampaign){
   s=makeShift(seedFor(day,isCampaign),day);
   headline="전보 수신 · 근무 시작을 기다립니다";
   const hints=[
-    "점멸을 먼저 확인하세요. 오늘의 미믹은 암호 끝을 놓칩니다.",
-    "정상선은 끊임없이 같은 묶음을 반복합니다. 끝까지 한 차례 들어보세요.",
-    "정상 암호를 보낸 배라도 잠금 상태의 파형이 찢어지면 의심하세요.",
-    "대역 밖에서만 잠기는 신호가 섞입니다. 수첩의 기준을 믿으세요.",
-    "조준해서 선체를 보세요. 수면 아래로 뻗는 윤곽이 단서입니다.",
-    "폭풍으로 탐조등이 꺼집니다. 번개가 들어오는 순간 선체가 드러납니다.",
+    "다이얼을 맞춰 잠금한 뒤 점멸을 확인하세요. 오늘의 미믹은 암호 끝을 놓치고 음 간격도 느립니다.",
+    "선박마다 주파수가 다릅니다. 매번 튜닝해 REC 완료 묶음을 끝까지 한 차례 받으세요.",
+    "정상 암호를 보낸 배라도 잠금 상태의 파형이 찢어지거나 ID 체크섬이 어긋나면 의심하세요.",
+    "대역 밖에서만 잠기는 신호가 섞입니다. 수첩의 기준 ±1.8 Hz를 믿으세요.",
+    "조준해서 선체와 ID를 보세요. 수면 아래로 뻗는 윤곽이 단서입니다.",
+    "폭풍으로 탐조등이 꺼집니다. 번개가 들어오는 순간 선체와 ID가 드러납니다.",
     "마지막에 좌우 두 척이 겹칩니다. 도착 순서와 방벽을 걸 항로를 확인하세요."
   ];
   const localBest=Number(store.get("daily."+dailyKey,0))||0;
   show(`<small>${isCampaign?"00:00 / 항만청 전보":dailyKey+" / DAILY SHIFT · 최고 "+localBest+"점"}</small>
     <h2>${isCampaign?"DAY "+day+" · "+CODENAME[day-1]:"일일 교대 · 양각 접근"}</h2>
     <p class="mono"><b>${freq(s.basis)} Hz</b> 기준 / 허가 암호 <b>${marks(s.code)}</b></p>
-    <p>${hints[day-1]}</p><p>교대 03:00 · 내구도 2 · 방벽 재기동 15초</p>
+    <p>${hints[day-1]}</p>
+    <p>정상선은 <b>점등 유지</b>로 입항시킵니다.</p>
+    <p>미믹은 <b>소등 + 해당 항로 방벽 차단</b>이 모두 필요합니다. 소등만으로는 막을 수 없습니다.</p>
+    ${day>=3?`<p>선박 ID는 탐조등으로 조준해야 보입니다. 뒷자리 두 숫자 합이 <b>짝수</b>여야 정상입니다.</p>`:""}
+    <p>교대 03:00 · 내구도 2 · 방벽 재기동 15초</p>
     ${buttons([["begin","근무 시작",1],["briefhelp","조작 안내"],["leave","처음으로"]])}`);
   bind("begin",()=>{
     sound.open();mode="play";lastFrame=performance.now();hide();pulseKey="";impact=0;
@@ -744,15 +785,26 @@ function endShift(){
   const words=complete?"새벽이 밝았다":s.passed?"교대 통과":s.hp===0?"등대의 불이 꺼졌다":"관제 임무 실패";
   const cause=s.passed?"":s.hp===0?"발전기가 파괴되었습니다.":"신뢰가 40 미만이거나 입항한 민간선이 없습니다.";
   const incidents=s.log.filter(e=>e.kind==="reject"||e.kind==="breach").slice(-3);
+  const shareText=`1비트 신호수 ${campaignMode?"DAY "+briefDay:"일일 교대"} — ${words} · ${s.score}점 (입항 ${counts.rescue} · 격퇴 ${counts.repel} · 회항 ${counts.reject} · 침투 ${counts.breach}) 신뢰 ${s.trust} · 내구도 ${s.hp}`;
   show(`<small>항만청 / 교대 결산</small><h2>${words}</h2>
     <p>입항 ${counts.rescue} · 격퇴 ${counts.repel} · 회항 ${counts.reject} · 침투 ${counts.breach}</p>
     <p><b>${s.score}점</b>${campaignMode?" / 캠페인 누적 "+runScore+"점":""} · 신뢰 ${s.trust} · 내구도 ${s.hp}</p>
     ${cause?`<p>${cause}</p>`:""}
     ${incidents.length?`<hr><small>오판 기록</small>${incidents.map(e=>`<p class="mono">${timecode(e.t)} ${e.id} / ${TYPE[e.type]}</p>`).join("")}`:""}
-    ${buttons(s.passed&&campaignMode&&!complete?[["next","다음 교대",1],["leave","처음으로"]]:
-      [[s.passed?"leave":"retry",s.passed?"처음으로":"재도전",1],...(!s.passed?[["leave","처음으로"]]:[])])}`);
+    ${buttons(s.passed&&campaignMode&&!complete?[["next","다음 교대",1],["share","결과 복사"],["leave","처음으로"]]:
+      [[s.passed?"leave":"retry",s.passed?"처음으로":"재도전",1],["share","결과 복사"],...(!s.passed?[["leave","처음으로"]]:[])])}`);
   bind("next",()=>{campaign++;brief(campaign,true)});
   bind("retry",()=>brief(briefDay,campaignMode));bind("leave",title);
+  bind("share",async()=>{
+    const btn=$("share");
+    try{await navigator.clipboard.writeText(shareText);btn.textContent="결과 복사됨"}
+    catch{
+      const ta=document.createElement("textarea");ta.value=shareText;
+      document.body.append(ta);ta.select();
+      let done=false;try{done=document.execCommand("copy")}catch{}
+      ta.remove();btn.textContent=done?"결과 복사됨":"복사 실패";
+    }
+  });
 }
 function interact(action,val){
   if(mode!=="play")return;
@@ -760,7 +812,7 @@ function interact(action,val){
     if(action==="beacon")sound.note(s.lit?235:112,.12,.12,"triangle");
     if(action==="gate"&&s.cover)sound.note(290,.07,.10,"square",.66);
   }else if(action==="gate"){
-    headline=s.t<s.readyAt?"방벽 재기동 대기 중":"방벽을 내릴 항로에 접촉선이 없습니다";
+    headline=s.t<s.gateUntil?"방벽 차단 중 · 판정까지 유지됩니다":s.t<s.readyAt?"방벽 재기동 대기 중":"방벽을 내릴 항로에 접촉선이 없습니다";
     sound.note(98,.08,.07,"triangle");
   }
 }
@@ -770,9 +822,10 @@ function notebook(){
   if(mode!=="play")return;
   const b=$("book"), next=b.hidden;
   if(!next){closeBook();return}
-  $("booktext").innerHTML=`<p><b>${freq(s.basis)} Hz</b> 기준 · 허가 암호 <b>${marks(s.code)}</b></p>
-    <p>정상 수신은 매끈한 파형. 끝 음 누락, 대역 이탈, 불규칙 스파이크, 기형 선체를 대조하세요.</p>
-    <p>미믹: 소등 → 도착 5초 이내 → 선택한 항로 방벽 2단 조작. 수첩을 읽는 동안에도 교대는 계속됩니다.</p>`;
+  $("booktext").innerHTML=`<p><b>${freq(s.basis)} Hz</b> 기준 ±1.8 Hz · 허가 암호 <b>${marks(s.code)}</b></p>
+    <p>선박마다 다이얼을 ±1 Hz 안에 맞춰 잠금해야 REC와 파형이 유효합니다. REC 완료 묶음은 상시, 대괄호 안은 수신 중 부분입니다.</p>
+    <p>끝 음 누락·느린 음 간격, 대역 밖 잠금, 불규칙 스파이크, 기형 선체를 대조하세요.${s.day>=3?" 탐조등으로 본 ID 뒷자리 두 숫자 합은 짝수여야 정상입니다.":""}</p>
+    <p>정상선은 점등 유지. 미믹은 소등 + 커버 열기 → 레버 당기기. 방벽은 판정까지 차단 유지, 재기동 15초. 소등만으로는 막을 수 없습니다. 수첩을 읽는 동안에도 교대는 계속됩니다.</p>`;
   b.hidden=false;$("bookbtn").setAttribute("aria-expanded","true");
 }
 bind("bookbtn",notebook);bind("bookclose",closeBook);
@@ -841,7 +894,7 @@ function sync(q,r,m){
   set("hz",freq(s?.dial??13500)+" Hz");
   const bw=$("bandwin");
   if(s){
-    const lo=clamp((s.basis-200-10000)/7000*100,0,100), hi=clamp((s.basis+200-10000)/7000*100,0,100);
+    const lo=clamp((s.basis-180-10000)/7000*100,0,100), hi=clamp((s.basis+180-10000)/7000*100,0,100);
     bw.style.left=lo.toFixed(2)+"%";bw.style.width=(hi-lo).toFixed(2)+"%";bw.hidden=false;
   }else bw.hidden=true;
   if(s&&+$("dial").value!==s.dial)$("dial").value=s.dial;
@@ -851,14 +904,17 @@ function sync(q,r,m){
   set("mute",sound.muted?"소리 끔":"소리 켬");
   $("mute").setAttribute("aria-pressed",String(sound.muted));
   $("gate").dataset.cover=s?.cover?"open":"closed";
-  const closed=s&&s.t<s.gateUntil,cool=s&&s.t<s.readyAt;
-  set("gateval",closed?"차단 "+Math.ceil(s.gateUntil-s.t)+"초":cool?
-    "대기 "+Math.ceil(s.readyAt-s.t)+"초":s?.cover?"레버 당기기":"커버 닫힘");
-  $("gate").disabled=!!cool;
-  set("id",q?q.id+" / "+(q.lane<0?"좌현":"우현"):"접촉 없음");
-  set("trace",marks(m.text)||(q?"…":"대기"));
-  set("lock",q?(r.locked?"RX / 잠금":"RX / 탐색"):"RX / 대기");
-  set("signal",q?(revealed(s,q,reduced)?"선체 관측 중":s.day===6?"탐조등 정전":"안개 속 접근"):"수신 대기");
+  const latched=s&&s.t<s.gateUntil,cool=s&&s.t<s.readyAt;
+  set("gateval",latched?"차단 중 · "+(s.gateLane<0?"좌현":"우현"):cool?
+    "재기동 "+Math.ceil(s.readyAt-s.t)+"초":s?.cover?"레버 당기기":"커버 열기");
+  $("gate").disabled=!!(latched||cool);
+  const seen=q&&revealed(s,q,reduced), rec=recView(s,q);
+  set("id",q?(seen?q.id:"S??-??")+" / "+(q.lane<0?"좌현":"우현"):"접촉 없음");
+  set("trace",!q?"대기":r.locked?
+    (rec.done?marks(rec.done)+" ["+marks(rec.partial||"…")+"]":"["+marks(rec.partial||"…")+"]"):
+    (rec.done?marks(rec.done)+" ▒▒":"▒▒▒ 잡음"));
+  set("lock",q?(r.locked?"RX / 잠금":"RX / 탐색 · 잡음"):"RX / 대기");
+  set("signal",q?(seen?"선체·ID 관측 중":s.day===6?"탐조등 정전 · 번개 대기":"안개 속 접근 · 탐조등 조준"):"수신 대기");
   set("ticker",headline);
   const A=s?active(s):[], next=s?.ships.find(w=>!w.outcome&&w.start>s.t);
   set("arrival",q?`${q.lane<0?"좌현":"우현"} / 판정까지 ${Math.ceil(q.end-s.t)}초`:
@@ -922,7 +978,7 @@ function frame(now){
   const q=s?selected(s):null,r=s?reception(s,q):reception(null,null),m=morse(q,s?.t||0);
   sound.update(s,q,r,mode==="play");
   if(mode==="play"){
-    const key=q&&m.on?q.id+":"+m.sym:"";
+    const key=q&&m.on&&r.locked?q.id+":"+m.sym:"";
     if(key&&key!==pulseKey)sound.note(840,m.sym==="-"?.42:.12,.055);
     pulseKey=key;
     if(r.locked&&!lastDialLock){try{navigator.vibrate?.(18)}catch{}}
@@ -979,6 +1035,46 @@ function selfTest(){
     ok(!morse(q,q.start+1.01).on);
     ok(morse(q,q.start+1.45).text===".-.");
   });
+  test("리듬 미믹: 마지막 음 누락 + 음 간격 0.5초 (정상 0.2초)",()=>{
+    const [s,q]=lone("rhythm");
+    ok(q.pattern===s.code.slice(0,-1)&&q.gapSec===.5);
+    const gap=q.tape[1].end-q.tape[0].end-(q.pattern[1]==="."?.2:.6);
+    ok(Math.abs(gap-.5)<1e-9,"gap "+gap);
+    const [,c]=lone("civil");ok(c.gapSec===.2);
+  });
+  test("일정 척수·간격·체류 (Day1~2 7척 24/20초, Day3~7 8슬롯 21/18초)",()=>{
+    for(const day of [1,2]){const s=makeShift(7,day);
+      ok(s.ships.length===7&&s.ships[1].start-s.ships[0].start===24
+        &&s.ships[0].end-s.ships[0].start===20,"day "+day)}
+    for(const day of [3,4,5,6]){const s=makeShift(7,day);
+      ok(s.ships.length===8&&s.ships[1].start-s.ships[0].start===21
+        &&s.ships[0].end-s.ships[0].start===18,"day "+day)}
+    const s7=makeShift(7,7);ok(s7.ships.length===9);
+    const pair=s7.ships.slice(-2);
+    ok(pair[0].lane===-1&&pair[1].lane===1&&pair[1].end-pair[0].end===5);
+  });
+  test("ID 체크섬: voice만 위반 / 주파수 편차 범위",()=>{
+    for(let seed=1;seed<=20;seed++)for(let day=1;day<=7;day++){
+      const s=makeShift(murmur("ID-"+seed+"-"+day),day);
+      for(const q of s.ships){
+        ok(checksumOk(q.id)===(q.type!=="voice"),q.id+" "+q.type);
+        const off=Math.abs(q.hz-s.basis);
+        ok(q.type==="drift"?off>=470&&off<=629:off<=180,q.type+" "+off);
+      }
+    }
+  });
+  test("잠금 게이팅: 미잠금 REC 무기록·잡음, 잠금 후 완료 묶음 래치",()=>{
+    const [s,q]=lone("voice");
+    ok(!reception(s,q).locked&&!reception(s,q).warped&&reception(s,q).quality<.35);
+    advance(s,6);
+    ok(recView(s,q).done===""&&recView(s,q).partial==="");
+    command(s,"dial",q.hz);
+    ok(reception(s,q).locked&&reception(s,q).warped&&reception(s,q).quality>.7);
+    advance(s,6+q.cycle*2);
+    ok(recView(s,q).done===q.pattern,JSON.stringify(recView(s,q)));
+    const done=recView(s,q).done;advance(s,s.t+1);
+    ok(recView(s,q).done===done);
+  });
   test("점등 정상선: +100, 연료 보급, 내구도 유지",()=>{
     const [s,q]=lone("civil");s.fuel=60;advance(s,20);
     ok(q.outcome==="rescue"&&s.score===100&&s.fuel===62&&s.hp===2);
@@ -991,48 +1087,61 @@ function selfTest(){
     const [s,q]=lone("civil");command(s,"beacon");advance(s,20);
     ok(q.dist===0&&q.outcome==="reject"&&s.trust===80&&s.t===20);
   });
-  test("방벽 2단 조작·5초 경계·15초 재기동",()=>{
-    const [s,q]=lone("voice");advance(s,15);command(s,"beacon");
+  test("방벽 래치: 일찍 당겨도 판정까지 차단 유지",()=>{
+    const [s,q]=lone("voice");advance(s,2);command(s,"beacon");
     ok(command(s,"gate")&&s.cover&&s.gateUntil===0);
-    ok(command(s,"gate")&&s.gateUntil===20&&s.readyAt===30);
+    ok(command(s,"gate")&&s.gateUntil===20&&s.readyAt===17);
+    ok(!command(s,"gate"));
     advance(s,20);ok(q.outcome==="repel"&&s.score===250);
-    ok(!command(s,"gate"));advance(s,30);ok(command(s,"gate"));
+    ok(command(s,"gate")&&s.cover);
   });
-  test("일찍 닫은 방벽 / 반대 항로는 미믹을 막지 못함",()=>{
-    const [a,q]=lone("voice");advance(a,14);command(a,"beacon");command(a,"gate");command(a,"gate");
-    advance(a,20);ok(q.outcome==="breach"&&a.hp===1);
-    const [b,w]=lone("voice");b.lit=false;b.gateLane=-1;b.gateUntil=22;b.readyAt=32;
-    advance(b,20);ok(w.outcome==="breach");
+  test("방벽 재기동: 당긴 시점부터 15초",()=>{
+    const [s,q]=lone("voice");advance(s,15);command(s,"beacon");
+    command(s,"gate");command(s,"gate");
+    ok(s.gateUntil===20&&s.readyAt===30);
+    advance(s,20);ok(q.outcome==="repel"&&s.score===250);
+    ok(!command(s,"gate"));advance(s,29);ok(!command(s,"gate"));
+    advance(s,30);ok(command(s,"gate")&&s.cover);
+  });
+  test("민간선 차단 항로 회항(신뢰-20) / 반대 항로 방벽은 미믹 못 막음",()=>{
+    const [a,q]=lone("civil");advance(a,2);command(a,"gate");command(a,"gate");
+    advance(a,20);ok(q.outcome==="reject"&&a.trust===80);
+    const [b,w]=lone("voice");b.lit=false;b.gateLane=-1;b.gateUntil=20;b.readyAt=17;
+    advance(b,20);ok(w.outcome==="breach"&&b.hp===1);
   });
   test("두 번 침투하면 즉시 종료",()=>{
     const s=makeShift(71,1);advance(s,180);
     ok(s.over&&!s.passed&&s.hp===0&&s.t<180);
   });
-  test("±2.00 Hz 잠금 경계 / 0.01 Hz 조정",()=>{
-    const [s,q]=lone("voice");command(s,"dial",q.hz+200);
+  test("±1.00 Hz 잠금 경계 / 0.01 Hz 조정",()=>{
+    const [s,q]=lone("voice");command(s,"dial",q.hz+100);
     ok(reception(s,q).locked);command(s,"dial",s.dial+1);
     ok(!reception(s,q).locked);
   });
-  test("단서 판독 봇: 12개 시드 × 7일, 84교대",()=>{
+  test("단서 판독 봇: 튜닝→REC→ID/선체→판정, 12개 시드 × 7일, 84교대",()=>{
     for(let seed=1;seed<=12;seed++)for(let day=1;day<=7;day++){
       const s=makeShift(murmur("QA-"+seed+"-"+day),day);
       for(const q of s.ships){
-        advance(s,q.end-2);
+        advance(s,Math.min(q.end-6,Math.max(s.t,q.start+1)));
         command(s,"focus",q.id);
-        // Scan the authorized band first; do not consult internal vessel.type.
+        // Tune across the authorized band; do not consult internal vessel.type.
         let found=false,warped=false;
-        for(let f=s.basis-190;f<=s.basis+190;f+=20){
+        for(let f=s.basis-180;f<=s.basis+180;f+=20){
           command(s,"dial",f);const rx=reception(s,q);
           if(rx.locked){found=true;warped=rx.warped;break}
         }
         command(s,"aim",boatX(q));
-        const finalMark=q.tape.at(-1).end+.05;
-        const cycles=Math.floor((s.t-q.start-finalMark)/q.cycle);
-        const observed=morse(q,q.start+cycles*q.cycle+finalMark).text;
+        // Stay locked until REC latches one full cycle.
+        if(found)advance(s,Math.min(q.end-.2,s.t+q.cycle*2+.5));
+        const observed=recView(s,q).done;
         const odd=revealed(s,q,true)&&q.oddHull;
-        const suspect=observed!==s.code||!found||warped||odd;
+        const badId=revealed(s,q,true)&&!checksumOk(q.id);
+        const suspect=!found||warped||odd||badId||observed!==s.code;
         if(suspect===s.lit)command(s,"beacon");
-        if(suspect){command(s,"gate");command(s,"gate")}
+        if(suspect){
+          ok(command(s,"gate"),`gate cover seed ${seed}, day ${day}, ${q.id}`);
+          ok(command(s,"gate"),`gate pull seed ${seed}, day ${day}, ${q.id}`);
+        }
         advance(s,q.end);
         ok(q.outcome==="rescue"||q.outcome==="repel",`seed ${seed}, day ${day}, ${q.id}`);
         if(!s.lit)command(s,"beacon");
@@ -1059,7 +1168,9 @@ function lab(){
       if(q.end<=155)q.outcome="rescue";
       else if(q.start<=155){q.outcome="";q.dist=.59}
     }
-    const q=selected(s);if(q){s.dial=q.hz;s.aim=boatX(q)}
+    const q=selected(s);
+    if(q){s.dial=q.hz;s.aim=boatX(q);
+      s.rec={id:q.id,done:q.pattern,partial:"",cycle:0,count:q.pattern.length}}
     headline="검증용 화면 · Esc 또는 Ⅱ 버튼으로 검증실 복귀";
     $("shade").hidden=true;
     $("ocean").focus();
@@ -1085,7 +1196,8 @@ if(window.Neoburi){
     onSaveReset:()=>{store.put("campaignSave",null);if(mode==="title")title();}
   }).then(()=>window.Neoburi.load("default","1bit-signalman")).then(applyCloud);
 }
-title();requestAnimationFrame(frame);
+if(new URLSearchParams(location.search).has("lab"))lab();else title();
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
