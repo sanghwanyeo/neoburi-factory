@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-12T03:24:31.000Z",
-  "count": 13,
+  "updatedAt": "2026-12-12T09:51:25.000Z",
+  "count": 12,
   "prototypes": [
     {
       "id": "1bit-signalman",
@@ -79,22 +79,6 @@
       "status": "proto_ready",
       "path": "./echo-library/",
       "updatedAt": "2026-12-12T02:35:27.196Z",
-      "promotedWorker": null,
-      "hubUrl": null
-    },
-    {
-      "id": "dice-forge",
-      "title": "주사위 대장간: 톱니 군단",
-      "platform": "모바일 / 웹",
-      "genre": "주사위 덱빌딩 오토배틀러",
-      "summary": "상점에서 주사위 6면 부품을 구매·합성해 십자가 전개도에 장착하고, 인접 면 시너지 확률 엔진으로 봇 군단과 오토배틀을 벌이는 5라운드 단판 덱빌딩 배틀러. 연쇄 기어 발동 시 인접 4면 효과가 동시 폭발한다.",
-      "grade": "B",
-      "score": 69,
-      "steamTarget": false,
-      "steamCandidate": true,
-      "status": "proto_ready",
-      "path": "./dice-forge/",
-      "updatedAt": "2026-12-12T02:35:27.191Z",
       "promotedWorker": null,
       "hubUrl": null
     },

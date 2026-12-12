@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12T03:24:31.000Z",
+  "updatedAt": "2026-12-12T09:51:15.000Z",
   "items": [
     {
       "id": "window-cleaner",
@@ -369,37 +369,6 @@
       "status": "proto_ready",
       "summary": "4x4 마도서에 [주어][동사][수식어] 문장 조각과 여백 인장을 배치하고 책갈피가 줄 단위로 스캔하며 자동 영창하는 로그라이크. 클리어한 금서 스냅샷으로 타 유저 고스트와 비동기 대결",
       "title": "메아리 도서관: 금서 편찬 로그라이크"
-    },
-    {
-      "architecture": "단일 HTML 파일, 인라인 CSS/JS, 외부 의존성 없음. 십자가 전개도 인접 그래프(기획서 명세 그대로) 기반 시너지 엔진, 턴제 오토배틀 시뮬레이터, Neoburi SDK 연동(init/submitScore/save/loadLocal).",
-      "bm": "원문 BM은 보상형 광고 3종(리롤 무료/벤치 슬롯/부활) + 정산 전면 광고. Proto에는 미구현이며, 구조상 라운드 정산·리롤·부활 지점에 광고 훅을 붙일 수 있다.",
-      "createdAt": "2026-12-10",
-      "genre": "주사위 덱빌딩 오토배틀러",
-      "grade": "B",
-      "hubUrl": null,
-      "id": "dice-forge",
-      "ideaPath": null,
-      "notes": "Drive 세부기획서 기반 (문서ID 1Bidj2F7dwC4rHyCFAyrWm7SN27jti8SnCKVZ-3AHZgQ). scores는 기획서 자가평가(S 96/100)를 베끼지 않고 proto 기준으로 정직하게 재평가. 근거는 notes.md 참조. | 🔭 스팀 후보 (캠페인+부품 다양화 필요)",
-      "number": 16,
-      "parentIds": [],
-      "platform": "모바일 / 웹",
-      "promotedRepo": null,
-      "promotedWorker": null,
-      "protoPath": "prototypes/dice-forge/index.html",
-      "protoUrl": "https://neoburi.racoon.workers.dev/proto/dice-forge/",
-      "reviewPath": null,
-      "scores": {
-        "monetization": 15,
-        "originality": 20,
-        "techCost": 18,
-        "total": 69,
-        "viral": 16
-      },
-      "specPath": "specs/dice-forge.md",
-      "status": "proto_ready",
-      "summary": "상점에서 주사위 6면 부품을 구매·합성해 십자가 전개도에 장착하고, 인접 면 시너지 확률 엔진으로 봇 군단과 오토배틀을 벌이는 5라운드 단판 덱빌딩 배틀러. 연쇄 기어 발동 시 인접 4면 효과가 동시 폭발한다.",
-      "title": "주사위 대장간: 톱니 군단",
-      "steamCandidate": true
     },
     {
       "architecture": "100% 클라이언트 싱글 파일 (Canvas 2D 직접 구현 물리, 외부 라이브러리·서버 없음, Neoburi SDK 랭킹/세이브 연동)",
