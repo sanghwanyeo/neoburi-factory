@@ -191,7 +191,9 @@ body.battle #actionBar{display:flex}
 body.sheet-open #actionBar{display:none}
 .controls{display:flex;gap:8px}
 .controls button{flex:1 1 0;min-height:56px;font-size:15.5px;padding:8px 4px;font-family:var(--game)}
-#btnStart{flex:1.7 1 0;font-size:19px}
+#btnStart{flex:1.7 1 0;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15}
+#btnStart .start-sub{font-family:var(--body);font-size:11.5px;font-weight:800;letter-spacing:.04em;color:#eaffea;
+  background:rgba(13,60,10,.45);border-radius:999px;padding:1px 9px;text-shadow:none;white-space:nowrap}
 body.sim .controls{display:none}
 .speed{display:flex;gap:8px}
 .speed button{flex:1;min-height:56px;font-size:18px;font-family:var(--game)}
@@ -377,6 +379,27 @@ body.sim .controls{display:none}
 .stat-card.wide{grid-column:1/-1}
 .records-sec{margin-top:16px;font-family:var(--game);font-size:17px;color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.55)}
 #archiveErr{color:#ff9a9a;min-height:20px}
+/* 아카이브 달력 */
+#archiveCal{margin-top:10px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.cal-head b{font-family:var(--game);font-weight:400;font-size:16px;color:var(--gold);white-space:nowrap}
+.cal-head button{width:42px;height:42px;min-height:42px;padding:0;font-size:20px;border-radius:12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-dow{margin-bottom:4px}
+.cal-dow span{text-align:center;font-size:11.5px;font-weight:800;color:var(--dim)}
+.cal-cell{min-height:42px;padding:3px 1px;border-radius:10px;border:1.5px solid var(--line);border-bottom-width:3px;
+  background:rgba(13,9,25,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.15}
+.cal-cell b{font-family:var(--game);font-weight:400;font-size:14px}
+.cal-cell small{font-size:9.5px;font-weight:800;white-space:nowrap}
+.cal-cell.empty{background:transparent;border-color:transparent;box-shadow:none}
+.cal-cell.win{border-color:var(--gold);background:rgba(90,62,10,.55)}
+.cal-cell.win small{color:var(--gold)}
+.cal-cell.tried{border-color:var(--teal)}
+.cal-cell.tried small{color:var(--teal)}
+.cal-cell.today{border-color:var(--orange)}
+.cal-cell.today small{color:var(--orange)}
+.cal-cell.off{opacity:.38}
+.cal-cell:disabled{cursor:default}
 
 /* ===== 시트(상점/결과) · 팝업(유닛/특성) ===== */
 #sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
@@ -747,7 +770,8 @@ body.battle .boss-chest{display:none!important}
     <div class="view-head"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 20V10h3.4v10H4zm6.3 0V4h3.4v16h-3.4zm6.3 0v-7H20v7h-3.4z"/></svg><h2>전적</h2><button class="view-home primary" type="button">오늘의 보스</button></div>
     <div id="recordsBody"></div>
     <p class="records-sec">아카이브 · 과거 데일리</p>
-    <p class="mini" style="margin:0">과거 데일리 보스를 다시 풀어요. 스트릭·랭킹에는 반영되지 않아요.</p>
+    <p class="mini" style="margin:0">과거 데일리 보스를 다시 풀어요. 스트릭·랭킹에는 반영되지 않아요. 달력 날짜를 탭하면 바로 플레이해요.</p>
+    <div id="archiveCal" aria-label="아카이브 달력"></div>
     <div class="hub-view-actions archive-actions">
       <input type="date" id="archiveDate" min="2026-12-10" value="" aria-label="아카이브 날짜">
       <button id="btnPlayArchive" type="button">다시 풀기</button>
