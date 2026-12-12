@@ -333,6 +333,50 @@ h1.game-title{font-family:var(--serif);font-size:38px;margin:10px 0 2px;letter-s
 @keyframes sheetup{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 .sheet h3{margin:0 0 8px;font-family:var(--serif);font-size:18px}
 .sheet p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.55}
+
+/* ===== 정식 아트 (2026-12-12, 계약서 chimera-fossil-art) — 이미지 리소스 + SVG 폴백 ===== */
+@font-face{font-family:"Noto Serif KR";src:url("assets/fonts/noto-serif-kr-subset.woff2") format("woff2");font-weight:400 900;font-display:swap}
+.strata{background:url("assets/bg-strata.webp") center top/cover no-repeat}
+.strata i{opacity:.45}
+#scr-dig{background:linear-gradient(180deg,rgba(23,19,16,.84),rgba(23,19,16,.93) 55%,rgba(23,19,16,.97)),url("assets/bg-strata.webp") center top/cover no-repeat}
+img.partimg{object-fit:contain;display:block}
+.chimera .piece img{width:100%;height:100%;display:block;object-fit:contain}
+.chimera .piece.broken img{transform:rotate(14deg)}
+.chimera .piece.g-legend img{filter:drop-shadow(0 0 7px rgba(242,179,61,.75))}
+.chimera .piece.g-hero img{filter:drop-shadow(0 0 4px rgba(233,217,174,.4))}
+.title-showcase{position:relative;width:308px;max-width:94%;height:196px;margin-top:2px;--ps:1.02px;animation:breathe 3.6s ease-in-out infinite}
+.title-showcase .plinth{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);width:288px;height:60px;object-fit:cover;object-position:center 10%;z-index:1}
+.title-showcase .plinth-fallback{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:290px;height:39px;z-index:0}
+.title-showcase .chimera{z-index:2}
+.board{position:relative}
+.board.crack1::after,.board.crack2::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;z-index:3}
+.board.crack1::after{background:url("assets/tile-crack-1.webp") center/cover;opacity:.4}
+.board.crack2::after{background:url("assets/tile-crack-2.webp") center/cover;opacity:.5}
+.cell.closed::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url("assets/tile-rock.webp") center/cover}
+.cell.closed.r0::before{filter:brightness(1.28) saturate(1.05)}
+.cell.closed.r1::before{filter:brightness(1.02)}
+.cell.closed.r2::before{filter:brightness(.74)}
+.cell.closed.r3::before{filter:brightness(.5)}
+.cell.closed::after{background:none}
+.cell .crackimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6;pointer-events:none}
+.cell.open .part-ic{filter:drop-shadow(0 0 6px rgba(242,179,61,.35))}
+.invstrip .mini img{width:28px;height:28px}
+.invcard img{width:34px;height:34px}
+.codexcard img{width:52px;height:52px}
+.codexcard.unknown img{filter:brightness(.25)}
+.codexcard.g-legend{background:radial-gradient(90% 70% at 50% 30%,rgba(242,179,61,.14),transparent 70%),var(--panel);box-shadow:0 0 10px rgba(242,179,61,.25)}
+.newcard .it img{width:52px;height:52px}
+.rewardcard img{width:42px;height:42px}
+.boxbtn img.rewardbox{width:38px;height:38px;flex:none}
+.chimera-box{background:url("assets/bg-board.webp") center/cover no-repeat,radial-gradient(80% 90% at 50% 30%,rgba(242,179,61,.10),transparent 65%),linear-gradient(180deg,#241B13,#1A130D)}
+.arena-field{background:url("assets/bg-arena.webp") center/cover no-repeat,radial-gradient(70% 80% at 50% 20%,rgba(242,179,61,.12),transparent 60%),linear-gradient(180deg,#241B13,#171310 75%)}
+.arena-field::after{opacity:.35}
+.fx{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:5}
+.fx-impact{mix-blend-mode:screen;animation:fxpop .45s ease-out forwards}
+.fx-shards{animation:fxshard .8s ease-out forwards}
+@keyframes fxpop{0%{opacity:0;scale:.55}25%{opacity:1}100%{opacity:0;scale:1.3}}
+@keyframes fxshard{0%{opacity:0;scale:.5;rotate:0deg}20%{opacity:1}100%{opacity:0;scale:1.35;rotate:24deg}}
+.result-box{width:68px;height:68px;margin:2px auto 0;display:block;filter:drop-shadow(0 6px 18px rgba(242,179,61,.3))}
 </style>
 </head>
 <body>
@@ -937,7 +981,9 @@ const SFX={
 };
 /* ===== UI 헬퍼 ===== */
 const icon=(id,cls)=>'<svg class="'+(cls||"")+'" aria-hidden="true"><use href="#'+id+'"/></svg>';
-const partIcon=(partId,cls)=>icon("p-"+partId,cls);
+const partIcon=(partId,cls)=>'<img class="partimg '+(cls||"")+'" src="assets/'+partId+'.webp" alt="" draggable="false" onerror="artFallback(this,\'p-'+partId+'\')">';
+const coreIcon=()=>'<img class="partimg" src="assets/spine-core.webp" alt="" draggable="false" onerror="artFallback(this,\'core\')">';
+function artFallback(img,sym){const t=document.createElement("template");t.innerHTML=icon(sym,img.className);img.replaceWith(t.content.firstChild)}
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");
   clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2400)}
 function showSheet(html){$("#sheet").innerHTML=html;$("#sheet-back").classList.add("on")}
@@ -961,24 +1007,28 @@ function show(id){const el=document.getElementById(id);
   document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
   if(el)el.scrollTop=keep}
 /* 키메라 합성: 소켓별 고정 transform (left%, top%, 크기px, 회전) */
-const PIECE_POS={
-  rib:{x:47,y:52,s:100,r:0},core:{x:47,y:44,s:132,r:0},
-  wing:{x:43,y:25,s:96,r:-10},head:{x:71,y:36,s:88,r:0},
-  front:{x:64,y:68,s:80,r:0},hind:{x:32,y:68,s:84,r:0},tail:{x:21,y:48,s:84,r:6}};
+const PIECE_POS={ /* 아트 적용: 이미지 앵커(목/어깨/고관절/꼬리뿌리) 기준 재배치 */
+  rib:{x:47,y:54,s:108,r:0},core:{x:47,y:44,s:140,r:0},
+  wing:{x:45,y:29,s:96,r:-6},head:{x:67,y:39,s:96,r:0},
+  front:{x:58,y:65,s:88,r:0},hind:{x:38,y:66,s:92,r:0},tail:{x:31,y:34,s:88,r:0}};
 function chimeraHtml(build,brokenSet,flip){
   let h='<div class="chimera'+(flip?" flip":"")+'">';
   const order=["tail","hind","rib","core","wing","front","head"];
   order.forEach(s=>{
     const pos=PIECE_POS[s];
-    if(s==="core"){h+='<div class="piece" style="left:'+pos.x+"%;top:"+pos.y+"%;--s:"+pos.s+'">'+icon("core")+"</div>";return}
+    if(s==="core"){h+='<div class="piece" style="left:'+pos.x+"%;top:"+pos.y+"%;--s:"+pos.s+'">'+coreIcon()+"</div>";return}
     const inst=build[s];if(!inst)return;
     const broken=brokenSet&&brokenSet.includes(s);
-    h+='<div class="piece'+(broken?" broken":"")+'" data-socket="'+s+'" style="left:'+pos.x+"%;top:"+pos.y+
+    h+='<div class="piece'+(broken?" broken":"")+" "+gradeCls(inst.grade)+'" data-socket="'+s+'" style="left:'+pos.x+"%;top:"+pos.y+
       "%;--s:"+pos.s+";transform:translate(-50%,-50%) rotate("+pos.r+'deg)">'+partIcon(inst.partId)+"</div>";
   });
   return h+"</div>";
 }
 function gradeCls(g){return"g-"+g}
+/* 타이틀 쇼케이스 고정 조합 (표시 전용, 로직 무관) */
+const SHOWCASE_BUILD={head:{partId:"tyranno-head",grade:"legend"},wing:{partId:"feather-wing",grade:"hero"},
+  front:{partId:"raptor-front",grade:"hero"},hind:{partId:"tyranno-hind",grade:"hero"},
+  tail:{partId:"mace-tail",grade:"hero"},rib:{partId:"beast-rib",grade:"hero"}};
 /* ===== 타이틀 ===== */
 function showTitle(){
   stopBattle();
@@ -990,7 +1040,7 @@ function showTitle(){
     '<div class="topbar" style="position:relative;z-index:2"><h2></h2>'+
     '<button class="iconbtn" id="mute-btn" aria-label="음소거 토글">'+icon(meta.muted?"ic-sound-off":"ic-sound-on")+"</button></div>"+
     '<div class="title-wrap">'+
-    '<svg class="title-chimera" viewBox="0 0 300 196" aria-hidden="true"><use href="#title-chimera" width="300" height="190"/><use href="#pedestal" y="156" width="300" height="40"/></svg>'+
+    '<div class="title-showcase" aria-hidden="true"><svg class="plinth-fallback" viewBox="0 0 300 40"><use href="#pedestal"/></svg><img class="plinth" src="assets/plinth.webp" alt="" draggable="false" onerror="this.remove()">'+chimeraHtml(SHOWCASE_BUILD,null,false)+'</div>'+
     '<h1 class="game-title">화석 복원사</h1><p class="subtitle">키메라 골격 오토배틀러</p>'+
     '<div class="bestline"><span class="chip">최다 <b>'+meta.best.wins+"승</b></span>"+
     '<span class="chip">'+icon("ic-trophy")+" 우승 <b>"+meta.best.championships+"회</b></span>"+
@@ -1070,7 +1120,7 @@ function renderDig(){
           '" aria-label="'+PARTS[inst.partId].name+' 품질 '+inst.quality+'">'+
           (cell.brushed?'<span class="brushmark">세척됨</span>':"")+
           partIcon(inst.partId,"part-ic")+'<span class="qual">품질 '+inst.quality+"</span>"+
-          (cell.damaged?icon("ic-crack","crack"):"")+"</button>"}
+          (cell.damaged?'<img class="crackimg" src="assets/tile-crack-1.webp" alt="" draggable="false" onerror="this.remove()">':"")+"</button>"}
     }
     const ri2=lineInfo(cells,true,r);
     board+='<div class="sumcell'+(ri2.remCount===0?" zeroed":"")+'" aria-label="'+(r+1)+
@@ -1106,7 +1156,7 @@ function renderDig(){
     '<div class="gauge'+(danger?" danger":"")+'"><i style="width:'+dig.collapse+'%"></i></div>'+
     '<div class="warnline">'+(danger?"균열이 번지고 있습니다 — 붕괴 임박!":(dig.shovels===0&&uncollected>0?"삽 소진 — 노출된 화석을 수거하세요":""))+"</div></div>"+
     endBanner+
-    '<div class="board" id="board">'+board+"</div>"+
+    '<div class="board'+(dig.collapse>=70?" crack2":dig.collapse>=40?" crack1":"")+'" id="board">'+board+"</div>"+
     '<div class="depthline"><span>표층 ↑</span><span class="clue">외곽 = 잔여 개수·가중합 (일반1 희귀·영웅2 전설3) · 열린 칸 = 인접 잔여 가중합</span><span>심층 ↓</span></div>'+
     '<div class="tools">'+tools.map(t=>'<button class="tool'+(dig.tool===t[0]?" sel":"")+'" data-tool="'+t[0]+
       '" '+(((dig.shovels<=0&&t[0]!=="mark")||dig.done||dig.revealed)?"disabled":"")+">"+icon("tool-"+t[0])+"<b>"+t[1]+"</b><span>"+t[2]+"</span></button>").join("")+"</div>"+
@@ -1328,7 +1378,7 @@ function showAssemble(){
     '<div class="gauge'+(st.stability<30?" danger":"")+'"><i style="width:'+st.stability+'%"></i></div></div>'+
     '<div class="synrow">'+syn+"</div>"+
     '<div class="oppbox"><div class="opp-line">다음 상대 <b style="color:var(--text)">'+enemy.name+"</b><br>주력 "+TAG_NAME[enemy.mainTag]+" · "+powerLabel+scoutHtml+"</div>"+
-    '<button class="boxbtn" id="btn-box" '+(run.gold<60?"disabled":"")+">"+icon("ic-box")+
+    '<button class="boxbtn" id="btn-box" '+(run.gold<60?"disabled":"")+">"+'<img class="rewardbox" src="assets/reward-box.webp" alt="" draggable="false" onerror="artFallback(this,\'ic-box\')">'+
     "<span>파츠 상자<br><span class=\"right\">60G · 보유 "+run.gold+"G"+(run.gold<60?" ("+(60-run.gold)+" 부족)":"")+"</span></span></button></div>"+
 
     '<div class="tacticrow" role="group" aria-label="전술 선택" style="margin-top:8px">'+
@@ -1452,6 +1502,17 @@ function appendLog(text,cls){
   const div=document.createElement("div");if(cls)div.className=cls;div.textContent=text;
   log.appendChild(div);log.scrollTop=log.scrollHeight;
 }
+function spawnFx(side,joint,src,cls,size){
+  const field=$("#field");if(!field)return;
+  const p=joint&&PIECE_POS[joint]?PIECE_POS[joint]:{x:50,y:45};
+  const jx=side===0?p.x:100-p.x;
+  const el=document.createElement("img");el.className="fx "+cls;el.src=src;el.alt="";el.draggable=false;
+  el.onerror=()=>el.remove();
+  el.style.left=((side===0?0.5:51.5)+jx*0.48)+"%";
+  el.style.top=((30+p.y*2.3)/272*100)+"%";
+  el.style.width=size+"px";el.style.height=size+"px";
+  field.appendChild(el);setTimeout(()=>el.remove(),900);
+}
 function floatDmg(side,text,cls){
   const field=$("#field");if(!field)return;
   const el=document.createElement("div");el.className="dmgfloat "+(cls||"");
@@ -1492,12 +1553,13 @@ function stepBattle(){
     if(att)att.classList.add(ev.actor===0?"lunge-r":"lunge-l");
     setTimeout(()=>{if(att)att.classList.remove("lunge-r","lunge-l");
       if(ev.type==="hit"&&def){def.classList.remove("hit");void def.offsetWidth;def.classList.add("hit")}},240);
-    if(ev.type==="hit"){floatDmg(1-ev.actor,"-"+ev.dmg+(ev.crit?"!":""),ev.crit?"crit":"");
+    if(ev.type==="hit"){spawnFx(1-ev.actor,ev.joint,"assets/fx-impact.webp","fx-impact",ev.crit?150:112);
+      floatDmg(1-ev.actor,"-"+ev.dmg+(ev.crit?"!":""),ev.crit?"crit":"");
       if(ev.crit)SFX.crit();else SFX.hit()}
     else{floatDmg(1-ev.actor,"회피","evade");SFX.evade()}
   }
   if(ev.type==="poison"){floatDmg(ev.actor===0?1:0,"독 -"+ev.dmg,"poison")}
-  if(ev.type==="break")SFX.brk();
+  if(ev.type==="break"){SFX.brk();spawnFx(1-ev.actor,ev.joint,"assets/fx-bone-shards.webp","fx-shards",118)}
   if(ev.type==="stumble")SFX.hit();
   appendLog(ev.log,ev.type==="break"||ev.type==="synergy-lost"?"bad":ev.type==="end"?"imp":"");
   refreshArenaHud(ev.snap);
@@ -1618,7 +1680,7 @@ function showResult(){
       "%;animation-delay:"+(Math.random()*1.4)+'s"></span>'}
   $("#scr-result").innerHTML=topbar("결과")+
     '<div class="body"><div class="result-hero">'+particles+
-    (r.champion?icon("ic-trophy","trophy"):"")+
+    (r.champion?icon("ic-trophy","trophy"):pending?'<img class="result-box" src="assets/reward-box.webp" alt="" draggable="false" onerror="this.remove()">':"")+
     '<p class="big '+(r.win?"win":"lose")+'">'+(r.champion?"우승":r.eliminated?"탈락":r.win?"승리":"패배")+"</p>"+
     '<p class="vs">vs '+r.enemyName+" · 남은 HP "+r.myHp+" / "+r.myMaxHp+
     " · 내 파괴 관절 "+r.myBroken+" · 상대 파괴 관절 "+r.foeBroken+"</p></div>"+
