@@ -291,6 +291,10 @@ void main(){
     else if(t==6){ vec4 x=textureLod(uTex,vL.xy,0.0); a=max(x.r,x.g); }
     else if(t==7){ float f=clamp(1.0-length(vL.xy),0.0,1.0); a=f*f*(3.0-2.0*f); }
     else if(t==8){ a=smoothstep(0.8,1.5,length(vL.xy)); }
+    else if(t==10){ vec4 x=texture(uTex,vL.xy); a=x.a; float mode=vP.x;
+      if(mode>1.5){ float l=dot(x.rgb,vec3(0.299,0.587,0.114)); rgb=mix(x.rgb,vec3(l),clamp(vP.y,0.0,1.0))*vC.rgb; }
+      else if(mode>0.5){ rgb=vC.rgb; }
+      else { rgb=x.rgb*vC.rgb; } }
     else { a=1.0; }
   } else {
     float d;
@@ -367,6 +371,7 @@ void main(){
 
   function setupGL() {
     prog = null; post = false; tw = th = 0;
+    for (const k in imgTex) delete imgTex[k];   // 컨텍스트 로스 후 이미지 텍스처 재업로드 강제
     fbScene = texScene = texEmis = fbA = texA = fbB = texB = null;
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.STENCIL_TEST); gl.disable(gl.DITHER);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -1298,6 +1303,68 @@ void main(){
   };
   g.setBloom = function (s) { bloom = s > 0 ? (s > 1 ? 1 : s) : 0; };
   g.stats = function () { return stat; };
+
+  // ---- 이미지 텍스처 쿼드 (타입 10) ----
+  // 자산 레지스트리 G.assets(key -> {img,ready,failed,w,h})는 Canvas2D 폴백과 공유한다.
+  // 로딩 전·실패 시 image()가 false를 반환해 호출 측이 기존 절차 아트로 폴백한다.
+  const imgTex = Object.create(null);
+  function assetOf(key) { const A = G.assets; return A ? A[key] : null; }
+  g.loadImage = function (key, url) {
+    const A = G.assets || (G.assets = Object.create(null));
+    if (A[key]) return A[key];
+    const rec = { img: null, ready: false, failed: false, w: 0, h: 0 };
+    A[key] = rec;
+    try {
+      const im = new Image();
+      im.onload = function () { rec.img = im; rec.w = im.naturalWidth; rec.h = im.naturalHeight; rec.ready = true; };
+      im.onerror = function () { rec.failed = true; };
+      im.src = url;
+    } catch (e) { rec.failed = true; }
+    return rec;
+  };
+  g.imageReady = function (key) { const r = assetOf(key); return !!(r && r.ready); };
+  // (x,y)=좌상단, o: {a, flip, tint, silhouette, desat(0..1)} — 현재 변환 행렬 적용, 화가 순서 유지
+  g.image = function (key, x, y, w, h, o) {
+    const rec = assetOf(key);
+    if (!rec || !rec.ready || !(w > 0) || !(h > 0)) return false;
+    if (!gl || lost || !prog) return false;
+    o = o || {};
+    flush();   // 아틀라스 배치 먼저 내보내고 텍스처 전환
+    let tex = imgTex[key];
+    if (!tex) {
+      try {
+        tex = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rec.img);
+        imgTex[key] = tex;
+      } catch (e) {
+        try { gl.bindTexture(gl.TEXTURE_2D, atlasTex); } catch (e2) {}
+        return false;
+      }
+    } else {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+    }
+    const mode = o.silhouette ? 1 : (o.desat > 0 ? 2 : 0);
+    qT = 10; qP0 = mode; qP1 = o.desat || 0; qP2 = 0; qP3 = 0; qSW = 0; qS = 1;
+    qSC = addMode ? 0xff000000 : 0;
+    const c = pack(o.tint != null ? o.tint : (o.silhouette ? 0x2a2040 : 0xffffff), o.a != null ? o.a : 1);
+    const u0 = o.flip ? 1 : 0, u1 = o.flip ? 0 : 1;
+    const x0 = ma * x + mc * y + me, y0 = mb * x + md * y + mf;
+    const x1 = ma * (x + w) + mc * y + me, y1 = mb * (x + w) + md * y + mf;
+    const x2 = ma * (x + w) + mc * (y + h) + me, y2 = mb * (x + w) + md * (y + h) + mf;
+    const x3 = ma * x + mc * (y + h) + me, y3 = mb * x + md * (y + h) + mf;
+    V(x0, y0, u0, 0, 0, c); V(x1, y1, u1, 0, 0, c); V(x2, y2, u1, 1, 0, c); V(x3, y3, u0, 1, 0, c);
+    nq++;
+    flush();
+    gl.bindTexture(gl.TEXTURE_2D, atlasTex);   // 글리프 아틀라스 복원
+    return true;
+  };
 
   G.gfx = g;
 })();
@@ -2567,7 +2634,7 @@ try {
       s2: { scarf: 'bandana', pattern: 'spots' },
       s3: { hat: 'flower', cape: 'leaf', aura: 'leaf', pattern: 'spots' },
       crest: 'sprout',
-      hint: '숲(🌿) 기본 정령알',
+      hint: '숲 기본 정령알',
       desc: '포근한 이끼 숲에서 태어난 새싹 여우 정령. 걸을 때마다 풀꽃 향기가 피어나요.',
     },
     {
@@ -2577,7 +2644,7 @@ try {
       s2: { scarf: 'red', pattern: 'stripes' },
       s3: { hat: 'crown', cape: 'red', aura: 'flame', pattern: 'stripes' },
       crest: 'flame',
-      hint: '불(🔥) 기본 정령알',
+      hint: '불 기본 정령알',
       desc: '작은 화산 불씨를 갈기에 품은 아기 사자 정령. 기분이 좋으면 따뜻한 불꽃을 뿜어요.',
     },
     {
@@ -2587,7 +2654,7 @@ try {
       s2: { scarf: 'blue', pattern: 'spots' },
       s3: { hat: 'ribbon', cape: 'blue', aura: 'sparkle', pattern: 'spots' },
       crest: 'drop',
-      hint: '물(💧) 기본 정령알',
+      hint: '물 기본 정령알',
       desc: '맑은 폭포수 방울을 머리에 얹은 물결 펭귄 정령. 통통 튀며 시원한 이슬을 만들어요.',
     },
     {
@@ -2597,7 +2664,7 @@ try {
       s2: { scarf: 'bell', glasses: 'goggles' },
       s3: { hat: 'party', cape: 'star', aura: 'sparkle', glasses: 'goggles' },
       crest: 'bolt',
-      hint: '번개(⚡) 기본 정령알',
+      hint: '번개 기본 정령알',
       desc: '구름 봉우리의 번개 씨앗을 먹고 자란 토끼 정령. 귀 끝에서 찌릿찌릿 별빛이 튀어요.',
     },
     {
@@ -2607,7 +2674,7 @@ try {
       s2: { scarf: 'bow', pattern: 'heart' },
       s3: { hat: 'flower', cape: 'red', aura: 'heart', pattern: 'heart' },
       crest: 'lantern',
-      hint: '숲(🌿) + 불(🔥) 융합',
+      hint: '숲 + 불 융합',
       desc: '따스한 모닥불 온기로 사계절 벚꽃을 피우는 꽃사슴 정령. 뿔 끝에 작은 등불이 열려요.',
     },
     {
@@ -2617,7 +2684,7 @@ try {
       s2: { scarf: 'bandana', hat: 'straw' },
       s3: { hat: 'flower', cape: 'blue', aura: 'leaf', pattern: 'spots' },
       crest: 'lotus',
-      hint: '숲(🌿) + 물(💧) 융합',
+      hint: '숲 + 물 융합',
       desc: '연꽃잎 우산을 쓰고 호수 위를 통통 건너는 이슬 개구리 정령. 맑은 별빛 이슬을 맺어요.',
     },
     {
@@ -2627,7 +2694,7 @@ try {
       s2: { glasses: 'round', scarf: 'bell' },
       s3: { hat: 'wizard', cape: 'leaf', aura: 'sparkle', glasses: 'round' },
       crest: 'firefly',
-      hint: '숲(🌿) + 번개(⚡) 융합',
+      hint: '숲 + 번개 융합',
       desc: '한밤중 숲을 밝히는 반딧불 부엉이 정령. 날갯짓마다 형광 나뭇잎 별가루가 흩날려요.',
     },
     {
@@ -2637,7 +2704,7 @@ try {
       s2: { scarf: 'rainbow', hat: 'beanie' },
       s3: { hat: 'crown', cape: 'angel', aura: 'rainbow', scarf: 'rainbow' },
       crest: 'cloud',
-      hint: '불(🔥) + 물(💧) 융합',
+      hint: '불 + 물 융합',
       desc: '구름 온천에서 태어난 몽글몽글 수증기 판다 정령. 일곱 빛깔 무지개 구름을 몰고 다녀요.',
     },
     {
@@ -2647,7 +2714,7 @@ try {
       s2: { scarf: 'red', glasses: 'sun' },
       s3: { hat: 'crown', cape: 'royal', aura: 'flame', pattern: 'stripes' },
       crest: 'plasma',
-      hint: '불(🔥) + 번개(⚡) 융합',
+      hint: '불 + 번개 융합',
       desc: '타오르는 번개 줄무늬를 지닌 뇌화 호랑이 정령. 용맹한 포효로 하늘의 먹구름을 가릅니다.',
     },
     {
@@ -2657,7 +2724,7 @@ try {
       s2: { scarf: 'blue', pattern: 'star' },
       s3: { hat: 'crown', cape: 'blue', aura: 'star', pattern: 'star' },
       crest: 'storm',
-      hint: '물(💧) + 번개(⚡) 융합',
+      hint: '물 + 번개 융합',
       desc: '폭풍우 치는 하늘 바다를 헤엄치는 아기 청룡 정령. 전류 지느러미에서 별빛 구슬이 솟아나요.',
     },
     {
@@ -2667,7 +2734,7 @@ try {
       s2: { scarf: 'rainbow', pattern: 'star' },
       s3: { hat: 'flower', cape: 'angel', aura: 'leaf', pattern: 'star' },
       crest: 'crystal_wing',
-      hint: '숲(🌿)+물(💧) 상위 변이 (부모 Lv 높을수록 확률↑)',
+      hint: '숲+물 상위 변이 (부모 Lv 높을수록 확률↑)',
       desc: '천공의 호수 바람에서 깨어난 에메랄드 유니콘 정령. 수정 뿔이 대지의 에테르를 정화합니다.',
     },
     {
@@ -2677,7 +2744,7 @@ try {
       s2: { scarf: 'red', pattern: 'stripes' },
       s3: { hat: 'crown', cape: 'royal', aura: 'flame', pattern: 'star' },
       crest: 'magma_horn',
-      hint: '불(🔥)+번개(⚡) 상위 변이 (부모 Lv 높을수록 확률↑)',
+      hint: '불+번개 상위 변이 (부모 Lv 높을수록 확률↑)',
       desc: '화산 심장부의 황금 번개를 머금은 흑요석 드래곤 정령. 대단한 양의 별빛 구슬을 뿜어냅니다.',
     },
     {
@@ -2687,7 +2754,7 @@ try {
       s2: { scarf: 'rainbow', pattern: 'heart' },
       s3: { hat: 'crown', cape: 'angel', aura: 'rainbow', pattern: 'star' },
       crest: 'aurora_halo',
-      hint: '물(💧)+번개(⚡) 상위 변이 (부모 Lv 높을수록 확률↑)',
+      hint: '물+번개 상위 변이 (부모 Lv 높을수록 확률↑)',
       desc: '만년설 봉우리의 극광이 깃든 눈꽃 여우 정령. 꼬리가 흔들릴 때마다 오로라 장막이 펼쳐져요.',
     },
     {
@@ -3277,19 +3344,19 @@ try {
     let drop = null, label = '';
     if (pl.hitsLeft === 3) {
       drop = { berry: 3 };
-      label = '🌿 가시덩굴 제거! +3 별열매';
+      label = '가시덩굴 제거! +3 별열매';
     } else if (pl.hitsLeft === 2) {
       drop = { orb: 22 };
-      label = '🪵 고목 정리! +22 별빛 구슬';
+      label = '고목 정리! +22 별빛 구슬';
     } else if (pl.hitsLeft === 1) {
       drop = { orb: 28, berry: 3 };
-      label = '⛏️ 이끼 바위 채광! +28구슬 · +3열매';
+      label = '이끼 바위 채광! +28구슬 · +3열매';
     } else {
       pl.state = 'empty';
       pl.hitsLeft = 0;
       G.state.stats.clearedPlots = G.clearedPlotCount();
       drop = { gems: 2, berry: 4, orb: 35 };
-      label = '💎 보물상자 발굴! 새 건설 부지 완성!';
+      label = '보물상자 발굴! 새 건설 부지 완성!';
     }
     for (const k in drop) G.wallet.add(k, drop[k]);
     G.save(pl.state === 'empty');
@@ -3735,18 +3802,18 @@ try {
   G.QUESTS = [
     { id: 'q_harv',      text: '숲 서식지의 별빛 구슬 수확하기',              check: function (s) { return [Math.min(1, s.stats.harvestCount), 1]; },                reward: { orb: 45, berry: 6 } },
     { id: 'q_clear1',    text: '좌측 야생 땅의 바위·덩굴을 탭해 개간 완료!',   check: function ()  { return [Math.min(2, G.clearedPlotCount()), 2]; },                reward: { orb: 65, berry: 10 } },
-    { id: 'q_fire',      text: '개간한 빈 땅에 불꽃 서식지(🔥) 건설하기',      check: function ()  { return [G.hasElemHab('fire') ? 1 : 0, 1]; },                     reward: { orb: 70, berry: 12 } },
+    { id: 'q_fire',      text: '개간한 빈 땅에 불꽃 서식지 건설하기',      check: function ()  { return [G.hasElemHab('fire') ? 1 : 0, 1]; },                     reward: { orb: 70, berry: 12 } },
     { id: 'q_hatch1',    text: '부화 둥지를 탭해 첫 정령 부화시키기',          check: function (s) { return [Math.min(1, s.stats.hatchCount), 1]; },                  reward: { berry: 14, gems: 3 } },
     { id: 'q_cloud3',    text: '인접 구름 안개를 걷어 3번째 땅 개척하기',      check: function ()  { return [Math.min(3, G.unlockedPlotCount()), 3]; },               reward: { orb: 95, berry: 14 } },
     { id: 'q_evo2',      text: '정령에게 열매를 먹여 Lv.4(2단 진화) 달성',     check: function (s) { let m = 1; for (const p of s.spirits) m = Math.max(m, p.level); return [Math.min(4, m), 4]; }, reward: { orb: 130, berry: 16 } },
     { id: 'q_fuse1',     text: '정령 융합의 샘에서 속성 융합 1회 하기',        check: function (s) { return [Math.min(1, s.nest.fuseCount), 1]; },                   reward: { berry: 18, gems: 4 } },
-    { id: 'q_farm_wtr',  text: '빈 땅에 별열매 텃밭(🍎) 또는 물 서식지 건설',  check: function ()  { return [(G.countBuiltOf('farm') > 0 || G.hasElemHab('water')) ? 1 : 0, 1]; }, reward: { orb: 200, berry: 20 } },
+    { id: 'q_farm_wtr',  text: '빈 땅에 별열매 텃밭 또는 물 서식지 건설',  check: function ()  { return [(G.countBuiltOf('farm') > 0 || G.hasElemHab('water')) ? 1 : 0, 1]; }, reward: { orb: 200, berry: 20 } },
     { id: 'q_berry',     text: '「별열매 대소동」 미니게임 1판 플레이',        check: function (s) { return [Math.min(1, s.games.berry.plays), 1]; },                 reward: { berry: 28, gems: 5 } },
     { id: 'q_codex5',    text: '정령 도감 5종 수집하기',                       check: function ()  { return [Math.min(5, G.codexCount()), 5]; },                     reward: { orb: 320, berry: 25 } },
     { id: 'q_land6',     text: '구름과 바위를 개간해 대륙 6칸 넓히기',         check: function ()  { return [Math.min(6, G.clearedPlotCount()), 6]; },                reward: { orb: 450, gems: 6 } },
-    { id: 'q_thunder',   text: '빈 땅에 번개 서식지(⚡) 건설하기',             check: function ()  { return [G.hasElemHab('thunder') ? 1 : 0, 1]; },                  reward: { orb: 500, berry: 32 } },
+    { id: 'q_thunder',   text: '빈 땅에 번개 서식지 건설하기',             check: function ()  { return [G.hasElemHab('thunder') ? 1 : 0, 1]; },                  reward: { orb: 500, berry: 32 } },
     { id: 'q_evo3',      text: '정령 Lv.7(3단계 최종 각성!) 달성하기',         check: function (s) { let m = 1; for (const p of s.spirits) m = Math.max(m, p.level); return [Math.min(7, m), 7]; }, reward: { gems: 10, berry: 40 } },
-    { id: 'q_galaxy',    text: '은하 성소(🌟) 건설 & 전설 은하 정령 부화',     check: function (s) { return [(G.hasElemHab('galaxy') && (s.codex.celes || s.codex.mirinae)) ? 1 : 0, 1]; }, reward: { gems: 25, orb: 1500 } },
+    { id: 'q_galaxy',    text: '은하 성소 건설 & 전설 은하 정령 부화',     check: function (s) { return [(G.hasElemHab('galaxy') && (s.codex.celes || s.codex.mirinae)) ? 1 : 0, 1]; }, reward: { gems: 25, orb: 1500 } },
     { id: 'q_master',    text: '대륙 9칸 완전 개척 & 도감 15종 마스터!',       check: function ()  { return [Math.min(24, G.clearedPlotCount() + G.codexCount()), 24]; }, reward: { gems: 50, orb: 5000 } },
   ];
 
@@ -3945,7 +4012,7 @@ try {
     const pad = Math.min(4, h * 0.14), ih = h - pad * 2;
     g.push();
     g.stroke(3, P.line);
-    g.rrect(x, y, w, h, h / 2, o.bg != null ? o.bg : 0x453559);
+    g.rrect(x, y, w, h, h / 2, o.bg != null ? o.bg : 0xe8d9bd);
     g.noStroke();
     if (frac > 0) {
       const fw = Math.max(ih, (w - pad * 2) * frac);
@@ -3953,7 +4020,7 @@ try {
       if (fw > ih * 1.2) g.rrect(x + pad + ih * 0.3, y + pad + ih * 0.14, fw - ih * 0.6, ih * 0.28, ih * 0.14, P.white, 0.35);
     }
     if (o.label != null && o.label !== '') {
-      g.text(String(o.label), x + w / 2, y + h / 2, Math.max(12, Math.round(h * 0.66)), P.white, { outline: P.line, ow: 4, maxW: w - 12 });
+      g.text(String(o.label), x + w / 2, y + h / 2 + 1, Math.max(12, Math.round(h * 0.56)), P.white, { outline: P.line, ow: 3, maxW: w - 16 });
     }
     g.pop();
   };
@@ -3976,10 +4043,10 @@ try {
     g.noStroke();
     g.rrect(x + size * 0.3, y + size * 0.12 + 4, w - size * 0.3, size * 0.76, size * 0.38, P.black, 0.25);
     g.stroke(3, P.line);
-    g.rrect(x + size * 0.3, y + size * 0.12, w - size * 0.3, size * 0.76, size * 0.38, 0x382852, 0.92);
+    g.rrect(x + size * 0.3, y + size * 0.12, w - size * 0.3, size * 0.76, size * 0.38, 0xfff6e3, 0.95);
     g.noStroke();
     g.text(G.fmt(n), x + size * 0.95 + (w - size * 1.05) / 2, cy + 1, Math.round(size * 0.54 * (1 + (punch - 1) * 0.45)),
-      k < 1 && o.n == null ? P.yellow : P.white, { outline: P.line, ow: 4, maxW: w - size * 1.2 });
+      k < 1 && o.n == null ? 0xd98a00 : P.line, { outline: null, maxW: w - size * 1.2 });
     ui.icon(res, x + size * 0.5, cy, size * 1.02 * punch);
     g.pop();
     return w;
@@ -4175,7 +4242,7 @@ try {
     g.translate(W / 2, 620); g.scale(s); g.translate(-W / 2, -620);
     ui.panel(120, 390, 480, 470, { title: '일시정지', titleCol: P.blue });
     if (ui.button(165, 456, 390, 96, '계속하기', { col: P.green, size: 36, icon: 'play' })) act = 'resume';
-    if (ui.button(165, 570, 390, 86, soundOn ? '소리 켜짐 🔊' : '소리 꺼짐 🔇', { col: soundOn ? P.purple : DIS, size: 30 })) act = 'sound';
+    if (ui.button(165, 570, 390, 86, soundOn ? '소리 켜짐 ' : '소리 꺼짐 ', { col: soundOn ? P.purple : DIS, size: 30 })) act = 'sound';
     if (ui.button(165, 674, 390, 86, '정원으로 돌아가기', { col: P.orange, size: 30, icon: 'home' })) act = 'quit';
     if (ui.button(165, 774, 390, 66, '타이틀 화면으로', { col: 0x7c6f94, size: 24 })) act = 'title';
     g.pop();
@@ -5865,6 +5932,28 @@ try {
   const P = G.PAL, art = G.art;
   const PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos;
 
+  // ---- 정식 아트 자산 (assets/*.webp, manifest.json 규약) ----
+  // 로딩 전·실패 시 각 art 함수가 기존 절차 아트로 폴백한다. 로직·수치·세이브 무변경.
+  const ASSET_KEYS = ['terrain', 'title', 'sky',
+    'habitat-forest', 'habitat-fire', 'habitat-water', 'habitat-thunder', 'habitat-galaxy', 'habitat-farm',
+    'facility-tree', 'facility-spring', 'facility-nest',
+    'obstacle-vine', 'obstacle-crystal', 'obstacle-chest'];
+  (G.SPECIES_IDS || []).forEach(function (id) {
+    ASSET_KEYS.push('spirit-' + id + '-1', 'spirit-' + id + '-2', 'spirit-' + id + '-3', 'egg-' + id);
+  });
+  art.loadAssets = function () {
+    const g = G.gfx;
+    if (!g || !g.loadImage) return;
+    for (let i = 0; i < ASSET_KEYS.length; i++) g.loadImage(ASSET_KEYS[i], 'assets/' + ASSET_KEYS[i] + '.webp');
+  };
+  art.imgReady = function (key) { const g = G.gfx; return !!(g && g.imageReady && g.imageReady(key)); };
+  art.drawImg = function (key, x, y, w, h, o) { const g = G.gfx; return !!(g && g.image && g.image(key, x, y, w, h, o)); };
+  art.imgAspect = function (key) {
+    const r = G.assets && G.assets[key];
+    return (r && r.ready && r.h > 0) ? r.w / r.h : 1;
+  };
+  art.loadAssets();
+
   const origIcon = art.icon;
   art.icon = function (name, x, y, size, o) {
     const g = G.gfx;
@@ -6033,6 +6122,58 @@ try {
       g.pop();
     }
 
+    // 정식 스프라이트 우선 (날개/crest는 스프라이트에 포함되어 생략, pose는 바운스/기울기/스쿼시로 대체)
+    const imgKey = 'spirit-' + sp.id + '-' + stage;
+    if (art.imgReady(imgKey)) {
+      const pose = o.pose || 'idle';
+      let bounce = 0, tilt = 0, squash = 1;
+      if (pose === 'cheer') { bounce = -Math.abs(sin(t * 6)) * drawH * 0.10; squash = 1 + sin(t * 12) * 0.03; }
+      else if (pose === 'walk') { bounce = -Math.abs(sin(t * 9)) * drawH * 0.035; tilt = sin(t * 9) * 0.05 * (o.face || 1); }
+      else if (pose === 'hurt') { tilt = sin(t * 30) * 0.06; }
+      else { squash = 1 + sin(t * 2.6) * 0.015; }
+      if (sil) {
+        // 달무리 글로우: 어두운 카드 위에서도 실루엣 윤곽이 읽히게
+        g.noStroke();
+        g.glow(x, y - drawH * 0.46, drawH * 0.72, 0xcbb8ff, 0.55 * a);
+        g.circle(x, y - drawH * 0.46, drawH * 0.40, 0xe6dcff, 0.30 * a);
+      }
+      if (o.shadow !== false) {
+        g.noStroke();
+        g.ellipse(x, y + 2 * k, drawH * 0.30, drawH * 0.075, 0x2a1a3a, 0.28 * a);
+      }
+      const iw = drawH * art.imgAspect(imgKey) / squash;
+      const ih = drawH * squash;
+      g.push();
+      g.translate(x, y + bounce);
+      if (tilt) g.rotate(tilt);
+      art.drawImg(imgKey, -iw / 2, -ih, iw, ih, {
+        a: a,
+        flip: (o.face || 1) < 0,
+        silhouette: sil,
+        tint: sil ? 0x6a549c : (o.hit > 0 ? 0xffc4b8 : 0xffffff),
+      });
+      g.pop();
+      if (sil && o.question !== false) {
+        g.text('?', x, y - drawH * 0.52, Math.max(18, 34 * k), 0xc9b8ff, { outline: 0x1a122b, ow: 4 });
+      }
+      if (!sil && (sp.rarity >= 4 || stage === 3)) {
+        const orbN = sp.rarity >= 4 ? 3 : 2;
+        g.push();
+        g.noStroke();
+        for (let i = 0; i < orbN; i++) {
+          const ang = t * 2.3 + (i * TAU) / orbN;
+          if (sin(ang) >= 0) {
+            const ox = x + cos(ang) * drawH * 0.52;
+            const oy = y - drawH * 0.46 + sin(ang) * drawH * 0.16;
+            g.glow(ox, oy, 18 * k, sp.col2, 0.65 * a);
+            g.star(ox, oy, 7 * k, 3 * k, 4, 0xffffff, 0.95 * a, t * 3);
+          }
+        }
+        g.pop();
+      }
+      return;
+    }
+
     // Stage 3 커스텀 원소 날개 (뒤편)
     if (stage === 3) {
       g.push();
@@ -6165,28 +6306,34 @@ try {
       }
     }
 
-    // 정령알 본체 (무늬 보석알)
-    g.stroke(lw, P.line);
-    g.ellipse(0, -4 * k, 29 * k, 36 * k, sp.col);
-    g.noStroke();
-    g.ellipse(0, 2 * k, 23 * k, 27 * k, G.col.light(sp.col, 0.25), 0.75);
-
-    // 보조 속성 사선 띠 또는 문양
-    if (sp.elems.length >= 2) {
-      g.ellipse(0, 8 * k, 25 * k, 14 * k, sp.col2, 0.85, -0.25);
-    }
-
-    // 중앙 속성 룬 심볼
-    g.stroke(lw * 0.75, P.line);
-    if (sp.rarity >= 4) {
-      g.star(0, -5 * k, 15 * k, 6.5 * k, 5, 0xfff3a8, 1, t * 0.8);
-    } else if (sp.rarity === 3) {
-      g.poly([0, -21 * k, 13 * k, -5 * k, 0, 11 * k, -13 * k, -5 * k], sp.col2, 1);
+    // 정령알 본체: 정식 스프라이트 우선, 없으면 절차 렌더 (무늬 보석알)
+    const eggKey = 'egg-' + sp.id;
+    if (art.imgReady(eggKey)) {
+      const es = size * 0.82;
+      art.drawImg(eggKey, -es / 2, -4 * k - es / 2, es, es / art.imgAspect(eggKey), {});
     } else {
-      g.circle(0, -4 * k, 10 * k, sp.col2, 0.95);
+      g.stroke(lw, P.line);
+      g.ellipse(0, -4 * k, 29 * k, 36 * k, sp.col);
+      g.noStroke();
+      g.ellipse(0, 2 * k, 23 * k, 27 * k, G.col.light(sp.col, 0.25), 0.75);
+
+      // 보조 속성 사선 띠 또는 문양
+      if (sp.elems.length >= 2) {
+        g.ellipse(0, 8 * k, 25 * k, 14 * k, sp.col2, 0.85, -0.25);
+      }
+
+      // 중앙 속성 룬 심볼
+      g.stroke(lw * 0.75, P.line);
+      if (sp.rarity >= 4) {
+        g.star(0, -5 * k, 15 * k, 6.5 * k, 5, 0xfff3a8, 1, t * 0.8);
+      } else if (sp.rarity === 3) {
+        g.poly([0, -21 * k, 13 * k, -5 * k, 0, 11 * k, -13 * k, -5 * k], sp.col2, 1);
+      } else {
+        g.circle(0, -4 * k, 10 * k, sp.col2, 0.95);
+      }
+      g.noStroke();
+      g.ellipse(-10 * k, -18 * k, 6 * k, 9 * k, 0xffffff, 0.75, -0.4);
     }
-    g.noStroke();
-    g.ellipse(-10 * k, -18 * k, 6 * k, 9 * k, 0xffffff, 0.75, -0.4);
 
     if (ready) {
       g.star(20 * k, -28 * k, 11 * k, 4.5 * k, 4, 0xffffff, 0.95, t * 3);
@@ -6263,6 +6410,22 @@ try {
       const drift = sin(t * 1.8) * 6;
       g.ellipse(-hw * 0.48 + drift, 8, 34, 13, 0xdcd2f0, 0.42);
       g.ellipse(hw * 0.44 - drift, 10, 30, 12, 0xdcd2f0, 0.38);
+      g.pop();
+      return;
+    }
+
+    // 정식 서식지 소품 스프라이트 우선 (레벨 장식은 스케일+반짝임으로 대체)
+    const habKey = 'habitat-' + elem;
+    if (art.imgReady(habKey)) {
+      const fw = w * tierScale * 0.96;
+      const fh = fw / art.imgAspect(habKey);
+      art.drawImg(habKey, -fw / 2, -fh * 0.60, fw, fh, {});
+      g.noStroke();
+      const sparkN = lvl >= 3 ? 4 : lvl >= 2 ? 2 : 0;
+      for (let i = 0; i < sparkN; i++) {
+        const sx2 = -fw * 0.46 + (i * fw * 0.92) / Math.max(1, sparkN - 1);
+        g.star(sx2, -fh * 0.72 - 14 + sin(t * 3 + i * 2.1) * 4, 7, 3, 4, 0xfff3a8, 0.85, t * 2 + i);
+      }
       g.pop();
       return;
     }
@@ -6476,16 +6639,6 @@ try {
         const pl = plots[r * cols + c];
         if (pl.state === 'empty') {
           g.rrect(cx - cw * 0.40, cy - ch * 0.38, cw * 0.80, ch * 0.72, 18, turfHi, 0.45);
-          // 빈 부지 모서리 나무 말뚝 & 들꽃
-          art.prop('flower', cx - cw * 0.33, cy - ch * 0.26, 24, { t: t, seed: c + r });
-          art.prop('flower', cx + cw * 0.33, cy + ch * 0.24, 24, { t: t + 1, seed: c * 3 + r });
-          g.stroke(2.2, P.line);
-          for (let sxgn = -1; sxgn <= 1; sxgn += 2) {
-            for (let sygn = -1; sygn <= 1; sygn += 2) {
-              g.crect(cx + sxgn * cw * 0.38, cy + sygn * ch * 0.32, 6, 11, 2, 0xc9935b);
-            }
-          }
-          g.noStroke();
         }
         // 인접 연결 오솔길 돌멩이
         if (isOpen(c + 1, r)) {
@@ -6503,43 +6656,59 @@ try {
     g.pop();
   };
 
-  // ---- 구름 안개로 덮인 미개척 구역 렌더러 ----
+  // ---- 구름 안개로 덮인 미개척 구역 렌더러 (새벽 크림 안개가 지형 플레이트를 덮음) ----
   art.cloudPlot = function (cx, cy, cw, ch, t, o) {
     const g = G.gfx;
     o = o || {};
     const unlockable = !!o.unlockable;
     const canAfford = !!o.canAfford;
     const ph = o.phase || 0;
-    const drift = sin(t * 1.7 + ph) * 4.5;
+    const drift = sin(t * 1.7 + ph) * 5;
 
     g.push();
     g.translate(cx, cy);
     g.noStroke();
     if (unlockable && canAfford) {
-      g.glow(0, 0, cw * 0.62, 0xffe98a, 0.28 + 0.12 * sin(t * 4));
+      g.glow(0, 0, cw * 0.58, 0xffe98a, 0.26 + 0.10 * sin(t * 4));
     }
-    // 구름 아래 어렴풋이 비치는 미지의 바위섬 실루엣
-    g.ellipse(0, 12, cw * 0.42, ch * 0.34, 0x3b2e63, 0.48);
-    g.tri(-22, 4, 8, 4, -7, -24, 0x4a3b78, 0.5);
+    // 새벽 수채 안개: 작고 반투명한 몽글이를 겹쳐 지형이 가장자리로 비치게 (거대 평면 타원 금지)
+    const cMain = unlockable ? 0xf3e9fb : 0xd9cdee;
+    const cLight = unlockable ? 0xfff8ea : 0xeee4f8;
+    const cShade = unlockable ? 0xe2d2f2 : 0xc2b2de;
+    const cDawn = unlockable ? 0xffd9c9 : 0xe8c9d8;
+    // 아래쪽 그늘층 (얇고 넓게, 반투명)
+    g.ellipse(0, ch * 0.26, cw * 0.44, ch * 0.20, cShade, 0.72);
+    g.ellipse(-cw * 0.30 + drift * 0.5, ch * 0.20, cw * 0.20, ch * 0.15, cShade, 0.60);
+    g.ellipse(cw * 0.30 - drift * 0.5, ch * 0.22, cw * 0.19, ch * 0.14, cShade, 0.60);
+    // 본체 몽글이들 (작은 원 여러 개)
+    const puffs = [
+      [-0.30, 0.08, 0.17], [-0.14, -0.04, 0.21], [0.04, -0.10, 0.23],
+      [0.22, -0.02, 0.19], [0.34, 0.10, 0.14], [-0.20, 0.14, 0.18],
+      [0.10, 0.12, 0.20], [-0.02, 0.02, 0.22],
+    ];
+    for (let i = 0; i < puffs.length; i++) {
+      const pf = puffs[i];
+      const px2 = pf[0] * cw + drift * (0.3 + (i % 3) * 0.2);
+      const py2 = pf[1] * ch + sin(t * 2 + ph + i * 1.7) * 2.5;
+      g.circle(px2, py2, pf[2] * cw, i % 3 === 2 ? cMain : cLight, unlockable ? 0.88 : 0.80);
+    }
+    // 새벽빛 물든 하이라이트 + 흰 거품점
+    g.ellipse(-cw * 0.12 + drift * 0.4, -ch * 0.20, cw * 0.20, ch * 0.11, cDawn, 0.55);
+    g.ellipse(cw * 0.16 - drift * 0.3, -ch * 0.12, cw * 0.15, ch * 0.09, 0xffffff, unlockable ? 0.65 : 0.40);
+    g.circle(-cw * 0.34 + drift * 0.6, -ch * 0.02, 9, 0xffffff, 0.5);
+    g.circle(cw * 0.40 - drift * 0.6, ch * 0.02, 7, 0xffffff, 0.45);
+    g.circle(cw * 0.02, -ch * 0.30, 6, 0xffffff, 0.5);
 
-    // 몽글몽글 겹구름 안개
-    const cMain = unlockable ? 0x8674bd : 0x5c4d8c;
-    const cLight = unlockable ? 0xb5a4e8 : 0x7a6aa8;
-    g.stroke(3.2, P.line);
-    g.ellipse(-cw * 0.22 + drift * 0.6, 8, 46, 30, cMain, 0.94);
-    g.ellipse(cw * 0.22 - drift * 0.6, 10, 44, 28, cMain, 0.94);
-    g.ellipse(0, -10 + drift * 0.3, 52, 33, cLight, 0.96);
-    g.ellipse(0, 12, 56, 30, cLight, 0.96);
-    g.noStroke();
-    g.ellipse(-10, -14 + drift * 0.3, 30, 16, 0xe2d8ff, unlockable ? 0.55 : 0.28);
-
-    // 우측 개척 푯말 (인접 해금 가능 구역)
+    // 개척 푯말 (크게, 별 장식) — 인접 해금 가능 구역
     if (unlockable) {
-      g.stroke(2.6, P.line);
-      g.line(cw * 0.31, 4, cw * 0.31, -24, 5, 0x8c5e3c);
-      g.crect(cw * 0.31, -24, 26, 17, 4, 0xffd27d);
+      const sxp = cw * 0.30, syp = -ch * 0.10;
+      g.stroke(3, P.line);
+      g.line(sxp, syp + 34, sxp, syp - 6, 7, 0x8c5e3c);
+      g.crect(sxp, syp - 20, 46, 30, 6, 0xffd27d);
       g.noStroke();
-      g.star(-cw * 0.28, -18, 8, 3.5, 4, 0xfff3a8, 0.85, t * 2);
+      g.star(sxp, syp - 20, 11, 4.8, 5, 0xfff3a8, 0.95, t * 1.5);
+      g.star(-cw * 0.32, -ch * 0.22, 9, 3.8, 4, 0xfff3a8, 0.9, t * 2);
+      g.star(-cw * 0.08, ch * 0.30, 7, 3, 4, 0xffe9b8, 0.8, -t * 2);
     }
     g.pop();
   };
@@ -6549,6 +6718,29 @@ try {
     const g = G.gfx;
     const shakeX = hitAnim > 0 ? sin(hitAnim * 38) * 6 * hitAnim : 0;
     const popSc = hitAnim > 0 ? 1 + 0.08 * sin(hitAnim * PI) : 1;
+
+    // 정식 장애물 스프라이트 우선 (단계별 누적: 상자→수정바위→그루터기→덩굴)
+    if (art.imgReady('obstacle-chest') && art.imgReady('obstacle-crystal') && art.imgReady('obstacle-vine')) {
+      g.push();
+      g.translate(cx + shakeX, cy);
+      if (popSc !== 1) g.scale(popSc);
+      g.noStroke();
+      g.ellipse(0, 6, cw * 0.42, ch * 0.34, 0x9c7b52, 0.45);
+      const put = function (key, ox, oy, size) {
+        const hh2 = size / art.imgAspect(key);
+        art.drawImg(key, ox - size / 2, oy - hh2 * 0.72, size, hh2, {});
+      };
+      if (hitsLeft >= 3 && art.imgReady('habitat-forest')) put('habitat-forest', 44, 26, 92);
+      if (hitsLeft >= 2) put('obstacle-crystal', -38, 18, 108);
+      if (hitsLeft >= 1) {
+        g.glow(30, -14, 40, 0xffe46b, 0.42 + 0.2 * sin(t * 5));
+        put('obstacle-chest', 30, 16, 96);
+        g.star(58, -34, 9, 3.8, 4, 0xffffff, 0.95, t * 3);
+      }
+      if (hitsLeft >= 4) put('obstacle-vine', -16, 34, 124);
+      g.pop();
+      return;
+    }
 
     g.push();
     g.translate(cx + shakeX, cy);
@@ -6613,6 +6805,23 @@ try {
     lvl = G.clamp(lvl || 1, 1, 3);
     g.push();
     g.translate(cx, cy);
+
+    // 정식 서식지/텃밭 소품 스프라이트 우선 (레벨은 스케일+반짝임)
+    const facKey = building === 'farm' ? 'habitat-farm' : 'habitat-' + elem;
+    if (art.imgReady(facKey)) {
+      g.noStroke();
+      g.ellipse(0, ch * 0.18, cw * 0.40, ch * 0.20, 0x2a1a3a, 0.18);
+      const fw = cw * (0.74 + lvl * 0.07);
+      const fh = fw / art.imgAspect(facKey);
+      const bobY = sin(t * 1.8 + cx * 0.01 + cy * 0.013) * 2;
+      art.drawImg(facKey, -fw / 2, -fh * 0.62 + bobY, fw, fh, {});
+      for (let i = 0; i < lvl; i++) {
+        const sx2 = -fw * 0.32 + i * fw * 0.32;
+        g.star(sx2, -fh * 0.62 - 6 + sin(t * 3 + i * 2.1 + cx) * 3, 7, 3, 4, 0xfff3a8, 0.9, t * 2 + i);
+      }
+      g.pop();
+      return;
+    }
 
     if (building === 'farm') {
       // 별열매 텃밭: 비옥한 밭고랑 3줄 + 열매 덤불 + 나무 울타리 & 바구니
@@ -6746,6 +6955,25 @@ try {
         ctx.stroke();
       }
     };
+    const tintCache = Object.create(null);
+    const tintedImage = function (key, img, o) {
+      const ck = key + (o.silhouette ? ':sil' : ':desat' + Math.round((o.desat || 0) * 10));
+      if (tintCache[ck]) return tintCache[ck];
+      try {
+        const cv2 = document.createElement('canvas');
+        cv2.width = img.naturalWidth; cv2.height = img.naturalHeight;
+        const c2 = cv2.getContext('2d');
+        if (o.desat > 0 && !o.silhouette) c2.filter = 'grayscale(' + Math.round(G.clamp(o.desat, 0, 1) * 100) + '%)';
+        c2.drawImage(img, 0, 0);
+        if (o.silhouette) {
+          c2.globalCompositeOperation = 'source-in';
+          c2.fillStyle = hex(o.tint != null ? o.tint : 0x2a2040, 1);
+          c2.fillRect(0, 0, cv2.width, cv2.height);
+        }
+        tintCache[ck] = cv2;
+        return cv2;
+      } catch (e) { return null; }
+    };
     const fb = {
       view: { x: 0, y: 0, w: LW, h: LH, scale: 1 },
       init: function () { fb.resize(); return true; },
@@ -6822,6 +7050,33 @@ try {
       flash: function () {},
       setBloom: function () {},
       stats: function () { return stat; },
+      loadImage: function (key, url) {
+        const A = G.assets || (G.assets = Object.create(null));
+        if (A[key]) return A[key];
+        const rec = { img: null, ready: false, failed: false, w: 0, h: 0 };
+        A[key] = rec;
+        try {
+          const im = new Image();
+          im.onload = function () { rec.img = im; rec.w = im.naturalWidth; rec.h = im.naturalHeight; rec.ready = true; };
+          im.onerror = function () { rec.failed = true; };
+          im.src = url;
+        } catch (e) { rec.failed = true; }
+        return rec;
+      },
+      imageReady: function (key) { const r = G.assets && G.assets[key]; return !!(r && r.ready); },
+      image: function (key, x, y, w, h, o) {
+        const rec = G.assets && G.assets[key];
+        if (!rec || !rec.ready || !(w > 0) || !(h > 0)) return false;
+        o = o || {};
+        let srcImg = rec.img;
+        if (o.silhouette || o.desat > 0) srcImg = tintedImage(key, rec.img, o) || srcImg;
+        ctx.save();
+        ctx.globalAlpha = G.clamp(o.a != null ? o.a : 1, 0, 1);
+        if (o.flip) { ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(srcImg, 0, 0, w, h); }
+        else ctx.drawImage(srcImg, x, y, w, h);
+        ctx.restore();
+        return true;
+      },
     };
     return fb;
   }
@@ -6928,7 +7183,7 @@ try {
       ui._reset();
       sfx(win ? 'win' : 'lose');
     },
-    // 정원 번영도 정산 모달 직접 표시 (Sanctuary [🏆 정산] 버튼용)
+    // 정원 번영도 정산 모달 직접 표시 (Sanctuary [정산] 버튼용)
     openProsperityReport: function () {
       const pScore = G.submitProsperity('sanctuary_report', false);
       result = {
@@ -7287,41 +7542,44 @@ try {
     const g = G.gfx, t = G.time;
     const hasSave = G.codexCount() > 1 || G.state.stats.harvestCount > 0 || G.state.stats.hatchCount > 0;
 
-    // 밤하늘~새벽빛 신비로운 그라데이션
+    // 타이틀 키아트 배경 (로딩 전·실패 시 기존 그라데이션 하늘 폴백)
     g.noStroke();
-    g.grad(0, 0, W, H, 0x1b1538, 0x4b3880);
-    g.grad2(0, 480, W, 800, 0x4b3880, 0, 0x8fd6ff, 0.45);
-    g.glow(360, 250, 320, 0xb983ff, 0.28);
-    g.glow(360, 560, 290, 0xffe98a, 0.24);
-
-    // 반짝이는 별자리
-    for (let i = 0; i < stars.length; i++) {
-      const s = stars[i];
-      const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.2 + s.ph));
-      g.star(s.x, s.y, s.r * 2.1 * tw, s.r * 0.8 * tw, 4, 0xfff6cc, tw, t * 0.4);
-    }
-
-    // 흐르는 구름
-    for (let i = 0; i < 4; i++) {
-      const cx = G.wrap(80 + i * 220 + t * (12 + i * 4), -140, W + 140);
-      const cy = 340 + (i % 2) * 240;
-      art.prop('cloud', cx, cy, 78 + (i % 2) * 16, { a: 0.55, col: 0xe9dcff });
+    if (art.drawImg('title', 0, 0, W, H, {})) {
+      for (let i = 0; i < 3; i++) {
+        const cx = G.wrap(80 + i * 260 + t * (10 + i * 4), -140, W + 140);
+        art.prop('cloud', cx, 300 + (i % 2) * 200, 72 + (i % 2) * 14, { a: 0.35, col: 0xffffff });
+      }
+    } else {
+      g.grad(0, 0, W, H, 0x1b1538, 0x4b3880);
+      g.grad2(0, 480, W, 800, 0x4b3880, 0, 0x8fd6ff, 0.45);
+      g.glow(360, 250, 320, 0xb983ff, 0.28);
+      g.glow(360, 560, 290, 0xffe98a, 0.24);
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.2 + s.ph));
+        g.star(s.x, s.y, s.r * 2.1 * tw, s.r * 0.8 * tw, 4, 0xfff6cc, tw, t * 0.4);
+      }
+      for (let i = 0; i < 4; i++) {
+        const cx = G.wrap(80 + i * 220 + t * (12 + i * 4), -140, W + 140);
+        const cy = 340 + (i % 2) * 240;
+        art.prop('cloud', cx, cy, 78 + (i % 2) * 16, { a: 0.55, col: 0xe9dcff });
+      }
     }
 
     if (guideOpen) I.block(true);
 
     // 상단 타이틀 배지 & 로고
     g.stroke(3.5, P.line);
-    g.rrect(200, 76, 320, 42, 21, 0x56398f, 0.92);
+    g.rrect(200, 76, 320, 42, 21, 0xfff6e3, 0.94);
     g.noStroke();
-    g.text('✨ 천공 정령 컬렉션 타이쿤 ✨', W / 2, 97, 21, 0xffe98a, { outline: P.line, ow: 4 });
+    g.text('천공 정령 컬렉션 타이쿤', W / 2, 97, 21, 0x7a4a9e, { outline: null });
 
     g.text('에테르 정원', W / 2, 168, 76, 0xffffff, { outline: 0x341f5c, ow: 12 });
     g.text('천공 정령섬', W / 2, 232, 36, 0xffdf6b, { outline: 0x341f5c, ow: 7 });
 
-    // 중앙 메인 부유섬 디오라마
+    // 중앙 메인 부유섬 디오라마 (키아트가 있으면 섬은 키아트, 정령 스프라이트만 얹음)
     const iy = 560 + Math.sin(t * 1.6) * 7;
-    art.habitat('galaxy', 3, W / 2, iy + 48, 520, 155, { t: t });
+    if (!art.imgReady('title')) art.habitat('galaxy', 3, W / 2, iy + 48, 520, 155, { t: t });
 
     // 디오라마 위 살아 움직이는 정령들과 정령알
     art.spirit('leaflin', 2, 175, iy + 28, 108, { t: t, pose: 'cheer', face: 1 });
@@ -7331,13 +7589,13 @@ try {
     art.egg('mirinae', W / 2, iy + 36, 92, { t: t, ready: true });
 
     // 4대 핵심 재미 태그
-    const tags = ['🔮 속성 융합·부화', '⛏️ 구름·바위 개간', '🏡 빈 땅 자유건설', '🍎 3단 외형진화'];
+    const tags = ['속성 융합·부화', '구름·바위 개간', '빈 땅 자유건설', '3단 외형진화'];
     for (let i = 0; i < 4; i++) {
       const tx = 44 + (i % 2) * 324, ty = 716 + ((i / 2) | 0) * 52;
       g.stroke(3, P.line);
-      g.rrect(tx, ty, 308, 42, 21, 0x2e214d, 0.88);
+      g.rrect(tx, ty, 308, 42, 21, 0xfff6e3, 0.92);
       g.noStroke();
-      g.text(tags[i], tx + 154, ty + 21, 22, 0xf5ecff, { outline: P.line, ow: 4 });
+      g.text(tags[i], tx + 154, ty + 21, 22, 0x5c4632, { outline: null });
     }
 
     // 현재 진행 요약 카드
@@ -7370,7 +7628,7 @@ try {
       guideOpen = true;
     }
 
-    g.text('터치·마우스 드래그 지원 · 자동 저장 활성', W / 2, 1218, 20, 0xd8c9ff, { a: 0.85, outline: P.line, ow: 3 });
+    g.text('터치·마우스 드래그 지원 · 자동 저장 활성', W / 2, 1218, 20, 0x6b5570, { a: 0.9, outline: 0xfff6e3, ow: 3 });
 
     if (guideOpen) {
       I.block(false);
@@ -7378,10 +7636,10 @@ try {
       g.rect(0, 0, W, H, 0x120c24, 0.74);
       ui.panel(52, 210, 616, 840, { title: '에테르 정원 가이드', titleCol: P.purple });
       const lines = [
-        ['⛏️ 1. 구름 대륙 확장 & 바위 개간', '인접 구름을 걷고 바위·덩굴을 직접 탭해 부수면\n보물이 쏟아지며 내 대륙이 하나로 넓게 합쳐져요!'],
-        ['🏡 2. 빈 땅 자유 건설 (중복 가능)', '개간한 빈 땅에 원하는 속성 서식지(여러 채 가능!)나\n별열매 텃밭을 내 전략대로 자유롭게 지으세요!'],
-        ['🔮 3. 속성 융합 & 전설 은하 탄생', '서로 다른 속성 정령을 융합해 2속성(★★~★★★) 및\n3속성 교차 전설 은하 정령(★★★★)을 깨워보세요!'],
-        ['🍎 4. 별열매 먹이기 & 3단 진화', '텃밭·미니게임 열매를 먹여 Lv.4, Lv.7에 도달하면\n화려한 외형으로 진화하고 별빛 생산량이 급증해요!'],
+        ['1. 구름 대륙 확장 & 바위 개간', '인접 구름을 걷고 바위·덩굴을 직접 탭해 부수면\n보물이 쏟아지며 내 대륙이 하나로 넓게 합쳐져요!'],
+        ['2. 빈 땅 자유 건설 (중복 가능)', '개간한 빈 땅에 원하는 속성 서식지(여러 채 가능!)나\n별열매 텃밭을 내 전략대로 자유롭게 지으세요!'],
+        ['3. 속성 융합 & 전설 은하 탄생', '서로 다른 속성 정령을 융합해 2속성(★★~★★★) 및\n3속성 교차 전설 은하 정령(★★★★)을 깨워보세요!'],
+        ['4. 별열매 먹이기 & 3단 진화', '텃밭·미니게임 열매를 먹여 Lv.4, Lv.7에 도달하면\n화려한 외형으로 진화하고 별빛 생산량이 급증해요!'],
       ];
       for (let i = 0; i < lines.length; i++) {
         const y = 278 + i * 150;
@@ -7688,7 +7946,7 @@ try {
 
     if (res.cleared) {
       landFx = { plotId: plotId, col: 0x7be068, t: 0 };
-      ui.toast('🎉 개간 완료! 빈 땅을 탭해 원하는 서식지나 열매 텃밭을 지어보세요!');
+      ui.toast('개간 완료! 빈 땅을 탭해 원하는 서식지나 열매 텃밭을 지어보세요!');
     }
     return true;
   }
@@ -7782,7 +8040,7 @@ try {
           const exists = bKind === 'farm' ? G.countBuiltOf('farm') > 0 : G.hasElemHab(bElem);
           if (!exists) {
             if (E.canPay(G.plotBuildCost(bKind, bElem)) && G.buildOnPlot(i, bKind, bElem)) {
-              triggerLandFx(i, bElem ? G.ELEMS[bElem].col : 0xff7868, '🏡 시설 건설 완료!');
+              triggerLandFx(i, bElem ? G.ELEMS[bElem].col : 0xff7868, '시설 건설 완료!');
               return;
             }
             break;
@@ -7790,7 +8048,7 @@ try {
         }
         // 모든 기본 시설이 있으면 중복 서식지 건설!
         if (E.canPay(G.plotBuildCost('hab', 'forest')) && G.buildOnPlot(i, 'hab', 'forest')) {
-          triggerLandFx(i, G.ELEMS.forest.col, '🏡 추가 서식지 건설!');
+          triggerLandFx(i, G.ELEMS.forest.col, '추가 서식지 건설!');
           return;
         }
       }
@@ -7811,7 +8069,7 @@ try {
     if (E.canPay(G.cloudUnlockCost())) {
       for (let i = 0; i < G.PLOT_COUNT; i++) {
         if (G.isPlotUnlockable(i) && G.unlockCloudPlot(i)) {
-          triggerLandFx(i, 0xb5a4e8, '☁️ 구름 걷기 완료!');
+          triggerLandFx(i, 0xb5a4e8, '구름 걷기 완료!');
           return;
         }
       }
@@ -7837,7 +8095,7 @@ try {
     for (let i = 0; i < G.PLOT_COUNT; i++) {
       const pl = G.state.plots[i];
       if (pl.state === 'built' && pl.building === 'hab' && pl.lvl < 3 && G.spiritsInPlot(i).length >= G.plotMaxUnits(pl)) {
-        if (G.upgradePlot(i)) { triggerLandFx(i, P.gold, '⬆️ 서식지 증축!'); return; }
+        if (G.upgradePlot(i)) { triggerLandFx(i, P.gold, '서식지 증축!'); return; }
       }
     }
 
@@ -7865,6 +8123,15 @@ try {
   // ---- 렌더링 서브루틴 ----
   function drawSkyBackdrop(g, t) {
     g.noStroke();
+    // 지형 플레이트(이어진 부유섬)가 정원 베이스 — 네모 타일 대신 유기적 지형
+    if (art.drawImg('terrain', 0, 0, W, H, {})) {
+      for (let i = 0; i < 4; i++) {
+        const cx = G.wrap(60 + i * 230 + t * (9 + i * 2.5), -130, W + 130);
+        const cy = 240 + i * 155;
+        art.prop('cloud', cx, cy, 70 + (i % 2) * 14, { a: 0.30, col: 0xffffff });
+      }
+      return;
+    }
     g.grad(0, 0, W, H, 0x221a47, 0x526bc9);
     g.grad2(0, 460, W, 820, 0x526bc9, 0, 0xbef0ff, 0.55);
     g.glow(360, 380, 340, 0xd8b4ff, 0.22);
@@ -7901,8 +8168,9 @@ try {
   }
 
   function drawTopHud(g) {
+    g.stroke(3, P.line);
+    g.rrect(10, 10, 700, 104, 24, 0xfff6e3, 0.92);
     g.noStroke();
-    g.rrect(10, 10, 700, 104, 24, 0x1d1438, 0.78);
 
     if (ui.button(18, 18, 104, 88, '정산', {
       col: P.gold, size: 22, icon: 'trophy',
@@ -7917,12 +8185,12 @@ try {
 
     const bRate = G.totalBerryRate();
     g.text(
-      '⚡ +' + G.fmt(G.totalRate()) + '/분' + (bRate > 0 ? ' · 🍎+' + bRate + '/분' : '') + '  ·  🏞️ 대륙 ' + G.clearedPlotCount() + '/9칸  ·  📖 ' + G.codexCount() + '/15',
-      372, 90, 18, 0xe8ddff, { outline: P.line, ow: 3, maxW: 484 }
+      '생산 +' + G.fmt(G.totalRate()) + '/분' + (bRate > 0 ? ' · 열매 +' + bRate + '/분' : '') + '  ·  대륙 ' + G.clearedPlotCount() + '/9칸  ·  도감 ' + G.codexCount() + '/15',
+      372, 90, 18, 0x5c4632, { outline: null, maxW: 484 }
     );
 
     const sOn = G.state.settings.sfx > 0 || G.state.settings.music > 0;
-    if (ui.button(620, 18, 82, 88, sOn ? '🔊' : '🔇', { col: 0x5c468a, size: 28, sub: '타이틀' })) {
+    if (ui.button(620, 18, 82, 88, sOn ? '소리 켬' : '소리 끔', { col: 0x5c468a, size: 20, sub: '타이틀' })) {
       G.scenes.go('title');
     }
 
@@ -7931,10 +8199,10 @@ try {
       const pr = G.quest.progress(q);
       const isDone = pr[0] >= pr[1];
       g.stroke(3, isDone ? P.gold : P.line);
-      g.rrect(16, 120, 688, 60, 20, isDone ? 0x593a8f : 0x2b1e4a, 0.92);
+      g.rrect(16, 120, 688, 60, 20, isDone ? 0xffe1a8 : 0xfff0d0, 0.94);
       g.noStroke();
-      g.text('🎯 목표: ' + q.text + ' (' + pr[0] + '/' + pr[1] + ')', 36, 150, 21, isDone ? 0xfff3a8 : P.white, {
-        align: 'left', outline: P.line, ow: 4, maxW: isDone ? 440 : 418,
+      g.text('목표: ' + q.text + ' (' + pr[0] + '/' + pr[1] + ')', 36, 150, 21, P.line, {
+        align: 'left', outline: null, maxW: isDone ? 440 : 418,
       });
       if (isDone) {
         if (ui.button(510, 126, 184, 48, '보상 받기!', { col: P.gold, size: 22, icon: 'star' })) {
@@ -7946,13 +8214,13 @@ try {
           }
         }
       } else {
-        g.text(E.costText(q.reward), 686, 150, 18, 0xffdf7d, { align: 'right', outline: P.line, ow: 3, maxW: 210 });
+        g.text(E.costText(q.reward), 686, 150, 18, 0xb5761a, { align: 'right', outline: null, maxW: 210 });
       }
     } else {
       g.stroke(3, P.gold);
-      g.rrect(16, 120, 688, 56, 20, 0x3b2866, 0.9);
+      g.rrect(16, 120, 688, 56, 20, 0xffe9b8, 0.94);
       g.noStroke();
-      g.text('👑 모든 대륙 개척 가이드를 완수했어요! 최고 번영도 랭킹에 도전하세요!', W / 2, 148, 20, 0xffe98a, { outline: P.line, ow: 4 });
+      g.text('모든 대륙 개척 가이드를 완수했어요! 최고 번영도 랭킹에 도전하세요!', W / 2, 148, 20, 0x7a5410, { outline: null });
     }
   }
 
@@ -7961,12 +8229,16 @@ try {
     const bob = Math.sin(t * 1.3) * 3.0;
     const cw = GRID_CFG.cw, ch = GRID_CFG.ch;
 
-    // 1) 구름이 걷힌 모든 구역을 하나의 연결된 초록 대륙으로 일체형 렌더링!
-    art.continentGrid(G.state.plots, {
-      x0: GRID_CFG.x0, y0: GRID_CFG.y0,
-      stepX: GRID_CFG.stepX, stepY: GRID_CFG.stepY,
-      cw: cw, ch: ch, bob: bob,
-    }, t);
+    // 1) 지형 플레이트가 베이스 (미로딩 시 기존 합쳐진 대륙 타일 폴백)
+    if (!art.imgReady('terrain')) {
+      art.continentGrid(G.state.plots, {
+        x0: GRID_CFG.x0, y0: GRID_CFG.y0,
+        stepX: GRID_CFG.stepX, stepY: GRID_CFG.stepY,
+        cw: cw, ch: ch, bob: bob,
+      }, t);
+    }
+    // 구역 소품 유기적 오프셋 (논리 중심·탭 판정·라벨은 그대로, 소품만 지형에 맞춰 살짝 이동)
+    const PLOT_OFF = [[-8, -4], [6, -8], [10, 2], [-10, 4], [0, 0], [8, 6], [-6, 8], [4, 10], [12, 4]];
 
     // 2) 각 9개 구역별 오브젝트·정령·상태 배지 및 터치 인터랙션
     const cloudCost = G.cloudUnlockCost();
@@ -7981,7 +8253,7 @@ try {
       // (A) 구름 안개 봉인 구역
       if (pl.state === 'cloud') {
         const unlockable = G.isPlotUnlockable(i);
-        art.cloudPlot(cx, cy, cw, ch, t, {
+        art.cloudPlot(cx + PLOT_OFF[i][0] * 0.5, cy + PLOT_OFF[i][1] * 0.5, cw, ch, t, {
           unlockable: unlockable,
           canAfford: unlockable && canAffordCloud,
           phase: i * 0.8,
@@ -7998,7 +8270,7 @@ try {
           g.stroke(2.5, canAffordCloud ? P.gold : P.line);
           g.rrect(cx - 88, cy + 16, 176, 34, 17, canAffordCloud ? 0x3b8c52 : 0x4b3d75, 0.96);
           g.noStroke();
-          g.text('☁️ 구름 걷기 (' + G.fmt(cloudCost.orb) + '🔵)', cx, cy + 33, 15, canAffordCloud ? 0xfff6b8 : P.white, {
+          g.text('구름 걷기 · 구슬 ' + G.fmt(cloudCost.orb) + '개', cx, cy + 33, 15, canAffordCloud ? 0xfff6b8 : P.white, {
             outline: P.line, ow: 3, maxW: 164,
           });
           g.pop();
@@ -8006,7 +8278,7 @@ try {
           if (ui.tapped(hitX, hitY, hitW, hitH)) {
             if (G.unlockCloudPlot(i)) {
               sfx('unlock');
-              triggerLandFx(i, 0xb8a9e3, '☁️ 구름 해제! 바위를 탭해 개간하세요!');
+              triggerLandFx(i, 0xb8a9e3, '구름 해제! 바위를 탭해 개간하세요!');
             } else {
               sfx('error');
               ui.toast('구름을 걷으려면 별빛 구슬 ' + G.fmt(cloudCost.orb) + '개가 필요해요!');
@@ -8014,7 +8286,7 @@ try {
           }
         } else {
           g.noStroke();
-          g.text('🔒 인접 땅 개척 시 개방', cx, cy + 14, 14, 0xd8ccf5, { a: 0.78, outline: P.line, ow: 3, maxW: 164 });
+          g.text('인접 땅 개척 시 개방', cx, cy + 14, 14, 0xd8ccf5, { a: 0.78, outline: P.line, ow: 3, maxW: 164 });
           if (ui.tapped(hitX, hitY, hitW, hitH)) {
             sfx('tap');
             ui.toast('맞닿아 있는 옆 구름 구역부터 차례대로 개척할 수 있어요!');
@@ -8030,7 +8302,7 @@ try {
 
       // (B) 바위·고목·덩굴·보물상자 야생 개간지 (직접 탭해서 부수는 손맛!)
       if (pl.state === 'rough') {
-        art.roughObstacles(cx, cy - 4, cw, ch, pl.hitsLeft, hitAnims[i] || 0, t);
+        art.roughObstacles(cx + PLOT_OFF[i][0], cy - 4 + PLOT_OFF[i][1], cw, ch, pl.hitsLeft, hitAnims[i] || 0, t);
 
         const doneSteps = G.ROUGH_MAX_HITS - pl.hitsLeft;
         const bounce = 1 + 0.04 * Math.sin(t * 6 + i);
@@ -8041,7 +8313,7 @@ try {
         g.stroke(2.5, P.gold);
         g.rrect(cx - 88, cy + 28, 176, 32, 16, 0xd96528, 0.96);
         g.noStroke();
-        g.text('⛏️ 탭해 개간! (' + doneSteps + '/' + G.ROUGH_MAX_HITS + ')', cx, cy + 44, 15, P.white, {
+        g.text('탭해 개간! (' + doneSteps + '/' + G.ROUGH_MAX_HITS + ')', cx, cy + 44, 15, P.white, {
           outline: P.line, ow: 3, maxW: 162,
         });
         g.pop();
@@ -8054,15 +8326,51 @@ try {
 
       // (C) 개간 완료 빈 부지 (원하는 서식지·텃밭 자유 건설!)
       if (pl.state === 'empty') {
+        // 공터 표시: 다진 흙 패치 + 밧줄 울타리 + 팻말·들꽃 (땅이 비었음이 한눈에)
+        const ox = cx + PLOT_OFF[i][0], oy = cy - 8 + PLOT_OFF[i][1];
+        g.noStroke();
+        g.ellipse(ox, oy + 10, cw * 0.44, ch * 0.36, 0x8a6a44, 0.55);
+        g.ellipse(ox, oy + 4, cw * 0.40, ch * 0.32, 0xb08a58, 0.62);
+        g.ellipse(ox - cw * 0.10, oy - 2, cw * 0.26, ch * 0.20, 0xc9a26e, 0.55);
+        g.ellipse(ox + cw * 0.16, oy + 12, cw * 0.18, ch * 0.13, 0x9c7b52, 0.50);
+        // 흙덩이·자갈 점묘
+        for (let dI = 0; dI < 9; dI++) {
+          const dAng = dI * 2.4 + i * 1.3;
+          g.circle(ox + Math.cos(dAng) * cw * 0.28, oy + 4 + Math.sin(dAng) * ch * 0.20, 3.2, dI % 2 ? 0x7c5c38 : 0xe3c491, 0.8);
+        }
+        // 밧줄 울타리 (모서리 말뚝 + 처진 밧줄)
+        const postX = cw * 0.42, postTop = oy - ch * 0.34, postBot = oy + ch * 0.38;
+        g.stroke(2.4, 0xfff3d6);
+        g.line(ox - postX, postTop + 8, ox, postTop + 15, 2.4, 0xfff3d6, 0.9);
+        g.line(ox, postTop + 15, ox + postX, postTop + 8, 2.4, 0xfff3d6, 0.9);
+        g.stroke(2.4, P.line);
+        const posts = [[-postX, postTop], [0, postTop - 4], [postX, postTop], [-postX, postBot], [postX, postBot]];
+        for (let pI = 0; pI < posts.length; pI++) {
+          g.crect(ox + posts[pI][0], posts[pI][1] + 8, 8, 20, 3, 0xc9935b);
+          g.noStroke();
+          g.circle(ox + posts[pI][0], posts[pI][1] - 2, 4.5, 0xffd27d, 0.95);
+          g.stroke(2.4, P.line);
+        }
+        g.noStroke();
+        art.prop('flower', ox - cw * 0.34, oy + ch * 0.30, 30, { t: t, seed: i });
+        art.prop('flower', ox + cw * 0.36, oy + ch * 0.34, 28, { t: t + 1, seed: i + 3 });
+        art.prop('grass', ox - cw * 0.20, oy + ch * 0.36, 30, { t: t, seed: i });
+        art.prop('grass', ox + cw * 0.22, oy - ch * 0.28, 26, { t: t + 2, seed: i + 5 });
+        // 건설 팻말 (중앙, 크게)
+        g.stroke(3, P.line);
+        g.line(ox, oy + 26, ox, oy - 16, 7, 0x8c5e3c);
+        g.crect(ox, oy - 30, 52, 32, 7, 0xffd27d);
+        g.noStroke();
+        g.star(ox, oy - 30, 12, 5.2, 5, 0xfff3a8, 0.95, t * 1.5);
         const pulse = 1 + 0.04 * Math.sin(t * 4.5 + i);
         g.push();
-        g.translate(cx, cy);
+        g.translate(cx, cy + 40);
         g.scale(pulse);
-        g.translate(-cx, -cy);
+        g.translate(-cx, -(cy + 40));
         g.stroke(2.6, P.gold);
-        g.rrect(cx - 82, cy - 20, 164, 40, 20, 0x2f7d47, 0.94);
+        g.rrect(cx - 82, cy + 22, 164, 36, 18, 0x2f7d47, 0.94);
         g.noStroke();
-        g.text('🔨 빈 땅에 건설!', cx, cy, 17, 0xfff3a8, { outline: P.line, ow: 3.5, maxW: 150 });
+        g.text('빈 땅에 건설!', cx, cy + 40, 17, 0xfff3a8, { outline: P.line, ow: 3.5, maxW: 150 });
         g.pop();
 
         if (ui.tapped(hitX, hitY, hitW, hitH)) {
@@ -8074,7 +8382,7 @@ try {
       }
 
       // (D) 건설 완료 구역 ('hab' 속성 서식지 또는 'farm' 별열매 텃밭)
-      art.plotFacility(pl.building, pl.elem, pl.lvl, cx, cy - 4, cw, ch, t);
+      art.plotFacility(pl.building, pl.elem, pl.lvl, cx + PLOT_OFF[i][0], cy - 4 + PLOT_OFF[i][1], cw, ch, t);
 
       if (pl.building === 'hab') {
         const info = G.ELEMS[pl.elem] || G.ELEMS.forest;
@@ -8086,7 +8394,11 @@ try {
         for (let k = 0; k < residents.length; k++) {
           const p = residents[k];
           const ac = actors[p.uid] || { ox: 0, oy: 0, face: 1, moving: false, cheerT: 0 };
-          art.spirit(p.species, G.stageOf(p.level), cx + ac.ox, cy + ac.oy + 4, 58, {
+          const gStg = G.stageOf(p.level);
+          g.noStroke();
+          g.glow(cx + ac.ox, cy + ac.oy - 24, 54, (G.SPECIES[p.species] || {}).col || 0xffe98a, 0.5);
+          g.circle(cx + ac.ox, cy + ac.oy - 22, 34, 0xfff6e3, 0.38);
+          art.spirit(p.species, gStg, cx + ac.ox, cy + ac.oy + 10, gStg === 1 ? 98 : gStg === 2 ? 84 : 76, {
             t: t + p.uid * 0.37,
             pose: ac.cheerT > 0 ? 'cheer' : (ac.moving ? 'walk' : 'idle'),
             face: ac.face,
@@ -8095,22 +8407,22 @@ try {
 
         const maxU = G.plotMaxUnits(pl);
         const canUp = pl.lvl < 3 && E.canPay(G.plotUpgradeCost(pl));
-        const bw = 168, bh = 26;
+        const bw = 188, bh = 28;
         const bx = cx - bw / 2, by = cy + 44;
         g.stroke(2.2, canUp ? P.gold : P.line);
-        g.rrect(bx, by, bw, bh, 13, 0x281c45, 0.92);
+        g.rrect(bx, by, bw, bh, 14, 0x281c45, 0.92);
         g.noStroke();
-        art.icon(info.icon, bx + 16, by + 13, 18);
+        art.icon(info.icon, bx + 18, by + 14, 19);
         g.text(
-          info.name + ' Lv.' + pl.lvl + ' (' + residents.length + '/' + maxU + ')' + (canUp ? ' ⬆️' : ''),
-          bx + 94, by + 13, 14, 0xf2e8ff, { outline: null, maxW: 136 }
+          info.name + ' Lv.' + pl.lvl + ' (' + residents.length + '/' + maxU + ')' + (canUp ? ' ▲' : ''),
+          bx + 104, by + 14, 15, 0xf2e8ff, { outline: null, maxW: 150 }
         );
 
         const storedInt = Math.floor(pl.stored);
         const cap = G.plotCap(pl);
         if (storedInt >= 3) {
           const popFloat = Math.sin(t * 4.2 + i) * 3.5;
-          const mx = cx, my = cy - 48 + popFloat;
+          const mx = cx, my = cy - 60 + popFloat;
           const full = storedInt >= cap;
           g.noStroke();
           g.glow(mx, my, 40, full ? P.gold : 0x5cc8ff, 0.46);
@@ -8138,17 +8450,17 @@ try {
         const storedB = Math.floor(pl.stored);
         const capB = G.plotCap(pl);
         const canUpF = pl.lvl < 3 && E.canPay(G.plotUpgradeCost(pl));
-        const bw = 168, bh = 26;
+        const bw = 188, bh = 28;
         const bx = cx - bw / 2, by = cy + 44;
         g.stroke(2.2, canUpF ? P.gold : P.line);
-        g.rrect(bx, by, bw, bh, 13, 0x3b2238, 0.92);
+        g.rrect(bx, by, bw, bh, 14, 0x3b2238, 0.92);
         g.noStroke();
-        art.icon('berry', bx + 16, by + 13, 18);
-        g.text('열매밭 Lv.' + pl.lvl + ' (+' + G.farmBerryRate(pl) + '/분)' + (canUpF ? ' ⬆️' : ''), bx + 94, by + 13, 14, 0xffe4e1, { outline: null, maxW: 136 });
+        art.icon('berry', bx + 18, by + 14, 19);
+        g.text('열매밭 Lv.' + pl.lvl + ' (+' + G.farmBerryRate(pl) + '/분)' + (canUpF ? ' ▲' : ''), bx + 104, by + 14, 15, 0xffe4e1, { outline: null, maxW: 150 });
 
         if (storedB >= 1) {
           const popFloat = Math.sin(t * 4.2 + i) * 3.5;
-          const mx = cx, my = cy - 46 + popFloat;
+          const mx = cx, my = cy - 58 + popFloat;
           const full = storedB >= capB;
           g.noStroke();
           g.glow(mx, my, 40, full ? P.gold : 0xff7868, 0.46);
@@ -8177,22 +8489,55 @@ try {
   }
 
   function drawBottomShrines(g, t) {
-    // 하단 성소 광장 부유 테라스
+    // 하단 성소 광장: 지형 플레이트와 이어지는 수채 초원 (평면 타원·외곽선 금지, 겹친 반투명 물감층)
     g.noStroke();
-    g.glow(W / 2, 876, 330, 0x9d72ff, 0.18);
-    g.stroke(3.5, P.line);
-    g.tri(W / 2 - 210, 882, W / 2 + 210, 882, W / 2, 954, 0x6b5040);
-    g.ellipse(W / 2, 874, 334, 52, 0x529e49);
-    g.ellipse(W / 2, 868, 324, 48, 0x74d164);
-    g.noStroke();
-    g.ellipse(W / 2, 866, 280, 34, 0x96e882, 0.52);
+    g.glow(W / 2, 876, 330, 0x9d72ff, 0.16);
+    // 섬 뿌리 그늘 (부드럽게 번지는 갈색층)
+    g.ellipse(W / 2, 912, 250, 44, 0x6b5040, 0.45);
+    g.ellipse(W / 2, 898, 290, 42, 0x7d5f47, 0.50);
+    g.ellipse(W / 2 - 120, 892, 150, 34, 0x8a6a4e, 0.45);
+    g.ellipse(W / 2 + 130, 894, 145, 33, 0x8a6a4e, 0.45);
+    // 초원 물감층 (여러 톤을 어긋나게 겹침)
+    const meadow = [
+      [0, 884, 336, 50, 0x4e9448, 0.92], [-170, 878, 175, 40, 0x5da854, 0.90],
+      [175, 880, 170, 39, 0x5da854, 0.90], [0, 874, 300, 44, 0x6fbc5e, 0.92],
+      [-120, 868, 190, 34, 0x82cc6e, 0.88], [130, 870, 185, 33, 0x82cc6e, 0.88],
+      [0, 864, 220, 30, 0x97dc7e, 0.80], [-230, 872, 95, 26, 0x74c464, 0.85],
+      [235, 874, 92, 25, 0x74c464, 0.85],
+    ];
+    for (let mI = 0; mI < meadow.length; mI++) {
+      const m = meadow[mI];
+      g.ellipse(W / 2 + m[0], m[1], m[2], m[3], m[4], m[5]);
+    }
+    // 시설 사이 징검돌 길 + 들꽃·풀 포기
+    for (let sI = 0; sI < 11; sI++) {
+      const stX = 150 + sI * 42, stY = 894 + Math.sin(sI * 1.9) * 5;
+      g.ellipse(stX, stY, 13, 5.5, 0xe8dcc0, 0.85);
+      g.ellipse(stX - 3, stY - 1.5, 7, 3, 0xf7efdb, 0.8);
+    }
+    art.prop('flower', 216, 884, 26, { t: t, seed: 2 });
+    art.prop('flower', 506, 886, 26, { t: t + 1, seed: 5 });
+    art.prop('grass', 262, 898, 34, { t: t, seed: 1 });
+    art.prop('grass', 458, 900, 34, { t: t + 2, seed: 4 });
+    art.prop('grass', 52, 892, 30, { t: t + 1, seed: 7 });
+    art.prop('grass', 668, 894, 30, { t: t, seed: 3 });
+    g.ellipse(238, 884, 66, 15, 0x4e9448, 0.55);
+    g.ellipse(484, 886, 62, 14, 0x4e9448, 0.55);
+    g.ellipse(360, 902, 90, 15, 0x5da854, 0.5);
+    art.prop('bush', 240, 888, 44, { t: t });
+    art.prop('bush', 482, 890, 44, { t: t + 1 });
 
     // 1. 좌측: 별열매 나무 성소 (cx: 120, cy: 864)
     const tx = 120, ty = 864;
-    g.stroke(3.5, P.line);
-    g.ellipse(tx, ty + 24, 92, 30, 0x62c456);
-    g.noStroke();
-    art.prop('tree', tx, ty + 22, 102, { t: t, fruit: true, col: 0x69db6e });
+    if (art.imgReady('facility-tree')) {
+      const fs = 168, fh = fs / art.imgAspect('facility-tree');
+      art.drawImg('facility-tree', tx - fs / 2, ty + 30 - fh, fs, fh, {});
+    } else {
+      g.stroke(3.5, P.line);
+      g.ellipse(tx, ty + 24, 92, 30, 0x62c456);
+      g.noStroke();
+      art.prop('tree', tx, ty + 22, 102, { t: t, fruit: true, col: 0x69db6e });
+    }
     const tb = Math.floor(treeBerries);
     if (tb >= 1) {
       const fy = ty - 52 + Math.sin(t * 4) * 3;
@@ -8203,9 +8548,9 @@ try {
       g.text('+' + tb, tx + 14, fy + 1, 20, P.white, { outline: P.line, ow: 4 });
     }
     g.stroke(2.5, P.line);
-    g.rrect(tx - 74, ty + 38, 148, 28, 14, 0x2c1f4a, 0.92);
+    g.rrect(tx - 74, ty + 38, 148, 28, 14, 0xfff6e3, 0.94);
     g.noStroke();
-    g.text('🍎 별열매 나무', tx, ty + 52, 16, P.white, { outline: null });
+    g.text('별열매 나무', tx, ty + 52, 16, P.line, { outline: null });
 
     if (ui.tapped(tx - 92, ty - 70, 184, 142)) {
       if (tb >= 1) {
@@ -8225,16 +8570,22 @@ try {
     const ax = 360, ay = 856;
     g.noStroke();
     g.glow(ax, ay, 92, 0xc084fc, 0.36);
-    g.stroke(3.8, P.line);
-    g.ellipse(ax, ay + 24, 108, 36, 0x6c4ab6);
-    g.ellipse(ax, ay + 18, 88, 27, 0x9d72ff);
-    g.noStroke();
-    g.ring(ax, ay + 18, 52, 3, 0xffe98a, 0.75);
-    art.icon('fuse', ax, ay - 6 + Math.sin(t * 3) * 4, 62);
+    if (art.imgReady('facility-spring')) {
+      const fs = 176, fh = fs / art.imgAspect('facility-spring');
+      art.drawImg('facility-spring', ax - fs / 2, ay + 32 - fh, fs, fh, {});
+      g.ring(ax, ay + 18, 52, 3, 0xffe98a, 0.55);
+    } else {
+      g.stroke(3.8, P.line);
+      g.ellipse(ax, ay + 24, 108, 36, 0x6c4ab6);
+      g.ellipse(ax, ay + 18, 88, 27, 0x9d72ff);
+      g.noStroke();
+      g.ring(ax, ay + 18, 52, 3, 0xffe98a, 0.75);
+      art.icon('fuse', ax, ay - 6 + Math.sin(t * 3) * 4, 62);
+    }
     g.stroke(2.5, P.line);
-    g.rrect(ax - 86, ay + 38, 172, 30, 15, 0x4c2889, 0.95);
+    g.rrect(ax - 86, ay + 38, 172, 30, 15, 0xfff6e3, 0.94);
     g.noStroke();
-    g.text('🔮 정령 융합의 샘', ax, ay + 53, 17, 0xfff3a8, { outline: P.line, ow: 3 });
+    g.text('정령 융합의 샘', ax, ay + 53, 17, 0x6b3fa0, { outline: null });
 
     if (ui.tapped(ax - 104, ay - 56, 208, 128)) {
       sfx('tap');
@@ -8248,9 +8599,14 @@ try {
     const slots = G.state.nest.slots;
     const anyReady = slots.some(function (s) { return s.remSec <= 0.05; });
     if (anyReady) g.glow(sx, sy - 6, 88, P.gold, 0.52);
-    g.stroke(3.5, P.line);
-    g.ellipse(sx, sy + 24, 94, 31, 0x8b6f9c);
-    g.ellipse(sx, sy + 18, 78, 24, 0xd8c9eb);
+    if (art.imgReady('facility-nest')) {
+      const fs = 168, fh = fs / art.imgAspect('facility-nest');
+      art.drawImg('facility-nest', sx - fs / 2, sy + 32 - fh, fs, fh, {});
+    } else {
+      g.stroke(3.5, P.line);
+      g.ellipse(sx, sy + 24, 94, 31, 0x8b6f9c);
+      g.ellipse(sx, sy + 18, 78, 24, 0xd8c9eb);
+    }
     g.noStroke();
 
     if (slots.length === 0) {
@@ -8262,7 +8618,7 @@ try {
         art.egg(slots[i].species, ox, sy - 4, 60, { t: t + i, ready: slots[i].remSec <= 0.05 });
       }
       const first = slots[0];
-      const badgeTxt = anyReady ? '✨ 부화 완료!' : ('⏳ ' + Math.ceil(first.remSec) + '초 (탭 가속!)');
+      const badgeTxt = anyReady ? '부화 완료!' : ('' + Math.ceil(first.remSec) + '초 (탭 가속!)');
       g.stroke(2.5, P.line);
       g.rrect(sx - 76, sy - 58, 152, 28, 14, anyReady ? P.gold : 0x3b2a66);
       g.noStroke();
@@ -8270,9 +8626,9 @@ try {
     }
 
     g.stroke(2.5, P.line);
-    g.rrect(sx - 78, sy + 38, 156, 28, 14, 0x2c1f4a, 0.92);
+    g.rrect(sx - 78, sy + 38, 156, 28, 14, 0xfff6e3, 0.94);
     g.noStroke();
-    g.text('🥚 부화 둥지 (' + slots.length + '/' + G.state.nest.maxSlots + ')', sx, sy + 52, 16, P.white, { outline: null });
+    g.text('부화 둥지 (' + slots.length + '/' + G.state.nest.maxSlots + ')', sx, sy + 52, 16, P.line, { outline: null });
 
     if (ui.tapped(sx - 94, sy - 70, 188, 142)) {
       const readyIdx = slots.findIndex(function (s) { return s.remSec <= 0.05; });
@@ -8295,6 +8651,9 @@ try {
 
   function drawActionDock(g) {
     const y = 984, h = 114;
+    g.stroke(3, P.line);
+    g.rrect(6, y - 10, W - 12, h + 22, 28, 0xfff6e3, 0.88);
+    g.noStroke();
     const unclaimed = G.unclaimedCodexCount();
     let readyOrb = 0, readyBerry = Math.floor(treeBerries);
     for (let i = 0; i < G.PLOT_COUNT; i++) {
@@ -8324,7 +8683,7 @@ try {
     if (ui.button(434, y, 134, h, '일괄 수확', {
       stack: true,
       col: P.green, size: 22, icon: 'orb',
-      sub: (readyOrb > 0 || readyBerry > 0) ? ('+' + G.fmt(readyOrb) + '🔵·+' + readyBerry + '🍎') : '자동 생산중',
+      sub: (readyOrb > 0 || readyBerry > 0) ? ('구슬 +' + G.fmt(readyOrb) + ' · 열매 +' + readyBerry) : '자동 생산중',
     })) {
       doHarvestAll();
     }
@@ -8340,7 +8699,7 @@ try {
 
     g.noStroke();
     g.rect(0, 0, W, H, 0x120c24, 0.78);
-    ui.panel(28, 156, 664, 962, { title: '🔨 빈 땅 시설 건설 (구역 #' + (selPlot + 1) + ')', titleCol: P.green });
+    ui.panel(28, 156, 664, 962, { title: '빈 땅 시설 건설 (구역 #' + (selPlot + 1) + ')', titleCol: P.green });
 
     g.text('개간한 빈 땅에 원하는 서식지(여러 채 중복 가능!)나 별열매 텃밭을 지어보세요!', W / 2, 214, 19, P.line, { outline: null, maxW: 610 });
 
@@ -8374,17 +8733,17 @@ try {
         g.text('수용 ' + unit0 + '~' + (unit0 + 2) + '마리', bx + 142, by + 102, 16, P.purple, { align: 'left', outline: null });
         g.text('저장 한도 ' + G.fmt(cap0), bx + 142, by + 126, 15, 0x2d7a47, { align: 'left', outline: null });
       } else {
-        g.text('생산 +7~21🍎/분', bx + 142, by + 102, 16, 0xd9534f, { align: 'left', outline: null });
+        g.text('생산 +7~21/분', bx + 142, by + 102, 16, 0xd9534f, { align: 'left', outline: null });
         g.text('최대 12~36개 저장', bx + 142, by + 126, 15, 0x2d7a47, { align: 'left', outline: null });
       }
 
-      if (ui.button(bx + 16, by + 152, bw - 32, 58, '건설하기 (' + G.fmt(cost.orb) + '🔵)', {
+      if (ui.button(bx + 16, by + 152, bw - 32, 58, '건설하기 (' + G.fmt(cost.orb) + ')', {
         col: it.col, size: 20, disabled: !canPay,
       })) {
         if (G.buildOnPlot(selPlot, it.building, it.elem)) {
           sfx('build');
           if (fx) fx.confetti(55);
-          triggerLandFx(selPlot, it.col, '🏡 ' + it.title + ' 건설 완료!');
+          triggerLandFx(selPlot, it.col, '' + it.title + ' 건설 완료!');
           ui.toast('구역 #' + (selPlot + 1) + '에 [' + it.title + ']가 완성되었어요!');
           modal = null;
           return;
@@ -8399,10 +8758,10 @@ try {
   function drawFuseModal(g, t) {
     g.noStroke();
     g.rect(0, 0, W, H, 0x120c24, 0.76);
-    ui.panel(30, 158, 660, 960, { title: '🔮 정령 융합의 샘 & 부화소', titleCol: P.purple });
+    ui.panel(30, 158, 660, 960, { title: '정령 융합의 샘 & 부화소', titleCol: P.purple });
 
-    if (ui.button(62, 212, 290, 62, '🔮 속성 융합', { col: fuseTab === 'fuse' ? P.purple : 0x8f82a8, size: 23 })) fuseTab = 'fuse';
-    if (ui.button(368, 212, 290, 62, '🥚 기본 정령알 상점', { col: fuseTab === 'shop' ? P.blue : 0x8f82a8, size: 23 })) fuseTab = 'shop';
+    if (ui.button(62, 212, 290, 62, '속성 융합', { col: fuseTab === 'fuse' ? P.purple : 0x8f82a8, size: 23 })) fuseTab = 'fuse';
+    if (ui.button(368, 212, 290, 62, '기본 정령알 상점', { col: fuseTab === 'shop' ? P.blue : 0x8f82a8, size: 23 })) fuseTab = 'shop';
 
     if (fuseTab === 'shop') {
       g.text('단속성 기본 정령의 정령알을 별빛 구슬로 바로 부화 둥지에 올릴 수 있어요!', W / 2, 304, 20, P.line, { outline: null });
@@ -8414,7 +8773,7 @@ try {
         g.stroke(3, P.line);
         g.rrect(58, y, 604, 138, 20, 0xfff8ea);
         g.noStroke();
-        art.spirit(sp.id, 1, 126, y + 110, 78, { t: t + i, pose: 'cheer' });
+        art.spirit(sp.id, 1, 122, y + 118, 96, { t: t + i, pose: 'cheer' });
         art.egg(sp.id, 212, y + 90, 56, { t: t, nest: false });
         art.icon(eInfo.icon, 276, y + 38, 26);
         g.text(sp.name + ' (' + eInfo.name + ' 속성)', 296, y + 38, 26, P.line, { align: 'left', outline: null, maxW: 172 });
@@ -8454,7 +8813,9 @@ try {
       g.text(s === 0 ? '부모 A (탭해 변경)' : '부모 B (탭해 변경)', sx + sw / 2, sy + 24, 18, 0x6b4ca6, { outline: null });
       if (p) {
         const sp = G.SPECIES[p.species];
-        art.spirit(p.species, G.stageOf(p.level), sx + 74, sy + 142, 78, { t: t + s, pose: active ? 'cheer' : 'idle' });
+        g.noStroke();
+        g.circle(sx + 78, sy + 92, 62, G.col.light(sp.col, 0.6), 0.55);
+        art.spirit(p.species, G.stageOf(p.level), sx + 78, sy + 160, G.stageOf(p.level) === 1 ? 142 : G.stageOf(p.level) === 2 ? 120 : 108, { t: t + s, pose: active ? 'cheer' : 'idle' });
         g.text(sp.name, sx + 176, sy + 68, 25, P.line, { outline: null, maxW: 130 });
         g.text('Lv.' + p.level + ' (' + G.stageOf(p.level) + '단)', sx + 176, sy + 100, 19, 0x7c6252, { outline: null });
         drawElemBadges(sp.elems, sx + 176, sy + 138, 28);
@@ -8472,7 +8833,7 @@ try {
       const pool = G.breedPool(pA, pB);
       const hasLegend = pool.some(function (it) { return it.rarity >= 4; });
       g.text(
-        hasLegend ? '🌟 전설 은하 속성 탄생 가능 조합!! (예상 정령알 확률)' : '🔮 예상 탄생 정령알 (미발견 정령은 ??? 실루엣 표시)',
+        hasLegend ? '전설 은하 속성 탄생 가능 조합!! (예상 정령알 확률)' : '예상 탄생 정령알 (미발견 정령은 ??? 실루엣 표시)',
         W / 2, 502, 19, hasLegend ? 0xffe46b : 0xe4d6ff, { outline: null }
       );
       const showN = Math.min(4, pool.length);
@@ -8483,7 +8844,7 @@ try {
         g.stroke(2.5, it.rarity >= 4 ? P.gold : (it.known ? 0x7e6bb0 : 0xb983ff));
         g.rrect(cx, cy, cw, 84, 14, it.known ? 0xfff5de : 0x3f2d6b);
         g.noStroke();
-        art.spirit(it.id, 1, cx + 34, cy + 68, 46, { t: t, silhouette: !it.known, question: false, shadow: false });
+        art.spirit(it.id, 1, cx + 36, cy + 78, 80, { t: t, silhouette: !it.known, question: false, shadow: false });
         g.text(it.known ? sp.name : '???', cx + 90, cy + 24, 18, it.known ? P.line : 0xffe98a, { outline: null, maxW: 82 });
         drawElemBadges(sp.elems, cx + 90, cy + 48, 19);
         g.text(Math.max(1, Math.round(it.prob * 100)) + '% · ★' + it.rarity, cx + 90, cy + 71, 14, it.known ? 0x7c6252 : 0xd8c7ff, { outline: null });
@@ -8510,10 +8871,12 @@ try {
       g.stroke(isA || isB ? 4 : 2.5, isA ? P.purple : (isB ? P.blue : P.line));
       g.rrect(bx, by, bw, bh, 16, isA || isB ? 0xfff0c2 : 0xfffaf0);
       g.noStroke();
-      art.spirit(p.species, G.stageOf(p.level), bx + 42, by + 76, 52, { t: t + i, shadow: false });
-      g.text(sp.name, bx + 132, by + 24, 20, P.line, { outline: null, maxW: 108 });
-      g.text('Lv.' + p.level + (isA ? ' [A]' : isB ? ' [B]' : ''), bx + 132, by + 48, 17, isA ? P.purple : (isB ? P.blue : 0x7c6252), { outline: null });
-      drawElemBadges(sp.elems, bx + 132, by + 74, 21);
+      g.noStroke();
+      g.circle(bx + 46, by + 48, 40, G.col.light(sp.col, 0.62), 0.5);
+      art.spirit(p.species, G.stageOf(p.level), bx + 46, by + 88, G.stageOf(p.level) === 1 ? 98 : 78, { t: t + i, shadow: false });
+      g.text(sp.name, bx + 138, by + 24, 20, P.line, { outline: null, maxW: 104 });
+      g.text('Lv.' + p.level + (isA ? ' [A]' : isB ? ' [B]' : ''), bx + 138, by + 48, 17, isA ? P.purple : (isB ? P.blue : 0x7c6252), { outline: null });
+      drawElemBadges(sp.elems, bx + 138, by + 74, 21);
 
       if (ui.tapped(bx, by, bw, bh)) {
         sfx('tap');
@@ -8529,7 +8892,7 @@ try {
     }
 
     const blessOn = !!G.state.flags.galaxyBlessing;
-    if (ui.button(58, 886, 598, 62, blessOn ? '✨ 별빛 행운 축복 활성화됨! (희귀·전설 확률 대폭 상승)' : '✨ 별빛 행운 축복 켜기 (💎3 소모 · 희귀·전설 확률 대폭 UP)', {
+    if (ui.button(58, 886, 598, 62, blessOn ? '별빛 행운 축복 활성화됨! (희귀·전설 확률 대폭 상승)' : '별빛 행운 축복 켜기 (3 소모 · 희귀·전설 확률 대폭 UP)', {
       col: blessOn ? P.gold : 0x6b569c, size: 20, disabled: blessOn || !G.wallet.can('gems', 3),
     })) {
       if (G.wallet.spend('gems', 3)) {
@@ -8541,7 +8904,7 @@ try {
 
     const canFuse = pA && pB && pA.uid !== pB.uid && G.canAddEgg() && G.wallet.can('orb', 30);
     const fuseSub = !G.canAddEgg() ? '부화 둥지가 가득 찼어요' : '별빛 구슬 30 소모';
-    if (ui.button(58, 964, 412, 102, '🔮 정령 융합 시작!', {
+    if (ui.button(58, 964, 412, 102, '정령 융합 시작!', {
       col: P.purple, size: 30, sub: fuseSub, disabled: !canFuse,
     })) {
       const egg = G.startFuse(uidA, uidB);
@@ -8549,7 +8912,7 @@ try {
         const childSp = G.SPECIES[egg.species];
         sfx(childSp.rarity >= 3 ? 'powerup' : 'unlock');
         if (fx) fx.sparkle(W / 2, 520, childSp.col);
-        ui.toast(childSp.rarity >= 4 ? '🌟 헉!! 전설 빛깔 정령알이 나타났어요!!' : '새로운 정령알이 부화 둥지에 생성되었어요!');
+        ui.toast(childSp.rarity >= 4 ? '헉!! 전설 빛깔 정령알이 나타났어요!!' : '새로운 정령알이 부화 둥지에 생성되었어요!');
         modal = 'nest';
       }
     }
@@ -8560,7 +8923,7 @@ try {
   function drawNestModal(g, t) {
     g.noStroke();
     g.rect(0, 0, W, H, 0x120c24, 0.76);
-    ui.panel(40, 210, 640, 820, { title: '🥚 정령알 부화 둥지', titleCol: P.gold });
+    ui.panel(40, 210, 640, 820, { title: '정령알 부화 둥지', titleCol: P.gold });
 
     g.text('정령알을 탭해 따뜻하게 쓰다듬으면 부화 시간이 2.6초씩 빨라져요!', W / 2, 276, 20, P.line, { outline: null });
 
@@ -8610,23 +8973,23 @@ try {
 
         const frac = 1 - G.clamp(s.remSec / Math.max(1, s.totalSec), 0, 1);
         ui.bar(224, y + 68, 404, 26, frac, ready ? P.gold : sp.col, {
-          label: ready ? '✨ 부화 준비 완료!' : ('부화까지 ' + s.remSec.toFixed(1) + '초 남음'),
+          label: ready ? '부화 준비 완료!' : ('부화까지 ' + s.remSec.toFixed(1) + '초 남음'),
         });
 
         if (ready) {
-          if (ui.button(224, y + 104, 404, 56, '✨ 지금 깨우기! (부화)', { col: P.green, size: 24, icon: 'star' })) {
+          if (ui.button(224, y + 104, 404, 56, '지금 깨우기! (부화)', { col: P.green, size: 24, icon: 'star' })) {
             triggerHatch(i);
             return;
           }
         } else {
-          if (ui.button(224, y + 104, 250, 56, '👋 쓰다듬기 (-2.6초)', { col: P.orange, size: 21 })) {
+          if (ui.button(224, y + 104, 250, 56, '쓰다듬기 (-2.6초)', { col: P.orange, size: 21 })) {
             G.warmEgg(i);
             sfx('tap', { pitch: 1.25 });
             if (fx) fx.sparkle(142, y + 76, 0xff9ec7);
           }
           const gCost = G.instantEggCost(i);
           if (ui.button(486, y + 104, 142, 56, '즉시 완료', {
-            col: 0x3ab8c9, size: 19, sub: '💎 ' + gCost, disabled: !G.wallet.can('gems', gCost),
+            col: 0x3ab8c9, size: 19, sub: '' + gCost, disabled: !G.wallet.can('gems', gCost),
           })) {
             if (G.wallet.spend('gems', gCost)) {
               s.remSec = 0;
@@ -8654,7 +9017,7 @@ try {
 
     g.noStroke();
     g.rect(0, 0, W, H, 0x120c24, 0.76);
-    ui.panel(30, 152, 660, 972, { title: '🍎 정령 육성 & 외형 진화', titleCol: 0xff7868 });
+    ui.panel(30, 152, 660, 972, { title: '정령 육성 & 외형 진화', titleCol: 0xff7868 });
 
     if (p) {
       const sp = G.SPECIES[p.species];
@@ -8703,18 +9066,18 @@ try {
         const nextStg = G.stageOf(p.level + 1);
         g.text(
           nextStg > stg
-            ? '✨ 다음 레벨에 ' + nextStg + '단계로 외형 진화!! (+' + G.spiritRate(nextP) + '/분)'
+            ? '다음 레벨에 ' + nextStg + '단계로 외형 진화!! (+' + G.spiritRate(nextP) + '/분)'
             : '다음 레벨 생산량: +' + G.spiritRate(nextP) + ' 별빛/분',
           282, 349, 18, nextStg > stg ? 0xd96b18 : 0x7c6252, { align: 'left', outline: null, maxW: 364 }
         );
       } else {
-        g.text('👑 최고 레벨 각성 완료!', 282, 349, 20, 0xd98a00, { align: 'left', outline: null });
+        g.text('최고 레벨 각성 완료!', 282, 349, 20, 0xd98a00, { align: 'left', outline: null });
       }
 
       if (p.level < G.MAX_SPIRIT_LVL) {
         const fCost = G.feedCost(p.level);
         const canFeed = G.wallet.can('berry', fCost);
-        if (ui.button(282, 372, 236, 80, '🍎 열매 먹이기', {
+        if (ui.button(282, 372, 236, 80, '열매 먹이기', {
           col: 0xff6e59, size: 22,
           sub: '별열매 ' + fCost + '개 (보유 ' + G.wallet.get('berry') + ')',
           disabled: !canFeed,
@@ -8746,7 +9109,7 @@ try {
         }
         if (ui.button(526, 372, 124, 80, '열매 재배', {
           col: P.green, size: 19,
-          sub: '35🔵→+8🍎',
+          sub: '35→+8',
           disabled: !G.wallet.can('orb', 35),
         })) {
           if (G.wallet.spend('orb', 35)) {
@@ -8757,7 +9120,7 @@ try {
         }
       } else {
         g.rrect(282, 382, 366, 62, 16, 0xffeeb5);
-        g.text('🌟 3단계 최종 각성 마스터 정령입니다!', 465, 413, 20, 0x8c5800, { outline: null });
+        g.text('3단계 최종 각성 마스터 정령입니다!', 465, 413, 20, 0x8c5800, { outline: null });
       }
 
       // 서식지 구역 표시 & 바로가기 & 다른 서식지 이동 & 방생
@@ -8773,7 +9136,7 @@ try {
         106, 483, 17, 0x5c4636, { align: 'left', outline: null, maxW: 204 }
       );
 
-      if (ui.button(316, 465, 114, 36, '🏞️ 서식지 정보', { col: curElemInfo.col, size: 14 })) {
+      if (ui.button(316, 465, 114, 36, '서식지 정보', { col: curElemInfo.col, size: 14 })) {
         selPlot = p.plotId;
         modal = 'hab';
         return;
@@ -8837,7 +9200,7 @@ try {
       drawElemBadges(sp.elems, bx + 104, by + 53, 22);
       g.text('Lv.' + it.level, bx + 184, by + 53, 17, P.purple, { align: 'right', outline: null, maxW: 54 });
       g.text(G.stageOf(it.level) + '단 · +' + G.spiritRate(it) + '/분', bx + 136, by + 81, 15, 0x2d7a47, { outline: null, maxW: 104 });
-      g.text('🏞️ ' + plotTitle(G.state.plots[it.plotId]), bx + 136, by + 104, 13, 0x7c6252, { outline: null, maxW: 104 });
+      g.text('' + plotTitle(G.state.plots[it.plotId]), bx + 136, by + 104, 13, 0x7c6252, { outline: null, maxW: 104 });
       if (ui.tapped(bx, by, bw, bh)) { sfx('tap'); careUid = it.uid; }
     }
 
@@ -8858,7 +9221,7 @@ try {
 
     // (1) 별열매 텃밭 상세 모달
     if (pl.building === 'farm') {
-      ui.panel(52, 240, 616, 720, { title: '🍎 ' + plotTitle(pl), titleCol: 0xff7868 });
+      ui.panel(52, 240, 616, 720, { title: '' + plotTitle(pl), titleCol: 0xff7868 });
 
       g.rrect(82, 304, 556, 156, 22, 0x76d862, 0.42);
       art.plotFacility('farm', null, pl.lvl, W / 2, 382, 250, 140, t);
@@ -8869,7 +9232,7 @@ try {
         label: '열린 별열매: ' + G.fmt(storedB) + ' / ' + G.fmt(capB) + '개  (생산 +' + G.farmBerryRate(pl) + '개/분)',
       });
 
-      if (ui.button(82, 534, 266, 92, '🍎 별열매 수확', {
+      if (ui.button(82, 534, 266, 92, '별열매 수확', {
         col: 0xff6e59, size: 23, icon: 'berry',
         sub: storedB > 0 ? '+' + storedB + '개 획득' : '자라는 중...',
         disabled: storedB < 1,
@@ -8879,20 +9242,20 @@ try {
 
       if (pl.lvl < 3) {
         const uCost = G.plotUpgradeCost(pl);
-        if (ui.button(366, 534, 272, 92, '⬆️ 텃밭 증축 Lv.' + (pl.lvl + 1), {
+        if (ui.button(366, 534, 272, 92, '텃밭 증축 Lv.' + (pl.lvl + 1), {
           col: P.green, size: 22,
           sub: E.costText(uCost) + ' · 생산 증가!',
           disabled: !E.canPay(uCost),
         })) {
           if (G.upgradePlot(selPlot)) {
             sfx('build');
-            triggerLandFx(selPlot, 0xff7868, '🍎 텃밭 증축 완료!');
+            triggerLandFx(selPlot, 0xff7868, '텃밭 증축 완료!');
             ui.toast('별열매 텃밭이 Lv.' + pl.lvl + '(으)로 비옥해졌어요!');
           }
         }
       } else {
         g.rrect(366, 540, 272, 82, 18, 0xffeeb5);
-        g.text('👑 최고 등급 별열매 텃밭!', 502, 581, 20, 0x8c5800, { outline: null });
+        g.text('최고 등급 별열매 텃밭!', 502, 581, 20, 0x8c5800, { outline: null });
       }
 
       g.rrect(82, 654, 556, 128, 18, 0xf3e4c3);
@@ -8902,7 +9265,7 @@ try {
         const ref = G.demolishPlot(selPlot);
         if (ref) {
           sfx('bubble');
-          ui.toast('텃밭을 정리해 빈 땅이 되었어요! (+' + ref + '🔵 환급)');
+          ui.toast('텃밭을 정리해 빈 땅이 되었어요! (+' + ref + '환급)');
           modal = 'build';
           return;
         }
@@ -8913,7 +9276,7 @@ try {
 
     // (2) 속성 서식지 상세 · 정령 속성 확인 · 증축 · 배치 모달
     const info = G.ELEMS[pl.elem] || G.ELEMS.forest;
-    ui.panel(36, 190, 648, 810, { title: '🏞️ ' + plotTitle(pl), titleCol: info.col });
+    ui.panel(36, 190, 648, 810, { title: '' + plotTitle(pl), titleCol: info.col });
 
     // 서식지 속성 배너
     g.stroke(2.5, P.line);
@@ -8958,14 +9321,14 @@ try {
     if (pl.lvl < 3) {
       const uCost = G.plotUpgradeCost(pl);
       const nextCap = G.plotCap({ state: 'built', building: 'hab', elem: pl.elem, lvl: pl.lvl + 1 });
-      if (ui.button(316, 500, 336, 90, '⬆️ 서식지 증축 (Lv.' + pl.lvl + '→' + (pl.lvl + 1) + ')', {
+      if (ui.button(316, 500, 336, 90, '서식지 증축 (Lv.' + pl.lvl + '→' + (pl.lvl + 1) + ')', {
         col: P.green, size: 22,
         sub: E.costText(uCost) + ' · 수용 ' + maxU + '→' + (maxU + 1) + '마리 · 한도 ' + G.fmt(nextCap),
         disabled: !E.canPay(uCost),
       })) {
         if (G.upgradePlot(selPlot)) {
           sfx('build');
-          triggerLandFx(selPlot, info.col, '⬆️ 서식지 증축 완료!');
+          triggerLandFx(selPlot, info.col, '서식지 증축 완료!');
           ui.toast(plotTitle(pl) + '이(가) Lv.' + pl.lvl + '(으)로 넓어졌어요!');
         }
       }
@@ -8973,7 +9336,7 @@ try {
       g.stroke(2.5, P.gold);
       g.rrect(316, 504, 336, 82, 18, 0xffeeb5);
       g.noStroke();
-      g.text('👑 최고 단계 서식지 (수용 ' + maxU + '마리)', 484, 545, 20, 0x8c5800, { outline: null });
+      g.text('최고 단계 서식지 (수용 ' + maxU + '마리)', 484, 545, 20, 0x8c5800, { outline: null });
     }
 
     // 머무는 정령 카드 슬롯 (각 정령 속성 아이콘 표시 + 빈자리 원탭 정령 불러오기!)
@@ -8997,7 +9360,7 @@ try {
         g.stroke(2.5, 0x8d7ca8);
         g.rrect(bx, by, bw, bh, 16, 0x352659);
         g.noStroke();
-        g.text('🔒 증축 자리', bx + bw / 2, by + 50, 16, 0xffe98a, { outline: null, maxW: bw - 8 });
+        g.text('증축 자리', bx + bw / 2, by + 50, 16, 0xffe98a, { outline: null, maxW: bw - 8 });
         g.text('Lv.' + (pl.lvl + 1) + ' 개방\n(+1마리)', bx + bw / 2, by + 102, 15, 0xd8c9ff, { outline: null, maxW: bw - 8 });
         if (ui.tapped(bx, by, bw, bh)) {
           sfx('tap');
@@ -9051,7 +9414,7 @@ try {
       const ref = G.demolishPlot(selPlot);
       if (ref) {
         sfx('bubble');
-        ui.toast('서식지를 정리해 빈 땅이 되었어요! (+' + ref + '🔵 환급)');
+        ui.toast('서식지를 정리해 빈 땅이 되었어요! (+' + ref + '환급)');
         modal = 'build';
         return;
       }
@@ -9083,7 +9446,7 @@ try {
 
     if (c.kind === 'hatch') {
       ui.panel(66, 280, 588, 660, {
-        title: c.isNew ? '✨ NEW! 새 정령 탄생!' : '🥚 정령알 부화 성공!',
+        title: c.isNew ? 'NEW! 새 정령 탄생!' : '정령알 부화 성공!',
         titleCol: sp.rarity >= 4 ? P.gold : P.purple,
       });
       g.noStroke();
@@ -9096,7 +9459,7 @@ try {
       g.text(plotTitle(G.state.plots[c.plotId]) + '에 배치되었어요! (+' + G.spiritRate(c.spirit) + ' 별빛/분)', W / 2, 698, 20, 0x2d7a47, { outline: null, maxW: 520 });
       if (c.isNew) {
         g.rrect(120, 728, 480, 54, 16, 0xfff0bd);
-        g.text('📖 정령 도감 등록 완료! 도감에서 💎+' + sp.rewardGems + ' 보상을 받으세요!', W / 2, 755, 20, 0x7c4a00, { outline: null });
+        g.text('정령 도감 등록 완료! 도감에서 +' + sp.rewardGems + ' 보상을 받으세요!', W / 2, 755, 20, 0x7c4a00, { outline: null });
       } else {
         g.text(sp.desc, W / 2, 752, 20, 0x6b5848, { outline: null, maxW: 500 });
       }
@@ -9106,7 +9469,7 @@ try {
       }
     } else if (c.kind === 'evolve') {
       ui.panel(60, 270, 600, 680, {
-        title: c.newStage === 3 ? '👑 최종 3단계 각성 진화!!' : '✨ 2단계 외형 진화 성공!',
+        title: c.newStage === 3 ? '최종 3단계 각성 진화!!' : '2단계 외형 진화 성공!',
         titleCol: P.gold,
       });
       g.noStroke();
@@ -9227,17 +9590,17 @@ try {
   function draw() {
     const g = G.gfx, t = G.time;
     g.noStroke();
-    g.grad(0, 0, W, H, 0x221742, 0x3b2a6e);
+    if (!art.drawImg('sky', 0, 0, W, H, {})) g.grad(0, 0, W, H, 0x221742, 0x3b2a6e);
 
     // 상단 헤더 바
     if (ui.button(18, 18, 128, 72, '돌아가기', { col: P.orange, size: 23, icon: 'arrow_l' })) {
       G.scenes.go(backTo);
     }
-    g.text('📖 천공 정령 도감 (' + G.codexCount() + ' / ' + G.SPECIES_IDS.length + ')', 335, 54, 30, P.white, { outline: P.line, ow: 6 });
+    g.text('천공 정령 도감 (' + G.codexCount() + ' / ' + G.SPECIES_IDS.length + ')', 335, 54, 30, P.white, { outline: P.line, ow: 6 });
     ui.chip('gems', 534, 24, { size: 44, w: 168 });
 
     // 수집 달성률 게이지
-    ui.bar(24, 102, 672, 26, G.codexCount() / G.SPECIES_IDS.length, P.gold, {
+    ui.bar(24, 100, 672, 34, G.codexCount() / G.SPECIES_IDS.length, P.gold, {
       label: '수집률 ' + Math.round((G.codexCount() / G.SPECIES_IDS.length) * 100) + '% · 새로운 속성을 융합해 실루엣을 밝혀 보세요!',
     });
 
@@ -9308,8 +9671,8 @@ try {
       }
     } else {
       g.rrect(274, 244, 396, 96, 16, 0xf2e4c6);
-      g.text('🔮 발견 힌트: ' + sp.hint, 290, 276, 21, 0x6d369c, { align: 'left', outline: null, maxW: 368 });
-      g.text('부화 시간 ' + sp.hatchSec + '초 · 최초 발견 보상 💎+' + sp.rewardGems, 290, 314, 19, 0x7c6252, { align: 'left', outline: null, maxW: 368 });
+      g.text('발견 힌트: ' + sp.hint, 290, 276, 21, 0x6d369c, { align: 'left', outline: null, maxW: 368 });
+      g.text('부화 시간 ' + sp.hatchSec + '초 · 최초 발견 보상 +' + sp.rewardGems, 290, 314, 19, 0x7c6252, { align: 'left', outline: null, maxW: 368 });
       if (ui.button(274, 358, 396, 68, '정령 융합의 샘으로 가기', { col: P.purple, size: 24, icon: 'fuse' })) {
         G.scenes.go('sanctuary', { openModal: 'fuse' });
       }
@@ -9325,7 +9688,7 @@ try {
       const x = gx0 + c * (cw + gapX), y = gy0 + row * (ch + gapY);
       const selected = selId === id;
 
-      const bgCol = selected ? 0xfff0bd : (isKnown ? 0xfff7e6 : 0x322554);
+      const bgCol = selected ? 0xfff0bd : (isKnown ? 0xfff7e6 : 0x4c3a7d);
       const borderCol = selected ? P.gold : (item.rarity >= 4 ? 0xc084fc : P.line);
 
       g.push();
@@ -9337,8 +9700,10 @@ try {
       g.text('#' + String(item.no).padStart(2, '0'), x + 14, y + 22, 18, isKnown ? 0x7c6252 : 0xa594cc, { align: 'left', outline: null });
       g.text(starsStr(item.rarity), x + cw - 12, y + 22, 17, item.rarity >= 4 ? P.gold : (isKnown ? 0xe08b26 : 0x9b8ec4), { align: 'right', outline: null });
 
-      // 캐릭터 또는 실루엣
-      art.spirit(id, isKnown ? r.maxStage : 1, x + 62, y + 112, 72, {
+      // 캐릭터 또는 실루엣 (달무리 원 위에 크게)
+      g.noStroke();
+      g.circle(x + 64, y + 78, 52, isKnown ? G.col.light(item.col, 0.6) : 0x8f7cc4, isKnown ? 0.5 : 0.55);
+      art.spirit(id, isKnown ? r.maxStage : 1, x + 64, y + 124, (isKnown ? r.maxStage : 1) === 1 ? 112 : 90, {
         t: t + i * 0.3,
         pose: selected && isKnown ? 'cheer' : 'idle',
         silhouette: !isKnown,
@@ -9355,7 +9720,7 @@ try {
         g.stroke(2.5, P.line);
         g.rrect(x + 10, y + ch - 32, 66, 24, 12, P.red);
         g.noStroke();
-        g.text('💎받기', x + 43, y + ch - 20, 14, P.white, { outline: P.line, ow: 3 });
+        g.text('받기', x + 43, y + ch - 20, 14, P.white, { outline: P.line, ow: 3 });
       }
 
       if (ui.tapped(x, y, cw, ch)) {
@@ -9517,7 +9882,7 @@ try {
             gotBerry += 1;
             score += Math.round(12 * mult);
             sfx('tap', { pitch: 1 + Math.min(0.5, combo * 0.03) });
-            if (fx) fx.pop(it.x, it.y - 20, '+1 🍎', { col: 0xff9a8b, size: 28 });
+            if (fx) fx.pop(it.x, it.y - 20, '+1 ', { col: 0xff9a8b, size: 28 });
           } else if (it.kind === 'golden') {
             gotBerry += 3;
             score += Math.round(35 * mult);
@@ -9532,7 +9897,7 @@ try {
             gotGems += 1;
             score += Math.round(60 * mult);
             sfx('unlock');
-            if (fx) { fx.sparkle(it.x, it.y, 0x4ce8d8); fx.pop(it.x, it.y - 26, '별수정 +1💎!', { col: 0x4ce8d8, size: 33 }); }
+            if (fx) { fx.sparkle(it.x, it.y, 0x4ce8d8); fx.pop(it.x, it.y - 26, '별수정 +1!', { col: 0x4ce8d8, size: 33 }); }
           }
 
           if (feverT <= 0) {
@@ -9541,7 +9906,7 @@ try {
               fever = 0;
               feverT = 5.5;
               sfx('powerup');
-              if (fx) fx.pop(W / 2, 480, '🌈 별빛 자석 피버!!', { col: P.yellow, size: 42 });
+              if (fx) fx.pop(W / 2, 480, '별빛 자석 피버!!', { col: P.yellow, size: 42 });
             }
           }
         }
@@ -9577,24 +9942,76 @@ try {
   function draw() {
     const g = G.gfx, t = G.time;
 
-    // 배경: 황금빛 별열매 숲 하늘섬
+    // 배경: 새벽 하늘 (로딩 전·실패 시 그라데이션 폴백)
     g.noStroke();
-    g.grad(0, 0, W, H, feverT > 0 ? 0x4c2882 : 0x56b4ff, feverT > 0 ? 0xff9ec7 : 0xd6f5ff);
+    if (!art.drawImg('sky', 0, 0, W, H, {})) {
+      g.grad(0, 0, W, H, feverT > 0 ? 0x4c2882 : 0x56b4ff, feverT > 0 ? 0xff9ec7 : 0xd6f5ff);
+    }
     if (feverT > 0) g.glow(W / 2, 540, 460, 0xffe46b, 0.32);
 
-    // 풍성한 하늘 나무 캐노피 (상단)
-    g.stroke(4, P.line);
-    for (let i = 0; i < 5; i++) {
-      const cx = 70 + i * 145 + Math.sin(t * 1.5 + i) * 6;
-      g.circle(cx, 152 + (i % 2) * 18, 92, feverT > 0 ? 0x8be876 : 0x5fd068);
+    // 상단 캐노피: 별열매 나무 스프라이트 + 겹친 수채 잎층 (평면 반원 금지)
+    g.noStroke();
+    const leafTones = feverT > 0 ? [0x6fbf5e, 0x8be876, 0xa8ec8e] : [0x3f8a52, 0x55a85e, 0x74c46e];
+    for (let i = 0; i < 7; i++) {
+      const cx = 20 + i * 115 + Math.sin(t * 1.5 + i) * 6;
+      const cy = 128 + (i % 2) * 26;
+      g.circle(cx, cy, 78, leafTones[0], 0.92);
+      g.circle(cx - 26, cy + 18, 52, leafTones[1], 0.90);
+      g.circle(cx + 30, cy + 12, 48, leafTones[1], 0.88);
+      g.circle(cx - 8, cy + 30, 40, leafTones[2], 0.80);
+      g.circle(cx + 18, cy - 16, 34, leafTones[2], 0.55);
     }
-    g.noStroke();
+    if (art.imgReady('facility-tree')) {
+      const treeAsp = art.imgAspect('facility-tree');
+      for (let i = 0; i < 3; i++) {
+        const tw = 300, th = tw / treeAsp;
+        art.drawImg('facility-tree', -60 + i * 250, 158 - th, tw, th, { a: 0.96 });
+      }
+    }
+    // 캐노피 하단 그늘 물결 (평면 경계 깨기)
+    for (let i = 0; i < 8; i++) {
+      const scx = 30 + i * 96 + Math.sin(t * 1.6 + i * 1.3) * 5;
+      g.circle(scx, 196 + (i % 2) * 14, 42, leafTones[0], 0.55);
+      g.circle(scx + 34, 186 + (i % 3) * 10, 30, leafTones[1], 0.5);
+    }
+    // 잎 사이 별열매·반짝임 점묘
+    for (let i = 0; i < 16; i++) {
+      const bx2 = 36 + i * 44 + Math.sin(t * 2 + i * 2.3) * 4;
+      const by2 = 150 + (i % 3) * 26 + Math.cos(t * 1.7 + i) * 4;
+      if (i % 3 === 0) art.icon('berry', bx2, by2, 26);
+      else g.star(bx2, by2, 8, 3.4, 4, 0xfff3a8, 0.85, t * 2 + i);
+    }
+    // 늘어진 덩굴 끝
+    for (let i = 0; i < 5; i++) {
+      const vx2 = 90 + i * 140 + Math.sin(t * 1.8 + i * 1.4) * 7;
+      g.line(vx2, 196, vx2 + Math.sin(t * 2 + i) * 6, 246, 4, 0x4e9448, 0.8);
+      g.ellipse(vx2 + Math.sin(t * 2 + i) * 6, 252, 12, 7, 0x74c46e, 0.9, 0.5);
+      g.ellipse(vx2 - 8, 228, 10, 6, 0x55a85e, 0.9, -0.5);
+    }
 
-    // 바닥 잔디 언덕
-    g.stroke(4, P.line);
-    g.ellipse(W / 2, 1210, 480, 185, 0x76d65c);
+    // 바닥: 겹친 수채 초원 언덕 + 들꽃·풀 (평면 타원 금지)
     g.noStroke();
-    g.ellipse(W / 2, 1215, 430, 150, 0x95e677, 0.65);
+    const hill = [
+      [0, 1240, 500, 200, 0x4e9448, 0.95], [-220, 1218, 300, 150, 0x5da854, 0.92],
+      [230, 1222, 295, 148, 0x5da854, 0.92], [0, 1206, 400, 140, 0x6fbc5e, 0.92],
+      [-140, 1188, 250, 105, 0x82cc6e, 0.88], [150, 1192, 245, 102, 0x82cc6e, 0.88],
+      [0, 1178, 260, 84, 0x97dc7e, 0.78],
+    ];
+    for (let hI = 0; hI < hill.length; hI++) {
+      const hh2 = hill[hI];
+      g.ellipse(W / 2 + hh2[0], hh2[1], hh2[2], hh2[3], hh2[4], hh2[5]);
+    }
+    for (let sI = 0; sI < 9; sI++) {
+      g.ellipse(70 + sI * 74, 1152 + Math.sin(sI * 2.1) * 8, 15, 6, 0xe8dcc0, 0.75);
+    }
+    art.prop('flower', 84, 1128, 34, { t: t, seed: 2 });
+    art.prop('flower', 640, 1132, 34, { t: t + 1, seed: 6 });
+    art.prop('flower', 196, 1168, 28, { t: t + 2, seed: 4 });
+    art.prop('flower', 540, 1172, 28, { t: t, seed: 8 });
+    art.prop('grass', 140, 1150, 42, { t: t, seed: 1 });
+    art.prop('grass', 592, 1154, 42, { t: t + 2, seed: 5 });
+    art.prop('grass', 300, 1196, 36, { t: t + 1, seed: 3 });
+    art.prop('grass', 440, 1200, 36, { t: t, seed: 7 });
 
     // 낙하 중인 아이템 렌더링
     for (let i = 0; i < items.length; i++) {
@@ -9642,14 +10059,14 @@ try {
 
     // 상단 HUD (일시정지 버튼 우측 x: 118부터 배치)
     ui.panel(114, 14, 590, 86, { col: 0xfff5dc });
-    g.text('⏱ ' + Math.ceil(timeLeft) + '초', 202, 56, 32, timeLeft <= 8 ? P.red : P.line, { outline: null });
+    g.text('' + Math.ceil(timeLeft) + '초', 202, 56, 32, timeLeft <= 8 ? P.red : P.line, { outline: null });
     art.icon('berry', 328, 56, 40);
     g.text('+' + gotBerry, 382, 56, 30, P.white, { outline: P.line, ow: 5 });
     g.text('점수 ' + G.fmt(score), 576, 56, 30, P.purple, { outline: null });
 
     // 피버 게이지 바
-    ui.bar(114, 108, 590, 24, feverT > 0 ? feverT / 5.5 : fever, feverT > 0 ? P.gold : 0xff78c4, {
-      label: feverT > 0 ? '🌈 별빛 자석 피버 발동 중!' : (combo >= 2 ? combo + ' COMBO! 피버 게이지' : '연속 채집으로 별빛 자석 발동!'),
+    ui.bar(114, 106, 590, 34, feverT > 0 ? feverT / 5.5 : fever, feverT > 0 ? P.gold : 0xff78c4, {
+      label: feverT > 0 ? '별빛 자석 피버 발동 중!' : (combo >= 2 ? combo + ' COMBO! 피버 게이지' : '연속 채집으로 별빛 자석 발동!'),
     });
   }
 

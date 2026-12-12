@@ -1,0 +1,457 @@
+{
+ "version": 1,
+ "count": 75,
+ "totalBytes": 1648070,
+ "assets": {
+  "spirit-leaflin-1": {
+   "file": "spirit-leaflin-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 8484
+  },
+  "spirit-leaflin-2": {
+   "file": "spirit-leaflin-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 14650
+  },
+  "spirit-leaflin-3": {
+   "file": "spirit-leaflin-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 23184
+  },
+  "egg-leaflin": {
+   "file": "egg-leaflin.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 10778
+  },
+  "spirit-pyro-1": {
+   "file": "spirit-pyro-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 8430
+  },
+  "spirit-pyro-2": {
+   "file": "spirit-pyro-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 16242
+  },
+  "spirit-pyro-3": {
+   "file": "spirit-pyro-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 29166
+  },
+  "egg-pyro": {
+   "file": "egg-pyro.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 10598
+  },
+  "spirit-bubbly-1": {
+   "file": "spirit-bubbly-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 8516
+  },
+  "spirit-bubbly-2": {
+   "file": "spirit-bubbly-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 16378
+  },
+  "spirit-bubbly-3": {
+   "file": "spirit-bubbly-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 26902
+  },
+  "egg-bubbly": {
+   "file": "egg-bubbly.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 14450
+  },
+  "spirit-zappy-1": {
+   "file": "spirit-zappy-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 8930
+  },
+  "spirit-zappy-2": {
+   "file": "spirit-zappy-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 14910
+  },
+  "spirit-zappy-3": {
+   "file": "spirit-zappy-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 32910
+  },
+  "egg-zappy": {
+   "file": "egg-zappy.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 10740
+  },
+  "spirit-hwaryeon-1": {
+   "file": "spirit-hwaryeon-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 8850
+  },
+  "spirit-hwaryeon-2": {
+   "file": "spirit-hwaryeon-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 16126
+  },
+  "spirit-hwaryeon-3": {
+   "file": "spirit-hwaryeon-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 27108
+  },
+  "egg-hwaryeon": {
+   "file": "egg-hwaryeon.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 15288
+  },
+  "spirit-deylin-1": {
+   "file": "spirit-deylin-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 7250
+  },
+  "spirit-deylin-2": {
+   "file": "spirit-deylin-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 14542
+  },
+  "spirit-deylin-3": {
+   "file": "spirit-deylin-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 21502
+  },
+  "egg-deylin": {
+   "file": "egg-deylin.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 11450
+  },
+  "spirit-sparkleaf-1": {
+   "file": "spirit-sparkleaf-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 10188
+  },
+  "spirit-sparkleaf-2": {
+   "file": "spirit-sparkleaf-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 12568
+  },
+  "spirit-sparkleaf-3": {
+   "file": "spirit-sparkleaf-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 21612
+  },
+  "egg-sparkleaf": {
+   "file": "egg-sparkleaf.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 9582
+  },
+  "spirit-steamy-1": {
+   "file": "spirit-steamy-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 8382
+  },
+  "spirit-steamy-2": {
+   "file": "spirit-steamy-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 17570
+  },
+  "spirit-steamy-3": {
+   "file": "spirit-steamy-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 22154
+  },
+  "egg-steamy": {
+   "file": "egg-steamy.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 14178
+  },
+  "spirit-blazebolt-1": {
+   "file": "spirit-blazebolt-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 10528
+  },
+  "spirit-blazebolt-2": {
+   "file": "spirit-blazebolt-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 21284
+  },
+  "spirit-blazebolt-3": {
+   "file": "spirit-blazebolt-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 28328
+  },
+  "egg-blazebolt": {
+   "file": "egg-blazebolt.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 8726
+  },
+  "spirit-stormfin-1": {
+   "file": "spirit-stormfin-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 8938
+  },
+  "spirit-stormfin-2": {
+   "file": "spirit-stormfin-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 21034
+  },
+  "spirit-stormfin-3": {
+   "file": "spirit-stormfin-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 27218
+  },
+  "egg-stormfin": {
+   "file": "egg-stormfin.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 13272
+  },
+  "spirit-sylph-1": {
+   "file": "spirit-sylph-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 10372
+  },
+  "spirit-sylph-2": {
+   "file": "spirit-sylph-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 22090
+  },
+  "spirit-sylph-3": {
+   "file": "spirit-sylph-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 26790
+  },
+  "egg-sylph": {
+   "file": "egg-sylph.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 9860
+  },
+  "spirit-magmaron-1": {
+   "file": "spirit-magmaron-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 10516
+  },
+  "spirit-magmaron-2": {
+   "file": "spirit-magmaron-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 19016
+  },
+  "spirit-magmaron-3": {
+   "file": "spirit-magmaron-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 28210
+  },
+  "egg-magmaron": {
+   "file": "egg-magmaron.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 9030
+  },
+  "spirit-aurora-1": {
+   "file": "spirit-aurora-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 8164
+  },
+  "spirit-aurora-2": {
+   "file": "spirit-aurora-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 13632
+  },
+  "spirit-aurora-3": {
+   "file": "spirit-aurora-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 22452
+  },
+  "egg-aurora": {
+   "file": "egg-aurora.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 12780
+  },
+  "spirit-celes-1": {
+   "file": "spirit-celes-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 9442
+  },
+  "spirit-celes-2": {
+   "file": "spirit-celes-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 16344
+  },
+  "spirit-celes-3": {
+   "file": "spirit-celes-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 23822
+  },
+  "egg-celes": {
+   "file": "egg-celes.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 11304
+  },
+  "spirit-mirinae-1": {
+   "file": "spirit-mirinae-1.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 7966
+  },
+  "spirit-mirinae-2": {
+   "file": "spirit-mirinae-2.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 19604
+  },
+  "spirit-mirinae-3": {
+   "file": "spirit-mirinae-3.webp",
+   "w": 256,
+   "h": 256,
+   "bytes": 23988
+  },
+  "egg-mirinae": {
+   "file": "egg-mirinae.webp",
+   "w": 192,
+   "h": 192,
+   "bytes": 10840
+  },
+  "habitat-forest": {
+   "file": "habitat-forest.webp",
+   "w": 384,
+   "h": 384,
+   "bytes": 32798
+  },
+  "habitat-fire": {
+   "file": "habitat-fire.webp",
+   "w": 384,
+   "h": 384,
+   "bytes": 25196
+  },
+  "habitat-water": {
+   "file": "habitat-water.webp",
+   "w": 384,
+   "h": 384,
+   "bytes": 34656
+  },
+  "habitat-thunder": {
+   "file": "habitat-thunder.webp",
+   "w": 384,
+   "h": 384,
+   "bytes": 35360
+  },
+  "habitat-galaxy": {
+   "file": "habitat-galaxy.webp",
+   "w": 384,
+   "h": 384,
+   "bytes": 23162
+  },
+  "habitat-farm": {
+   "file": "habitat-farm.webp",
+   "w": 384,
+   "h": 384,
+   "bytes": 27760
+  },
+  "facility-tree": {
+   "file": "facility-tree.webp",
+   "w": 384,
+   "h": 384,
+   "bytes": 27850
+  },
+  "facility-spring": {
+   "file": "facility-spring.webp",
+   "w": 384,
+   "h": 384,
+   "bytes": 19996
+  },
+  "facility-nest": {
+   "file": "facility-nest.webp",
+   "w": 384,
+   "h": 384,
+   "bytes": 29400
+  },
+  "obstacle-vine": {
+   "file": "obstacle-vine.webp",
+   "w": 384,
+   "h": 384,
+   "bytes": 39988
+  },
+  "obstacle-crystal": {
+   "file": "obstacle-crystal.webp",
+   "w": 384,
+   "h": 384,
+   "bytes": 25170
+  },
+  "obstacle-chest": {
+   "file": "obstacle-chest.webp",
+   "w": 384,
+   "h": 384,
+   "bytes": 28748
+  },
+  "terrain": {
+   "file": "terrain.webp",
+   "w": 720,
+   "h": 1280,
+   "bytes": 168456
+  },
+  "title": {
+   "file": "title.webp",
+   "w": 720,
+   "h": 1280,
+   "bytes": 142846
+  },
+  "sky": {
+   "file": "sky.webp",
+   "w": 720,
+   "h": 1280,
+   "bytes": 37516
+  }
+ }
+}
