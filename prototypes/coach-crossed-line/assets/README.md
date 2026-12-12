@@ -50,3 +50,9 @@ prop-hand-paper as style reference; cream background removed (border flood-fill)
 Delivery note (2026-12-12): push-files is UTF-8 only, so the WebP files are embedded
 into index.html as data URIs (CSS vars for backgrounds/textures, inline for portraits/props).
 This README is the asset inventory; regenerate/re-embed from the source sheets if art changes.
+
+## Fix 2026-12-12 (vertical pitch + menu icons)
+- Office menu icons (prop-clipboard/trophy/vest/goal/whistle/cards) were referenced as
+  relative `assets/*.webp` paths and rendered broken; all six are now embedded via
+  `PROP_SRC` data URIs in index.html (clipboard/goal newly embedded, the other four
+  deduped from inline copies). No `src="assets/..."` references remain.
