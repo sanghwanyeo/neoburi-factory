@@ -1,7 +1,7 @@
 {
  "version": 1,
- "count": 75,
- "totalBytes": 1648070,
+ "count": 80,
+ "totalBytes": 1755856,
  "assets": {
   "spirit-leaflin-1": {
    "file": "spirit-leaflin-1.webp",
@@ -452,6 +452,36 @@
    "w": 720,
    "h": 1280,
    "bytes": 37516
+  },
+  "ui-btn": {
+   "file": "ui-btn.webp",
+   "w": 384,
+   "h": 166,
+   "bytes": 5880
+  },
+  "ui-pill": {
+   "file": "ui-pill.webp",
+   "w": 512,
+   "h": 141,
+   "bytes": 5712
+  },
+  "ui-panel": {
+   "file": "ui-panel.webp",
+   "w": 512,
+   "h": 299,
+   "bytes": 9084
+  },
+  "cloud-fog-1": {
+   "file": "cloud-fog-1.webp",
+   "w": 640,
+   "h": 180,
+   "bytes": 38998
+  },
+  "cloud-fog-2": {
+   "file": "cloud-fog-2.webp",
+   "w": 640,
+   "h": 258,
+   "bytes": 48112
   }
  }
 }

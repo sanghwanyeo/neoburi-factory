@@ -1354,12 +1354,15 @@ void main(){
     qT = 10; qP0 = mode; qP1 = o.desat || 0; qP2 = 0; qP3 = 0; qSW = 0; qS = 1;
     qSC = addMode ? 0xff000000 : 0;
     const c = pack(o.tint != null ? o.tint : (o.silhouette ? 0x2a2040 : 0xffffff), o.a != null ? o.a : 1);
-    const u0 = o.flip ? 1 : 0, u1 = o.flip ? 0 : 1;
+    const uv = o.uv;
+    let u0 = uv ? uv[0] : 0, u1 = uv ? uv[2] : 1;
+    const v0 = uv ? uv[1] : 0, v1 = uv ? uv[3] : 1;
+    if (o.flip) { const tt = u0; u0 = u1; u1 = tt; }
     const x0 = ma * x + mc * y + me, y0 = mb * x + md * y + mf;
     const x1 = ma * (x + w) + mc * y + me, y1 = mb * (x + w) + md * y + mf;
     const x2 = ma * (x + w) + mc * (y + h) + me, y2 = mb * (x + w) + md * (y + h) + mf;
     const x3 = ma * x + mc * (y + h) + me, y3 = mb * x + md * (y + h) + mf;
-    V(x0, y0, u0, 0, 0, c); V(x1, y1, u1, 0, 0, c); V(x2, y2, u1, 1, 0, c); V(x3, y3, u0, 1, 0, c);
+    V(x0, y0, u0, v0, 0, c); V(x1, y1, u1, v0, 0, c); V(x2, y2, u1, v1, 0, c); V(x3, y3, u0, v1, 0, c);
     nq++;
     flush();
     gl.bindTexture(gl.TEXTURE_2D, atlasTex);   // 글리프 아틀라스 복원
@@ -3885,6 +3888,32 @@ try {
     g.pop();
   };
 
+  // ---- 이미지 리소스 9-slice (ui-btn/ui-pill/ui-panel, 로딩 전·실패 시 코드 폴백) ----
+  function nineSlice(key, x, y, w, h, fu, fv, ix, iy, tint, a) {
+    gfx();
+    if (!g.imageReady || !g.imageReady(key) || !g.image) return false;
+    ix = Math.min(ix, w / 2 - 1); iy = Math.min(iy, h / 2 - 1);
+    if (!(ix > 2) || !(iy > 2)) return false;
+    const xs = [x, x + ix, x + w - ix, x + w], ys = [y, y + iy, y + h - iy, y + h];
+    const us = [0, fu, 1 - fu, 1], vs = [0, fv, 1 - fv, 1];
+    for (let r2 = 0; r2 < 3; r2++) for (let c2 = 0; c2 < 3; c2++) {
+      if (!g.image(key, xs[c2], ys[r2], xs[c2 + 1] - xs[c2], ys[r2 + 1] - ys[r2],
+        { uv: [us[c2], vs[r2], us[c2 + 1], vs[r2 + 1]], tint: tint, a: a })) return false;
+    }
+    return true;
+  }
+  // 라벨 필: ui-pill 리소스 우선, 폴백은 라운드1 크림 글래스
+  ui.pill = function (x, y, w, h, o) {
+    gfx();
+    o = o || NO;
+    const a = o.a != null ? o.a : 0.92;
+    const tint = o.tint != null ? o.tint : 0xfffaf0;
+    if (nineSlice('ui-pill', x, y, w, h, 0.30, 0.46, Math.min(h * 1.05, w * 0.34), h * 0.46, tint, a)) return;
+    g.stroke(1.5, P.white);
+    g.rrect(x, y, w, h, h / 2, tint, a);
+    g.noStroke();
+  };
+
   const bounce = new Map();
   ui.button = function (x, y, w, h, label, o) {
     gfx();
@@ -3929,9 +3958,13 @@ try {
       g.rrect(x + 3, y + 6, w - 6, fh, r, 0x3a2a4d, 0.10);
       g.rrect(x + 1, y + 3, w - 2, fh, r, 0x3a2a4d, 0.10);
     }
-    g.stroke(1.6, P.white);
-    g.rrect(x, y + off, w, fh, r, face, dis ? 0.92 : 0.97);
-    g.noStroke();
+    const btnTint = dis ? G.col.mix(col, P.white, 0.38) : (held ? G.col.dark(col, 0.05) : G.col.mix(col, P.white, 0.10));
+    if (!nineSlice('ui-btn', x, y + off, w, fh, 0.30, 0.42,
+      Math.min(58, w * 0.30, fh * 0.72), Math.min(fh * 0.42, 46), btnTint, dis ? 0.92 : 0.98)) {
+      g.stroke(1.6, P.white);
+      g.rrect(x, y + off, w, fh, r, face, dis ? 0.92 : 0.97);
+      g.noStroke();
+    }
 
     const tcol = dis ? 0x8a8194 : P.white;
     const hasLabel = label != null && label !== '';
@@ -3988,17 +4021,18 @@ try {
     g.noStroke();
     g.rrect(x + 8, y + 14, w - 16, h, r, 0x2b1d45, 0.12);
     g.rrect(x + 4, y + 8, w - 8, h, r, 0x2b1d45, 0.12);
-    g.stroke(1.6, G.col.mix(P.uiD, P.white, 0.35));
-    g.rrect(x, y, w, h, r, col, 0.97);
-    g.noStroke();
+    if (!nineSlice('ui-panel', x, y, w, h, 0.15, 0.20,
+      Math.min(66, w * 0.15), Math.min(66, h * 0.20), col, 0.97)) {
+      g.stroke(1.6, G.col.mix(P.uiD, P.white, 0.35));
+      g.rrect(x, y, w, h, r, col, 0.97);
+      g.noStroke();
+    }
     if (o.title) {
       const tc = o.titleCol != null ? o.titleCol : P.purple;
       const tw = G.clamp(g.textW(String(o.title), 33) + 92, 230, w - 28);
       const tx = x + (w - tw) / 2, ty = y - 27;
       g.rrect(tx + 3, ty + 6, tw - 6, 54, 27, 0x2b1d45, 0.14);
-      g.stroke(1.6, P.white);
-      g.rrect(tx, ty, tw, 54, 27, 0xfffaf0, 0.94);
-      g.noStroke();
+      ui.pill(tx, ty, tw, 54, { a: 0.94 });
       g.circle(tx + 30, ty + 27, 7, tc);
       g.text(String(o.title), x + w / 2 + 12, ty + 28, 33, G.col.dark(tc, 0.32), { outline: null, maxW: tw - 76 });
     }
@@ -4041,9 +4075,7 @@ try {
     g.push();
     g.noStroke();
     g.rrect(x + size * 0.3 + 2, y + size * 0.12 + 5, w - size * 0.3 - 4, size * 0.76, size * 0.38, 0x2b1d45, 0.16);
-    g.stroke(1.5, P.white);
-    g.rrect(x + size * 0.3, y + size * 0.12, w - size * 0.3, size * 0.76, size * 0.38, 0xfffaf0, 0.88);
-    g.noStroke();
+    ui.pill(x + size * 0.3, y + size * 0.12, w - size * 0.3, size * 0.76, { a: 0.88 });
     g.text(G.fmt(n), x + size * 0.95 + (w - size * 1.05) / 2, cy + 1, Math.round(size * 0.54 * (1 + (punch - 1) * 0.45)),
       k < 1 && o.n == null ? 0xd98a00 : P.line, { outline: null, maxW: w - size * 1.2 });
     ui.icon(res, x + size * 0.5, cy, size * 1.02 * punch);
@@ -4092,9 +4124,7 @@ try {
     g.translate(cx, cy); g.scale(s); g.translate(-cx, -cy);
     g.noStroke();
     g.rrect(cx - w / 2 + 3, cy - h / 2 + 7, w - 6, h, h / 2, 0x2b1d45, 0.16 * a);
-    g.stroke(1.5, P.white);
-    g.rrect(cx - w / 2, cy - h / 2, w, h, h / 2, 0xfffaf0, 0.92 * a);
-    g.noStroke();
+    ui.pill(cx - w / 2, cy - h / 2, w, h, { a: 0.92 * a });
     ui.icon('star', cx - w / 2 + 32, cy, 30, { a: a });
     g.text(hint.msg, cx + 14, cy + 1, size, P.line, { a: a, outline: null, maxW: w - 82 });
     g.pop();
@@ -5936,7 +5966,8 @@ try {
   const ASSET_KEYS = ['terrain', 'title', 'sky',
     'habitat-forest', 'habitat-fire', 'habitat-water', 'habitat-thunder', 'habitat-galaxy', 'habitat-farm',
     'facility-tree', 'facility-spring', 'facility-nest',
-    'obstacle-vine', 'obstacle-crystal', 'obstacle-chest'];
+    'obstacle-vine', 'obstacle-crystal', 'obstacle-chest',
+    'ui-btn', 'ui-pill', 'ui-panel', 'cloud-fog-1', 'cloud-fog-2'];
   (G.SPECIES_IDS || []).forEach(function (id) {
     ASSET_KEYS.push('spirit-' + id + '-1', 'spirit-' + id + '-2', 'spirit-' + id + '-3', 'egg-' + id);
   });
@@ -6670,7 +6701,36 @@ try {
     if (unlockable && canAfford) {
       g.glow(0, 0, cw * 0.58, 0xffe98a, 0.26 + 0.10 * sin(t * 4));
     }
-    // 새벽 수채 안개: 작고 반투명한 몽글이를 겹쳐 지형이 가장자리로 비치게 (거대 평면 타원 금지)
+    // 지역 전체를 덮는 수채 구름 리소스: 구역보다 크게 그려 이웃 잠긴 구역과 겹쳐 이어진다
+    const fogIdx = Math.round(ph / 0.8);
+    const fogKey = (fogIdx % 2 === 0) ? 'cloud-fog-1' : 'cloud-fog-2';
+    if (art.imgReady(fogKey) || art.imgReady('cloud-fog-1')) {
+      const key2 = art.imgReady(fogKey) ? fogKey : 'cloud-fog-1';
+      const fw = cw * 1.46, fh2 = ch * 1.34;
+      const dx = drift * 1.4, dy = sin(t * 0.9 + ph) * 3;
+      const tint = unlockable ? 0xffffff : 0xbcaed8;
+      const fa = unlockable ? 0.97 : 0.90;
+      art.drawImg(key2, -fw / 2 + dx, -fh2 / 2 + dy, fw, fh2,
+        { flip: (fogIdx >> 1) % 2 === 1, tint: tint, a: fa });
+      if (key2 === 'cloud-fog-2') {
+        // 안장형 실루엣 중앙 골을 작은 복사본으로 메워 덮개가 끊기지 않게
+        art.drawImg(key2, -fw * 0.30 - dx, -fh2 * 0.52 + dy, fw * 0.60, fh2 * 0.62,
+          { flip: (fogIdx >> 1) % 2 !== 1, tint: tint, a: fa * 0.95 });
+      }
+      if (unlockable) {
+        const sxp = cw * 0.30, syp = -ch * 0.10;
+        g.stroke(3, P.line);
+        g.line(sxp, syp + 34, sxp, syp - 6, 7, 0x8c5e3c);
+        g.crect(sxp, syp - 20, 46, 30, 6, 0xffd27d);
+        g.noStroke();
+        g.star(sxp, syp - 20, 11, 4.8, 5, 0xfff3a8, 0.95, t * 1.5);
+        g.star(-cw * 0.32, -ch * 0.22, 9, 3.8, 4, 0xfff3a8, 0.9, t * 2);
+        g.star(-cw * 0.08, ch * 0.30, 7, 3, 4, 0xffe9b8, 0.8, -t * 2);
+      }
+      g.pop();
+      return;
+    }
+    // 새벽 수채 안개 폴백: 작고 반투명한 몽글이를 겹쳐 지형이 가장자리로 비치게 (거대 평면 타원 금지)
     const cMain = unlockable ? 0xf3e9fb : 0xd9cdee;
     const cLight = unlockable ? 0xfff8ea : 0xeee4f8;
     const cShade = unlockable ? 0xe2d2f2 : 0xc2b2de;
@@ -6956,7 +7016,8 @@ try {
     };
     const tintCache = Object.create(null);
     const tintedImage = function (key, img, o) {
-      const ck = key + (o.silhouette ? ':sil' : ':desat' + Math.round((o.desat || 0) * 10));
+      const ck = key + (o.silhouette ? ':sil' : ':desat' + Math.round((o.desat || 0) * 10) +
+        (o.tint != null ? ':tint' + (o.tint >>> 0).toString(16) : ''));
       if (tintCache[ck]) return tintCache[ck];
       try {
         const cv2 = document.createElement('canvas');
@@ -6968,6 +7029,13 @@ try {
           c2.globalCompositeOperation = 'source-in';
           c2.fillStyle = hex(o.tint != null ? o.tint : 0x2a2040, 1);
           c2.fillRect(0, 0, cv2.width, cv2.height);
+        } else if (o.tint != null) {
+          // WebGL 경로와 같은 multiply tint (기존엔 무시되던 버그 수정)
+          c2.globalCompositeOperation = 'multiply';
+          c2.fillStyle = hex(o.tint, 1);
+          c2.fillRect(0, 0, cv2.width, cv2.height);
+          c2.globalCompositeOperation = 'destination-in';
+          c2.drawImage(img, 0, 0);
         }
         tintCache[ck] = cv2;
         return cv2;
@@ -7068,11 +7136,14 @@ try {
         if (!rec || !rec.ready || !(w > 0) || !(h > 0)) return false;
         o = o || {};
         let srcImg = rec.img;
-        if (o.silhouette || o.desat > 0) srcImg = tintedImage(key, rec.img, o) || srcImg;
+        if (o.silhouette || o.desat > 0 || o.tint != null) srcImg = tintedImage(key, rec.img, o) || srcImg;
         ctx.save();
         ctx.globalAlpha = G.clamp(o.a != null ? o.a : 1, 0, 1);
-        if (o.flip) { ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(srcImg, 0, 0, w, h); }
-        else ctx.drawImage(srcImg, x, y, w, h);
+        const sw = srcImg.naturalWidth || srcImg.width, sh = srcImg.naturalHeight || srcImg.height;
+        const uv = o.uv || [0, 0, 1, 1];
+        const sx = uv[0] * sw, sy = uv[1] * sh, sww = (uv[2] - uv[0]) * sw, shh = (uv[3] - uv[1]) * sh;
+        if (o.flip) { ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(srcImg, sx, sy, sww, shh, 0, 0, w, h); }
+        else ctx.drawImage(srcImg, sx, sy, sww, shh, x, y, w, h);
         ctx.restore();
         return true;
       },
@@ -7570,8 +7641,7 @@ try {
     // 상단 타이틀 배지 & 로고
     g.noStroke();
     g.rrect(203, 80, 314, 42, 21, 0x2b1d45, 0.18);
-    g.stroke(1.6, P.white);
-    g.rrect(200, 76, 320, 42, 21, 0xfffaf0, 0.88);
+    ui.pill(200, 76, 320, 42, { a: 0.88 });
     g.noStroke();
     g.text('천공 정령 컬렉션 타이쿤', W / 2, 97, 21, 0x7a4a9e, { outline: null });
 
@@ -7595,8 +7665,7 @@ try {
       const tx = 44 + (i % 2) * 324, ty = 716 + ((i / 2) | 0) * 52;
       g.noStroke();
       g.rrect(tx + 3, ty + 4, 302, 42, 21, 0x2b1d45, 0.16);
-      g.stroke(1.6, P.white);
-      g.rrect(tx, ty, 308, 42, 21, 0xfffaf0, 0.88);
+      ui.pill(tx, ty, 308, 42, { a: 0.88 });
       g.noStroke();
       g.text(tags[i], tx + 154, ty + 21, 22, 0x5c4632, { outline: null });
     }
@@ -8173,8 +8242,7 @@ try {
   function drawTopHud(g) {
     g.noStroke();
     g.rrect(14, 16, 692, 104, 28, 0x2b1d45, 0.14);
-    g.stroke(1.6, P.white);
-    g.rrect(10, 10, 700, 104, 28, 0xfffaf0, 0.86);
+    ui.pill(10, 10, 700, 104, { a: 0.86 });
     g.noStroke();
 
     if (ui.button(18, 18, 104, 88, '정산', {
@@ -8205,8 +8273,7 @@ try {
       const isDone = pr[0] >= pr[1];
       g.noStroke();
       g.rrect(19, 125, 682, 60, 24, 0x2b1d45, 0.12);
-      g.stroke(1.6, isDone ? P.gold : P.white);
-      g.rrect(16, 120, 688, 60, 24, isDone ? 0xffe9bd : 0xfffaf0, 0.90);
+      ui.pill(16, 120, 688, 60, { tint: isDone ? 0xffe9bd : 0xfffaf0, a: 0.90 });
       g.noStroke();
       g.text('목표: ' + q.text + ' (' + pr[0] + '/' + pr[1] + ')', 36, 150, 21, P.line, {
         align: 'left', outline: null, maxW: isDone ? 440 : 418,
@@ -8251,20 +8318,29 @@ try {
     const cloudCost = G.cloudUnlockCost();
     const canAffordCloud = E.canPay(cloudCost);
 
+    // 구름 안개 프리패스: 지역 전체를 덮는 큰 구름이 이웃과 이어지도록 먼저 전부 그리고,
+    // 라벨·소품은 본 루프에서 그 위에 얹는다 (뷰 전용, 판정 무변경)
+    for (let i = 0; i < G.PLOT_COUNT; i++) {
+      const pl0 = G.state.plots[i];
+      if (pl0.state !== 'cloud') continue;
+      const pos0 = plotCenter(i, bob);
+      const un0 = G.isPlotUnlockable(i);
+      art.cloudPlot(pos0.cx + PLOT_OFF[i][0] * 0.5, pos0.cy + PLOT_OFF[i][1] * 0.5, cw, ch, t, {
+        unlockable: un0,
+        canAfford: un0 && canAffordCloud,
+        phase: i * 0.8,
+      });
+    }
+
     for (let i = 0; i < G.PLOT_COUNT; i++) {
       const pl = G.state.plots[i];
       const pos = plotCenter(i, bob);
       const cx = pos.cx, cy = pos.cy;
       const hitX = cx - 101, hitY = cy - 80, hitW = 202, hitH = 160;
 
-      // (A) 구름 안개 봉인 구역
+      // (A) 구름 안개 봉인 구역 (구름 본체는 프리패스에서 그림)
       if (pl.state === 'cloud') {
         const unlockable = G.isPlotUnlockable(i);
-        art.cloudPlot(cx + PLOT_OFF[i][0] * 0.5, cy + PLOT_OFF[i][1] * 0.5, cw, ch, t, {
-          unlockable: unlockable,
-          canAfford: unlockable && canAffordCloud,
-          phase: i * 0.8,
-        });
 
         if (unlockable) {
           const pulse = canAffordCloud ? (1 + 0.04 * Math.sin(t * 5 + i)) : 1;
@@ -8276,8 +8352,7 @@ try {
           }
           g.noStroke();
           g.rrect(cx - 85, cy + 20, 170, 34, 17, 0x2b1d45, 0.16);
-          g.stroke(1.6, canAffordCloud ? P.gold : P.white);
-          g.rrect(cx - 88, cy + 16, 176, 34, 17, 0xfffaf0, 0.92);
+          ui.pill(cx - 88, cy + 16, 176, 34, { a: 0.92 });
           g.noStroke();
           g.circle(cx - 70, cy + 33, 5, canAffordCloud ? 0x3b8c52 : 0x8a7396);
           g.text('구름 걷기 · 구슬 ' + G.fmt(cloudCost.orb) + '개', cx + 8, cy + 33, 15, canAffordCloud ? 0x2f6b3e : 0x5c4a72, {
@@ -8296,7 +8371,7 @@ try {
           }
         } else {
           g.noStroke();
-          g.rrect(cx - 78, cy + 1, 156, 26, 13, 0xfffaf0, 0.72);
+          ui.pill(cx - 78, cy + 1, 156, 26, { a: 0.72 });
           g.text('인접 땅 개척 시 개방', cx, cy + 14, 14, 0x5c4a72, { a: 0.9, outline: null, maxW: 148 });
           if (ui.tapped(hitX, hitY, hitW, hitH)) {
             sfx('tap');
@@ -8323,8 +8398,7 @@ try {
         g.translate(-cx, -(cy + 44));
         g.noStroke();
         g.rrect(cx - 85, cy + 32, 170, 32, 16, 0x2b1d45, 0.16);
-        g.stroke(1.6, P.gold);
-        g.rrect(cx - 88, cy + 28, 176, 32, 16, 0xfffaf0, 0.93);
+        ui.pill(cx - 88, cy + 28, 176, 32, { a: 0.93 });
         g.noStroke();
         g.circle(cx - 70, cy + 44, 5, 0xd96528);
         g.text('탭해 개간! (' + doneSteps + '/' + G.ROUGH_MAX_HITS + ')', cx + 8, cy + 44, 15, 0x9a4a1a, {
@@ -8383,8 +8457,7 @@ try {
         g.translate(-cx, -(cy + 40));
         g.noStroke();
         g.rrect(cx - 79, cy + 26, 158, 36, 18, 0x2b1d45, 0.16);
-        g.stroke(1.6, P.gold);
-        g.rrect(cx - 82, cy + 22, 164, 36, 18, 0xfffaf0, 0.93);
+        ui.pill(cx - 82, cy + 22, 164, 36, { a: 0.93 });
         g.noStroke();
         g.circle(cx - 62, cy + 40, 5, 0x2f7d47);
         g.text('빈 땅에 건설!', cx + 8, cy + 40, 17, 0x2f6b3e, { outline: null, maxW: 132 });
@@ -8428,8 +8501,7 @@ try {
         const bx = cx - bw / 2, by = cy + 44;
         g.noStroke();
         g.rrect(bx + 3, by + 4, bw - 6, bh, 14, 0x2b1d45, 0.16);
-        g.stroke(canUp ? 2 : 1.5, canUp ? P.gold : P.white);
-        g.rrect(bx, by, bw, bh, 14, 0xfffaf0, 0.90);
+        ui.pill(bx, by, bw, bh, { a: 0.90 });
         g.noStroke();
         g.circle(bx + 16, by + 14, 5, info.col);
         art.icon(info.icon, bx + 34, by + 14, 19);
@@ -8448,8 +8520,7 @@ try {
           g.glow(mx, my, 40, full ? P.gold : 0x5cc8ff, 0.46);
           g.noStroke();
           g.rrect(mx - 53, my - 14, 106, 36, 18, 0x2b1d45, 0.16);
-          g.stroke(1.6, full ? P.gold : P.white);
-          g.rrect(mx - 56, my - 18, 112, 36, 18, 0xfffaf0, 0.94);
+          ui.pill(mx - 56, my - 18, 112, 36, { a: 0.94 });
           g.noStroke();
           art.icon('orb', mx - 34, my, 27);
           g.text('+' + G.fmt(storedInt), mx + 12, my + 1, 19, full ? 0xb5761a : 0x1f6fd6, { outline: null });
@@ -8476,8 +8547,7 @@ try {
         const bx = cx - bw / 2, by = cy + 44;
         g.noStroke();
         g.rrect(bx + 3, by + 4, bw - 6, bh, 14, 0x2b1d45, 0.16);
-        g.stroke(canUpF ? 2 : 1.5, canUpF ? P.gold : P.white);
-        g.rrect(bx, by, bw, bh, 14, 0xfffaf0, 0.90);
+        ui.pill(bx, by, bw, bh, { a: 0.90 });
         g.noStroke();
         g.circle(bx + 16, by + 14, 5, 0xff645c);
         art.icon('berry', bx + 34, by + 14, 19);
@@ -8491,8 +8561,7 @@ try {
           g.glow(mx, my, 40, full ? P.gold : 0xff7868, 0.46);
           g.noStroke();
           g.rrect(mx - 51, my - 14, 102, 36, 18, 0x2b1d45, 0.16);
-          g.stroke(1.6, full ? P.gold : P.white);
-          g.rrect(mx - 54, my - 18, 108, 36, 18, 0xfffaf0, 0.94);
+          ui.pill(mx - 54, my - 18, 108, 36, { a: 0.94 });
           g.noStroke();
           art.icon('berry', mx - 32, my, 27);
           g.text('+' + G.fmt(storedB), mx + 12, my + 1, 19, full ? 0xb5761a : 0xd6453d, { outline: null });
@@ -8570,16 +8639,14 @@ try {
       const fy = ty - 52 + Math.sin(t * 4) * 3;
       g.noStroke();
       g.rrect(tx - 43, fy - 13, 86, 34, 17, 0x2b1d45, 0.16);
-      g.stroke(1.6, P.white);
-      g.rrect(tx - 46, fy - 17, 92, 34, 17, 0xfffaf0, 0.94);
+      ui.pill(tx - 46, fy - 17, 92, 34, { a: 0.94 });
       g.noStroke();
       art.icon('berry', tx - 24, fy, 26);
       g.text('+' + tb, tx + 14, fy + 1, 20, 0xd6453d, { outline: null });
     }
     g.noStroke();
     g.rrect(tx - 71, ty + 42, 142, 28, 14, 0x2b1d45, 0.15);
-    g.stroke(1.5, P.white);
-    g.rrect(tx - 74, ty + 38, 148, 28, 14, 0xfffaf0, 0.88);
+    ui.pill(tx - 74, ty + 38, 148, 28, { a: 0.88 });
     g.noStroke();
     g.text('별열매 나무', tx, ty + 52, 16, P.line, { outline: null });
 
@@ -8615,8 +8682,7 @@ try {
     }
     g.noStroke();
     g.rrect(ax - 83, ay + 42, 166, 30, 15, 0x2b1d45, 0.15);
-    g.stroke(1.5, P.white);
-    g.rrect(ax - 86, ay + 38, 172, 30, 15, 0xfffaf0, 0.88);
+    ui.pill(ax - 86, ay + 38, 172, 30, { a: 0.88 });
     g.noStroke();
     g.text('정령 융합의 샘', ax, ay + 53, 17, 0x6b3fa0, { outline: null });
 
@@ -8644,7 +8710,7 @@ try {
 
     if (slots.length === 0) {
       art.icon('egg', sx, sy - 4, 52, { a: 0.55 });
-      g.rrect(sx - 46, sy - 18, 92, 28, 14, 0xfffaf0, 0.85);
+      ui.pill(sx - 46, sy - 18, 92, 28, { a: 0.85 });
       g.text('비어 있음', sx, sy - 4, 16, 0x5c4632, { outline: null });
     } else {
       for (let i = 0; i < slots.length; i++) {
@@ -8655,16 +8721,14 @@ try {
       const badgeTxt = anyReady ? '부화 완료!' : ('' + Math.ceil(first.remSec) + '초 (탭 가속!)');
       g.noStroke();
       g.rrect(sx - 73, sy - 54, 146, 28, 14, 0x2b1d45, 0.15);
-      g.stroke(1.5, anyReady ? P.white : P.white);
-      g.rrect(sx - 76, sy - 58, 152, 28, 14, anyReady ? P.gold : 0xfffaf0, 0.94);
+      ui.pill(sx - 76, sy - 58, 152, 28, { tint: anyReady ? P.gold : 0xfffaf0, a: 0.94 });
       g.noStroke();
       g.text(badgeTxt, sx, sy - 44, 15, anyReady ? P.line : 0x5c4a72, { outline: null });
     }
 
     g.noStroke();
     g.rrect(sx - 75, sy + 42, 150, 28, 14, 0x2b1d45, 0.15);
-    g.stroke(1.5, P.white);
-    g.rrect(sx - 78, sy + 38, 156, 28, 14, 0xfffaf0, 0.88);
+    ui.pill(sx - 78, sy + 38, 156, 28, { a: 0.88 });
     g.noStroke();
     g.text('부화 둥지 (' + slots.length + '/' + G.state.nest.maxSlots + ')', sx, sy + 52, 16, P.line, { outline: null });
 
@@ -8692,8 +8756,7 @@ try {
     g.noStroke();
     g.rrect(12, y - 2, W - 24, h + 22, 34, 0x2b1d45, 0.18);
     g.rrect(9, y - 6, W - 18, h + 22, 34, 0x2b1d45, 0.12);
-    g.stroke(1.6, P.white);
-    g.rrect(6, y - 10, W - 12, h + 22, 34, 0xfffaf0, 0.80);
+    ui.pill(6, y - 10, W - 12, h + 22, { a: 0.80 });
     g.noStroke();
     const unclaimed = G.unclaimedCodexCount();
     let readyOrb = 0, readyBerry = Math.floor(treeBerries);
@@ -9073,8 +9136,7 @@ try {
       art.spirit(p.species, stg, 168, 398, 114, { t: t, pose: 'cheer' });
 
       // 좌측 단상 하단: 정령 속성 아이콘 + 속성명 캡슐 배지
-      g.stroke(1.4, 0xb9a8d9);
-      g.rrect(74, 414, 188, 36, 18, 0xfffaf0, 0.92);
+      ui.pill(74, 414, 188, 36, { a: 0.92 });
       g.noStroke();
       const iconSpan = sp.elems.length * 24;
       drawElemBadges(sp.elems, 92 + (sp.elems.length - 1) * 12, 432, 23);
@@ -9320,8 +9382,7 @@ try {
     ui.panel(36, 190, 648, 810, { title: '' + plotTitle(pl), titleCol: info.col });
 
     // 서식지 속성 배너
-    g.stroke(1.4, 0xe3d0ac);
-    g.rrect(62, 246, 596, 38, 19, 0xfffaf0, 0.92);
+    ui.pill(62, 246, 596, 38, { a: 0.92 });
     g.noStroke();
     art.icon(info.icon, 86, 265, 25);
     g.text(
