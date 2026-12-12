@@ -10,11 +10,13 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#010a18;color:#dff3ff}
 body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;justify-items:center;
+  word-break:keep-all;overflow-wrap:break-word;line-break:strict;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:#dff3ff;background:rgba(6,42,66,.85);border:1px solid #4db8e8;border-radius:12px;
   cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 button:active{background:#1b6ea3}
 button[aria-pressed="true"],button.active{background:#7fd4ff;color:#01263e;border-color:#bfeaff;font-weight:700}
+button:disabled{opacity:.38;cursor:default}
 button:focus-visible,canvas:focus-visible{outline:2px solid #bfeaff;outline-offset:2px}
 [hidden]{display:none!important}
 small,.micro{font:10px/1.35 ui-monospace,monospace;letter-spacing:.08em}
@@ -40,17 +42,21 @@ small,.micro{font:10px/1.35 ui-monospace,monospace;letter-spacing:.08em}
 #score{font:bold 14px ui-monospace,monospace}
 .topbtns{display:flex;gap:6px}
 .topbtns button{min-width:44px;min-height:44px;padding:4px 8px;font-size:15px}
-#zone{position:absolute;left:8px;bottom:8px;z-index:2;font-size:11px}
+#zone{position:absolute;left:8px;bottom:8px;z-index:2;font-size:11px;max-width:62%}
 #speedo{position:absolute;right:8px;bottom:8px;z-index:2;font-size:11px;text-align:right}
 #speedo b{font-size:13px}
 #speedo .ok{color:#39d98a}#speedo .warn{color:#ffd23f}#speedo .bad{color:#ff5a5a}
-#toast{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:2;max-width:86%;
+#toast{word-break:keep-all;overflow-wrap:break-word;position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:2;max-width:86%;
   text-align:center;padding:6px 12px;border-radius:10px;background:rgba(1,18,34,.85);
   border:1px solid #7fd4ff;opacity:0;transition:opacity .25s;pointer-events:none;font-size:13px}
 #toast.show{opacity:1}
+#offerBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:52px;z-index:3;max-width:88%;
+  padding:10px 14px;font-size:13px;font-weight:700;background:rgba(90,60,4,.92);border-color:#ffd23f;color:#ffe9a8;
+  word-break:keep-all;overflow-wrap:break-word;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 #controls{padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:grid;gap:8px;
   border-top:1px solid #1d4b66;background:#02101f}
-.ctrl-label{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:#9fd8f5}
+.ctrl-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;color:#9fd8f5}
+.ctrl-label b{white-space:nowrap}
 .ctrl-label b{color:#dff3ff;font-size:12px}
 .valve-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .valve-row button{min-height:52px;font-size:16px;font-weight:700}
@@ -58,19 +64,20 @@ small,.micro{font:10px/1.35 ui-monospace,monospace;letter-spacing:.08em}
 .gate-row button{min-height:62px;font-size:17px;font-weight:700}
 .gate-row button small{display:block;font-size:10px;font-weight:400;opacity:.85}
 #shade{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
-  padding:14px;background:rgba(1,8,18,.62)}
-.sheet{background:#02182c;width:100%;max-height:100%;overflow:auto;border:1px solid #4db8e8;border-radius:14px;
-  padding:16px;box-shadow:0 0 0 3px #010a18,0 0 0 4px #1d4b66}
-.sheet h1{font-size:clamp(26px,7vw,36px);line-height:1.08;margin:8px 0 10px;letter-spacing:-.02em}
-.sheet h2{font-size:22px;margin:6px 0 8px}
-.sheet p{margin:7px 0}
+  padding:10px;background:rgba(1,8,18,.62)}
+.sheet{word-break:keep-all;overflow-wrap:break-word;background:#02182c;width:100%;max-height:100%;overflow:auto;border:1px solid #4db8e8;border-radius:14px;
+  padding:14px;box-shadow:0 0 0 3px #010a18,0 0 0 4px #1d4b66}
+.sheet h1{font-size:clamp(26px,7vw,36px);line-height:1.08;margin:4px 0 6px;letter-spacing:-.02em}
+.sheet h2{font-size:22px;margin:4px 0 6px}
+.sheet p{margin:5px 0}
 .sheet hr{border:0;border-top:1px dashed #4db8e8;margin:12px 0}
 .sheet ul{margin:6px 0;padding-left:18px}
 .sheet li{margin:3px 0}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.actions button{min-height:48px;padding:8px 14px;font-size:15px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.actions button{min-height:46px;padding:7px 14px;font-size:15px}
 .actions .primary{background:#7fd4ff;color:#01263e;border-color:#bfeaff;font-weight:700}
-.fishcard{border:1px solid #4db8e8;border-radius:10px;padding:10px;background:rgba(6,42,66,.5)}
+.actions .wide{flex:1 1 100%}
+.fishcard{border:1px solid #4db8e8;border-radius:10px;padding:8px 10px;background:rgba(6,42,66,.5)}
 .fishcard b{color:#ffd23f}
 .guide{border:1px solid #4db8e8;border-radius:10px;padding:10px 12px;background:rgba(6,42,66,.5)}
 .guide>b{color:#ffd23f}
@@ -78,11 +85,39 @@ small,.micro{font:10px/1.35 ui-monospace,monospace;letter-spacing:.08em}
 .guide li{margin:4px 0}
 .hero-art{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:2px 0 4px}
 .hero-art img{display:block;max-width:100%;height:auto}
-.sheet-art{display:block;margin:4px auto;max-width:100%;height:auto}
+.hero-art img:first-child{width:176px}
+.sheet-art{display:block;margin:2px auto;max-width:100%;height:auto;width:160px}
 .flow-art{display:block;margin:6px auto;max-width:100%;height:auto}
 .breakdown{width:100%;border-collapse:collapse;margin:8px 0}
-.breakdown td{padding:3px 2px;border-bottom:1px dashed #1d4b66}
+.breakdown td{padding:2px;border-bottom:1px dashed #1d4b66}
 .breakdown td:last-child{text-align:right;font-family:ui-monospace,monospace}
+.menu{display:grid;gap:6px;margin-top:10px}
+.menu button{min-height:52px;padding:7px 14px;font-size:16px;text-align:left;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px}
+.menu button span{white-space:nowrap;font-weight:700}
+.menu button small{font-size:11px;color:#9fd8f5;text-align:left;letter-spacing:0}
+.menu .primary{background:#7fd4ff;color:#01263e;border-color:#bfeaff;font-weight:700}
+.menu .primary small{color:#04507e}
+.stagegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:10px}
+.stagegrid button{min-height:66px;padding:4px 2px;font-size:17px;font-weight:700;line-height:1.2}
+.stagegrid button small{display:block;font-size:10px;font-weight:400;color:#9fd8f5;letter-spacing:0}
+.stagegrid button.cleared{border-color:#39d98a}
+.stagegrid button.cleared small{color:#39d98a}
+.dexgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.dexcard{border:1px solid #1d4b66;border-radius:10px;padding:6px 4px;text-align:center;background:rgba(6,42,66,.45);font-size:12px;line-height:1.3}
+.dexcard .emo{font-size:22px;display:block;line-height:1.25}
+.dexcard.locked .emo{filter:brightness(0) opacity(.55)}
+.dexcard.locked{color:#5f87a0}
+.dexcard small{display:block;color:#9fd8f5;font-size:10px;font-family:system-ui,sans-serif;letter-spacing:0;line-height:1.4}
+.skinrow{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}
+.skinrow button{min-height:52px;padding:4px 2px;font-size:12px;line-height:1.3;white-space:nowrap}
+.skinrow button small{display:block;font-size:10px;color:#9fd8f5;letter-spacing:0;line-height:1.4;white-space:normal}
+.skinrow button.active small{color:#04507e}
+.briefwrap{display:grid;grid-template-columns:1fr 88px;gap:10px;align-items:start}
+.briefdesc{font-size:13px;line-height:1.42}
+#minimap{width:88px;height:280px;border:1px solid #1d4b66;border-radius:10px;background:#03142a}
+.adbox{text-align:center;padding:10px 0}
+.adbox .adcount{font:bold 44px ui-monospace,monospace;color:#ffd23f;margin:10px 0}
+.tag{white-space:nowrap;display:inline-block;border:1px solid #4db8e8;border-radius:999px;padding:1px 8px;font-size:11px;color:#9fd8f5;margin:2px 2px 2px 0}
 @media(max-height:640px){.gate-row button{min-height:54px}.valve-row button{min-height:46px}}
 </style>
 <script src="/neoburi-sdk.js"></script>
@@ -108,13 +143,15 @@ small,.micro{font:10px/1.35 ui-monospace,monospace;letter-spacing:.08em}
       </div>
     </div>
     <div class="chip" id="zone">표층 수역 · 저압</div>
-    <div class="chip" id="speedo">속도 <b class="ok" id="speed">0</b><br><span class="micro">안전 <span id="safelimit">200</span> 이하</span></div>
+    <div class="chip" id="speedo">속도 <b class="ok" id="speed">0</b><br><span class="micro">안전 <span id="safelimit">165</span> 이하</span></div>
     <div id="toast" role="status"></div>
+    <button id="offerBtn" hidden>📺 광고 보고 ♥ 복구 (강화 유리 코팅)</button>
+    <div id="shade"><section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="메뉴"></section></div>
   </section>
 
   <section id="controls" aria-label="조작 패널">
     <div>
-      <div class="ctrl-label"><span>🫧 부력 밸브 · 기포량</span><b id="valveLabel">25% · 천천히 하강</b></div>
+      <div class="ctrl-label"><span>🫧 부력 밸브 · 기포량 (꾹 누르면 호버)</span><b id="valveLabel">25% · 천천히 하강</b></div>
       <div class="valve-row" role="group" aria-label="부력 밸브 단계">
         <button data-v="0" aria-pressed="false">0%</button>
         <button data-v="0.25" aria-pressed="true" class="active">25%</button>
@@ -131,16 +168,17 @@ small,.micro{font:10px/1.35 ui-monospace,monospace;letter-spacing:.08em}
     </div>
   </section>
 
-  <div id="shade"><section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="메뉴"></section></div>
 </main>
 <script>
 "use strict";
 /* ============================================================
-   1분 수족관: 심해 배달부 — proto
+   1분 수족관: 심해 배달부
    Canvas 2D 직접 구현 유체 물리 (외부 라이브러리 없음).
    기획서 수식: a_y = ((F_buoyancy - F_gravity) - F_drag) / m
    F_buoyancy ∝ 기포량(밸브), F_drag = 0.5*Cd*A*rho*v^2 (2차 항력)
    v_max_safe = v_base * (1 - 0.15 * DepthLevel)
+   캠페인 25스테이지(시드 맵 생성+솔버 검증) · 데일리 · 화물 12종 ·
+   도감/스킨 · 최고 기록 고스트 · 광고 어댑터(시뮬레이션 폴백)
    ============================================================ */
 const $ = id => document.getElementById(id);
 const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
@@ -155,8 +193,8 @@ const store = {
   put(k,v){ try{ localStorage.setItem("aquarium.v1."+k, JSON.stringify(v)); }catch{} }
 };
 
-/* ---- 월드 상수 ---- */
-const WORLD_W=420, WORLD_H=2400, START_Y=70, DEST_Y=2280, CAP_R=16;
+/* ---- 물리 상수 (검증 완료, 변경 금지) ---- */
+const WORLD_W=420, START_Y=70, CAP_R=16;
 const G=70;            // 중력 가속 (하강 +)
 const BUOY=175;        // 밸브 100%일 때 부력 가속 (상승 -)
 const DRAG=0.0045;     // 2차 항력 계수 (v|v|)
@@ -166,126 +204,276 @@ const HOVER_DAMP=1.8;  // 호버 중 수직 댐핑 — 기존 속도를 죽여 �
 const CURRENT_SCALE=0.7, CURRENT_PULL=0.9; // 해류: 표시 유속의 0.7배 속도에 수렴
 const GATE_ACC=300;    // 수류 게이트 가속
 const HOVER_VALVE=0.40;// 중립 부력 밸브 (0.40*175 = 70 = G)
-const TIME_LIMIT=60;
 const AIR_DRAIN=3.0;   // 밸브 100% 기준 초당 공기 소모 (%p)
-const AIR_BASE=0.7;    // 화물 산소 기본 소모 (%p/초, 밸브와 무관)
+const AIR_BASE=0.7;    // 화물 산소 기본 소모 (%p/초, 종별 배율 적용)
 const MAX_SPEED=320;
+const JET_PULL=0.5;
 const VALVE_STEPS=[0,0.25,0.5,0.75,1];
 const VALVE_DESC=["0% · 자유 낙하","25% · 천천히 하강","50% · 살짝 상승","75% · 빠르게 상승","100% · 급상승"];
 const ZONE_NAMES=["표층 수역 · 저압","중층 수역 · 고압","심층 수역 · 초고압"];
 const safeSpeed = level => 165*(1-0.15*level);
-const depthLevel = y => y<800 ? 0 : y<1600 ? 1 : 2;
+const depthLevel = (map,y) => y<map.worldH/3 ? 0 : y<map.worldH*2/3 ? 1 : 2;
 
-/* ---- 배관 형상 ---- */
-function tubeCenter(y){ return 210 + 85*Math.sin(y*0.0038) + 35*Math.sin(y*0.0105+1.7); }
-function narrow(y,c,half,wide,nar){
+/* ---- 화물(심해어) 12종: 질량(중력·부력 가속 스케일) / 내구도 ♥ / 산소 소모 배율 ---- */
+const FISH=[
+  {id:"angler",  name:"초롱아귀",   emoji:"🐠", color:"#ff9a3d", mass:1.00, hearts:3, o2:1.0, desc:"미끼 불빛을 단 심해의 대표 선수. 균형 잡힌 기본 화물."},
+  {id:"glass",   name:"유리문어",   emoji:"🐙", color:"#bfeaff", mass:0.90, hearts:2, o2:0.8, desc:"투명한 몸이라 충격에 약하지만 가볍고 산소를 적게 먹는다."},
+  {id:"vampire", name:"흡혈오징어", emoji:"🦑", color:"#c65b7c", mass:0.95, hearts:3, o2:0.7, desc:"산소가 희박한 곳에서도 버티는 저산소 전문가."},
+  {id:"pelican", name:"풍선장어",   emoji:"🐡", color:"#8ad0c2", mass:1.10, hearts:3, o2:1.1, desc:"큰 입에 물을 가득 머금어 묵직하게 가라앉는다."},
+  {id:"fang",    name:"검치물고기", emoji:"🦈", color:"#7fb2d9", mass:1.05, hearts:4, o2:1.2, desc:"단단한 비늘 덕에 캡슐이 튼튼하지만 산소를 많이 먹는다."},
+  {id:"jelly",   name:"심해해파리", emoji:"🪼", color:"#f2a7d8", mass:0.88, hearts:2, o2:0.6, desc:"깃털처럼 가볍다. 밸브 반응이 예민하니 조심."},
+  {id:"isopod",  name:"거대등각류", emoji:"🦐", color:"#d9c39a", mass:1.30, hearts:4, o2:0.9, desc:"갑옷 같은 껍질. 무겁지만 웬만한 충격은 버틴다."},
+  {id:"dumbo",   name:"덤보문어",   emoji:"🐙", color:"#f4b8c1", mass:0.92, hearts:3, o2:0.9, desc:"귀 같은 지느러미로 헤엄치는 순한 화물."},
+  {id:"silver",  name:"은상어",     emoji:"🦈", color:"#cfd8e3", mass:1.15, hearts:3, o2:1.3, desc:"근육질이라 산소 소모가 크다. 서둘러 배달하자."},
+  {id:"lamprey", name:"칠성장어",   emoji:"🐍", color:"#9a8ad0", mass:1.00, hearts:2, o2:1.4, desc:"산소를 많이 먹는 대신 몸이 길어 좁은 곳에 강하다."},
+  {id:"horseshoe",name:"투구게",    emoji:"🦀", color:"#a8b88a", mass:1.25, hearts:4, o2:0.8, desc:"살아 있는 화석. 무겁고 단단하고 산소도 적게 먹는다."},
+  {id:"puffer",  name:"심해복어",   emoji:"🐡", color:"#ffd23f", mass:1.08, hearts:3, o2:1.5, desc:"놀라면 부풀어 오른다. 산소 관리가 관건."}
+];
+const SKINS=[
+  {name:"기본 유리", color:"#bfeaff", need:0},
+  {name:"금빛 캡슐", color:"#ffd23f", need:3},
+  {name:"심해 보라", color:"#b388ff", need:6},
+  {name:"산호 캡슐", color:"#ff8a7a", need:10}
+];
+
+/* ---- 시드 RNG ---- */
+function hashSeed(str){
+  let h=2166136261;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+  return h>>>0;
+}
+function mulberry32(a){
+  return function(){
+    a|=0; a=a+0x6D2B79F5|0;
+    let t=Math.imul(a^a>>>15,1|a);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+
+/* ---- 배관 형상 (맵 파라미터 기반) ---- */
+function tubeCenter(map,y){ return 210 + map.amp*Math.sin(y*map.freq+map.phase) + map.amp2*Math.sin(y*map.freq2+map.phase2); }
+function narrowAt(y,c,half,wide,nar){
   const d=Math.abs(y-c);
   if(d>=half+60) return wide;
   if(d<=half-60) return nar;
   const t=(d-(half-60))/120, s=t*t*(3-2*t);
   return nar+(wide-nar)*s;
 }
-function halfWidth(y){ return Math.min(narrow(y,1050,100,92,62), narrow(y,1850,100,92,58)); }
-
-const CURRENTS=[
-  {y0:300, y1:520,  v:119},
-  {y0:620, y1:820,  v:-144},
-  {y0:1200,y1:1450, v:156},
-  {y0:1600,y1:1750, v:-119},
-  {y0:2000,y1:2200, v:131}
-];
-function currentAt(y){
-  for(const c of CURRENTS) if(y>=c.y0 && y<=c.y1) return c.v;
-  return 0;
+function halfWidth(map,y){
+  let hw=map.baseHalf;
+  for(const n of map.narrows) hw=Math.min(hw, narrowAt(y,n.y,100,map.baseHalf,n.nar));
+  return hw;
 }
-const ROCKS=[
-  {y:420,  side:-1, r:26},
-  {y:700,  side:1,  r:24},
-  {y:1050, side:1,  r:28},
-  {y:1300, side:-1, r:24},
-  {y:1500, side:1,  r:26},
-  {y:1850, side:-1, r:28},
-  {y:2100, side:1,  r:24}
-];
-function rockX(rk){
-  const cx=tubeCenter(rk.y), hw=halfWidth(rk.y);
+function rockX(map,rk){
+  const cx=tubeCenter(map,rk.y), hw=halfWidth(map,rk.y);
   return cx + rk.side*(hw - rk.r*0.15);
 }
-const CHECKPOINTS_Y=[800,1600];
-/* 수직 해류: 밸브를 올리고 내려야 통과할 수 있는 구간 (밸브·호버 사용처) */
-const JETS=[
-  {y0:880,  y1:1080, vy:100, label:"하향류 ↓", hint:"⬇ 하향류! 밸브를 올리거나 호버로 속도를 잡으세요"},
-  {y0:1780, y1:1980, vy:-62, label:"상향류 ↑", hint:"⬆ 상향류! 밸브를 낮춰 뚫고 내려가세요"}
-];
-const JET_PULL=0.5;
-/* 공기 방울: 중심선에서 벗어난 수집품 — 호버+게이트 정밀 정렬 보상 */
-const AIR_BUBBLES=[380,760,1120,1420,1720,2080].map((y,i)=>({y, off:i%2?58:-58}));
-const DEST={ x:tubeCenter(DEST_Y), y:DEST_Y };
+/* 가변 해류: 주기마다 방향 반전, 반전 1초 전 예고 */
+function currentSign(c,t){
+  if(!c.variable) return 1;
+  return Math.floor((t+c.phase)/c.period)%2===0 ? 1 : -1;
+}
+function currentWarn(c,t){
+  if(!c.variable) return false;
+  const ph=(t+c.phase)%c.period;
+  return c.period-ph<1.0;
+}
+function currentAt(map,y,t){
+  for(const c of map.currents) if(y>=c.y0 && y<=c.y1) return c.v*currentSign(c,t);
+  return 0;
+}
+/* 전자기 방전: 0 없음 / 1 예고 점멸 / 2 입력 끊김 */
+function emState(map,y,t){
+  for(const z of map.emZones){
+    if(y<z.y0 || y>z.y1) continue;
+    const ph=(t+z.phase)%z.period;
+    if(ph<z.off) return 2;
+    if(z.period-ph<0.8) return 1;
+  }
+  return 0;
+}
+
+/* ---- 맵 생성기 (시드 기반) ----
+   relax: 솔버 검증 실패 시 결정적으로 완화하는 단계 (해류 약화·좁은 구간 확장·팬 약화) */
+function buildMap(cfg, relax){
+  const rng=mulberry32(cfg.seed);
+  const d=cfg.diff, worldH=cfg.worldH, destY=worldH-120;
+  const map={
+    label:cfg.label, seed:cfg.seed, diff:d, worldH, destY,
+    timeLimit:cfg.timeLimit, fishIdx:cfg.fishIdx, gimmicks:cfg.gimmicks.slice(),
+    amp:70+30*d, freq:0.0032+0.0012*d, phase:rng()*6.283,
+    amp2:25+20*d, freq2:0.009+0.003*d, phase2:rng()*6.283,
+    baseHalf:96-10*d,
+    narrows:[], currents:[], jets:[], rocks:[], bubbles:[], fans:[], emZones:[],
+    checkpoints:[Math.round(destY/3), Math.round(destY*2/3)]
+  };
+  const route=destY-START_Y;
+  const slotY=(i,n,jit)=> START_Y + route*(i+0.5)/n + (rng()-0.5)*jit;
+  // 좁은 구간
+  const nNarrow=2+Math.floor(d*2.99);
+  for(let i=0;i<nNarrow;i++){
+    map.narrows.push({ y:slotY(i,nNarrow,route/nNarrow*0.3),
+      nar:(64-12*d)+relax*3 });
+  }
+  // 수평 해류
+  const nCur=4+Math.round(d*3), curStr=(95+65*d)*Math.pow(0.9,relax);
+  for(let i=0;i<nCur;i++){
+    const cy=slotY(i,nCur,route/nCur*0.25), len=200+rng()*90;
+    map.currents.push({
+      y0:cy-len/2, y1:cy+len/2,
+      v:(rng()<0.5?-1:1)*curStr*(0.8+rng()*0.35),
+      variable:cfg.gimmicks.includes("variable"),
+      period:7, phase:rng()*7
+    });
+  }
+  // 수직 해류: 하향류 1 + (중반 이후) 상향류 1
+  map.jets.push({ y0:START_Y+route*0.34, y1:START_Y+route*0.34+200, vy:100,
+    label:"하향류 ↓", hint:"⬇ 하향류! 밸브를 올리거나 호버로 속도를 잡으세요" });
+  if(d>0.25) map.jets.push({ y0:START_Y+route*0.72, y1:START_Y+route*0.72+200, vy:-62,
+    label:"상향류 ↑", hint:"⬆ 상향류! 밸브를 낮춰 뚫고 내려가세요" });
+  // 암석
+  const nRock=Math.max(3, 5+Math.round(d*6)-Math.floor(relax/2));
+  for(let i=0;i<nRock;i++){
+    map.rocks.push({ y:slotY(i,nRock,route/nRock*0.4),
+      side:rng()<0.5?-1:1, r:22+rng()*6 });
+  }
+  // 공기 방울
+  for(let i=0;i<6;i++){
+    const by=slotY(i,6,120);
+    map.bubbles.push({ y:by, off:(i%2?1:-1)*Math.min(58, halfWidth(map,by)-30) });
+  }
+  // 흡입 팬
+  if(cfg.gimmicks.includes("fan")){
+    const nFan=2+(d>0.7?1:0);
+    for(let i=0;i<nFan;i++){
+      const fy=slotY(i,nFan,route/nFan*0.3), side=rng()<0.5?-1:1;
+      map.fans.push({ y:fy, side, r:150, pull:(85+30*d)*Math.pow(0.85,relax) });
+    }
+  }
+  // 전자기 방전 수역
+  if(cfg.gimmicks.includes("em")){
+    const nEm=d>0.7?2:1;
+    for(let i=0;i<nEm;i++){
+      const ey=slotY(i,nEm,route/nEm*0.25);
+      map.emZones.push({ y0:ey-170, y1:ey+170, period:4.2,
+        off:Math.max(0.5,1.1-relax*0.12), phase:rng()*4.2 });
+    }
+  }
+  return map;
+}
+/* 스테이지 1: 현행 고정 맵과 동일 (튜토리얼) */
+function fixedStage1Map(){
+  return {
+    label:"스테이지 1", seed:1, diff:0, worldH:2400, destY:2280, timeLimit:60, fishIdx:0,
+    gimmicks:[], amp:85, freq:0.0038, phase:0, amp2:35, freq2:0.0105, phase2:1.7, baseHalf:92,
+    narrows:[{y:1050,nar:62},{y:1850,nar:58}],
+    currents:[
+      {y0:300,y1:520,v:119},{y0:620,y1:820,v:-144},{y0:1200,y1:1450,v:156},
+      {y0:1600,y1:1750,v:-119},{y0:2000,y1:2200,v:131}
+    ].map(c=>({...c,variable:false,period:7,phase:0})),
+    jets:[
+      {y0:880,y1:1080,vy:100,label:"하향류 ↓",hint:"⬇ 하향류! 밸브를 올리거나 호버로 속도를 잡으세요"},
+      {y0:1780,y1:1980,vy:-62,label:"상향류 ↑",hint:"⬆ 상향류! 밸브를 낮춰 뚫고 내려가세요"}
+    ],
+    rocks:[
+      {y:420,side:-1,r:26},{y:700,side:1,r:24},{y:1050,side:1,r:28},{y:1300,side:-1,r:24},
+      {y:1500,side:1,r:26},{y:1850,side:-1,r:28},{y:2100,side:1,r:24}
+    ],
+    bubbles:[380,760,1120,1420,1720,2080].map((y,i)=>({y,off:i%2?58:-58})),
+    fans:[], emZones:[], checkpoints:[800,1600]
+  };
+}
+function stageCfg(stage){
+  const d=(stage-1)/24;
+  const worldH=stage===1?2400:Math.round((2000+d*800)/10)*10;
+  const gimmicks = stage<=5 ? [] : stage<=10 ? ["variable"] : stage<=15 ? ["fan"]
+    : stage<=20 ? ["em"] : ["variable","fan","em"];
+  return {
+    label:"스테이지 "+stage, seed:hashSeed("aquarium-stage-"+stage), diff:d, worldH,
+    timeLimit:stage===1?60:clamp(Math.round(50+(worldH-2000)/800*25),50,75),
+    fishIdx:(stage-1)%12, gimmicks
+  };
+}
+function kstDateKey(now){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"})
+    .formatToParts(now||new Date());
+  const g=t=>parts.find(p=>p.type===t).value;
+  return g("year")+"-"+g("month")+"-"+g("day");
+}
+function dailyCfg(dateKey){
+  const seed=hashSeed("aquarium-daily-"+dateKey);
+  const rng=mulberry32(seed);
+  const worldH=2200+Math.floor(rng()*5)*100;
+  const gimmicks=[["variable"],["fan"],["em"]][Math.floor(rng()*3)];
+  return {
+    label:"데일리 "+dateKey, seed, diff:0.5, worldH,
+    timeLimit:clamp(Math.round(50+(worldH-2000)/800*25),50,75),
+    fishIdx:Math.floor(rng()*12), gimmicks, dateKey
+  };
+}
 
 /* ---- 상태 / 물리 ---- */
-function createState(){
+function createState(map, fish){
   return {
-    t:0, score:0, air:100, hearts:3, over:false, cleared:false, reason:"",
-    cpBonus:0, bonus:0, checkpoints:CHECKPOINTS_Y.map(y=>({y, done:false})),
-    airBubbles:AIR_BUBBLES.map(b=>({y:b.y, off:b.off, done:false})), jetsSeen:JETS.map(()=>false),
-    invuln:0, shake:0, flash:0,
-    cap:{ x:tubeCenter(START_Y), y:START_Y, vx:0, vy:0 },
+    map, fish, t:0, score:0, air:100, hearts:fish.hearts, maxHearts:fish.hearts,
+    over:false, cleared:false, reason:"",
+    cpBonus:0, bonus:0, checkpoints:map.checkpoints.map(y=>({y, done:false})),
+    airBubbles:map.bubbles.map(b=>({y:b.y, off:b.off, done:false})),
+    jetsSeen:map.jets.map(()=>false),
+    invuln:0, shake:0, flash:0, coating:false, lastValve:0.25, zoneLevel:0,
+    cap:{ x:tubeCenter(map,START_Y), y:START_Y, vx:0, vy:0 },
     events:[]
   };
 }
 function finish(st, cleared, reason){
   if(st.over) return;
   st.over=true; st.cleared=cleared; st.reason=reason||"";
-  const timeLeft=Math.max(0, TIME_LIMIT-st.t);
+  const timeLeft=Math.max(0, st.map.timeLimit-st.t);
   if(cleared){
     st.score = 400 + Math.ceil(timeLeft)*15 + st.hearts*250 + Math.round(st.air)*4 + st.cpBonus + st.bonus;
   }else{
-    const prog=clamp((st.cap.y-START_Y)/(DEST_Y-START_Y),0,1);
+    const prog=clamp((st.cap.y-START_Y)/(st.map.destY-START_Y),0,1);
     st.score = Math.round(prog*300) + st.cpBonus + st.bonus;
   }
   st.events.push({kind: cleared?"clear":"fail", text:""});
 }
 function damage(st, impact){
   if(st.invuln>0 || st.over) return;
+  if(st.coating){
+    st.coating=false; st.invuln=1.2; st.shake=0.3;
+    st.events.push({kind:"checkpoint", text:"🛡️ 강화 유리 코팅이 충돌을 막았어요!"});
+    return;
+  }
   st.hearts--; st.invuln=1.2; st.shake=0.45; st.flash=0.5;
   st.events.push({kind:"damage", text:"💥 충돌! 캡슐 균열 (충격 "+Math.round(impact)+")"});
   if(st.hearts<=0) finish(st,false,"break");
 }
 function collideWalls(st, vSafe){
-  const p=st.cap;
-  const cx=tubeCenter(p.y), hw=halfWidth(p.y);
-  const slope=(tubeCenter(p.y+3)-tubeCenter(p.y-3))/6;
+  const map=st.map, p=st.cap;
+  const cx=tubeCenter(map,p.y), hw=halfWidth(map,p.y);
+  const slope=(tubeCenter(map,p.y+3)-tubeCenter(map,p.y-3))/6;
   const inv=1/Math.hypot(1,slope);
   const minX=cx-hw+CAP_R, maxX=cx+hw-CAP_R;
-  if(p.x<minX){
-    const nx=inv, ny=-slope*inv, vn=p.vx*nx+p.vy*ny;
+  const hit=(nx,ny)=>{
+    const vn=p.vx*nx+p.vy*ny;
     if(vn<0){
       // 판정 속도 = 접촉 순간의 총 속도 (HUD 속도 링과 동일한 기준)
       const spd=Math.hypot(p.vx,p.vy);
       if(spd>vSafe) damage(st,spd);
-      // 약한 접촉은 미끄러지듯 흘러가게 하고, 강한 충격만 튕긴다
       const e=-vn>60?0.25:0;
       p.vx-=(1+e)*vn*nx; p.vy-=(1+e)*vn*ny;
       if(-vn>60){ p.vx*=0.95; p.vy*=0.95; }
     }
-    p.x=minX;
-  }else if(p.x>maxX){
-    const nx=-inv, ny=slope*inv, vn=p.vx*nx+p.vy*ny;
-    if(vn<0){
-      const spd=Math.hypot(p.vx,p.vy);
-      if(spd>vSafe) damage(st,spd);
-      const e=-vn>60?0.25:0;
-      p.vx-=(1+e)*vn*nx; p.vy-=(1+e)*vn*ny;
-      if(-vn>60){ p.vx*=0.95; p.vy*=0.95; }
-    }
-    p.x=maxX;
-  }
+  };
+  if(p.x<minX){ hit(inv,-slope*inv); p.x=minX; }
+  else if(p.x>maxX){ hit(-inv,slope*inv); p.x=maxX; }
 }
 function collideRocks(st, vSafe){
-  const p=st.cap;
-  for(const rk of ROCKS){
+  const map=st.map, p=st.cap;
+  for(const rk of map.rocks){
     if(Math.abs(p.y-rk.y)>rk.r+CAP_R+4) continue;
-    const rx=rockX(rk), ry=rk.y;
+    const rx=rockX(map,rk), ry=rk.y;
     const dx=p.x-rx, dy=p.y-ry, d=Math.hypot(dx,dy), min=rk.r+CAP_R;
     if(d<min && d>0.001){
       const nx=dx/d, ny=dy/d, vn=p.vx*nx+p.vy*ny;
@@ -303,33 +491,53 @@ function collideRocks(st, vSafe){
 /* inp: {valve 0..1, gate -1|0|1, hover bool, brake bool} */
 function stepState(st, inp, dt){
   if(st.over || !(dt>0)) return;
+  const map=st.map;
   st.t+=dt;
   const p=st.cap;
-  const level=depthLevel(p.y), vSafe=safeSpeed(level);
-  let valve = inp.hover ? HOVER_VALVE : inp.valve;
+  const level=depthLevel(map,p.y), vSafe=safeSpeed(level);
+  if(level>st.zoneLevel){
+    st.zoneLevel=level;
+    st.events.push({kind:"click", text: level===2
+      ? "⚠️ 심층 수역 진입! 안전 속도가 낮아져요 — 브레이크로 속도를 잡으세요"
+      : "🌊 중층 수역 진입 — 수압이 높아져요"});
+  }
+  // 전자기 방전: 입력이 끊기면 밸브는 마지막 설정에 고정, 게이트/호버/브레이크 무효
+  const em=emState(map,p.y,st.t);
+  let gate=inp.gate, hover=inp.hover, brake=inp.brake;
+  if(em===2){ gate=0; hover=false; brake=false; }
+  else st.lastValve=inp.valve;
+  let valve = hover ? HOVER_VALVE : (em===2 ? st.lastValve : inp.valve);
   if(st.air<=0) valve=0;
-  st.air=Math.max(0, st.air - (AIR_BASE + valve*AIR_DRAIN)*dt);
-  // 수직 가속: (부력 - 중력) - 항력  (기획서 수식)
-  let ax=0, ay=G - valve*BUOY;
-  ax += inp.gate*GATE_ACC;
-  const flow=currentAt(p.y);
+  st.air=Math.max(0, st.air - (AIR_BASE*st.fish.o2 + valve*AIR_DRAIN)*dt);
+  // 수직 가속: (부력 - 중력)/질량 - 항력  (기획서 수식)
+  let ax=0, ay=(G - valve*BUOY)/st.fish.mass;
+  ax += gate*GATE_ACC;
+  const flow=currentAt(map,p.y,st.t);
   if(flow) ax += (flow*CURRENT_SCALE - p.vx)*CURRENT_PULL;
   ax -= DRAG*p.vx*Math.abs(p.vx) + LIN_DRAG_X*p.vx;
   ay -= DRAG*p.vy*Math.abs(p.vy) + LIN_DRAG_Y*p.vy;
-  if(inp.hover) ay -= HOVER_DAMP*p.vy;
-  JETS.forEach((j,i)=>{
+  if(hover) ay -= HOVER_DAMP*p.vy;
+  map.jets.forEach((j,i)=>{
     if(p.y>=j.y0 && p.y<=j.y1){
       ay += (j.vy - p.vy)*JET_PULL;
       if(!st.jetsSeen[i]){ st.jetsSeen[i]=true; st.events.push({kind:"click", text:j.hint}); }
     }
   });
-  if(inp.brake){ ax -= 2.2*p.vx; ay -= 2.2*p.vy; }
+  for(const f of map.fans){
+    const fx=tubeCenter(map,f.y)+f.side*(halfWidth(map,f.y)-34);
+    const dx=fx-p.x, dy=f.y-p.y, d=Math.hypot(dx,dy);
+    if(d<f.r && d>1){
+      const a=f.pull*(1-d/f.r);
+      ax += dx/d*a; ay += dy/d*a;
+    }
+  }
+  if(brake){ ax -= 2.2*p.vx; ay -= 2.2*p.vy; }
   p.vx+=ax*dt; p.vy+=ay*dt;
   const sp=Math.hypot(p.vx,p.vy);
   if(sp>MAX_SPEED){ p.vx*=MAX_SPEED/sp; p.vy*=MAX_SPEED/sp; }
   p.x+=p.vx*dt; p.y+=p.vy*dt;
   if(p.y<30){ p.y=30; if(p.vy<0) p.vy=0; }
-  if(p.y>2340){ p.y=2340; if(p.vy>0) p.vy*=-0.3; }
+  if(p.y>map.worldH-60){ p.y=map.worldH-60; if(p.vy>0) p.vy*=-0.3; }
   collideWalls(st, vSafe);
   collideRocks(st, vSafe);
   for(const cp of st.checkpoints){
@@ -339,22 +547,87 @@ function stepState(st, inp, dt){
     }
   }
   for(const b of st.airBubbles){
-    if(!b.done && Math.hypot(p.x-(tubeCenter(b.y)+b.off), p.y-b.y) < 26){
+    if(!b.done && Math.hypot(p.x-(tubeCenter(map,b.y)+b.off), p.y-b.y) < 26){
       b.done=true; st.bonus+=50; st.air=Math.min(100, st.air+5);
       st.events.push({kind:"collect", text:"🫧 공기 방울! +50점 · 공기 +5%"});
     }
   }
-  if(Math.hypot(p.x-DEST.x, p.y-DEST.y) < 50){ finish(st,true,""); return; }
-  if(st.t>=TIME_LIMIT){ finish(st,false,"time"); return; }
+  const destX=tubeCenter(map,map.destY);
+  if(Math.hypot(p.x-destX, p.y-map.destY) < 50){ finish(st,true,""); return; }
+  if(st.t>=map.timeLimit){ finish(st,false,"time"); return; }
   if(st.invuln>0) st.invuln-=dt;
   if(st.shake>0) st.shake-=dt;
   if(st.flash>0) st.flash-=dt;
 }
 
-/* ---- 오디오 (Web Audio 합성음만, 입력 후 활성화) ----
-   외부 오디오 파일 없음. 모든 소리는 AudioContext에서 직접 합성한다.
-   배경음(물속 드론 + 파도 노이즈)은 첫 사용자 조작 이후에만 시작한다
-   (자동재생 정책 준수). 음소거는 HUD 🔊/🔇 버튼이 담당한다. */
+/* ---- 솔버 봇: 중심선 추종 + 목표 vy + 브레이크 (맵 생성 검증용) ---- */
+function botInput(st){
+  const map=st.map, p=st.cap;
+  const vSafe=safeSpeed(depthLevel(map,p.y));
+  let tx=tubeCenter(map, Math.min(map.destY, p.y+90));
+  for(const rk of map.rocks){
+    const dy=rk.y-p.y;
+    if(dy>-20 && dy<170){
+      const rx=rockX(map,rk);
+      if(Math.abs(rx-tx)<78) tx=rx+(tx>=rx?1:-1)*(rk.r+48);
+    }
+  }
+  for(const f of map.fans){
+    if(Math.abs(f.y-p.y)<170) tx += (f.side>0?-30:30);
+  }
+  const cx=tubeCenter(map,p.y), hw=halfWidth(map,p.y);
+  tx=clamp(tx, cx-hw+30, cx+hw-30);
+  if(map.destY-p.y<200) tx=tubeCenter(map,map.destY);
+  const desiredVx=clamp((tx-p.x)*1.4, -vSafe*0.55, vSafe*0.55);
+  const gate=p.vx<desiredVx-14?1:p.vx>desiredVx+14?-1:0;
+  let vyT=Math.min(90, vSafe*0.7);
+  if(halfWidth(map,p.y+80)<66) vyT=Math.min(vyT,72);
+  if(map.destY-p.y<180) vyT=48;
+  const inJet=map.jets.find(j=>p.y>=j.y0&&p.y<=j.y1);
+  let valve;
+  if(inJet && inJet.vy<0) valve=0;
+  else if(p.vy>vyT+26) valve=0.75;
+  else if(p.vy>vyT+9) valve=0.5;
+  else if(p.vy<vyT-18) valve=0;
+  else valve=0.25;
+  if(inJet && inJet.vy>0 && p.vy>vyT) valve=0.75;
+  // 방전 구간에서는 밸브가 고정되므로 안전한 값으로 미리 맞춰 둔다
+  if(emState(map,p.y,st.t)!==0 && valve===0 && p.vy>vyT-25) valve=0.25;
+  const hover=p.vy>vyT+42;
+  const brake=Math.hypot(p.vx,p.vy)>vSafe*0.92 || p.vy>vyT+55;
+  return {valve, gate, hover, brake};
+}
+function simulate(map, fish, reaction){
+  const st=createState(map, fish);
+  const dt=1/30;
+  let inp=botInput(st), holdT=0;
+  const maxSteps=Math.ceil((map.timeLimit+2)/dt);
+  for(let i=0;i<maxSteps && !st.over;i++){
+    holdT-=dt;
+    if(holdT<=0){ inp=botInput(st); holdT=reaction||0; }
+    stepState(st, inp, dt);
+    st.events.length=0;
+  }
+  return {cleared:st.cleared, hearts:st.hearts, t:st.t, score:st.score, air:st.air, reason:st.reason};
+}
+/* 생성 + 솔버 검증: 실패하면 결정적으로 완화 재생성 (최대 14회) */
+function generateVerified(cfg){
+  const fish=FISH[cfg.fishIdx];
+  for(let relax=0; relax<=14; relax++){
+    const map=buildMap(cfg, relax);
+    const sim=simulate(map, fish, 0);
+    if(sim.cleared && sim.hearts>=1){ map.relax=relax; return map; }
+  }
+  const map=buildMap(cfg, 20); map.relax=20; return map;
+}
+function makeStageMap(stage){
+  return stage===1 ? fixedStage1Map() : generateVerified(stageCfg(stage));
+}
+function makeDailyMap(dateKey){
+  return generateVerified(dailyCfg(dateKey));
+}
+
+/* ---- 오디오 (Web Audio 합성음만, 입력 후 활성화) ---- */
 class Sound{
   constructor(){ this.ctx=null; this.muted=!!store.get("mute",false); this.master=null; this.ambient=null; }
   open(){
@@ -372,25 +645,21 @@ class Sound{
   applyMute(){
     if(this.master) this.master.gain.setTargetAtTime(this.muted?0:1, this.ctx.currentTime, 0.05);
   }
-  /* 물속 드론: 저음 사인 2개 + 천천히 흔들리는 파도 노이즈 */
   startAmbient(){
     if(!this.ctx || this.ambient) return;
     try{
       const c=this.ctx;
       const bus=c.createGain(); bus.gain.value=0.0; bus.connect(this.master);
       bus.gain.setTargetAtTime(0.05, c.currentTime, 2.0);
-      // 드론: 55Hz + 82.5Hz, 살짝 디튠
       const o1=c.createOscillator(), o2=c.createOscillator();
       o1.type="sine"; o1.frequency.value=55;
       o2.type="sine"; o2.frequency.value=82.5; o2.detune.value=6;
       const lp=c.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=220; lp.Q.value=0.6;
       const og=c.createGain(); og.gain.value=0.5;
       o1.connect(lp); o2.connect(lp); lp.connect(og); og.connect(bus);
-      // 필터 흔들림 LFO (0.07Hz)
       const lfo=c.createOscillator(), lg=c.createGain();
       lfo.type="sine"; lfo.frequency.value=0.07; lg.gain.value=90;
       lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
-      // 파도 노이즈: 2초 버퍼 루프 → 밴드패스 → 느린 게인 LFO
       const len=c.sampleRate*2, buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
       for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
       const noise=c.createBufferSource(); noise.buffer=buf; noise.loop=true;
@@ -418,7 +687,6 @@ class Sound{
       o.onended=()=>{ o.disconnect(); g.disconnect(); };
     }catch(e){}
   }
-  /* 짧은 노이즈 버스트 (충돌 둔탁음·수류 바람 소리용) */
   noiseBurst(dur=0.2, vol=0.15, freq=400){
     if(!this.ctx || this.muted) return;
     try{
@@ -445,6 +713,47 @@ class Sound{
 }
 const sound=new Sound();
 
+/* ---- 진행도 / 세이브 (localStorage + SDK 클라우드) ---- */
+let best=Number(store.get("best",0))||0;
+const defaultProgress=()=>({unlocked:1, cleared:{}, bests:{}, dailyBests:{}, dex:{}, dexPoints:0, skin:0, plays:0});
+let P=Object.assign(defaultProgress(), store.get("progress",{}));
+let ghosts=store.get("ghosts",{});
+/* 데일리 기록은 최근 30일치만 보관 (날짜 키 무한 누적 방지) */
+function pruneDaily(){
+  const days=Object.keys(P.dailyBests).sort().reverse();
+  for(const k of days.slice(30)) delete P.dailyBests[k];
+  const gDays=Object.keys(ghosts).filter(k=>k.startsWith("daily-")).sort().reverse();
+  for(const k of gDays.slice(30)) delete ghosts[k];
+}
+function saveAll(){
+  pruneDaily();
+  store.put("best",best); store.put("progress",P); store.put("ghosts",ghosts);
+  if(typeof window!=="undefined" && window.Neoburi && window.Neoburi.save){
+    window.Neoburi.save({best, progress:P, ghosts},"default",{silent:true});
+  }
+}
+function mergeProgress(cloud){
+  if(!cloud) return;
+  if(Number.isFinite(cloud.best)) best=Math.max(best,cloud.best);
+  const c=cloud.progress;
+  if(c){
+    P.unlocked=Math.max(P.unlocked, c.unlocked||1);
+    P.cleared=Object.assign({}, c.cleared, P.cleared);
+    for(const k in (c.dex||{})) P.dex[k]=Math.max(P.dex[k]||0, c.dex[k]||0);
+    if(Number.isInteger(c.skin) && SKINS[c.skin] && Object.keys(P.dex).length>=SKINS[c.skin].need) P.skin=c.skin;
+    P.dexPoints=Math.max(P.dexPoints, c.dexPoints||0);
+    P.plays=Math.max(P.plays, c.plays||0);
+    for(const k in (c.bests||{})) if(!P.bests[k] || c.bests[k].score>P.bests[k].score) P.bests[k]=c.bests[k];
+    for(const k in (c.dailyBests||{})) if(!P.dailyBests[k] || c.dailyBests[k].score>P.dailyBests[k].score) P.dailyBests[k]=c.dailyBests[k];
+  }
+  for(const k in (cloud.ghosts||{})){
+    const g=cloud.ghosts[k];
+    if(g && Array.isArray(g.pts) && (!ghosts[k] || g.score>ghosts[k].score)) ghosts[k]=g;
+  }
+  pruneDaily();
+}
+const dexCount=()=>Object.keys(P.dex).length;
+
 /* ---- 렌더링 (Canvas 2D) ---- */
 const canvas=$("ocean"), ctx=canvas.getContext("2d");
 let viewW=0, viewH=0, dpr=1, camY=0;
@@ -458,11 +767,7 @@ window.addEventListener("resize", resize);
 
 let bubbles=[], ambient=[], snow=[];
 function hash(n){ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
-function initSnow(){
-  snow=[];
-  for(let i=0;i<70;i++) snow.push({x:hash(i)*WORLD_W, y:hash(i+1000)*WORLD_H, r:0.8+hash(i+2000)*1.6, s:4+hash(i+3000)*8});
-}
-initSnow();
+for(let i=0;i<90;i++) snow.push({x:hash(i)*WORLD_W, y:hash(i+1000)*2800, r:0.8+hash(i+2000)*1.6});
 function spawnBubbles(st, dt, valveEff){
   if(valveEff>0.05 && Math.random()<valveEff*dt*22){
     bubbles.push({x:st.cap.x+(Math.random()-0.5)*14, y:st.cap.y+CAP_R*0.6,
@@ -471,7 +776,6 @@ function spawnBubbles(st, dt, valveEff){
   for(const b of bubbles){ b.y+=b.vy*dt; b.x+=Math.sin(b.w+=dt*3)*8*dt; b.life-=dt; }
   bubbles=bubbles.filter(b=>b.life>0 && b.y>camY-30);
 }
-/* 주변 기포: 화면 아래에서 천천히 떠오르는 은은한 배경 기포 */
 function spawnAmbient(dt){
   if(ambient.length<10 && Math.random()<dt*1.5){
     ambient.push({x:40+Math.random()*(WORLD_W-80), y:camY+viewH+12,
@@ -483,27 +787,33 @@ function spawnAmbient(dt){
 function wallJitter(y, side){
   return (hash(Math.floor(y/14)*2 + (side<0?0:1))-0.5)*7;
 }
+let ghostPlay=null; // {pts:[[x,y]...], time, score}
+function ghostPos(t){
+  if(!ghostPlay || !ghostPlay.pts.length) return null;
+  const pts=ghostPlay.pts, f=t/0.25, i=Math.floor(f);
+  if(i>=pts.length-1) return pts[pts.length-1];
+  const a=pts[i], b=pts[i+1], k=f-i;
+  return [lerp(a[0],b[0],k), lerp(a[1],b[1],k)];
+}
 function paint(st, dt, time){
   if(!ctx) return;
   if(!viewW) resize();
+  const map=st?st.map:backdropMap;
   const scale=viewW/WORLD_W, vh=viewH/scale;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  // 카메라
   if(st){
-    const target=clamp(st.cap.y - vh*0.42, 0, Math.max(0, WORLD_H-vh));
+    const target=clamp(st.cap.y - vh*0.42, 0, Math.max(0, map.worldH-vh));
     camY += (target-camY)*Math.min(1, dt*5);
   }
   let shX=0, shY=0;
   if(st && st.shake>0){ shX=(Math.random()-0.5)*st.shake*22; shY=(Math.random()-0.5)*st.shake*22; }
   ctx.save();
   ctx.translate(shX, shY);
-  // 배경: 수심별 그라데이션
   const bg=ctx.createLinearGradient(0,0,0,viewH);
-  const dep=clamp(camY/WORLD_H,0,1);
+  const dep=clamp(camY/map.worldH,0,1);
   bg.addColorStop(0, dep<0.33 ? "#0a3a5c" : dep<0.66 ? "#062544" : "#03142a");
   bg.addColorStop(1, dep<0.33 ? "#062544" : dep<0.66 ? "#03142a" : "#01081a");
   ctx.fillStyle=bg; ctx.fillRect(-20,-20,viewW+40,viewH+40);
-  // 수면 빛 (얕은 곳, 은은하게 맥동)
   if(camY<260){
     ctx.save(); ctx.globalAlpha=(0.08+0.035*Math.sin(time*0.7))*(1-camY/260);
     ctx.fillStyle="#bfeaff";
@@ -513,7 +823,6 @@ function paint(st, dt, time){
     }
     ctx.restore();
   }
-  // 물결 광택 (은은한 대각선 빛줄기, 천천히 표류)
   ctx.save(); ctx.globalAlpha=0.03; ctx.fillStyle="#bfeaff";
   for(let i=0;i<2;i++){
     const x=((i*260+time*9)%(viewW+320))-160;
@@ -523,15 +832,30 @@ function paint(st, dt, time){
   ctx.scale(scale, scale);
   ctx.translate(0, -camY);
   const y0=camY-60, y1=camY+vh+60;
+  const simT=st?st.t:time;
+  const labels=[];
+  const queueLabel=(text,x,y,color,font)=>labels.push({text,x,y,color,font});
+  // 전자기 방전 수역
+  for(const z of map.emZones){
+    if(z.y1<y0 || z.y0>y1) continue;
+    const cx0=tubeCenter(map,(z.y0+z.y1)/2), hw=halfWidth(map,(z.y0+z.y1)/2);
+    const es=emState(map,(z.y0+z.y1)/2,simT);
+    ctx.save();
+    ctx.globalAlpha= es===2 ? 0.22+0.1*Math.sin(time*18) : es===1 ? 0.10+0.08*Math.sin(time*10) : 0.08;
+    ctx.fillStyle="#b388ff"; ctx.fillRect(cx0-hw, z.y0, hw*2, z.y1-z.y0);
+    queueLabel(es===2?"⚡ 방전! 입력 끊김":es===1?"⚡ 방전 예고!":"⚡ 방전 수역", cx0, z.y0+20, "#d8bfff", "bold 15px system-ui");
+    ctx.restore();
+  }
   // 해류 구간
-  for(const c of CURRENTS){
+  for(const c of map.currents){
     if(c.y1<y0 || c.y0>y1) continue;
-    const cx0=tubeCenter((c.y0+c.y1)/2), hw=halfWidth((c.y0+c.y1)/2);
-    ctx.save(); ctx.globalAlpha=0.10; ctx.fillStyle="#7fd4ff";
+    const cx0=tubeCenter(map,(c.y0+c.y1)/2), hw=halfWidth(map,(c.y0+c.y1)/2);
+    const warn=currentWarn(c,simT);
+    ctx.save(); ctx.globalAlpha=0.10; ctx.fillStyle=warn?"#ffd23f":"#7fd4ff";
     ctx.fillRect(cx0-hw, c.y0, hw*2, c.y1-c.y0); ctx.restore();
-    ctx.save(); ctx.globalAlpha=0.55; ctx.strokeStyle="#9fe0ff"; ctx.lineWidth=3;
-    ctx.fillStyle="#9fe0ff"; ctx.font="bold 15px system-ui"; ctx.textAlign="center";
-    const dir=c.v>0?1:-1;
+    ctx.save(); ctx.globalAlpha=0.55; ctx.strokeStyle=warn?"#ffd23f":"#9fe0ff"; ctx.lineWidth=3;
+    ctx.fillStyle=warn?"#ffd23f":"#9fe0ff"; ctx.font="bold 15px system-ui"; ctx.textAlign="center";
+    const dir=(c.v*currentSign(c,simT))>0?1:-1;
     for(let yy=c.y0+24; yy<c.y1-10; yy+=46){
       const off=((time*44 + yy)%92)-46;
       const ax=cx0+off*dir*0.5;
@@ -539,13 +863,13 @@ function paint(st, dt, time){
       ctx.moveTo(ax+9*dir, yy); ctx.lineTo(ax+2*dir, yy-5); ctx.moveTo(ax+9*dir, yy); ctx.lineTo(ax+2*dir, yy+5);
       ctx.stroke();
     }
-    ctx.fillText(dir>0 ? "해류 →" : "← 해류", cx0, c.y0+18);
+    queueLabel(warn?"↔ 해류 반전 예고!":(dir>0?"해류 →":"← 해류"), cx0, c.y0+18, warn?"#ffd23f":"#9fe0ff", "bold 15px system-ui");
     ctx.restore();
   }
   // 수직 해류 구간
-  for(const j of JETS){
+  for(const j of map.jets){
     if(j.y1<y0 || j.y0>y1) continue;
-    const cx0=tubeCenter((j.y0+j.y1)/2), hw=halfWidth((j.y0+j.y1)/2);
+    const cx0=tubeCenter(map,(j.y0+j.y1)/2), hw=halfWidth(map,(j.y0+j.y1)/2);
     const down=j.vy>0;
     ctx.save(); ctx.globalAlpha=0.12; ctx.fillStyle=down?"#ffb35c":"#6cf2c8";
     ctx.fillRect(cx0-hw, j.y0, hw*2, j.y1-j.y0); ctx.restore();
@@ -563,13 +887,31 @@ function paint(st, dt, time){
         ctx.stroke();
       }
     }
-    ctx.fillText(j.label, cx0, j.y0+20);
+    queueLabel(j.label, cx0, j.y0+20, down?"#ffb35c":"#6cf2c8", "bold 15px system-ui");
+    ctx.restore();
+  }
+  // 흡입 팬
+  for(const f of map.fans){
+    if(f.y<y0-f.r || f.y>y1+f.r) continue;
+    const fx=tubeCenter(map,f.y)+f.side*(halfWidth(map,f.y)-34);
+    ctx.save();
+    ctx.globalAlpha=0.35; ctx.strokeStyle="#6cf2c8"; ctx.lineWidth=2; ctx.setLineDash([8,8]);
+    ctx.beginPath(); ctx.arc(fx,f.y,f.r,0,6.2832); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha=0.9; ctx.strokeStyle="#6cf2c8"; ctx.lineWidth=4; ctx.lineCap="round";
+    for(let i=0;i<3;i++){
+      const a=time*7+i*2.094;
+      ctx.beginPath(); ctx.moveTo(fx,f.y);
+      ctx.quadraticCurveTo(fx+Math.cos(a)*16, f.y+Math.sin(a)*16, fx+Math.cos(a+0.7)*26, f.y+Math.sin(a+0.7)*26);
+      ctx.stroke();
+    }
+    ctx.fillStyle="#dff3ff"; ctx.beginPath(); ctx.arc(fx,f.y,6,0,6.2832); ctx.fill();
+    queueLabel("흡입 팬", fx, f.y-34, "#6cf2c8", "bold 13px system-ui");
     ctx.restore();
   }
   // 공기 방울 수집품
-  for(const b of (st?st.airBubbles:AIR_BUBBLES.map(x=>({y:x.y,off:x.off,done:false})))){
+  for(const b of (st?st.airBubbles:map.bubbles.map(x=>({y:x.y,off:x.off,done:false})))){
     if(b.done || b.y<y0-40 || b.y>y1+40) continue;
-    const bx=tubeCenter(b.y)+b.off, pulse=1+Math.sin(time*4+b.y)*0.1;
+    const bx=tubeCenter(map,b.y)+b.off, pulse=1+Math.sin(time*4+b.y)*0.1;
     const g=ctx.createRadialGradient(bx-4, b.y-4, 1, bx, b.y, 15*pulse);
     g.addColorStop(0,"rgba(220,250,255,0.95)"); g.addColorStop(0.6,"rgba(140,220,255,0.45)"); g.addColorStop(1,"rgba(140,220,255,0.08)");
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(bx, b.y, 15*pulse, 0, 6.2832); ctx.fill();
@@ -580,53 +922,52 @@ function paint(st, dt, time){
   for(const side of [-1,1]){
     ctx.beginPath();
     for(let y=y0; y<=y1; y+=14){
-      const cx=tubeCenter(y)+side*halfWidth(y)+side*wallJitter(y,side);
+      const cx=tubeCenter(map,y)+side*halfWidth(map,y)+side*wallJitter(y,side);
       if(y===y0) ctx.moveTo(cx,y); else ctx.lineTo(cx,y);
     }
     for(let y=y1; y>=y0; y-=14){
-      const cx=tubeCenter(y)+side*(halfWidth(y)+34)+side*wallJitter(y,side);
+      const cx=tubeCenter(map,y)+side*(halfWidth(map,y)+34)+side*wallJitter(y,side);
       ctx.lineTo(cx,y);
     }
     ctx.closePath();
     ctx.fillStyle="#1d3a52"; ctx.fill();
     ctx.beginPath();
     for(let y=y0; y<=y1; y+=14){
-      const cx=tubeCenter(y)+side*halfWidth(y)+side*wallJitter(y,side);
+      const cx=tubeCenter(map,y)+side*halfWidth(map,y)+side*wallJitter(y,side);
       if(y===y0) ctx.moveTo(cx,y); else ctx.lineTo(cx,y);
     }
     ctx.strokeStyle="#5fb7e6"; ctx.lineWidth=2.5; ctx.stroke();
   }
   // 암석 장애물
-  for(const rk of ROCKS){
+  for(const rk of map.rocks){
     if(rk.y<y0-60 || rk.y>y1+60) continue;
-    const rx=rockX(rk);
+    const rx=rockX(map,rk);
     const g=ctx.createRadialGradient(rx-rk.r*0.3, rk.y-rk.r*0.3, 2, rx, rk.y, rk.r);
     g.addColorStop(0,"#7d94a8"); g.addColorStop(1,"#33475c");
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(rx, rk.y, rk.r, 0, 6.2832); ctx.fill();
     ctx.strokeStyle="#9fc3d8"; ctx.lineWidth=2; ctx.stroke();
   }
   // 체크포인트
-  for(const cp of (st?st.checkpoints:CHECKPOINTS_Y.map(y=>({y,done:false})))){
+  for(const cp of (st?st.checkpoints:map.checkpoints.map(y=>({y,done:false})))){
     if(cp.y<y0-60 || cp.y>y1+60) continue;
-    const cx=tubeCenter(cp.y), hw=halfWidth(cp.y);
+    const cx=tubeCenter(map,cp.y), hw=halfWidth(map,cp.y);
     ctx.save();
     ctx.strokeStyle=cp.done?"#39d98a":"#ffd23f"; ctx.lineWidth=3; ctx.setLineDash([10,8]);
     ctx.beginPath(); ctx.moveTo(cx-hw, cp.y); ctx.lineTo(cx+hw, cp.y); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle=cp.done?"#39d98a":"#ffd23f"; ctx.font="bold 14px system-ui"; ctx.textAlign="center";
-    ctx.fillText(cp.done?"✓ 체크포인트":"◆ 체크포인트", cx, cp.y-12);
+    queueLabel(cp.done?"✓ 체크포인트":"◆ 체크포인트", cx, cp.y-12, cp.done?"#39d98a":"#ffd23f", "bold 14px system-ui");
     ctx.restore();
   }
   // 목적지
   {
+    const dx=tubeCenter(map,map.destY), dy=map.destY;
     const pulse=1+Math.sin(time*3)*0.08;
-    const g=ctx.createRadialGradient(DEST.x, DEST.y, 4, DEST.x, DEST.y, 74*pulse);
+    const g=ctx.createRadialGradient(dx, dy, 4, dx, dy, 74*pulse);
     g.addColorStop(0,"rgba(255,210,63,0.85)"); g.addColorStop(0.45,"rgba(255,210,63,0.22)"); g.addColorStop(1,"rgba(255,210,63,0)");
-    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(DEST.x, DEST.y, 74*pulse, 0, 6.2832); ctx.fill();
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(dx, dy, 74*pulse, 0, 6.2832); ctx.fill();
     ctx.strokeStyle="#ffd23f"; ctx.lineWidth=4;
-    ctx.beginPath(); ctx.arc(DEST.x, DEST.y, 40*pulse, 0, 6.2832); ctx.stroke();
-    ctx.fillStyle="#ffd23f"; ctx.font="bold 15px system-ui"; ctx.textAlign="center";
-    ctx.fillText("◎ 목적지", DEST.x, DEST.y-52);
+    ctx.beginPath(); ctx.arc(dx, dy, 40*pulse, 0, 6.2832); ctx.stroke();
+    queueLabel("◎ 목적지", dx, dy-52, "#ffd23f", "bold 15px system-ui");
   }
   // 해양눈 (플랑크톤)
   ctx.save(); ctx.fillStyle="rgba(220,240,255,0.5)";
@@ -635,66 +976,95 @@ function paint(st, dt, time){
     ctx.beginPath(); ctx.arc(s.x+Math.sin(time*0.4+s.y)*4, s.y, s.r, 0, 6.2832); ctx.fill();
   }
   ctx.restore();
-  // 기포
   ctx.save(); ctx.strokeStyle="rgba(190,230,255,0.75)"; ctx.lineWidth=1.2;
-  for(const b of bubbles){
-    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.2832); ctx.stroke();
-  }
+  for(const b of bubbles){ ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.2832); ctx.stroke(); }
   ctx.restore();
-  // 주변 기포 (배경, 은은하게)
   ctx.save(); ctx.strokeStyle="rgba(190,230,255,0.28)"; ctx.lineWidth=1;
-  for(const b of ambient){
-    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.2832); ctx.stroke();
-  }
+  for(const b of ambient){ ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.2832); ctx.stroke(); }
   ctx.restore();
-  // 캡슐 + 심해어
+  // 최고 기록 고스트
+  if(st && ghostPlay){
+    const gp=ghostPos(st.t);
+    if(gp){
+      ctx.save(); ctx.globalAlpha=0.38;
+      ctx.strokeStyle="#ffffff"; ctx.lineWidth=2; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.arc(gp[0], gp[1], CAP_R, 0, 6.2832); ctx.stroke();
+      ctx.setLineDash([]);
+      queueLabel("최고 기록", gp[0], gp[1]-CAP_R-6, "#ffffff", "11px system-ui");
+      ctx.restore();
+    }
+  }
+  // 기믹 라벨: 벽·암석 위에 배경 칩과 함께 (은폐 방지)
+  const placed=[];
+  for(const L of labels){
+    ctx.save();
+    ctx.font=L.font; ctx.textAlign="center";
+    const w=ctx.measureText(L.text).width+16, h=23;
+    const cx=clamp(L.x, w/2+4, WORLD_W-w/2-4);
+    let ly=L.y;
+    for(let guard=0; guard<6; guard++){
+      const hit=placed.find(q=>Math.abs(q.cx-cx)<(q.w+w)/2 && Math.abs(q.ly-ly)<24);
+      if(!hit) break;
+      ly=hit.ly+26;
+    }
+    placed.push({cx,ly,w});
+    const x=cx-w/2, y=ly-17;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x,y,w,h,8); else ctx.rect(x,y,w,h);
+    ctx.fillStyle="rgba(1,18,34,0.78)"; ctx.fill();
+    ctx.strokeStyle=L.color; ctx.lineWidth=1; ctx.stroke();
+    ctx.fillStyle=L.color;
+    ctx.fillText(L.text, cx, ly);
+    ctx.restore();
+  }
+  // 캡슐 + 화물
   if(st){
-    const p=st.cap, spd=Math.hypot(p.vx,p.vy), vSafe=safeSpeed(depthLevel(p.y));
+    const p=st.cap, spd=Math.hypot(p.vx,p.vy), vSafe=safeSpeed(depthLevel(map,p.y));
     const ratio=spd/vSafe;
     const ringCol = ratio<0.6 ? "#39d98a" : ratio<0.85 ? "#ffd23f" : "#ff5a5a";
     const blink = ratio>=1 && Math.floor(time*6)%2===0;
+    const skin=SKINS[P.skin]||SKINS[0];
     ctx.save(); ctx.translate(p.x, p.y);
-    // 깊이감 그림자 (캡슐 아래 은은한 그림자)
     const sh=ctx.createRadialGradient(3,22,1,3,22,20);
     sh.addColorStop(0,"rgba(0,0,0,0.30)"); sh.addColorStop(1,"rgba(0,0,0,0)");
     ctx.fillStyle=sh; ctx.beginPath(); ctx.ellipse(3,22,17,6,0,0,6.2832); ctx.fill();
-    // 속도 링
     ctx.strokeStyle="rgba(255,255,255,0.18)"; ctx.lineWidth=4;
     ctx.beginPath(); ctx.arc(0,0,CAP_R+8,0,6.2832); ctx.stroke();
     if(!blink){
       ctx.strokeStyle=ringCol; ctx.lineWidth=4; ctx.lineCap="round";
       ctx.beginPath(); ctx.arc(0,0,CAP_R+8,-Math.PI/2,-Math.PI/2+Math.min(1,ratio)*6.2832); ctx.stroke();
     }
-    // 유리 캡슐
     const gg=ctx.createRadialGradient(-5,-6,2,0,0,CAP_R+2);
     gg.addColorStop(0,"rgba(210,240,255,0.55)"); gg.addColorStop(1,"rgba(120,190,235,0.16)");
     ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(0,0,CAP_R,0,6.2832); ctx.fill();
-    ctx.strokeStyle="rgba(230,248,255,0.9)"; ctx.lineWidth=1.6; ctx.stroke();
-    // 초롱아귀
+    ctx.strokeStyle=skin.color; ctx.lineWidth=P.skin>0?3:1.6; ctx.stroke();
+    if(st.coating){
+      ctx.strokeStyle="rgba(255,210,63,0.85)"; ctx.lineWidth=2; ctx.setLineDash([6,4]);
+      ctx.beginPath(); ctx.arc(0,0,CAP_R+3.5,0,6.2832); ctx.stroke(); ctx.setLineDash([]);
+    }
     const wig=Math.sin(time*6)*2, face=p.vx>=0?1:-1;
     ctx.save(); ctx.scale(face,1); ctx.translate(wig*0.3, Math.sin(time*4)*1.2);
-    ctx.fillStyle="#ff9a3d";
-    ctx.beginPath(); ctx.moveTo(-3,-4.5); ctx.lineTo(1,-10); ctx.lineTo(5,-4); ctx.closePath(); ctx.fill(); // 등지느러미
-    ctx.beginPath(); ctx.ellipse(0,0,8.5,6,0,0,6.2832); ctx.fill();           // 몸
-    ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(-13,-4.5); ctx.lineTo(-13,4.5); ctx.closePath(); ctx.fill(); // 꼬리
-    ctx.fillStyle="#e07b1f";
-    ctx.beginPath(); ctx.ellipse(1.5,3.5,4.5,2.4,0.2,0,6.2832); ctx.fill();  // 배
+    ctx.fillStyle=st.fish.color;
+    ctx.beginPath(); ctx.moveTo(-3,-4.5); ctx.lineTo(1,-10); ctx.lineTo(5,-4); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0,0,8.5,6,0,0,6.2832); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(-13,-4.5); ctx.lineTo(-13,4.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="rgba(0,0,0,0.22)";
+    ctx.beginPath(); ctx.ellipse(1.5,3.5,4.5,2.4,0.2,0,6.2832); ctx.fill();
     ctx.strokeStyle="#7a3c00"; ctx.lineWidth=1.2;
-    ctx.beginPath(); ctx.moveTo(2,-6); ctx.quadraticCurveTo(6,-12,9,-11); ctx.stroke(); // 미끼 줄기
+    ctx.beginPath(); ctx.moveTo(2,-6); ctx.quadraticCurveTo(6,-12,9,-11); ctx.stroke();
     const glow=ctx.createRadialGradient(9.5,-11,1,9.5,-11,15);
     glow.addColorStop(0,"rgba(255,226,122,0.55)"); glow.addColorStop(1,"rgba(255,226,122,0)");
-    ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(9.5,-11,15,0,6.2832); ctx.fill(); // 미끼 불빛 후광
-    ctx.fillStyle="#ffe27a"; ctx.beginPath(); ctx.arc(9.5,-11,2.6,0,6.2832); ctx.fill(); // 미끼 불빛
-    ctx.fillStyle="#10202e"; ctx.beginPath(); ctx.arc(4.5,-1.5,1.5,0,6.2832); ctx.fill(); // 눈
+    ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(9.5,-11,15,0,6.2832); ctx.fill();
+    ctx.fillStyle="#ffe27a"; ctx.beginPath(); ctx.arc(9.5,-11,2.6,0,6.2832); ctx.fill();
+    ctx.fillStyle="#10202e"; ctx.beginPath(); ctx.arc(4.5,-1.5,1.5,0,6.2832); ctx.fill();
     ctx.restore();
-    // 균열 표시
-    if(st.hearts<3){
+    const cracks=st.maxHearts-st.hearts;
+    if(cracks>0){
       ctx.strokeStyle="rgba(255,90,90,0.9)"; ctx.lineWidth=1.4;
-      for(let i=0;i<3-st.hearts;i++){
+      for(let i=0;i<cracks;i++){
         ctx.beginPath(); ctx.moveTo(-8+i*7,-9); ctx.lineTo(-4+i*7,0); ctx.lineTo(-8+i*7,9); ctx.stroke();
       }
     }
-    // 무적 깜빡임
     if(st.invuln>0 && Math.floor(time*10)%2===0){
       ctx.strokeStyle="rgba(255,255,255,0.7)"; ctx.lineWidth=2;
       ctx.beginPath(); ctx.arc(0,0,CAP_R+13,0,6.2832); ctx.stroke();
@@ -713,25 +1083,70 @@ function paint(st, dt, time){
     ctx.fillRect(viewW-26, sy-0.5, 20, 1);
   }
   ctx.restore();
-  // 파손 플래시
   if(st && st.flash>0){
     ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.fillStyle="rgba(255,40,40,"+(st.flash*0.28)+")"; ctx.fillRect(0,0,viewW,viewH);
     ctx.restore();
   }
 }
+/* 브리핑 미니맵: 구간 프리뷰 */
+function drawMinimap(map){
+  const c=$("minimap"); if(!c) return;
+  const g=c.getContext("2d"), W=c.width, H=c.height;
+  const sx=W/WORLD_W, sy=H/map.worldH;
+  g.fillStyle="#03142a"; g.fillRect(0,0,W,H);
+  const band=(y0,y1,col)=>{ g.fillStyle=col; g.globalAlpha=0.5;
+    g.fillRect((tubeCenter(map,(y0+y1)/2)-halfWidth(map,(y0+y1)/2))*sx, y0*sy,
+      halfWidth(map,(y0+y1)/2)*2*sx, (y1-y0)*sy); g.globalAlpha=1; };
+  for(const cu of map.currents) band(cu.y0,cu.y1,cu.variable?"#ffd23f":"#4db8e8");
+  for(const j of map.jets) band(j.y0,j.y1,j.vy>0?"#ffb35c":"#6cf2c8");
+  for(const z of map.emZones) band(z.y0,z.y1,"#b388ff");
+  g.strokeStyle="#5fb7e6"; g.lineWidth=1.5;
+  for(const side of [-1,1]){
+    g.beginPath();
+    for(let y=0;y<=map.worldH;y+=40){
+      const x=(tubeCenter(map,y)+side*halfWidth(map,y))*sx;
+      if(y===0) g.moveTo(x,0); else g.lineTo(x,y*sy);
+    }
+    g.stroke();
+  }
+  g.fillStyle="#9fc3d8";
+  for(const rk of map.rocks){ g.beginPath(); g.arc(rockX(map,rk)*sx, rk.y*sy, 3, 0, 6.2832); g.fill(); }
+  g.fillStyle="#6cf2c8";
+  for(const f of map.fans){
+    const fx=tubeCenter(map,f.y)+f.side*(halfWidth(map,f.y)-34);
+    g.beginPath(); g.arc(fx*sx, f.y*sy, 4, 0, 6.2832); g.fill();
+  }
+  g.fillStyle="#ffd23f";
+  g.beginPath(); g.arc(tubeCenter(map,map.destY)*sx, map.destY*sy, 5, 0, 6.2832); g.fill();
+  g.fillStyle="#ffffff";
+  g.beginPath(); g.arc(tubeCenter(map,START_Y)*sx, START_Y*sy, 3.5, 0, 6.2832); g.fill();
+}
 
 /* ---- UI 상태 ---- */
 let mode="title", st=null;
+let backdropMap=fixedStage1Map();
 let valve=0.25, gateDir=0, hoverHeld=false, brakeHeld=false;
-let best=Number(store.get("best",0))||0;
 let lastFrame=performance.now(), visualTime=0, toastTimer=null;
+/* 현재 판 정보 */
+let run=null; // {kind:"stage"|"daily", stage, dateKey, map, fish, ghostKey}
+let ghostRec=[], ghostLastT=-1;
+let coatingOffered=false, reviveUsed=false, researchClaimed=false, dexGain=0, dexNew=false, offerTimer=null;
+let prevGhost=null, resultExitAd=false;
 
 function show(html){
-  $("sheet").innerHTML=html; $("shade").hidden=false;
-  const b=$("sheet").querySelector("button"); if(b) b.focus();
+  const sheet=$("sheet");
+  sheet.innerHTML=html; $("shade").hidden=false;
+  sheet.scrollTop=0;
+  const ctl=$("controls"); if(ctl) ctl.inert=true;
+  const b=sheet.querySelector("button:not(:disabled)"); if(b) b.focus({preventScroll:true});
+  sheet.scrollTop=0;
 }
-function hide(){ $("shade").hidden=true; canvas.focus({preventScroll:true}); }
+function hide(){
+  $("shade").hidden=true;
+  const ctl=$("controls"); if(ctl) ctl.inert=false;
+  canvas.focus({preventScroll:true});
+}
 function bind(id,fn){ const n=$(id); if(n) n.onclick=fn; }
 const buttons=rows=>'<div class="actions">'+rows.map(([id,label,primary])=>
   '<button id="'+id+'"'+(primary?' class="primary"':"")+'>'+label+'</button>').join("")+'</div>';
@@ -739,57 +1154,200 @@ function toast(msg, ms=2200){
   const t=$("toast"); t.textContent=msg; t.classList.add("show");
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"), ms);
 }
+const GIMMICK_INFO={
+  variable:{name:"↔ 가변 해류", desc:"해류 방향이 주기적으로 뒤집혀요. 노란 '반전 예고'가 뜨면 1초 뒤 반대 방향으로 흐릅니다."},
+  fan:{name:"🌀 흡입 팬", desc:"고정된 팬이 범위 안의 캡슐을 끌어당겨요. 반대쪽 게이트로 버티며 지나가세요."},
+  em:{name:"⚡ 전자기 방전", desc:"보라 수역에서 주기적으로 밸브·게이트 입력이 끊겨요. 점멸 예고를 보고 밸브를 안전한 값에 맞춰 두세요."}
+};
+function fishTraits(f){
+  const massTxt=f.mass<0.95?"가벼움 (반응 빠름)":f.mass>1.12?"무거움 (묵직함)":"보통";
+  const o2Txt=f.o2<0.85?"적음":f.o2>1.15?"많음":"보통";
+  return "질량 "+f.mass.toFixed(2)+" · "+massTxt+"<br>내구도 "+"♥".repeat(f.hearts)
+    +" · 산소 "+o2Txt+" ×"+f.o2.toFixed(1);
+}
 
+/* ---- 광고 어댑터: SDK가 있으면 사용, 없으면 proto 시뮬레이션 모달 ---- */
+const AdAdapter={
+  rewarded(onReward, onClose){
+    const sdk=typeof window!=="undefined" && window.Neoburi;
+    if(sdk && typeof sdk.showRewardedAd==="function"){
+      let done=false;
+      const finish=ok=>{ if(!done){ done=true; ok?onReward():onClose(); } };
+      try{
+        const r=sdk.showRewardedAd(ok=>finish(!!ok));
+        if(r && typeof r.then==="function") r.then(ok=>finish(ok!==false)).catch(()=>finish(false));
+      }catch(e){ finish(false); }
+      return;
+    }
+    simAd(true, onReward, onClose);
+  },
+  interstitial(onDone){
+    const sdk=typeof window!=="undefined" && window.Neoburi;
+    if(sdk && typeof sdk.showInterstitialAd==="function"){
+      let done=false;
+      const finish=()=>{ if(!done){ done=true; onDone(); } };
+      try{
+        const r=sdk.showInterstitialAd(finish);
+        if(r && typeof r.then==="function") r.then(finish).catch(finish);
+        setTimeout(finish, 8000);
+      }catch(e){ finish(); }
+      return;
+    }
+    simAd(false, onDone, onDone);
+  }
+};
+function simAd(rewarded, onReward, onClose){
+  const prevMode=mode; mode="ad";
+  let left=5;
+  const render=()=>{
+    show('<small>광고 · 시뮬레이션</small><div class="adbox">'
+      +'<div style="font-size:44px">🫧🐠🫧</div>'
+      +'<p><b>심해 배달부 후원 광고</b><br>'+(rewarded?"끝까지 보면 보상을 받아요.":"잠시만 기다려 주세요.")+'</p>'
+      +(left>0?'<div class="adcount">'+left+'</div>':'<div class="adcount">✓</div>')
+      +'</div>'
+      +buttons(left>0
+        ? [["adClose", rewarded?"닫기 (보상 없음)":"스킵"]]
+        : [["adClaim", rewarded?"보상 받기":"계속하기",1]]));
+    bind("adClose",()=>{ clearInterval(iv); mode=prevMode; onClose(); });
+    bind("adClaim",()=>{ mode=prevMode; onReward(); });
+  };
+  render();
+  const iv=setInterval(()=>{ left--; if(left<0){ clearInterval(iv); return; } render(); },1000);
+}
+
+/* ---- 타이틀 ---- */
 function title(){
-  mode="title"; st=null; camY=0; bubbles=[];
+  hideCoatingOffer();
+  mode="title"; st=null; run=null; camY=0; bubbles=[]; ghostPlay=null;
+  backdropMap=fixedStage1Map();
+  const dateKey=kstDateKey();
+  const dCfg=dailyCfg(dateKey), dFish=FISH[dCfg.fishIdx];
+  const dBest=P.dailyBests[dateKey];
+  const clearedN=Object.keys(P.cleared).length;
   show('<small>NEOBURI · 1분 수족관</small>'
     +'<h1>1분 수족관<br>심해 배달부</h1>'
     +'<div class="hero-art"><img src="./assets/anglerfish.svg" alt="미끼 불빛을 단 초롱아귀" width="220" height="140"><img src="./assets/bubbles.svg" alt="" width="48" height="64"></div>'
-    +'<div class="guide"><b>🎯 목표</b> — 60초 안에 초롱아귀를 심해 1,140m 아래 목적지까지 무사히 배달하세요.'
-    +'<ol><li><b>부력 밸브</b>: 0%면 가라앉고, 100%면 떠올라요. 뜨고 가라앉는 것만으로 이동합니다.</li>'
-    +'<li><b>수류 게이트 ◀ ▶</b>: 꾹 눌러 좌우로 미세요. 해류(→)를 타면 빠르게 이동해요.</li>'
-    +'<li><b>호버 · 브레이크</b>: 꾹 눌러 제자리 유지·감속. 캡슐 주위 속도 링이 <b>빨개지면 위험</b>!</li>'
-    +'<li><b>수직 해류</b>: 하향류(주황 ↓)에선 밸브를 올리고, 상향류(초록 ↑)에선 밸브를 낮춰야 통과해요. 공기 방울은 모으면 +50점·공기 +5%.</li></ol></div>'
-    +'<p>유리 캡슐 속 심해어는 <b>직접 조종할 수 없습니다.</b><br>'
-    +'기포 노즐과 수류 게이트만으로 수압과 해류를 뚫고 배달하세요.</p><hr>'
-    +'<p>🐠 오늘의 화물: <b>초롱아귀</b> · 내구도 ♥♥♥ · 공기 100%</p>'
+    +'<p>유리 캡슐 속 심해어는 <b>직접 조종할 수 없습니다.</b> 기포 밸브와 수류 게이트만으로 해류와 수압을 뚫고 목적지까지 배달하세요.</p>'
+    +'<div class="menu">'
+    +'<button id="mDaily" class="primary"><span>📅 데일리 챌린지</span><small>'+dateKey+' · 오늘의 화물 '+dFish.emoji+' '+dFish.name+(dBest?'<br>최고 '+dBest.score+'점':'')+'</small></button>'
+    +'<button id="mCampaign"><span>🗺️ 캠페인</span><small>'+clearedN+'/25 클리어 · 스테이지 '+Math.min(P.unlocked,25)+'까지 해금</small></button>'
+    +'<button id="mDex"><span>📖 도감 · 캡슐 스킨</span><small>'+dexCount()+'/12종 등록 · 도감 포인트 '+P.dexPoints+'</small></button>'
+    +'<button id="mHelp"><span>❓ 조작 안내</span><small>밸브·게이트·기믹 설명</small></button>'
+    +'</div>'
     +'<p>🏆 최고 점수: <b class="mono">'+best+'점</b></p>'
-    +buttons([["start","배송 시작",1],["how","조작 안내"],["reset","기록 초기화"]]));
-  bind("start",()=>{ sound.open(); sound.fx("click"); brief(); });
-  bind("how",()=>help(title));
+    +buttons([["reset","기록 초기화"]]));
+  bind("mDaily",()=>{ sound.open(); sound.fx("click"); startBrief({kind:"daily", dateKey}); });
+  bind("mCampaign",()=>{ sound.open(); sound.fx("click"); stageSelect(); });
+  bind("mDex",()=>{ sound.open(); sound.fx("click"); dexScreen(); });
+  bind("mHelp",()=>help(title));
   bind("reset",()=>{
-    best=0; store.put("best",0);
+    best=0; P=defaultProgress(); ghosts={}; saveAll();
     if(window.Neoburi && window.Neoburi.clearSave) window.Neoburi.clearSave();
     title();
   });
 }
+function stageSelect(){
+  mode="stages"; st=null; ghostPlay=null;
+  let cells="";
+  for(let s=1;s<=25;s++){
+    const locked=s>P.unlocked, cleared=!!P.cleared[s], b=P.bests[s];
+    const fish=FISH[(s-1)%12];
+    cells+='<button data-stage="'+s+'"'+(locked?" disabled":"")+(cleared?' class="cleared"':"")+'>'
+      +(locked?"🔒":s)
+      +'<small>'+(locked?"잠김":cleared?"★ "+(b?b.score+"점":"클리어"):fish.emoji+"<br>"+fish.name)+'</small></button>';
+  }
+  show('<small>캠페인 · 25스테이지</small><h2>스테이지 선택</h2>'
+    +'<p>클리어하면 다음 스테이지가 열려요. 6~10 가변 해류 · 11~15 흡입 팬 · 16~20 전자기 방전 · 21~25 복합 기믹.</p>'
+    +'<div class="stagegrid">'+cells+'</div>'
+    +buttons([["back","처음으로",1]]));
+  document.querySelectorAll("[data-stage]").forEach(b=>{
+    b.onclick=()=>{ sound.open(); sound.fx("click"); startBrief({kind:"stage", stage:+b.dataset.stage}); };
+  });
+  bind("back",title);
+}
+function dexScreen(){
+  mode="dex"; st=null; ghostPlay=null;
+  const cards=FISH.map(f=>{
+    const n=P.dex[f.id]||0;
+    return '<div class="dexcard'+(n?"":" locked")+'"><span class="emo">'+f.emoji+'</span>'
+      +(n?'<b>'+f.name+'</b><small>배송 '+n+'회·질량 '+f.mass.toFixed(2)+'<br>'+'♥'.repeat(f.hearts)+' · 산소 ×'+f.o2.toFixed(1)+'</small>'
+         :'<b>???</b><small>아직 배송하지 못한 화물</small>')
+      +'</div>';
+  }).join("");
+  const skins=SKINS.map((s,i)=>{
+    const unlocked=dexCount()>=s.need;
+    return '<button data-skin="'+i+'"'+(unlocked?"":" disabled")+(P.skin===i?' class="active"':"")+'>'
+      +'<span style="color:'+s.color+'">●</span> '+s.name
+      +'<small>'+(unlocked?(P.skin===i?"사용 중":"선택하기"):"도감 "+s.need+"종<br>등록 시 해금")+'</small></button>';
+  }).join("");
+  show('<small>도감 · '+dexCount()+'/12종 등록 · 포인트 '+P.dexPoints+'</small><h2>심해어 도감</h2>'
+    +'<p>배송을 완료하면 화물이 도감에 등록되고 포인트가 쌓여요. 등록 종 수로 캡슐 스킨이 해금됩니다.</p>'
+    +'<div class="dexgrid">'+cards+'</div>'
+    +'<h2 style="font-size:17px;margin-top:10px">캡슐 스킨</h2>'
+    +'<div class="skinrow">'+skins+'</div>'
+    +buttons([["back","처음으로",1]]));
+  document.querySelectorAll("[data-skin]").forEach(b=>{
+    b.onclick=()=>{ P.skin=+b.dataset.skin; saveAll(); sound.open(); sound.fx("click"); dexScreen(); };
+  });
+  bind("back",title);
+}
 function help(back){
   show('<small>조작 안내</small><h2>어떻게 배달하나요?</h2>'
     +'<img src="./assets/current.svg" class="flow-art" alt="흐르는 수류" width="220" height="80">'
-    +'<ul><li><b>부력 밸브 (0~100%)</b>: 기포량을 5단계로 조절합니다. 0%면 가라앉고, 100%면 떠오릅니다. 40% 부근이 중립(호버)입니다.</li>'
+    +'<ul><li><b>부력 밸브 (0~100%)</b>: 기포량을 5단계로 조절합니다. 0%면 가라앉고, 100%면 떠오릅니다. 40% 부근이 중립입니다. <b>밸브 버튼을 꾹 누르면 호버</b>가 됩니다.</li>'
     +'<li><b>호버 (꾹)</b>: 누르고 있는 동안 부력과 중력이 상쇄돼 제자리에서 떠 있습니다.</li>'
-    +'<li><b>수류 게이트 ◀ ▶ (꾹)</b>: 누른 방향으로 물살을 불어 캡슐을 밉니다. 배관 벽과 암석을 피하세요.</li>'
+    +'<li><b>수류 게이트 ◀ ▶ (꾹)</b>: 누른 방향으로 물살을 불어 캡슐을 밉니다. 탭이 아니라 <b>꾹 누르는 홀드</b>입니다.</li>'
     +'<li><b>브레이크 (꾹)</b>: 물의 저항을 키워 속도를 줄입니다. 고압 구간 진입 전에 쓰세요.</li></ul>'
     +'<p>⚠️ <b>속도 링</b>이 캡슐 주위에 뜹니다. 초록 안전 → 노랑 주의 → <b>빨강 점멸은 위험</b>. '
     +'수심이 깊어질수록 안전 속도가 낮아집니다. 안전 속도보다 빠르게 벽·암석에 부딪히면 캡슐이 깨집니다(♥ −1).</p>'
     +'<p>🌊 <b>하향류(주황 ↓)</b>는 아래로 끌어당겨요. 밸브를 올리거나 호버로 속도를 잡으세요. <b>상향류(초록 ↑)</b>는 위로 밀어 올려서 밸브 25%로는 못 내려갑니다. 밸브를 0%로 낮춰 뚫으세요.</p>'
-    +'<p>💨 공기는 시간과 밸브 개방량에 따라 닳습니다. 공기가 바닥나면 부력을 쓸 수 없습니다. 체크포인트와 공기 방울(🫧 +50점)로 조금씩 채우세요.</p>'
+    +'<p>💨 공기는 시간과 밸브 개방량에 따라 닳고, 화물마다 산소 소모율이 다릅니다. 체크포인트와 공기 방울(🫧 +50점)로 조금씩 채우세요.</p>'
+    +'<p>'+Object.values(GIMMICK_INFO).map(g=>'<b>'+g.name+'</b> — '+g.desc).join("<br>")+'</p>'
+    +'<p>👻 같은 스테이지를 다시 하면 <b>최고 기록 고스트</b>가 반투명으로 함께 달립니다. 결과 화면에서 시간·점수를 비교할 수 있어요.</p>'
     +'<p class="mono">키보드: 1~5 밸브 · ← → 게이트 · Space 호버 · B 브레이크 · P 일시정지</p>'
     +buttons([["back","돌아가기",1]]));
   bind("back",back);
 }
+
+/* ---- 브리핑 (세션 1단계) ---- */
+function startBrief(cfg){
+  const map=cfg.kind==="stage" ? makeStageMap(cfg.stage) : makeDailyMap(cfg.dateKey);
+  const fish=FISH[map.fishIdx];
+  run={...cfg, map, fish,
+    ghostKey: cfg.kind==="stage" ? "stage-"+cfg.stage : "daily-"+cfg.dateKey};
+  backdropMap=map;
+  brief();
+}
 function brief(){
-  mode="brief"; st=createState(); camY=0; bubbles=[];
+  hideCoatingOffer();
+  mode="brief";
+  const {map, fish}=run;
+  st=createState(map, fish); camY=0; bubbles=[];
   valve=0.25; gateDir=0; hoverHeld=false; brakeHeld=false;
-  show('<small>배송 브리핑 · 오늘의 화물</small><h2>초롱아귀 배송</h2>'
-    +'<img src="./assets/treasure.svg" class="sheet-art" alt="심해 보물상자 — 목적지" width="200" height="160">'
-    +'<div class="fishcard">🐠 <b>초롱아귀</b> (angler_09)<br>'
-    +'질량 1.25 · 캡슐 내구도 ♥♥♥ · 산소 소모율 보통<br>'
-    +'깊은 바닷속에서만 사는 빛나는 물고기. 충격에 약하니 부드럽게 다뤄주세요.</div>'
-    +'<p>📍 경로: 표층(저압) → 중층(고압) → 심층(초고압) · 총 수심 약 1,140m</p>'
-    +'<p>🌊 해류 5곳 · 수직 해류 2곳(하향류·상향류) · 암석 7개 · 체크포인트 2곳 · 공기 방울 6개 · 제한 시간 <b>60초</b></p>'
-    +'<p>점수 = 기본 400 + 남은 시간 + 내구도 보너스 + 잔여 공기 + 체크포인트</p>'
-    +buttons([["go","출발!",1],["back2","처음으로"]]));
+  ghostRec=[]; ghostLastT=-1;
+  coatingOffered=false; reviveUsed=false; researchClaimed=false; dexGain=0; dexNew=false;
+  prevGhost=ghosts[run.ghostKey]||null;
+  ghostPlay=prevGhost;
+  const gimmickHtml=map.gimmicks.length
+    ? map.gimmicks.map(g=>'<span class="tag">'+GIMMICK_INFO[g].name+'</span>').join("")
+      +'<p class="briefdesc">'+map.gimmicks.map(g=>GIMMICK_INFO[g].desc).join("<br>")+'</p>'
+    : '<p class="briefdesc">🌊 해류 '+map.currents.length+'곳 · 수직 해류 '+map.jets.length+'곳 · 암석 '+map.rocks.length+'개 · 체크포인트 2곳 · 공기 방울 6개</p>';
+  const bestRec=run.kind==="stage" ? P.bests[run.stage] : P.dailyBests[run.dateKey];
+  show('<small>배송 브리핑 · '+map.label+'</small><h2>'+fish.emoji+' '+fish.name+' 배송</h2>'
+    +'<div class="briefwrap"><div>'
+    +'<div class="fishcard">'+fish.emoji+' <b>'+fish.name+'</b><br>'+fishTraits(fish)+'<br>'+fish.desc+'</div>'
+    +'<p>📍 총 수심 약 '+Math.round(map.destY*0.5)+'m · 제한 시간 <b>'+map.timeLimit+'초</b>'
+    +(bestRec?'<br>🏆 최고 '+bestRec.score+'점 ('+timecode(bestRec.time)+') · 고스트와 함께 달려요':'')+'</p>'
+    +gimmickHtml
+    +'<p class="briefdesc">점수 = 기본 400 + 남은 시간 + 내구도 보너스 + 잔여 공기 + 체크포인트·방울</p>'
+    +'</div><canvas id="minimap" width="104" height="300" aria-label="구간 프리뷰 미니맵"></canvas></div>'
+    +'<div class="actions">'
+    +'<button id="go" class="primary" style="flex:1">출발!</button>'
+    +'<button id="coat">'+(st.coating?"🛡️ 코팅 완료":"📺 광고 보고 강화 유리 코팅")+'</button>'
+    +'<button id="back2">'+(run.kind==="stage"?"스테이지 선택":"처음으로")+'</button>'
+    +'</div>'
+    +'<p class="micro">강화 유리 코팅: 충돌 1회를 무효로 해요 (광고 보상)</p>');
+  drawMinimap(map);
   bind("go",()=>{
     sound.open(); mode="play"; lastFrame=performance.now(); hide();
     if(!store.get("seenFirstHint", false)){
@@ -799,48 +1357,100 @@ function brief(){
       toast("🫧 밸브로 뜨고 가라앉고, 게이트로 방향을 잡으세요!");
     }
   });
-  bind("back2",title);
+  bind("coat",()=>{
+    if(st.coating) return;
+    sound.open();
+    AdAdapter.rewarded(()=>{ st.coating=true; briefKeepCoating(); }, ()=>briefKeepCoating());
+  });
+  bind("back2",()=>{ run.kind==="stage" ? stageSelect() : title(); });
+}
+function briefKeepCoating(){
+  const coating=st && st.coating;
+  brief();
+  if(coating) st.coating=true;
+  const b=$("coat"); if(b && coating) b.textContent="🛡️ 코팅 완료";
 }
 function pauseGame(){
   if(mode!=="play") return;
   mode="pause";
-  show('<small>일시정지 · '+timecode(TIME_LIMIT-(st?st.t:0))+' 남음</small><h2>배송 대기 중</h2>'
+  show('<small>일시정지 · '+timecode(st.map.timeLimit-st.t)+' 남음</small><h2>배송 대기 중</h2>'
     +'<p>캡슐은 그 자리에서 멈춰 있습니다.</p>'
     +buttons([["resume","계속 배송",1],["retry","처음부터 다시"],["quit","처음으로"]]));
-  bind("resume",()=>{ sound.open(); mode="play"; lastFrame=performance.now(); hide(); });
+  bind("resume",resumePlay);
   bind("retry",brief);
   bind("quit",title);
 }
+function resumePlay(){
+  sound.open(); mode="play"; lastFrame=performance.now(); hide();
+}
+
+/* ---- 정산 (세션 4단계) ---- */
 function endGame(){
+  hideCoatingOffer();
   mode="result";
-  const timeLeft=Math.max(0, TIME_LIMIT-st.t);
-  const timeUsed=st.cleared ? (TIME_LIMIT-timeLeft) : st.t;
+  const map=st.map, fish=st.fish;
+  const timeLeft=Math.max(0, map.timeLimit-st.t);
+  const timeUsed=st.cleared ? (map.timeLimit-timeLeft) : st.t;
+  P.plays++;
+  resultExitAd=(P.plays%3===0);
   const isBest=st.score>best;
-  if(isBest){
-    best=st.score; store.put("best",best);
-    if(window.Neoburi) window.Neoburi.save({best},"default",{silent:true});
+  if(isBest) best=st.score;
+  // 구간 최고 기록 + 고스트 갱신
+  const recBook=run.kind==="stage" ? P.bests : P.dailyBests;
+  const recKey=run.kind==="stage" ? run.stage : run.dateKey;
+  const prevRec=recBook[recKey];
+  if(!prevRec || st.score>prevRec.score){
+    recBook[recKey]={score:st.score, time:timeUsed};
+    ghosts[run.ghostKey]={score:st.score, time:timeUsed, pts:ghostRec};
   }
-  if(window.Neoburi){
+  // 캠페인 해금 + 도감 등록
+  if(st.cleared){
+    if(run.kind==="stage"){
+      P.cleared[run.stage]=true;
+      P.unlocked=Math.max(P.unlocked, Math.min(25, run.stage+1));
+    }
+    dexNew=!P.dex[fish.id];
+    P.dex[fish.id]=(P.dex[fish.id]||0)+1;
+    dexGain=10+st.hearts*2+(dexNew?20:0);
+    P.dexPoints+=dexGain;
+  }
+  saveAll();
+  if(window.Neoburi && window.Neoburi.submitScore){
     window.Neoburi.submitScore(st.score,{
       cleared:st.cleared, timeMs:Math.round(timeUsed*1000),
-      durability:st.hearts, air:Math.round(st.air), reason:st.reason||undefined
+      durability:st.hearts, air:Math.round(st.air), reason:st.reason||undefined,
+      stage:run.kind==="stage"?run.stage:undefined, daily:run.kind==="daily"?run.dateKey:undefined
     });
   }
-  const reasonText = st.cleared ? "배송 완료! 초롱아귀가 무사히 새 집에 도착했습니다. 🐠 도감에 등록되었습니다."
+  const reasonText = st.cleared ? "배송 완료! "+fish.name+"가 무사히 새 집에 도착했습니다."
     : st.reason==="time" ? "시간 초과 — 산소가 다 떨어지기 전에 도착하지 못했습니다."
     : st.reason==="break" ? "캡슐 파손 — 심해 수압을 이기지 못하고 유리가 깨졌습니다."
     : "배송 실패";
   const rows = st.cleared
     ? [["기본 점수","400"],["남은 시간 보너스 (+15/초)",Math.ceil(timeLeft)*15+"  ("+timecode(timeLeft)+" 남음)"],
-       ["내구도 보너스 (+250/♥)",st.hearts*250+"  (♥".repeat(st.hearts)+")"],
+       ["내구도 보너스 (+250/♥)",st.hearts*250+"  ("+"♥".repeat(st.hearts)+")"],
        ["잔여 공기 보너스 (+4/%)",Math.round(st.air)*4+"  ("+Math.round(st.air)+"%)"],
        ["체크포인트",st.cpBonus],["공기 방울",st.bonus]]
-    : [["도달 진행도",Math.round(clamp((st.cap.y-START_Y)/(DEST_Y-START_Y),0,1)*300)+"  (수심 "+Math.round(st.cap.y*0.5)+"m까지)"],
+    : [["도달 진행도",Math.round(clamp((st.cap.y-START_Y)/(map.destY-START_Y),0,1)*300)+"  (수심 "+Math.round(st.cap.y*0.5)+"m까지)"],
        ["체크포인트",st.cpBonus],["공기 방울",st.bonus]];
+  const ghostHtml=prevGhost
+    ? '<p>👻 최고 기록 고스트 대비: 시간 '+(timeUsed<=prevGhost.time
+        ? '<b style="color:#39d98a">'+(prevGhost.time-timeUsed).toFixed(1)+'초 빠름</b>'
+        : '<b style="color:#ff8a8a">'+(timeUsed-prevGhost.time).toFixed(1)+'초 느림</b>')
+      +' · 점수 '+(st.score>=prevGhost.score
+        ? '<b style="color:#39d98a">+'+(st.score-prevGhost.score)+'점</b>'
+        : '<b style="color:#ff8a8a">'+(st.score-prevGhost.score)+'점</b>')+'</p>'
+    : '<p>👻 이번 기록이 최고 기록 고스트로 저장됐어요. 다음 판에 함께 달립니다.</p>';
+  const dexHtml=st.cleared
+    ? '<p>📖 도감: '+(dexNew?'<b style="color:#ffd23f">'+fish.emoji+' '+fish.name+' 신규 등록!</b>':fish.emoji+' '+fish.name+' 등록 ('+P.dex[fish.id]+'회째)')
+      +' · 도감 포인트 +'+dexGain+' (총 '+P.dexPoints+')</p>'
+    : "";
   const endArt = st.cleared
     ? '<img src="./assets/treasure.svg" class="sheet-art" alt="심해 보물상자" width="200" height="160">'
     : '<img src="./assets/kelp.svg" class="sheet-art" alt="심해 해초" width="90" height="150">';
-  show('<small>'+(st.cleared?"배송 완료":"배송 실패")+' · '+(st.cleared?timecode(timeUsed)+" 소요":timecode(st.t)+" 경과")+'</small>'
+  const nextBtn=(st.cleared && run.kind==="stage" && run.stage<25)
+    ? '<button id="next" class="primary">다음 스테이지 ▶</button>' : "";
+  const resultHtml='<small>'+map.label+' · '+(st.cleared?"배송 완료":"배송 실패")+' · '+(st.cleared?timecode(timeUsed)+" 소요":timecode(st.t)+" 경과")+'</small>'
     +'<h2>'+(st.cleared?"배달 성공! 🎉":"아쉽네요…")+'</h2>'
     +endArt
     +'<p>'+reasonText+'</p>'
@@ -848,25 +1458,89 @@ function endGame(){
     +'<p><b class="mono" style="font-size:20px">'+st.score+'점</b>'
     +(isBest?' <span style="color:#ffd23f">★ 새 최고 기록!</span>':"")
     +' · 최고 '+best+'점</p>'
-    +buttons([["again","다시 배송",1],["leave","처음으로"]]));
-  bind("again",brief); bind("leave",title);
+    +ghostHtml+dexHtml
+    +'<div class="actions">'+nextBtn
+    +'<button id="again"'+(nextBtn?"":' class="primary"')+'>다시 배송</button>'
+    +(st.cleared && dexGain>0 && !researchClaimed
+      ? '<button id="research">📺 광고 보고 도감 포인트 2배</button>' : "")
+    +'<button id="leave">'+(run.kind==="stage"?"스테이지 선택":"처음으로")+'</button>'
+    +'</div>';
+  const exitTo=fn=>()=>{
+    if(resultExitAd){ resultExitAd=false; AdAdapter.interstitial(fn); }
+    else fn();
+  };
+  const renderResult=()=>{
+    show(resultHtml);
+    bind("next",exitTo(()=>startBrief({kind:"stage", stage:run.stage+1})));
+    bind("again",exitTo(brief));
+    bind("leave",exitTo(()=>{ run.kind==="stage" ? stageSelect() : title(); }));
+    bind("research",()=>{
+      sound.open();
+      AdAdapter.rewarded(()=>{
+        researchClaimed=true; P.dexPoints+=dexGain; saveAll();
+        toast("🔬 연구 보조! 도감 포인트 +"+dexGain+" 추가 (총 "+P.dexPoints+")");
+        const b=$("research"); if(b) b.remove();
+      }, renderResult);
+    });
+  };
+  renderResult();
+}
+/* 첫 충돌 시 코팅 제안 (판당 1회): 플레이를 멈추지 않는 배너로 제안하고,
+   탭했을 때만 광고로 넘어간다 (계약 9항 — 제안은 플레이 흐름을 막지 않음) */
+function hideCoatingOffer(){
+  clearTimeout(offerTimer); offerTimer=null;
+  const b=$("offerBtn"); if(b) b.hidden=true;
+}
+function offerCoatingRepair(){
+  const b=$("offerBtn"); if(!b) return;
+  b.hidden=false;
+  clearTimeout(offerTimer);
+  offerTimer=setTimeout(hideCoatingOffer, 7000);
+}
+/* 파손 시 비상 부표 복구 제안 (판당 1회) */
+function offerRevive(){
+  hideCoatingOffer();
+  mode="pause";
+  show('<small>캡슐 파손!</small><h2>🛟 비상 부표 복구</h2>'
+    +'<p>광고를 보면 비상 부표가 캡슐을 건져 올려 <b>마지막 체크포인트</b>에서 ♥♥ 상태로 다시 출발할 수 있어요. (판당 1회, 시간 +10초)</p>'
+    +buttons([["adRevive","📺 광고 보고 복구하기",1],["giveUp","배송 포기"]]));
+  bind("adRevive",()=>{
+    sound.open();
+    AdAdapter.rewarded(()=>{
+      reviveUsed=true;
+      const done=st.checkpoints.filter(c=>c.done);
+      const respawnY=done.length?done[done.length-1].y:START_Y;
+      st.over=false; st.cleared=false; st.reason=""; st.score=0;
+      st.hearts=2; st.air=Math.max(st.air,50); st.invuln=2; st.flash=0; st.shake=0;
+      st.t=Math.max(0, st.t-10);
+      st.cap.x=tubeCenter(st.map,respawnY); st.cap.y=respawnY;
+      st.cap.vx=0; st.cap.vy=0;
+      camY=Math.max(0, respawnY-300);
+      toast("🛟 비상 부표 복구! 체크포인트에서 다시 출발");
+      resumePlay();
+    }, ()=>{ reviveUsed=true; endGame(); });
+  });
+  bind("giveUp",()=>{ reviveUsed=true; endGame(); });
 }
 
 /* ---- HUD 동기화 ---- */
 function syncHUD(){
-  const tLeft=st?Math.max(0,TIME_LIMIT-st.t):TIME_LIMIT;
+  const map=st?st.map:backdropMap;
+  const tLeft=st?Math.max(0,map.timeLimit-st.t):map.timeLimit;
   set("time", timecode(tLeft));
   $("timer").classList.toggle("low", !!st && tLeft<=10 && mode==="play");
   const air=st?st.air:100;
   $("airfill").style.width=clamp(air,0,100)+"%";
   set("airtext", Math.round(air)+"%");
-  const hearts=st?st.hearts:3;
-  $("hearts").innerHTML=Array.from({length:3},(_,i)=>'<span class="'+(i<hearts?"":"lost")+'">♥</span>').join("");
+  const hearts=st?st.hearts:3, maxHearts=st?st.maxHearts:3;
+  $("hearts").innerHTML=Array.from({length:maxHearts},(_,i)=>'<span class="'+(i<hearts?"":"lost")+'">♥</span>').join("");
   set("score", (st?st.score:0)+"점");
-  set("best", "최고 "+best+"점");
+  const recBest=run ? (run.kind==="stage" ? P.bests[run.stage] : P.dailyBests[run.dateKey]) : null;
+  set("best", "최고 "+(recBest?recBest.score:best)+"점");
   if(st){
-    const lvl=depthLevel(st.cap.y);
-    set("zone", ZONE_NAMES[lvl]);
+    const lvl=depthLevel(map,st.cap.y);
+    const em=emState(map,st.cap.y,st.t);
+    set("zone", em===2 ? "⚡ 방전! 입력 끊김" : em===1 ? "⚡ 방전 예고!" : ZONE_NAMES[lvl]);
     set("depth", "수심 "+Math.round(st.cap.y*0.5)+"m");
     const spd=Math.round(Math.hypot(st.cap.vx,st.cap.vy)), vSafe=safeSpeed(lvl);
     const el=$("speed"); set("speed", spd);
@@ -874,11 +1548,10 @@ function syncHUD(){
     set("safelimit", Math.round(vSafe));
   }else{
     set("zone", ZONE_NAMES[0]); set("depth","수심 0m");
-    set("speed","0"); $("speed").className="ok"; set("safelimit","200");
+    set("speed","0"); $("speed").className="ok"; set("safelimit","165");
   }
   set("mute", sound.muted?"🔇":"🔊");
   $("mute").setAttribute("aria-pressed", String(sound.muted));
-  // 밸브 버튼 상태
   document.querySelectorAll(".valve-row button").forEach(b=>{
     const v=parseFloat(b.dataset.v), on=v===valve;
     b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on));
@@ -890,8 +1563,21 @@ function syncHUD(){
 function setValve(v){
   valve=v; sound.open(); sound.fx("click");
 }
+/* 밸브 버튼: 탭 = 단계 설정, 0.3초 이상 꾹 = 호버 수렴 */
 document.querySelectorAll(".valve-row button").forEach(b=>{
-  b.addEventListener("click", ()=>setValve(parseFloat(b.dataset.v)));
+  let timer=null;
+  const release=()=>{
+    if(timer){ clearTimeout(timer); timer=null; }
+    if(b.dataset.hovering){ delete b.dataset.hovering; hoverHeld=false; }
+  };
+  b.addEventListener("pointerdown", e=>{
+    e.preventDefault(); sound.open();
+    setValve(parseFloat(b.dataset.v));
+    timer=setTimeout(()=>{ b.dataset.hovering="1"; hoverHeld=true; toast("🫧 호버 중… (밸브 꾹 누르기)",900); },300);
+  });
+  b.addEventListener("pointerup", release);
+  b.addEventListener("pointercancel", release);
+  b.addEventListener("pointerleave", release);
 });
 function holdButton(el, on, off){
   const start=e=>{ e.preventDefault(); sound.open(); el.setPointerCapture&&el.setPointerCapture(e.pointerId); on(); };
@@ -905,14 +1591,23 @@ holdButton($("gateL"), ()=>{ gateDir=-1; sound.fx("whoosh"); }, ()=>{ if(gateDir
 holdButton($("gateR"), ()=>{ gateDir=1; sound.fx("whoosh"); }, ()=>{ if(gateDir===1) gateDir=0; });
 holdButton($("hoverBtn"), ()=>{ hoverHeld=true; }, ()=>{ hoverHeld=false; });
 holdButton($("brakeBtn"), ()=>{ brakeHeld=true; }, ()=>{ brakeHeld=false; });
-bind("pause", ()=>{ if(mode==="play") pauseGame(); else if(mode==="pause"){ mode="play"; lastFrame=performance.now(); hide(); } });
+bind("pause", ()=>{ if(mode==="play") pauseGame(); else if(mode==="pause") resumePlay(); });
 bind("mute", ()=>{ sound.open(); sound.muted=!sound.muted; sound.applyMute(); store.put("mute", sound.muted); syncHUD(); });
+bind("offerBtn", ()=>{
+  if(mode!=="play" || !st || st.over) return;
+  hideCoatingOffer(); sound.open(); mode="pause";
+  AdAdapter.rewarded(()=>{
+    st.hearts=Math.min(st.maxHearts, st.hearts+1);
+    toast("🛡️ 코팅 복구 완료! ♥ "+st.hearts);
+    resumePlay();
+  }, resumePlay);
+});
 document.addEventListener("keydown", e=>{
   if(e.repeat) return;
   const k=e.key.toLowerCase();
   if(k==="p" || k==="escape"){
     if(mode==="play") pauseGame();
-    else if(mode==="pause"){ mode="play"; lastFrame=performance.now(); hide(); }
+    else if(mode==="pause") resumePlay();
     return;
   }
   if(mode!=="play") return;
@@ -941,15 +1636,27 @@ function frame(now){
     const inp={valve, gate:gateDir, hover:hoverHeld, brake:brakeHeld};
     const valveEff = hoverHeld ? HOVER_VALVE : (st.air<=0 ? 0 : valve);
     stepState(st, inp, dt);
+    // 고스트 기록: 0.25초 간격
+    if(st.t-ghostLastT>=0.25){
+      ghostLastT=st.t;
+      ghostRec.push([Math.round(st.cap.x), Math.round(st.cap.y)]);
+    }
     spawnBubbles(st, dt, valveEff);
-    // 밸브가 열려 기포가 나올 때 가끔 기포 소리 (사운드 전용, 물리 미변경)
     if(valveEff>0.05 && Math.random()<dt*1.6) sound.fx("bubble");
+    let damaged=false;
     while(st.events.length){
       const ev=st.events.shift();
       if(ev.text) toast(ev.text);
       sound.fx(ev.kind);
+      if(ev.kind==="damage") damaged=true;
     }
-    if(st.over) endGame();
+    if(st.over){
+      if(st.reason==="break" && !reviveUsed) offerRevive();
+      else endGame();
+    }else if(damaged && !coatingOffered){
+      coatingOffered=true;
+      offerCoatingRepair();
+    }
   }
   paint(st, dt, visualTime);
   spawnAmbient(dt);
@@ -959,17 +1666,23 @@ function frame(now){
 
 /* ---- Neoburi SDK ---- */
 if(typeof window!=="undefined" && window.Neoburi){
-  const cloud=window.Neoburi.loadLocal("default","aquarium-courier");
-  if(cloud && Number.isFinite(cloud.best)) best=Math.max(best, cloud.best);
-  window.Neoburi.init({
-    gameId:"aquarium-courier",
-    position:"top-right",
-    onSaveReset:()=>{ best=0; store.put("best",0); if(mode==="title") title(); }
-  }).then(()=>window.Neoburi.load("default","aquarium-courier")).then(d=>{
-    if(d && Number.isFinite(d.best)){ best=Math.max(best, d.best); store.put("best",best); }
-    if(mode==="title") title();
-  }).catch(()=>{});
+  if(window.Neoburi.loadLocal) mergeProgress(window.Neoburi.loadLocal("default","aquarium-courier"));
+  if(window.Neoburi.init){
+    window.Neoburi.init({
+      gameId:"aquarium-courier",
+      position:"top-right",
+      onSaveReset:()=>{ best=0; P=defaultProgress(); ghosts={}; saveAll(); if(mode==="title") title(); }
+    }).then(()=>window.Neoburi.load("default","aquarium-courier")).then(d=>{
+      mergeProgress(d);
+      if(mode==="title") title();
+    }).catch(()=>{});
+  }
 }
+
+/* 헤드리스 검증용 API (솔버 시뮬레이션) */
+globalThis.__AQ__={FISH, SKINS, stageCfg, dailyCfg, kstDateKey, buildMap, generateVerified,
+  makeStageMap, makeDailyMap, createState, stepState, botInput, simulate,
+  tubeCenter, halfWidth, safeSpeed, depthLevel};
 
 resize();
 if(typeof window==="undefined" || !window.__BOT__){
