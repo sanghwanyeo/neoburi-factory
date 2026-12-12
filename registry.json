@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-12T03:24:31.000Z",
   "items": [
     {
       "id": "window-cleaner",
@@ -582,6 +582,36 @@
       "promotedWorker": null,
       "hubUrl": null,
       "notes": "기획서 95점 기준 등록. 분류: NEOBURI 앱 내부 모바일 컨텐츠 (세로 9:16·390px 고정, 스팀/웹/별도 모바일앱 아님). 이미지 생성 한도 소진으로 SVG 절차 아트 구현"
+    },
+    {
+      "id": "coach-crossed-line",
+      "number": 23,
+      "title": "감독님 선 넘었어요",
+      "platform": "모바일 / 웹",
+      "genre": "생활체육 축구 감독 · 심판 시야 개입 코미디",
+      "summary": "후반 1:1 남은 90초, 심판 부채꼴 시야를 피해 지시하고 교체 인원수를 협상하는 1시즌 2경기 감독 생활",
+      "architecture": "단일 정적 HTML (인라인 CSS/JS, 인라인 SVG 절차 아트, localStorage 저장, 서버비 0원). Neoburi SDK 태그 허용·없어도 동작",
+      "bm": "NEOBURI 앱 내부 모바일 컨텐츠. 광고형 BM은 정식 단계 검토, proto 미구현",
+      "scores": {
+        "originality": 21,
+        "techCost": 23,
+        "monetization": 15,
+        "viral": 19,
+        "total": 78
+      },
+      "grade": "B",
+      "status": "proto_ready",
+      "createdAt": "2026-12-12",
+      "parentIds": [],
+      "ideaPath": null,
+      "reviewPath": null,
+      "specPath": null,
+      "protoPath": "prototypes/coach-crossed-line/index.html",
+      "protoUrl": "https://neoburi.racoon.workers.dev/proto/coach-crossed-line/",
+      "promotedRepo": null,
+      "promotedWorker": null,
+      "hubUrl": null,
+      "notes": "Drive 세부기획서 기반 (문서ID 1M2szjBa-2HmngY4ucATpgFre8jWS5aBDXLupcdHW1kM). 분류: NEOBURI 앱 내부 모바일 컨텐츠 (가로 16:9 1280x720 고정, 스팀/별도 모바일앱 아님). 시안 14프레임 기준 SVG 절차 아트 구현, 시즌 완주 자동 플레이테스트 통과"
     }
   ]
 }
