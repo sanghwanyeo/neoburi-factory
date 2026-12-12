@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="사건">
+  <circle cx="12" cy="4" r="1.4" fill="currentColor" stroke="none"/>
+  <path d="M12 5.4V19M8.5 20.5h7M4 7.5h16"/>
+  <path d="M6 7.5 3.6 13M6 7.5l2.4 5.5M18 7.5l-2.4 5.5M18 7.5l2.4 5.5"/>
+  <path d="M2.8 13a3.2 3.2 0 0 0 6.4 0ZM14.8 13a3.2 3.2 0 0 0 6.4 0Z"/>
+</svg>

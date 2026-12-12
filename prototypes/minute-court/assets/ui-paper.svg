@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 96" role="img" aria-label="종이">
+  <path d="M14 6h74l18 18v66H14Z" fill="#f5eeda" stroke="#d8c9a3" stroke-width="2"/>
+  <path d="M88 6v18h18" fill="#e8dcc0" stroke="#d8c9a3" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M28 6v84" stroke="#c0392b" stroke-width="1.6" opacity=".55"/>
+  <g stroke="#b8a888" stroke-width="2" stroke-linecap="round" opacity=".8">
+    <path d="M36 34h58M36 48h58M36 62h42M36 76h50"/>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 120" role="img" aria-label="바인더">
+  <rect x="10" y="2" width="16" height="116" rx="4" fill="#6b4423"/>
+  <rect x="10" y="2" width="5" height="116" rx="2.5" fill="#3d2712"/>
+  <g fill="none" stroke="#c9a227" stroke-width="3.4">
+    <circle cx="18" cy="24" r="8"/><circle cx="18" cy="60" r="8"/><circle cx="18" cy="96" r="8"/>
+  </g>
+  <g fill="#f5eeda">
+    <circle cx="18" cy="24" r="3"/><circle cx="18" cy="60" r="3"/><circle cx="18" cy="96" r="3"/>
+  </g>
+</svg>
