@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-11T01:03:44Z",
+  "updatedAt": "2026-12-12",
   "items": [
     {
       "id": "window-cleaner",
@@ -552,6 +552,36 @@
       "promotedWorker": null,
       "hubUrl": null,
       "notes": "원작 miniGame.html(동물 왕국 대모험, 2026-12-03) 복원. 정령 성소(우파루 교배 합침)는 폐기 — 이름·재화 사슬·튜토리얼·장비 시스템 모두 원작 기준. v1.6 재평가 81/B 잠정 (네 축 합 79 + 저자극 구조 해소 +2, reviews/animal-kingdom.md §7.3; UI 적용 §8은 점수 변경 없음)"
+    },
+    {
+      "id": "chimera-fossil-arena",
+      "number": 22,
+      "title": "화석 복원사: 키메라 골격 오토배틀러",
+      "platform": "모바일",
+      "genre": "발굴 추론 + 골격 조립 오토배틀러",
+      "summary": "지층 단면을 단서로 파서 화석 파츠를 캐고, 척추 코어 소켓 6곳에 조립한 키메라로 10승 토너먼트에 도전하는 모바일 오토배틀러. 관절이 파괴되면 그 파츠의 스탯과 시너지가 함께 무너진다.",
+      "architecture": "단일 정적 HTML (인라인 CSS/JS, 인라인 SVG 절차 아트, 서버비 0원). Neoburi SDK(init/submitScore/save/load) 연동",
+      "bm": "NEOBURI 앱 내부 모바일 컨텐츠. 광고형 BM은 정식 단계에서 검토, proto 미구현",
+      "scores": {
+        "originality": 24,
+        "techCost": 24,
+        "monetization": 22,
+        "viral": 25,
+        "total": 95
+      },
+      "grade": "S",
+      "status": "proto_ready",
+      "createdAt": "2026-12-12",
+      "parentIds": [],
+      "ideaPath": null,
+      "reviewPath": null,
+      "specPath": "specs/chimera-fossil-arena.md",
+      "protoPath": "prototypes/chimera-fossil-arena/index.html",
+      "protoUrl": "https://neoburi.racoon.workers.dev/proto/chimera-fossil-arena/",
+      "promotedRepo": null,
+      "promotedWorker": null,
+      "hubUrl": null,
+      "notes": "기획서 95점 기준 등록. 분류: NEOBURI 앱 내부 모바일 컨텐츠 (세로 9:16·390px 고정, 스팀/웹/별도 모바일앱 아님). 이미지 생성 한도 소진으로 SVG 절차 아트 구현"
     }
   ]
 }
