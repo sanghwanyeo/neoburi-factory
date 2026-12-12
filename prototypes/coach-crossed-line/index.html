@@ -23,7 +23,7 @@ button{font-family:inherit;cursor:pointer;color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .btn.danger{background:#FFE1DC;color:#8F1D12}
 .sticker{display:inline-block;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:8px 22px;font-size:34px;font-weight:900;box-shadow:0 5px 0 rgba(20,83,45,.8);transform:rotate(-1deg)}
-.topbar{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+.topbar{display:flex;align-items:center;gap:18px;margin-bottom:20px;padding-right:104px}
 .back{width:60px;height:60px;border-radius:16px;border:3px solid var(--ink);background:var(--cream);font-size:30px;font-weight:900;box-shadow:0 5px 0 rgba(20,83,45,.8)}
 .card{background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 rgba(20,83,45,.55)}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:2.5px solid var(--ink);border-radius:999px;padding:5px 16px;font-weight:800;font-size:18px}
@@ -62,11 +62,21 @@ button{font-family:inherit;cursor:pointer;color:var(--ink)}
 .menuCard span{font-size:18px;font-weight:700;opacity:.72}
 .menuCard:active{transform:translateY(3px)}
 /* 출석 */
-.chat{background:#D8EFE2;border:3px solid var(--ink);border-radius:22px;padding:18px;overflow:hidden}
-.bubble{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:7px 14px;font-size:18px;font-weight:700;margin-bottom:8px;max-width:92%}
+.chat{background:#D8EFE2;border:3px solid var(--ink);border-radius:22px;padding:18px;overflow-y:auto}
+.bubble{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:5px 12px;font-size:16.5px;font-weight:700;margin-bottom:6px;max-width:94%;line-height:1.35}
 .bubble b{color:var(--teal-dark)}
 .bubble .st{float:right;font-size:15px;padding:2px 10px;border-radius:999px;border:2px solid var(--ink);margin-left:8px}
 .st-ok{background:#BFF0C8}.st-late{background:#FFE58A}.st-no{background:#FFC9C0}
+.tabBtn{border:3px solid var(--ink);border-radius:14px;background:var(--cream);font-size:21px;font-weight:900;padding:10px 26px}
+.tabBtn.sel{background:var(--yellow)}
+.statRow{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:900;margin:10px 0}
+.statRow .bar{flex:1;height:20px}
+.magnetBoard{position:relative;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--pitch-alt) 64px 128px);border:4px solid var(--ink);border-radius:22px;height:300px;overflow:hidden}
+.magnetBoard:before{content:"";position:absolute;inset:16px;border:4px solid rgba(255,255,255,.85);border-radius:8px}
+.magnet{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:2}
+.magnet .nm{display:block;background:var(--cream);border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-weight:900;padding:1px 10px;margin-top:1px}
+.speech{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 18px;font-size:21px;font-weight:800;position:relative}
+.tacticCard:disabled{opacity:.55;cursor:not-allowed}
 .lineupBoard{position:relative;background:repeating-linear-gradient(90deg,var(--pitch) 0 86px,var(--pitch-alt) 86px 172px);border:4px solid var(--ink);border-radius:22px;height:430px;overflow:hidden}
 .lineupBoard:before{content:"";position:absolute;inset:22px;border:4px solid rgba(255,255,255,.85);border-radius:8px}
 .lineupBoard:after{content:"";position:absolute;left:50%;top:50%;width:150px;height:150px;border:4px solid rgba(255,255,255,.85);border-radius:50%;transform:translate(-50%,-50%)}
@@ -83,7 +93,7 @@ button{font-family:inherit;cursor:pointer;color:var(--ink)}
 .bar{height:14px;background:#E7DCC0;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--teal)}
 table{width:100%;border-collapse:collapse;font-size:21px;font-weight:800}
-th,td{padding:8px 10px;border-bottom:2.5px solid rgba(20,83,45,.35);text-align:center}
+th,td{padding:5px 10px;border-bottom:2.5px solid rgba(20,83,45,.35);text-align:center}
 th{background:var(--teal-dark);color:var(--cream)}
 /* 전술/협상 */
 .tacticCard{flex:1;background:var(--cream);border:4px solid var(--ink);border-radius:26px;padding:28px;text-align:left;box-shadow:0 8px 0 rgba(20,83,45,.55)}
@@ -165,32 +175,43 @@ function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);document.getEleme
 addEventListener("resize",fit);fit();
 
 var BASE_SQUAD=[
- {id:"p1",name:"민수",portrait:"p1",num:1,positions:["GK"],trait:"장갑 낀 골키퍼. 소리부터 지른다."},
- {id:"p2",name:"태호",portrait:"p2",num:4,positions:["DF","MF"],trait:"헤어밴드가 본체. 몸싸움 담당."},
- {id:"p3",name:"준혁",portrait:"p3",num:8,positions:["MF","FW"],trait:"안경+곱슬. 패스 각도를 계산한다."},
- {id:"p4",name:"성민",portrait:"p4",num:9,positions:["FW","MF"],trait:"대머리 스트라이커. 헤딩이 무기."},
- {id:"p5",name:"도윤",portrait:"p5",num:7,positions:["MF","DF"],trait:"수염 미드필더. 체력이 좋다."},
- {id:"p6",name:"재석",portrait:"p6",num:3,positions:["DF","GK"],trait:"모자 거꾸로. 수비도 골키퍼도 가능."}
+ {id:"p1",name:"태수",portrait:"p1",num:1,positions:["GK"],stats:{spd:2,shot:1,def:5},skill:"큰 소리 지휘",concern:"골문은 제가 지킵니다!",trait:"장갑 낀 골키퍼. 소리부터 지른다."},
+ {id:"p2",name:"민철",portrait:"p2",num:4,positions:["DF","MF"],stats:{spd:2,shot:2,def:5},skill:"몸싸움 수비",concern:"성호 차 타고 갈게요. 다리가 좀 뻐근해요.",trait:"헤어밴드가 본체. 경련이 잦고 성호 차로 온다."},
+ {id:"p3",name:"준호",portrait:"p3",num:8,positions:["MF","FW"],stats:{spd:5,shot:3,def:2},skill:"빠른 역습",concern:"저 9시 반엔 가요.",trait:"안경+곱슬. 빠르지만 9시 반엔 귀가한다."},
+ {id:"p4",name:"성호",portrait:"p4",num:9,positions:["FW","MF"],stats:{spd:3,shot:3,def:3},skill:"공수 겸장",concern:"민철이 태워 갈게요.",trait:"대머리. 민철을 태워 오는 카풀 담당."},
+ {id:"p5",name:"철수",portrait:"p5",num:7,positions:["MF","DF"],stats:{spd:3,shot:2,def:3},skill:"꾸준한 활동량",concern:"오늘 갈 수 있을지 아직 미정이에요…",trait:"수염 미드필더. 출석이 들쭉날쭉하다."},
+ {id:"p6",name:"기원",portrait:"p6",num:3,positions:["DF","GK"],stats:{spd:2,shot:2,def:4},skill:"GK 겸 필드",concern:"수비도 골키퍼도 맡겨주세요.",trait:"모자 거꾸로. 수비도 골키퍼도 가능."}
 ];
-var DONG={id:"p7",name:"동식",portrait:"p7",num:11,positions:["FW","MF"],trait:"국밥집 아들. 새벽 러닝으로 다져진 체력."};
-function freshPlayer(b){return{id:b.id,name:b.name,portrait:b.portrait,num:b.num,positions:b.positions.slice(),trait:b.trait,stamina:100,released:false,season:{apps:0,goals:0,yellows:0,reds:0,ordersOk:0}}}
-function freshState(){return{version:1,seasonNo:1,week:1,phase:"attendance",squad:BASE_SQUAD.map(freshPlayer),yearbook:[],results:[],matchResultApplied:{},recruitApplied:false,lineup:null,tactic:"counter",subsAllowed:2,checkpoint:"office"}}
+var DONG={id:"p7",name:"동식",portrait:"p7",num:11,positions:["FW","MF"],stats:{spd:3,shot:5,def:2},skill:"강한 슈팅",concern:"일요일 출석 가능합니다!",trait:"국밥집 아들. 강한 슈팅과 확실한 출석."};
+function freshPlayer(b){return{id:b.id,name:b.name,portrait:b.portrait,num:b.num,positions:b.positions.slice(),stats:{spd:b.stats.spd,shot:b.stats.shot,def:b.stats.def},skill:b.skill,concern:b.concern,trait:b.trait,stamina:100,released:false,season:{apps:0,goals:0,assists:null,yellows:0,reds:0,ordersOk:0}}}
+function freshState(){return{version:1,seasonNo:1,week:1,phase:"attendance",squad:BASE_SQUAD.map(freshPlayer),yearbook:[],results:[],pastSeasons:[],matchResultApplied:{},recruitApplied:false,lineup:null,tactic:"counter",subsAllowed:2,checkpoint:"office"}}
+function normalizeState(d){ // 구버전 저장 마이그레이션: 능력치·도움·과거 시즌 보강
+ if(!Array.isArray(d.pastSeasons))d.pastSeasons=[];
+ d.squad.forEach(function(p){var b=BASE_SQUAD.concat([DONG]).find(function(x){return x.id===p.id});
+   if(b){p.name=b.name;p.stats=p.stats||{spd:b.stats.spd,shot:b.stats.shot,def:b.stats.def};p.skill=p.skill||b.skill;p.concern=p.concern||b.concern;p.trait=b.trait}
+   if(!p.season)p.season={apps:0,goals:0,assists:null,yellows:0,reds:0,ordersOk:0};
+   if(p.season.assists===undefined)p.season.assists=p.season.apps>0?0:null;});
+ return d}
 var S=freshState();
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
-function loadSave(){try{var raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;var d=JSON.parse(raw);if(!d||d.version!==1||!Array.isArray(d.squad)||d.squad.length<5)return null;return d}catch(e){return null}}
+function loadSave(){try{var raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;var d=JSON.parse(raw);if(!d||d.version!==1||!Array.isArray(d.squad)||d.squad.length<5)return null;return normalizeState(d)}catch(e){return null}}
 function activeSquad(){return S.squad.filter(function(p){return !p.released})}
 function playerById(id){return S.squad.find(function(p){return p.id===id})}
 function yb(type,text){S.yearbook.push({seasonNo:S.seasonNo,week:S.week,type:type,text:text})}
-var OPPONENTS={1:{name:"동네 조기회",coach:"rivalCoach",color:"#F97316"},2:{name:"라이벌 조기회",coach:"rivalCoach",color:"#D93A2B"}};
-/* 출석: 주차별 고정 조합(최소 5명 보장). 결석은 GK 아님 */
+var OPPONENTS={1:{name:"한강FC",coach:"rivalCoach",color:"#F97316"},2:{name:"새벽FC",coach:"rivalCoach",color:"#D93A2B"}};
+var CLUB="일요FC";
+/* 출석: 참석/미정/불참. 사정 말풍선(준호 귀가·성호/민철 카풀·철수 변동) 예고 */
 function attendanceFor(week){
  var act=activeSquad(),map={};
- act.forEach(function(p){map[p.id]={status:"ok",reason:"출석합니다!"}});
- var reasons={late:"버스 놓쳤어요… 10분 늦습니다",no:"오늘 장인어른 생신이라 결석합니다"};
- if(week===1){var late=act.find(function(p){return p.id==="p5"})||act[act.length-1];map[late.id]={status:"late",reason:reasons.late}}
- else{
-   var late2=act.find(function(p){return p.id==="p3"})||act[1];map[late2.id]={status:"late",reason:"아침에 차 시동이 안 걸려요. 조금 늦어요"};
-   if(act.length>=7){var no=act.find(function(p){return p.id==="p6"})||act[act.length-1];map[no.id]={status:"no",reason:reasons.no}}
+ act.forEach(function(p){map[p.id]={status:"ok",reason:p.concern||"참석합니다!"}});
+ if(week===1){
+   var maybe=act.find(function(p){return p.id==="p5"});
+   if(maybe)map[maybe.id]={status:"maybe",reason:"오늘 갈 수 있을지 아직 미정이에요… 그래도 일단 갈게요!"};
+ }else{
+   var maybe2=act.find(function(p){return p.id==="p5"});
+   if(maybe2)map[maybe2.id]={status:"maybe",reason:"아침에 차 시동이 안 걸려요. 미정인데, 늦게라도 갈게요."};
+   if(act.length>=7){var no=act.find(function(p){return p.id==="p6"})||act[act.length-1];
+     map[no.id]={status:"no",reason:"오늘 장인어른 생신이라 불참합니다."}}
  }
  return map;
 }
@@ -250,8 +271,13 @@ function topbar(title,backFn){
 }
 function bindBack(fn){var b=document.getElementById("backBtn");if(b)b.onclick=function(){beep(520,.07);fn()}}
 /* ===== F01 메인 ===== */
+function phaseLabel(st){
+ return {attendance:st.week+"주차 출석 확인",tactic:"전술 정하기",negotiate:"교체 인원수 협상",matchReady:"경기 시작",gukbap:"국밥집 회식",recruit:"동식과 이야기",yearbook:"시즌 연감",records:"기록표"}[st.phase]||"출석 확인";
+}
 function showMain(){
  var saved=loadSave();
+ var seasonDone=saved&&(saved.phase==="yearbook"||saved.phase==="records")&&saved.results.length>=2;
+ var nextOpp=saved?OPPONENTS[saved.week].name:OPPONENTS[1].name;
  app.innerHTML='<div class="screen bg-main"><div class="sun"></div>'
  +'<div style="position:relative;z-index:2;display:flex;gap:36px;height:100%">'
  +'<div style="width:520px;position:relative">'
@@ -259,19 +285,26 @@ function showMain(){
  +'<div style="position:absolute;left:300px;bottom:96px">'+portrait("p2",150)+'</div>'
  +'<div style="position:absolute;left:392px;bottom:170px">'+portrait("p4",128,"smile")+'</div>'
  +'<div style="position:absolute;left:8px;bottom:52px" class="chip">일요일 아침 8시, 생활체육 축구</div></div>'
- +'<div class="board" style="flex:1;margin:26px 6px 66px;padding:44px 40px;text-align:center">'
+ +'<div class="board" style="flex:1;margin:26px 6px 66px;padding:36px 40px;text-align:center">'
  +'<span class="pin" style="left:22px;top:18px"></span><span class="pin" style="right:22px;top:18px"></span>'
- +'<div class="chip" style="position:relative;z-index:2">NEOBURI 조기축구단</div>'
- +'<h1 class="titleBig" style="position:relative;z-index:2;margin:22px 0 12px">감독님<br>선 넘었어요</h1>'
- +'<p style="position:relative;z-index:2;font-size:23px;font-weight:800;line-height:1.5">심판 눈을 피해 지시하고,<br>교체 인원수부터 협상하는 감독 생활.<br>1시즌 2경기, 약 5분.</p>'
- +'<div class="col" style="position:relative;z-index:2;align-items:center;margin-top:26px">'
- +(saved?'<button class="btn primary" id="continueBtn" style="font-size:30px;min-width:340px">이어하기 (시즌 '+saved.seasonNo+' · '+saved.week+'주차)</button><button class="btn" id="newBtn">처음부터</button>'
-        :'<button class="btn primary" id="startBtn" style="font-size:32px;min-width:340px">시즌 시작</button>')
+ +'<div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:14px">'
+ +'<svg width="64" height="72" viewBox="0 0 64 72"><path d="M32 3 L59 11 V36 Q59 58 32 69 Q5 58 5 36 V11Z" fill="#0E6B6E" stroke="#14532D" stroke-width="4"/><circle cx="32" cy="32" r="14" fill="#FFFBF0" stroke="#14532D" stroke-width="3"/><path d="M32 22 L38 30 L35 40 L29 40 L26 30Z" fill="#14532D"/></svg>'
+ +'<div style="text-align:left"><div style="font-size:34px;font-weight:900">'+CLUB+'</div>'
+ +'<div style="font-size:19px;font-weight:800" class="muted">현재 시즌 '+(saved?saved.seasonNo+" · "+saved.week+"주차":"1")+' · 다음 상대 '+esc(nextOpp)+'</div></div></div>'
+ +'<h1 class="titleBig" style="position:relative;z-index:2;margin:14px 0 10px">감독님<br>선 넘었어요</h1>'
+ +'<p style="position:relative;z-index:2;font-size:22px;font-weight:800;line-height:1.45">심판 눈을 피해 지시하고, 교체 인원수부터 협상하는 감독 생활. 1시즌 2경기, 약 5분.</p>'
+ +(saved?'<p style="position:relative;z-index:2;font-size:20px;font-weight:900;margin:8px 0 0">이어갈 일: '+esc(phaseLabel(saved))+'</p>':"")
+ +'<div class="col" style="position:relative;z-index:2;align-items:center;margin-top:18px">'
+ +(seasonDone?'<button class="btn primary" id="ybBtn" style="font-size:28px;min-width:340px">시즌 연감</button><button class="btn" id="continueBtn">계속하기</button><button class="btn" id="newBtn">처음부터</button>'
+   :saved?'<button class="btn primary" id="continueBtn" style="font-size:30px;min-width:340px">계속하기 (시즌 '+saved.seasonNo+' · '+saved.week+'주차)</button><button class="btn" id="newBtn">처음부터</button>'
+        :'<button class="btn primary" id="startBtn" style="font-size:30px;min-width:360px">싱글 시즌 시작하기</button>')
  +'</div></div></div></div>';
  var start=document.getElementById("startBtn");
  if(start)start.onclick=function(){beep(660,.12);S=freshState();save();showOffice()};
  var cont=document.getElementById("continueBtn");
  if(cont)cont.onclick=function(){beep(660,.12);S=saved;showOffice()};
+ var ybb=document.getElementById("ybBtn");
+ if(ybb)ybb.onclick=function(){S=saved;showYearbook(0)};
  var nw=document.getElementById("newBtn");
  if(nw)nw.onclick=function(){confirmModal("처음부터 시작할까요?","저장된 시즌 기록이 모두 사라집니다.","삭제하고 시작",function(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}S=freshState();save();showOffice()})};
 }
@@ -297,8 +330,8 @@ function showOffice(){
   ["시즌 연감","실제로 일어난 사건만 적혀 있어요",function(){showYearbook(0)}],
   ["출석 명단","단톡방 확인하고 선발 5명 짜기",showAttendance],
   ["전술","역습이냐, 짧은 패스냐",showTactic],
-  ["선수","프로필 · 방출 (7명일 때만)",showPlayers],
-  ["기록","선수별 출전 · 골 · 경고",showRecords]
+  ["선수","프로필 · 능력치 · 방출",showPlayers],
+  ["기록","출전 · 득점 · 도움 · 득점왕",showRecords]
  ];
  app.innerHTML='<div class="screen bg-office"><div class="window"></div>'
  +'<div style="position:relative;z-index:2;display:flex;gap:34px;height:100%">'
@@ -317,19 +350,41 @@ function showOffice(){
  document.getElementById("ctaBtn").onclick=function(){beep(700,.1);cta.fn()};
 }
 /* ===== F03 일정 ===== */
+var schedTab="upcoming";
 function showSchedule(){
- var rows=[
-  ["1주차 일요일 08:00","동네 조기회전","후반 1:1, 남은 90초부터"],
-  ["경기 후","국밥집 회식","영수증 확인 · 동식 등장"],
-  ["2주차 일요일 08:00","라이벌 조기회전","상대가 조금 더 강합니다"],
-  ["시즌 종료","연감 · 기록표","실제 사건만 기록"]
- ];
- var res=S.results.length?S.results.map(function(r){return '<div class="ybItem"><span class="wk">'+r.week+'주차</span>우리 '+r.us+' : '+r.them+' '+esc(r.opp)+(r.us>r.them?" — 승리!":r.us<r.them?" — 패배":" — 무승부")+'</div>'}).join(""):'<p class="muted" style="font-size:22px">아직 치른 경기가 없습니다.</p>';
+ var upcoming=[
+  {week:1,date:"일요일 08:00",title:CLUB+" vs "+OPPONENTS[1].name,desc:"후반 1:1, 남은 90초부터"},
+  {week:0,date:"경기 후",title:"국밥집 회식",desc:"영수증 확인 · 동식 등장"},
+  {week:2,date:"일요일 08:00",title:CLUB+" vs "+OPPONENTS[2].name,desc:"상대가 조금 더 강합니다"},
+  {week:0,date:"시즌 종료",title:"연감 · 기록표",desc:"실제 사건만 기록"}
+ ].filter(function(r){return !r.week||!S.results.some(function(x){return x.week===r.week})});
+ var done=S.results.slice();
+ var body="";
+ if(schedTab==="upcoming"){
+   body=upcoming.length?upcoming.map(function(r){return '<div class="ybItem"><span class="wk">'+r.date+'</span><b>'+esc(r.title)+'</b> <span class="muted">'+r.desc+'</span></div>'}).join("")
+     :'<p class="muted" style="font-size:22px">예정된 일정이 없습니다. 시즌이 끝났습니다.</p>';
+ }else{
+   body=done.length?done.map(function(r,i){return '<div class="ybItem"><span class="wk">'+r.week+'주차 일요일 08:00</span><b>'+CLUB+' '+r.us+' : '+r.them+' '+esc(r.opp)+'</b> <span class="muted">'+(r.us>r.them?"승리":r.us<r.them?"패배":"무승부")+'</span> <button class="btn small" data-detail="'+i+'" style="float:right;min-height:44px">경기 상세</button></div>'}).join("")
+     :'<p class="muted" style="font-size:22px">아직 치른 경기가 없습니다.</p>';
+ }
  app.innerHTML='<div class="screen" style="background:linear-gradient(#F7E7C3,#FFFBF0)">'+topbar("일정 · 기록",showOffice)
- +'<div class="row" style="align-items:flex-start"><div class="card grow" style="padding:26px 32px"><h3 style="font-size:30px;margin-bottom:14px">시즌 일정</h3>'
- +rows.map(function(r){return '<div class="ybItem"><span class="wk">'+r[0]+'</span><b>'+r[1]+'</b> <span class="muted">'+r[2]+'</span></div>'}).join("")
- +'</div><div class="card" style="width:460px;padding:26px 32px"><h3 style="font-size:30px;margin-bottom:10px">지난 결과</h3>'+res+'</div></div></div>';
+ +'<div class="row" style="margin-bottom:18px"><button class="tabBtn'+(schedTab==="upcoming"?" sel":"")+'" data-tab="upcoming">예정</button>'
+ +'<button class="tabBtn'+(schedTab==="done"?" sel":"")+'" data-tab="done">종료</button><span class="chip">시즌 '+S.seasonNo+'</span></div>'
+ +'<div class="card" style="padding:26px 34px;min-height:420px">'+body+'</div></div>';
  bindBack(showOffice);
+ app.querySelectorAll("[data-tab]").forEach(function(b){b.onclick=function(){schedTab=b.dataset.tab;beep(560,.06);showSchedule()}});
+ app.querySelectorAll("[data-detail]").forEach(function(b){b.onclick=function(){showMatchDetail(done[+b.dataset.detail])}});
+}
+function showMatchDetail(r){
+ var evts=S.yearbook.filter(function(e){return e.seasonNo===S.seasonNo&&e.week===r.week});
+ app.innerHTML='<div class="screen" style="background:linear-gradient(#F7E7C3,#FFFBF0)">'+topbar("경기 상세",showSchedule)
+ +'<div class="card" style="padding:28px 36px;text-align:center"><div style="font-size:24px;font-weight:800" class="muted">'+r.week+'주차 일요일 08:00</div>'
+ +'<div style="font-size:52px;font-weight:900" class="num">'+CLUB+' '+r.us+' : '+r.them+' '+esc(r.opp)+'</div>'
+ +'<div class="chip" style="margin:10px 0">'+(r.us>r.them?"승리":r.us<r.them?"패배":"무승부")+'</div>'
+ +(r.scorers&&r.scorers.length?'<p style="font-size:22px;font-weight:800">득점: '+r.scorers.map(esc).join(", ")+'</p>':"")
+ +'<div style="text-align:left;margin-top:14px">'+(evts.length?evts.map(function(e){return '<div class="ybItem">'+esc(e.text)+'</div>'}).join(""):'<p class="muted" style="font-size:21px">기록된 사건이 없습니다.</p>')+'</div>'
+ +'</div></div>';
+ bindBack(showSchedule);
 }
 /* ===== F04 출석·선발 ===== */
 var SLOT_DEFS=[{pos:"GK",x:12,y:50},{pos:"DF",x:34,y:26},{pos:"MF",x:52,y:64},{pos:"MF",x:64,y:30},{pos:"FW",x:84,y:50}];
@@ -361,8 +416,8 @@ function showAttendance(){
  });
  app.innerHTML='<div class="screen" style="background:linear-gradient(#DFF3E4,#FFFBF0)">'+topbar(S.week+"주차 출석 · 선발",showOffice)
  +'<div class="row" style="align-items:flex-start;gap:26px">'
- +'<div class="chat" style="width:430px;height:520px"><h3 style="font-size:26px;margin-bottom:14px">단톡방 · 일요일 조기축구</h3>'
- +act.map(function(p){var a=att[p.id];var st=a.status==="ok"?'<span class="st st-ok">출석</span>':a.status==="late"?'<span class="st st-late">지각 · 체력 -20%</span>':'<span class="st st-no">결석</span>';
+ +'<div class="chat" style="width:430px;height:520px"><h3 style="font-size:26px;margin-bottom:10px">단톡방 · 일요일 조기축구</h3><div class="chip" style="margin-bottom:12px">참석 '+act.filter(function(p){return att[p.id].status==="ok"}).length+'명 · 미정 '+act.filter(function(p){return att[p.id].status==="maybe"}).length+'명 · 불참 '+absent.length+'명</div>'
+ +act.map(function(p){var a=att[p.id];var st=a.status==="ok"?'<span class="st st-ok">참석</span>':a.status==="maybe"?'<span class="st st-late">미정 · 체력 -20%</span>':'<span class="st st-no">불참</span>';
    return '<div class="bubble">'+st+'<b>'+esc(p.name)+'</b><br>'+esc(a.reason)+'</div>'}).join("")
  +'</div>'
  +'<div class="grow"><div class="lineupBoard">'
@@ -374,9 +429,9 @@ function showAttendance(){
  +cands.map(function(p){return '<button class="cand" data-cand="'+p.id+'" '+(editable?"":"disabled")+'>'+portrait(p.portrait,46)+esc(p.name)+' <span class="muted">'+p.positions.join("/")+'</span></button>'}).join("")
  +'</div>'
  +'<div class="row" style="margin-top:14px"><span class="chip">벤치: '+(bench.length?bench.map(function(p){return esc(p.name)}).join(", "):"없음 — '공 하나 더' 사용 불가")+'</span>'
- +(absent.length?'<span class="chip">결석: '+absent.map(function(p){return esc(p.name)}).join(", ")+'</span>':"")
+ +(absent.length?'<span class="chip">불참: '+absent.map(function(p){return esc(p.name)}).join(", ")+'</span>':"")
  +'<span class="grow"></span>'
- +(editable?'<button class="btn primary" id="confirmLineup" '+(curLineup.every(Boolean)?"":"disabled")+'>선발 확정 → 전술</button>'
+ +(editable?'<button class="btn primary" id="confirmLineup" '+(curLineup.every(Boolean)?"":"disabled")+'>선발 확정</button>'
            :'<span class="chip">지금 단계에서는 보기만 가능해요</span>')
  +'</div></div></div></div>';
  bindBack(showOffice);
@@ -392,46 +447,75 @@ function showAttendance(){
  };
 }
 /* ===== F05 선수 프로필·방출 ===== */
+var selPlayerId="p3";
+function statBars(p){
+ return [["속도",p.stats.spd],["슈팅",p.stats.shot],["수비",p.stats.def]].map(function(r){
+  return '<div class="statRow"><span style="width:64px">'+r[0]+'</span><span class="bar"><i style="width:'+(r[1]*20)+'%"></i></span><span class="num">'+r[1]+'</span></div>'}).join("");
+}
+function carpoolNote(p){
+ if(p.id==="p4")return "카풀 영향: 성호가 나가면 민철의 이동 수단이 끊깁니다.";
+ if(p.id==="p2")return "카풀 영향: 민철은 성호 차로 옵니다. 방출하면 카풀도 끝납니다.";
+ return "";
+}
 function showPlayers(){
  var act=activeSquad();
+ if(!playerById(selPlayerId))selPlayerId=act[0].id;
+ var sel=playerById(selPlayerId);
+ var att=attendanceFor(S.week);
+ var canRelease=act.length>5&&!sel.released&&act.filter(function(x){return x.id!==sel.id&&x.positions.indexOf("GK")>=0}).length>0;
+ var releaseWhy=sel.released?"이미 방출된 선수입니다":act.length<=5?"최소 구성(5명)이라 더 방출할 수 없습니다":"GK 가능 선수가 남지 않아 방출할 수 없습니다";
  app.innerHTML='<div class="screen" style="background:linear-gradient(#F7E7C3,#FFFBF0)">'+topbar("선수 명단 ("+act.length+"명)",showOffice)
- +(act.length>=7?'<p style="font-size:21px;font-weight:800;margin:0 0 14px">7명이 됐습니다. 한 명을 방출하면 6명으로 돌아갑니다. (과거 기록·연감은 남습니다)</p>':'<p class="muted" style="font-size:20px;margin:0 0 14px">방출은 인원이 7명일 때만 가능합니다. 지금은 '+act.length+'명입니다.</p>')
- +'<div class="playerGrid">'
- +S.squad.map(function(p){
-   return '<div class="pcard" style="'+(p.released?"opacity:.55":"")+'">'+portrait(p.portrait,118)
-   +'<b>'+esc(p.name)+' <span class="muted">#'+p.num+'</span></b><span class="sub">'+p.positions.join(" / ")+(p.released?" · 방출됨":"")+'</span>'
-   +'<div style="font-size:17px;font-weight:700;margin:8px 0;min-height:44px">'+esc(p.trait)+'</div>'
-   +'<div style="font-size:17px;font-weight:800">출전 '+p.season.apps+' · 골 '+p.season.goals+' · 경고 '+p.season.yellows+' · 퇴장 '+p.season.reds+'</div>'
-   +(!p.released?'<button class="btn small danger" data-release="'+p.id+'" style="margin-top:12px" '+(act.length>=7?"":"disabled")+'>방출</button>':"")
-   +'</div>'}).join("")
- +'</div></div>';
+ +'<div class="row" style="align-items:flex-start;gap:24px">'
+ +'<div class="col" style="width:270px;gap:10px">'
+ +S.squad.map(function(pl){return '<button class="cand" data-sel="'+pl.id+'" style="'+(pl.id===sel.id?"outline:5px solid var(--yellow);":"")+(pl.released?"opacity:.5":"")+'">'+portrait(pl.portrait,46)+esc(pl.name)+' <span class="muted">'+pl.positions.join("/")+(pl.released?" · 방출":"")+'</span></button>'}).join("")
+ +'</div>'
+ +'<div style="width:360px;text-align:center">'+portrait(sel.portrait,250,sel.released?"angry":"smile")
+ +'<div class="speech" style="margin-top:16px">“'+esc(sel.released?"그동안 감사했습니다.":(att[sel.id]?att[sel.id].reason:sel.concern))+'”</div></div>'
+ +'<div class="card grow" style="padding:26px 32px"><h3 style="font-size:38px">'+esc(sel.name)+' <span class="muted" style="font-size:24px">#'+sel.num+' · '+sel.positions.join(" / ")+'</span></h3>'
+ +'<p style="font-size:22px;font-weight:800;margin:8px 0">특기: '+esc(sel.skill)+'</p>'
+ +statBars(sel)
+ +'<p style="font-size:20px;font-weight:800;margin:12px 0">'+esc(sel.trait)+'</p>'
+ +'<div class="chip">시즌 출전 '+sel.season.apps+' · 득점 '+sel.season.goals+' · 도움 '+(sel.season.assists===null?"—":sel.season.assists)+' · 경고 '+sel.season.yellows+'</div>'
+ +(carpoolNote(sel)?'<p style="font-size:19px;font-weight:800;color:#8F1D12">'+carpoolNote(sel)+'</p>':"")
+ +'<div style="margin-top:16px">'+(!sel.released?'<button class="btn small danger" id="releaseBtn" '+(canRelease?"":"disabled")+'>방출</button> '+(canRelease?'<span class="muted" style="font-size:18px;font-weight:800">명단 '+act.length+'명 → '+(act.length-1)+'명</span>':'<span class="muted" style="font-size:18px;font-weight:800">'+releaseWhy+'</span>'):"")+'</div>'
+ +'</div></div></div>';
  bindBack(showOffice);
- app.querySelectorAll("[data-release]").forEach(function(b){b.onclick=function(){
-   var p=playerById(b.dataset.release);
-   confirmModal(p.name+" 선수를 방출할까요?","명단이 7명 → 6명이 됩니다.\n과거 기록과 연감은 그대로 남습니다.","방출한다",function(){
-     p.released=true;yb("release",p.name+" 선수 방출. 국밥 한 그릇 대접하고 작별했다.");
-     if(S.lineup)S.lineup=S.lineup.map(function(id){return id===p.id?null:id});
-     curLineup=null;save();toast(p.name+" 방출 완료. 기록은 연감에 남습니다.");showPlayers();
+ app.querySelectorAll("[data-sel]").forEach(function(b){b.onclick=function(){selPlayerId=b.dataset.sel;beep(560,.06);showPlayers()}});
+ var rb=document.getElementById("releaseBtn");
+ if(rb)rb.onclick=function(){
+   confirmModal(sel.name+" 선수를 방출할까요?","명단이 "+act.length+"명 → "+(act.length-1)+"명이 됩니다."+(carpoolNote(sel)?"\n"+carpoolNote(sel):"")+"\n과거 기록과 연감은 그대로 남습니다.","방출 확정",function(){
+     sel.released=true;yb("release",sel.name+" 선수 방출. 국밥 한 그릇 대접하고 작별했다.");
+     if(S.lineup)S.lineup=S.lineup.map(function(id){return id===sel.id?null:id});
+     curLineup=null;save();toast(sel.name+" 방출 완료. 기록은 연감에 남습니다.");showPlayers();
    });
- }});
+ };
 }
 /* ===== F06 전술 ===== */
 function showTactic(){
  var editable=(S.phase==="tactic");
+ var lineup=(S.lineup||[]).map(playerById).filter(Boolean);
+ var fastest=lineup.slice().sort(function(a,b){return b.stats.spd-a.stats.spd})[0];
+ var shooter=lineup.slice().sort(function(a,b){return b.stats.shot-a.stats.shot})[0];
+ var hint=lineup.length?("힌트: "+fastest.name+"의 속도("+fastest.stats.spd+")를 살리는 역습, "+shooter.name+"의 슈팅("+shooter.stats.shot+")을 살리는 짧은 패스."):"선발을 먼저 확정하면 맞춤 힌트가 나옵니다.";
  var cards=[
-  {id:"counter",name:"역습",desc:"빼앗아서 한 번에 찌른다.",items:["우리 공격 장면 빈도 +20%","슈팅 성공률 +8%p","상대 역습 허용 +10%p"]},
-  {id:"shortpass",name:"짧은 패스",desc:"공을 돌리며 상대를 지치게 한다.",items:["패스 성공률 +15%p","공격 장면 길이 +1초","슈팅 성공률 -4%p"]}
+  {id:"counter",name:"역습",desc:"빼앗아서 한 번에 찌른다.",items:["우리 공격 장면 빈도 +20% (소유 유지 50→60%)","슈팅 성공률 +8%p","상대 역습 허용 +10%p"]},
+  {id:"shortpass",name:"짧은 패스",desc:"공을 돌리며 상대를 지치게 한다.",items:["패스 성공률 +15%p (소유 유지 50→65%)","공격 장면 길이 +1초","슈팅 성공률 -4%p"]}
  ];
  app.innerHTML='<div class="screen" style="background:linear-gradient(#DFF3E4,#FFFBF0)">'+topbar("전술 작전판",showOffice)
- +'<div class="row" style="align-items:stretch">'
- +cards.map(function(c){return '<button class="tacticCard'+(S.tactic===c.id?" sel":"")+'" data-tactic="'+c.id+'"><h3>'+c.name+'</h3><p style="font-size:22px;font-weight:800" class="muted">'+c.desc+'</p><ul style="margin:0;padding-left:26px">'
-   +c.items.map(function(i){return "<li>"+i+"</li>"}).join("")+'</ul></button>'}).join("")
- +'</div>'
- +'<div class="row" style="margin-top:24px"><span class="chip">선발: '+(S.lineup?S.lineup.map(function(id){var p=playerById(id);return p?esc(p.name):"?"}).join(" · "):"아직 없음")+'</span><span class="grow"></span>'
- +(editable?'<button class="btn primary" id="toNegotiate" style="font-size:28px">경기장으로 → 교체 협상</button>':'<span class="chip">전술은 출석 확정 뒤에 정합니다</span>')
- +'</div></div>';
+ +'<div class="row" style="align-items:flex-start;gap:26px">'
+ +'<div style="width:560px"><div class="magnetBoard">'
+ +(lineup.length?SLOT_DEFS.map(function(sd,i){var pl=lineup[i];if(!pl)return "";
+   return '<div class="magnet" style="left:'+sd.x+'%;top:'+sd.y+'%">'+portrait(pl.portrait,76)+'<span class="nm">'+sd.pos+" · "+esc(pl.name)+'</span></div>'}).join("")
+   :'<p style="position:relative;z-index:2;text-align:center;font-size:22px;font-weight:900;color:#fff;padding-top:120px">선발 확정 후 자석이 붙습니다</p>')
+ +'</div><div class="chip" style="margin-top:14px">'+esc(hint)+'</div></div>'
+ +'<div class="col grow">'
+ +cards.map(function(c){return '<button class="tacticCard'+(S.tactic===c.id?" sel":"")+'" data-tactic="'+c.id+'" '+(editable?"":"disabled")+' style="padding:20px 26px"><h3 style="font-size:34px">'+c.name+'</h3><p style="font-size:20px;font-weight:800;margin:4px 0" class="muted">'+c.desc+'</p><ul style="margin:0;padding-left:24px">'
+   +c.items.map(function(i){return "<li style=\"font-size:20px\">"+i+"</li>"}).join("")+'</ul></button>'}).join("")
+ +'<div class="row"><span class="chip">선발: '+(lineup.length?lineup.map(function(pl){return esc(pl.name)}).join(" · "):"아직 없음")+'</span><span class="grow"></span>'
+ +(editable?'<button class="btn primary" id="toNegotiate" style="font-size:26px">전술 적용 → 교체 협상</button>':'<span class="chip">전술은 출석 확정 뒤 단계에서만 바꿀 수 있어요</span>')
+ +'</div></div></div></div>';
  bindBack(showOffice);
- app.querySelectorAll("[data-tactic]").forEach(function(b){b.onclick=function(){S.tactic=b.dataset.tactic;beep(620,.07);save();showTactic()}});
+ app.querySelectorAll("[data-tactic]").forEach(function(b){b.onclick=function(){if(!editable)return;S.tactic=b.dataset.tactic;beep(620,.07);save();showTactic()}});
  var go=document.getElementById("toNegotiate");
  if(go)go.onclick=function(){S.phase="negotiate";save();showNegotiate()};
 }
@@ -449,9 +533,9 @@ function showNegotiate(){
  +'<p style="font-size:21px;font-weight:800;line-height:1.5;margin:10px 0">양쪽이 동시에 카드를 공개합니다.<br>다르면 주장 가위바위보, 이긴 쪽 제안으로 확정!<br><span class="muted">시간 초과 시 기본 2회로 자동 제출</span></p>'
  +'<div class="clockChip num" id="negoClock">8.0</div></div>'
  +'<div style="text-align:center">'+portrait("rivalCoach",190)+'<div class="chip" style="margin-top:8px">'+esc(opp.name)+' 감독</div>'
- +'<div id="oppCard" style="margin-top:12px"><span class="chip">카드 뒷면…</span></div></div></div>'
+ +'<div id="oppCard" style="margin-top:12px"><span class="chip">상대 제안: 카드 뒷면…</span></div></div></div>'
  +'<div class="row" id="propRow" style="justify-content:center;margin-top:26px">'
- +[1,2,"free"].map(function(v){return '<button class="propCard" data-prop="'+v+'">'+subsLabel(v)+'<small>'+(v==="free"?"나갔던 선수 재투입 가능":"재투입 불가")+'</small></button>'}).join("")
+ +[1,2,"free"].map(function(v){return '<button class="propCard" data-prop="'+v+'"><small style="margin:0 0 8px">내 제안</small>'+subsLabel(v)+'<small>'+(v==="free"?"나갔던 선수 재투입 가능":"재투입 불가")+'</small></button>'}).join("")
  +'</div><div id="negoResult" style="text-align:center;margin-top:18px;font-size:26px;font-weight:900"></div></div>';
  var timer=setInterval(function(){
    if(revealed){clearInterval(timer);return}
@@ -478,24 +562,34 @@ function showNegotiate(){
      finishNegotiate(mine,"양 감독이 "+subsLabel(mine)+"에 합의했다.");
    }else{
      res.innerHTML="제안이 다릅니다! 우리 "+subsLabel(mine)+" vs 상대 "+subsLabel(oppProposal)+" — 주장 가위바위보로 정합니다.";
-     setTimeout(function(){captainRps(mine,oppProposal,0)},1100);
+     setTimeout(function(){captainRps(mine,oppProposal)},1100);
    }
  }
- function captainRps(mine,theirs,draws){
-   var d=modal('<h2>주장 가위바위보</h2><p>우리 주장의 손을 골라주세요. 이긴 쪽 제안('+subsLabel(mine)+' vs '+subsLabel(theirs)+')으로 확정됩니다.'+(draws?" (무승부 "+draws+"회)":"")+'</p>'
-    +'<div class="row" style="justify-content:center;margin:20px 0">'+portrait("p2",110,"angry")+'<span style="font-size:34px;font-weight:900">VS</span>'+portrait("rivalCaptain",110,"angry")+'</div>'
+ function captainRps(mine,theirs){
+   var capId=(S.lineup&&S.lineup[1])||(S.lineup&&S.lineup[0])||"p2";
+   var cap=playerById(capId)||playerById("p2");
+   var remain=5,done=false;
+   var d=modal('<h2>주장 가위바위보</h2><p>우리 주장 '+esc(cap.name)+'의 손을 골라주세요. 이긴 쪽 제안('+subsLabel(mine)+' vs '+subsLabel(theirs)+')으로 확정됩니다. 비기면 기본 2회!</p>'
+    +'<div class="row" style="justify-content:center;margin:16px 0">'+portrait(cap.portrait,110,"angry")+'<span style="font-size:34px;font-weight:900">VS</span>'+portrait("rivalCaptain",110,"angry")+'</div>'
+    +'<div class="clockChip num" id="rpsClock" style="margin-bottom:14px">5.0</div>'
     +'<div class="row" style="justify-content:center">'+[0,1,2].map(function(k){return '<button class="rpsBtn" data-rps="'+k+'">'+handSvg(k)+RPS_NAMES[k]+'</button>'}).join("")+'</div>');
+   var timer=setInterval(function(){
+     if(done){clearInterval(timer);return}
+     remain-=0.1;var c=d.querySelector("#rpsClock");if(!c){clearInterval(timer);return}
+     c.textContent=Math.max(0,remain).toFixed(1);
+     if(remain<=0){done=true;clearInterval(timer);d.remove();toast("5초 초과! 기본 2회로 확정합니다.");finishNegotiate(2,"주장 가위바위보 시간 초과, 기본 2회로 확정됐다.")}
+   },100);
    d.querySelectorAll("[data-rps]").forEach(function(b){b.onclick=function(){
+     if(done)return;done=true;clearInterval(timer);
      var my=+b.dataset.rps,op=Math.floor(rnd()*3),w=rpsWinner(my,op);
      beep(760,.12);
+     d.querySelectorAll("[data-rps]").forEach(function(x){x.disabled=true});
      if(w===0){
-       if(draws+1>=3){d.remove();toast("3번 연속 무승부! 기본 2회로 확정합니다.");finishNegotiate(2,"주장 가위바위보 3연속 무승부, 기본 2회로 확정됐다.");return}
-       d.querySelector("p").textContent="둘 다 "+RPS_NAMES[my]+"! 무승부, 다시 갑니다.";
-       setTimeout(function(){d.remove();captainRps(mine,theirs,draws+1)},900);
+       d.querySelector("p").textContent="둘 다 "+RPS_NAMES[my]+"! 비겼으니 기본 2회로 확정합니다.";
+       setTimeout(function(){d.remove();finishNegotiate(2,"주장 가위바위보 무승부, 기본 2회로 확정됐다.")},1300);
      }else{
        var final=w>0?mine:theirs;
        d.querySelector("p").textContent="우리 "+RPS_NAMES[my]+" vs 상대 "+RPS_NAMES[op]+" — "+(w>0?"우리 주장 승리!":"상대 주장 승리…")+" 교체는 "+subsLabel(final)+"로 확정!";
-       d.querySelectorAll("[data-rps]").forEach(function(x){x.disabled=true});
        setTimeout(function(){d.remove();finishNegotiate(final,"교체 협상: 주장 가위바위보 끝에 "+subsLabel(final)+"로 확정됐다.")},1400);
      }
    }});
@@ -516,21 +610,30 @@ var ANCHORS_THEM=[{x:1118,y:226},{x:880,y:330},{x:700,y:130},{x:560,y:320},{x:34
 function startMatch(){
  if(!S.lineup||S.lineup.some(function(id){return !id})){toast("선발이 비어 있습니다. 출석부터 확인하세요.");S.phase="attendance";showAttendance();return}
  var att=attendanceFor(S.week);
- var ours=S.lineup.map(function(id,i){var p=playerById(id);return{id:id,slot:i,x:ANCHORS_US[i].x,y:ANCHORS_US[i].y,ax:ANCHORS_US[i].x,ay:ANCHORS_US[i].y,stamina:att[id].status==="late"?80:100,warnings:0,onPitch:true,argued:false,played:true}});
+ var ours=S.lineup.map(function(id,i){var p=playerById(id);return{id:id,slot:i,x:ANCHORS_US[i].x,y:ANCHORS_US[i].y,ax:ANCHORS_US[i].x,ay:ANCHORS_US[i].y,stamina:att[id].status==="maybe"?80:100,warnings:0,onPitch:true,argued:false,played:true}});
  var bench=activeSquad().filter(function(p){return att[p.id].status!=="no"&&S.lineup.indexOf(p.id)<0})
-   .map(function(p){return{id:p.id,stamina:att[p.id].status==="late"?80:100,warnings:0,gone:false,subbedOut:false}});
+   .map(function(p){return{id:p.id,stamina:att[p.id].status==="maybe"?80:100,warnings:0,gone:false,subbedOut:false}});
  var them=ANCHORS_THEM.map(function(a,i){return{x:a.x,y:a.y,ax:a.x,ay:a.y,num:[1,5,6,8,10][i],name:["상대 GK","상대 수비","상대 미드","상대 미드","상대 공격수"][i]}});
  M={clock:90,us:1,themScore:1,ours:ours,bench:bench,them:them,
    ball:{x:604,y:226,team:rnd()<0.5?"us":"them",carrier:2},
    extraBall:null,sceneT:0,sceneDur:5,paused:false,slowmo:0,windows:[65,40,15],windowIdx:0,orderOpen:false,orderUsedInWindow:false,
-   coachEjected:false,subsLeft:S.subsAllowed,incidentDone:false,incidentAt:52,stamMark:60,over:false,lastTs:0,comment:"후반전 시작! 1:1, 남은 시간 90초.",scorers:[]};
+   coachEjected:false,subsLeft:S.subsAllowed,incidentDone:false,incidentAt:52,incidentWarned:false,stamMark:60,over:false,lastTs:0,comment:"후반전 시작! 1:1, 남은 시간 90초.",
+   usedOrders:{extra:false,coach:false},goalsById:{},assistsById:{},warnById:{},redById:{},ordersById:{},playedIds:{},arguedIds:{},cooldownIds:{},crampIds:{}};
+ ours.forEach(function(o){M.playedIds[o.id]=true});
+ // 돌발 사건 대상은 선수 사정과 연결: 준호 귀가 / 민철 경련 / 성호 카풀
+ var kinds=[];
+ if(ours.some(function(o){return o.id==="p3"}))kinds.push("home");
+ if(ours.some(function(o){return o.id==="p2"}))kinds.push("cramp");
+ if(bench.some(function(b){return b.id==="p4"}))kinds.push("carpool");
+ if(!kinds.length)kinds=["cramp","home"];
+ M.incidentKind=pick(kinds);
  renderMatchShell();M.lastTs=performance.now();requestAnimationFrame(matchLoop);
 }
 function benchNames(){return M.bench.filter(function(b){return !b.gone}).map(function(b){return playerById(b.id).name+(b.subbedOut?"(교체 아웃)":"")}).join(", ")||"없음"}
 function renderMatchShell(){
  var opp=OPPONENTS[S.week];
  app.innerHTML='<div class="screen" id="matchScreen">'
- +'<div id="scorebar"><span class="scoreChip num" id="scoreChip">우리 1 : 1 '+esc(opp.name)+'</span>'
+ +'<div id="scorebar"><span class="scoreChip num" id="scoreChip">'+CLUB+' 1 : 1 '+esc(opp.name)+' · 후반</span>'
  +'<span class="clockChip num" id="clockChip">01:30</span><div id="commentary"></div></div>'
  +'<div id="pitch"><div class="mid"></div><div class="circle"></div>'
  +'<div class="goalBox" style="left:24px;border-left:none"></div><div class="goalBox" style="right:24px;border-right:none"></div>'
@@ -557,7 +660,7 @@ function refState(){
 }
 function conePoints(ref){
  var pts=[ref.x+","+ref.y];
- for(var a=-40;a<=40;a+=8){var t=ref.angle+a*Math.PI/180;pts.push((ref.x+Math.cos(t)*CONE_R)+","+(ref.y+Math.sin(t)*CONE_R))}
+ for(var a=-40;a<=40;a+=2){var t=ref.angle+a*Math.PI/180;pts.push((ref.x+Math.cos(t)*CONE_R)+","+(ref.y+Math.sin(t)*CONE_R))}
  return pts.join(" ");
 }
 function tokenHtml(x,y,color,num,name,warn){
@@ -568,17 +671,19 @@ function drawMatch(){
  var mm=String(Math.floor(Math.max(0,M.clock)/60)).padStart(2,"0"),ss=String(Math.floor(Math.max(0,M.clock)%60)).padStart(2,"0");
  var cc=document.getElementById("clockChip");if(!cc)return;
  cc.textContent=mm+":"+ss;
- document.getElementById("scoreChip").textContent="우리 "+M.us+" : "+M.themScore+" "+OPPONENTS[S.week].name;
+ document.getElementById("scoreChip").textContent=CLUB+" "+M.us+" : "+M.themScore+" "+OPPONENTS[S.week].name+" · 후반";
  document.getElementById("commentary").textContent=M.comment;
  var ref=refState();
  document.getElementById("conePoly").setAttribute("points",conePoints(ref));
  var html="";
  M.them.forEach(function(t,i){html+=tokenHtml(t.x,t.y,i===0?"#7C3AED":"#F97316",t.num,t.name,false)});
  M.ours.forEach(function(o){if(!o.onPitch)return;var p=playerById(o.id);
-   html+=tokenHtml(o.x,o.y,o.slot===0?"#E8A90C":"#0E6B6E",p.num,p.name+(o.stamina<30?" · 지침":""),o.warnings>0)});
+   html+=tokenHtml(o.x,o.y,o.resting?"#8AA88F":o.slot===0?"#E8A90C":"#0E6B6E",p.num,p.name+(o.resting?" · 휴식 중":o.stamina<30?" · 지침":""),o.warnings>0)});
+ M.bench.filter(function(b){return !b.gone}).forEach(function(b,i){var p=playerById(b.id);
+   html+=tokenHtml(360+i*96,PITCH_H-34,"#5B8C7A",p.num,p.name+(b.subbedOut?"(아웃)":"(벤치)"),b.warnings>0)});
  html+=tokenHtml(ref.x,ref.y,"#222","심","심판",false);
  // 감독: 하단 터치라인 밖(벤치 줄 위쪽 가장자리)
- html+=tokenHtml(150,PITCH_H-16,M.coachEjected?"#999":"#14532D","감",M.coachEjected?"감독(퇴장)":"감독",false);
+ html+=tokenHtml(150,PITCH_H-40,M.coachEjected?"#999":"#14532D","감",M.coachEjected?"감독(퇴장)":"감독",false);
  document.getElementById("tokens").innerHTML=html;
  var b=document.getElementById("ballEl");b.style.left=M.ball.x+"px";b.style.top=M.ball.y+"px";
  var eb=document.getElementById("extraBallEl");
@@ -586,14 +691,17 @@ function drawMatch(){
  document.getElementById("benchNames").textContent=benchNames();
  document.getElementById("subsLeft").textContent=M.subsLeft==="free"?"자유":M.subsLeft+"회 남음";
  document.getElementById("coachChip").textContent=M.coachEjected?"감독 퇴장! 지시 잠김 (교체는 가능)":"감독: 터치라인 밖 대기 중";
- var benchAvail=M.bench.some(function(x){return !x.gone&&!x.subbedOut});
+ var benchAvail=M.bench.some(function(x){return !x.gone}); // 교체 아웃도 벤치에서 여분 공 투입 가능
  app.querySelectorAll("[data-order]").forEach(function(btn){
    var kind=btn.dataset.order;
    var dis=!M.orderOpen||M.coachEjected||M.paused;
-   if(kind==="extra"&&!benchAvail)dis=true;
+   if(kind==="extra"&&(!benchAvail||M.usedOrders.extra))dis=true;
+   if(kind==="coach"&&M.usedOrders.coach)dis=true;
    btn.disabled=dis;
    btn.classList.toggle("live",M.orderOpen&&!dis);
-   if(kind==="extra")btn.querySelector("small").textContent=benchAvail?"벤치가 여분 공 투입 · 무득점":"벤치 없음 — 사용 불가";
+   if(kind==="shirt")btn.querySelector("small").textContent="들키면 수행 선수 경고 · 상대 프리킥";
+   if(kind==="extra")btn.querySelector("small").textContent=M.usedOrders.extra?"팀당 1회 사용 완료":benchAvail?"벤치가 여분 공 투입 · 무득점 · 팀당 1회":"벤치 없음 — 사용 불가";
+   if(kind==="coach")btn.querySelector("small").textContent=M.usedOrders.coach?"팀당 1회 사용 완료":"들키면 감독 퇴장 · 지시 잠금 · 팀당 1회";
    if(M.coachEjected)btn.querySelector("small").textContent="감독 퇴장으로 잠김";
  });
  document.getElementById("subBtn").disabled=M.paused||(M.subsLeft!=="free"&&M.subsLeft<=0);
@@ -614,11 +722,20 @@ function matchLoop(ts){
    var clockDt=dt*1.25*rate;
    M.clock-=clockDt;
    // 개입 창 보장: 65/40/15초 지점
-   if(M.windowIdx<M.windows.length&&M.clock<=M.windows[M.windowIdx]){
+   if(M.windowIdx<M.windows.length&&M.clock<=M.windows[M.windowIdx]-12&&M.ball.team!=="them"&&M.slowmo<=0){
+     newScene("them");M.comment="상대가 역습을 시작합니다…";
+   }
+   if(M.windowIdx<M.windows.length&&M.clock<=M.windows[M.windowIdx]&&M.ball.team==="them"){
      M.windowIdx++;M.slowmo=3;M.orderOpen=true;M.orderUsedInWindow=false;
-     M.comment=M.ball.team==="them"?"상대 공격 위기! 슬로모션 — 심판 시야(노란 부채꼴)를 보고 지시하세요!":"우리 찬스! 슬로모션 — 심판 시야를 피해 지시하세요!";
+     M.cooldownIds={}; // 실랑이 승리 선수는 이 창부터 실랑이 없이 교체 가능
+     M.comment="상대 공격 위기! 슬로모션 — 심판 시야(노란 부채꼴)를 보고 지시하세요!";
      beep(440,.18,"triangle");
    }
+   if(!M.incidentDone&&!M.incidentWarned&&M.clock<=M.incidentAt+5){
+     M.incidentWarned=true;
+     M.comment=M.incidentKind==="home"?"준호가 자꾸 시계를 봅니다… 9시 반이 가까워요.":M.incidentKind==="cramp"?"민철이 다리를 주무릅니다… 경련 조짐이 보여요.":"성호가 카풀 차 키를 만지작거립니다…";
+   }
+   M.ours.forEach(function(o){if(o.resting){o.restT-=dt;if(o.restT<=0){o.resting=false;o.stamina=Math.max(o.stamina,55);delete M.crampIds[o.id];M.comment=playerById(o.id).name+" 휴식 후 복귀! 교체 차감 없음.";drawMatch()}}});
    // 돌발 사건 1개 (개입 창과 비겹침: 52초, 창은 65/40/15)
    if(!M.incidentDone&&M.clock<=M.incidentAt&&M.slowmo<=0){M.incidentDone=true;openIncident();drawMatch();requestAnimationFrame(matchLoop);return}
    if(M.clock<=M.stamMark&&M.stamMark>0){M.stamMark-=30;M.ours.forEach(function(o){if(o.onPitch)o.stamina=Math.max(0,o.stamina-8)})}
@@ -669,75 +786,111 @@ function resolveScene(){
  else{goalP=0.28+(S.tactic==="counter"?0.10:0)+(rival?0.08:0)+tired}
  var roll=rnd();
  if(roll<goalP){
-   if(atkUs){M.us++;var scorers=M.ours.filter(function(o){return o.onPitch&&o.slot!==0});var sc=pick(scorers);sc.goals=(sc.goals||0)+1;
-     M.comment="골! "+playerById(sc.id).name+" 선수의 슈팅이 골망을 흔듭니다!";bigEvent("GOAL!");beep(880,.3,"square");setTimeout(function(){beep(1174,.35,"square")},160);
-     yb("goal",S.week+"주차 "+OPPONENTS[S.week].name+"전, "+playerById(sc.id).name+" 골! ("+M.us+":"+M.themScore+")");
+   if(atkUs){M.us++;var scorers=M.ours.filter(function(o){return o.onPitch&&!o.resting&&o.slot!==0});
+     var tot=scorers.reduce(function(t,o){return t+playerById(o.id).stats.shot},0),roll2=rnd()*tot,sc=scorers[0];
+     for(var si=0;si<scorers.length;si++){roll2-=playerById(scorers[si].id).stats.shot;if(roll2<=0){sc=scorers[si];break}}
+     M.goalsById[sc.id]=(M.goalsById[sc.id]||0)+1;
+     var helpers=scorers.filter(function(o){return o.id!==sc.id});
+     var helper=helpers.length?pick(helpers):null;
+     if(helper)M.assistsById[helper.id]=(M.assistsById[helper.id]||0)+1;
+     M.comment="골! "+playerById(sc.id).name+" 선수의 슈팅이 골망을 흔듭니다!"+(helper?" ("+playerById(helper.id).name+" 도움)":"");bigEvent("GOAL!");beep(880,.3,"square");setTimeout(function(){beep(1174,.35,"square")},160);
+     yb("goal",S.week+"주차 "+OPPONENTS[S.week].name+"전, "+playerById(sc.id).name+" 골!"+(helper?" ("+playerById(helper.id).name+" 도움)":"")+" ("+M.us+":"+M.themScore+")");
    }else{M.themScore++;M.comment="상대 골… 수비 뒷공간이 열렸습니다.";bigEvent("실점","#FF9A8A");beep(220,.3,"sawtooth");
      yb("goal",S.week+"주차 "+OPPONENTS[S.week].name+"전 실점. ("+M.us+":"+M.themScore+")");}
    newScene(atkUs?"them":"us");
  }else if(roll<goalP+0.34){
-   M.comment=atkUs?"상대 GK 선방! 아깝습니다.":"우리 GK 선방! 민수가 몸을 던졌습니다.";
+   var gk=M.ours.find(function(o){return o.slot===0&&o.onPitch});
+   M.comment=atkUs?"상대 GK 선방! 아깝습니다.":"우리 GK 선방! "+(gk?playerById(gk.id).name:"GK")+"가 몸을 던졌습니다.";
    beep(520,.12);newScene(atkUs?"them":"us");
  }else{
    // 패스/가로채기: 짧은 패스는 우리 소유 유지 확률 +, 역습은 우리 공격 빈도 +
-   var keepUs=S.tactic==="shortpass"?0.62:(S.tactic==="counter"?0.58:0.5);
+   var keepUs=S.tactic==="shortpass"?0.65:(S.tactic==="counter"?0.60:0.50); // 표기 수치와 동일: 패스 +15%p / 공격 빈도 +20%
    var next=atkUs?(rnd()<keepUs?"us":"them"):(rnd()<keepUs?"us":"them");
    M.comment=next==="us"?(atkUs?"짧은 패스로 계속 몰아붙입니다.":"가로챘습니다! 우리 공격으로 전환!"):(atkUs?"패스가 끊겼습니다. 상대 역습!":"상대가 공을 돌리며 전진합니다.");
    newScene(next);
  }
 }
-/* 지시 3종: 입력 순간 스냅샷, 화면 부채꼴과 동일 기하 판정 */
+/* 지시 3종: 입력 순간 스냅샷, 화면 부채꼴과 동일 기하 판정. 공 하나 더/내가 간다 팀당 1회 */
+function benchTokenPos(b){
+ var idx=M.bench.filter(function(x){return !x.gone}).indexOf(b);
+ return{x:360+Math.max(0,idx)*96,y:PITCH_H-34};
+}
 function doOrder(kind){
  if(!M||!M.orderOpen||M.coachEjected||M.paused)return;
+ if((kind==="extra"&&M.usedOrders.extra)||(kind==="coach"&&M.usedOrders.coach)){toast("팀당 한 번만 쓸 수 있는 지시입니다.");return}
  var ref=refState();
  var performer=null,performerPos=null,label="";
  if(kind==="shirt"){
    var c=carrierPos();
-   var field=M.ours.filter(function(o){return o.onPitch&&o.slot!==0});
+   var field=M.ours.filter(function(o){return o.onPitch&&!o.resting&&o.slot!==0});
    if(!field.length)return;
    performer=field.reduce(function(a,b){return Math.hypot(a.x-c.x,a.y-c.y)<Math.hypot(b.x-c.x,b.y-c.y)?a:b});
    performerPos={x:performer.x,y:performer.y};label=playerById(performer.id).name;
  }else if(kind==="extra"){
-   var b=M.bench.find(function(x){return !x.gone&&!x.subbedOut});
+   var b=M.bench.find(function(x){return !x.gone});
    if(!b){toast("벤치 선수가 없어 '공 하나 더'를 쓸 수 없습니다.");return}
-   performer=b;performerPos={x:320,y:PITCH_H-8};label=playerById(b.id).name+"(벤치)";
-   M.extraBall={x:320,y:PITCH_H-20,vx:520,vy:-150,t:2.2}; // 여분 공: 골라인 넘어도 무득점
+   performer=b;performerPos=benchTokenPos(b);label=playerById(b.id).name+"(벤치)";
+   M.extraBall={x:performerPos.x,y:performerPos.y-14,vx:520,vy:-150,t:2.2}; // 여분 공: 골라인 넘어도 무득점
  }else{
-   performerPos={x:150,y:PITCH_H-16};label="감독";
+   performerPos={x:150,y:PITCH_H-40};label="감독";
  }
+ if(kind==="extra")M.usedOrders.extra=true;
+ if(kind==="coach")M.usedOrders.coach=true;
  var caught=inConeCalc(ref,performerPos,CONE_R);
  M.orderOpen=false;M.orderUsedInWindow=true;M.slowmo=0;
  if(caught){
    beep(196,.4,"sawtooth");
    if(kind==="coach"){
      M.coachEjected=true;bigEvent("감독 퇴장!","#FF9A8A");
-     M.comment="들켰다! 감독이 선을 넘어 퇴장당했습니다. 남은 경기 지시 잠금 (교체는 가능).";
+     M.comment="들켰다! 감독이 선을 넘어 퇴장당했습니다. 남은 경기 지시 잠금 (교체는 자동 처리, 실랑이 없음).";
      yb("order",S.week+"주차 경기, 감독이 터치라인을 넘어 퇴장당했다. 이후 지시 잠금.");
+   }else if(kind==="extra"){
+     bigEvent("들켰다!","#FF9A8A");
+     M.comment="들켰다! 여분 공이 회수되고 상대 프리킥으로 이어집니다.";
+     yb("order",S.week+"주차 경기, 여분 공 투입이 심판에게 들켰다. 상대 프리킥.");
    }else{
      performer.warnings++;
      var p=playerById(performer.id);
+     M.warnById[performer.id]=(M.warnById[performer.id]||0)+1;
      if(performer.warnings>=2){
        bigEvent("퇴장!","#FF9A8A");
-       M.comment="들켰다! "+p.name+" 경고 누적 2장, 퇴장! 인원 부족으로 진행합니다(교체로 못 메움).";
+       M.comment="들켰다! "+p.name+" 경고 누적 2장, 퇴장! 상대 프리킥, 인원 부족으로 진행합니다(교체로 못 메움).";
        yb("red",S.week+"주차 경기, "+p.name+" 경고 2장으로 퇴장.");
-       if(kind==="shirt")performer.onPitch=false;else performer.gone=true;
-       p.season.reds++;p.season.yellows+=1;
+       M.redById[performer.id]=(M.redById[performer.id]||0)+1;
+       performer.onPitch=false;
      }else{
        bigEvent("경고!","#FFD93B");
-       M.comment="들켰다! "+p.name+"에게 경고 1장. 한 장 더 받으면 퇴장입니다.";
+       M.comment="들켰다! "+p.name+"에게 경고 1장, 상대 프리킥입니다. 한 장 더 받으면 퇴장입니다.";
        yb("yellow",S.week+"주차 경기, "+p.name+" 경고 1장 (지시가 심판에게 들킴).");
-       p.season.yellows+=1;
      }
    }
-   newScene("them");
+   newScene("them");M.sceneDur=3.5; // 상대 프리킥 장면
  }else{
    beep(784,.18,"triangle");
-   if(kind!=="coach")playerById(performer.id).season.ordersOk+=1;
+   if(kind!=="coach")M.ordersById[performer.id]=(M.ordersById[performer.id]||0)+1;
    if(kind==="shirt"){M.comment="성공! "+label+"이(가) 옷자락을 잡아 상대 공격을 끊었습니다. 심판은 못 봤습니다.";yb("order",S.week+"주차 경기, 옷자락 잡기 성공 — 상대 공격 무산.");newScene("us")}
-   else if(kind==="extra"){M.comment="성공! 여분 공 투입에 상대가 혼란에 빠졌습니다. (여분 공은 골라인을 넘어도 무득점)";yb("order",S.week+"주차 경기, 여분 공 투입 성공. 여분 공은 무득점 처리.");newScene("us")}
+   else if(kind==="extra"){
+     // 키퍼 두 공 거리 비교: 여분 공이 상대 GK에 더 가까우면 속고, 비슷하면 진짜 공을 고른다
+     var gkThem=M.them[0];
+     var extraEnd={x:performerPos.x+520*1.4,y:performerPos.y-150*1.4};
+     var dExtra=Math.hypot(extraEnd.x-gkThem.x,extraEnd.y-gkThem.y);
+     var dReal=Math.hypot(M.ball.x-gkThem.x,M.ball.y-gkThem.y);
+     if(Math.abs(dExtra-dReal)<70){
+       M.comment="여분 공 투입! 하지만 상대 GK가 진짜 공을 골랐습니다. 상대 공격이 계속됩니다.";
+       yb("order",S.week+"주차 경기, 여분 공 투입 — 상대 GK가 진짜 공을 골랐다.");
+       newScene("them");
+     }else if(dExtra<dReal){
+       M.comment="성공! 상대 GK가 여분 공에 속아 뛰어나갔습니다. 우리 소유로 전환! (여분 공은 골라인을 넘어도 무득점)";
+       yb("order",S.week+"주차 경기, 여분 공 투입 성공 — 상대 GK가 속았다. 여분 공은 무득점 처리.");
+       newScene("us");
+     }else{
+       M.comment="여분 공이 너무 멀어 상대 GK가 속지 않았습니다. 상대 공격이 계속됩니다.";
+       yb("order",S.week+"주차 경기, 여분 공 투입 — 상대 GK가 속지 않았다.");
+       newScene("them");
+     }
+   }
    else{M.comment="성공! 감독이 직접 들어가 공격을 끊고 우리 찬스를 만들었습니다!";yb("order",S.week+"주차 경기, 감독이 직접 들어가 찬스를 만들었다.");
      newScene("us");M.sceneDur=3; // 찬스 장면 보장(짧게 해소)
-     if(rnd()<0.55){/* 다음 장면 골 확률은 엔진이 처리, 찬스 보장만 */}
    }
  }
  drawMatch();
@@ -750,10 +903,10 @@ function openSubstitution(){
  if(!benchAvail.length){toast("투입할 벤치 선수가 없습니다."+(M.subsLeft==="free"?"":" (재투입은 자유 교체에서만)"));return}
  M.paused=true;drawMatch();
  var outSel=null,inSel=null;
- var d=modal('<h2>선수 교체</h2><p>나갈 선수와 들어갈 선수를 고르세요. 남은 교체: '+(M.subsLeft==="free"?"자유":M.subsLeft+"회")+(M.subsLeft==="free"?" (재투입 가능)":" (재투입 불가)")+'</p>'
+ var d=modal('<h2>선수 교체</h2><p>나갈 선수와 들어갈 선수를 고르세요. 남은 교체: '+(M.subsLeft==="free"?"자유":M.subsLeft+"회")+(M.subsLeft==="free"?" (재투입 가능)":" (재투입 불가)")+(M.coachEjected?"<br>감독 퇴장 상태: 실랑이 없이 자동 처리됩니다.":"")+'</p>'
   +'<h3 style="margin:16px 0 8px;font-size:24px">나갈 선수</h3><div class="row" id="outRow" style="justify-content:center;flex-wrap:wrap">'
-  +M.ours.filter(function(o){return o.onPitch}).map(function(o){var p=playerById(o.id);
-    return '<button class="cand" data-out="'+o.id+'" '+(o.argued?"disabled title='실랑이 끝남'":"")+'>'+portrait(p.portrait,46)+esc(p.name)+' <span class="muted">체력 '+Math.round(o.stamina)+(o.argued?" · 실랑이 끝남":"")+'</span></button>'}).join("")
+  +M.ours.filter(function(o){return o.onPitch}).map(function(o){var p=playerById(o.id);var cool=M.cooldownIds[o.id];
+    return '<button class="cand" data-out="'+o.id+'" '+(cool?"disabled title='다음 개입 창 후 교체 가능'":"")+'>'+portrait(p.portrait,46)+esc(p.name)+' <span class="muted">체력 '+Math.round(o.stamina)+(cool?" · 조금만 더 뛰는 중":M.crampIds[o.id]?" · 경련":"")+'</span></button>'}).join("")
   +'</div><h3 style="margin:16px 0 8px;font-size:24px">들어갈 선수</h3><div class="row" id="inRow" style="justify-content:center;flex-wrap:wrap">'
   +benchAvail.map(function(b){var p=playerById(b.id);return '<button class="cand" data-in="'+b.id+'">'+portrait(p.portrait,46)+esc(p.name)+' <span class="muted">'+p.positions.join("/")+(b.subbedOut?" · 재투입":"")+'</span></button>'}).join("")
   +'</div><div class="row" style="justify-content:center;margin-top:22px"><button class="btn" id="subCancel">취소</button><button class="btn primary" id="subGo" disabled>교체 실행</button></div>');
@@ -767,7 +920,6 @@ function openSubstitution(){
  d.querySelector("#subCancel").onclick=function(){d.remove();M.paused=false;M.lastTs=performance.now();drawMatch()};
  d.querySelector("#subGo").onclick=function(){
    var out=M.ours.find(function(o){return o.id===outSel});
-   // GK 슬롯은 GK 가능 선수만
    if(out.slot===0&&playerById(inSel).positions.indexOf("GK")<0){toast("GK 자리에는 GK 가능 선수만 들어갈 수 있습니다.");return}
    d.remove();
    maybeArgue(out,inSel);
@@ -775,213 +927,286 @@ function openSubstitution(){
 }
 function maybeArgue(out,inId){
  var p=playerById(out.id);
- if(out.argued||rnd()>=argueChance(out.stamina)){
+ // 실랑이 제외: 이미 실랑이한 선수 / 경련 / 감독 퇴장 후 자동 교체
+ if(M.arguedIds[out.id]||M.crampIds[out.id]||M.coachEjected||rnd()>=argueChance(out.stamina)){
    toast(p.name+': "나갈래요." 순순히 교체됩니다.');
    yb("sub",S.week+"주차 경기, "+p.name+" → "+playerById(inId).name+" 교체.");
    executeSub(out,inId);return;
  }
- // 실랑이: 한 선수 한 경기 한 번
+ var inP=playerById(inId);
  var d=modal('<h2>6-2 · 선수 교체 실랑이</h2>'
-  +'<div class="row" style="justify-content:center;margin:14px 0">'+portrait(p.portrait,130,"angry")+'</div>'
-  +'<p>'+esc(p.name)+': "감독님, 조금만 더요… 아직 뛸 수 있어요!"<br>가위바위보로 정합시다. 감독이 이기면 교체, 지거나 비기면 선수 잔류(교체 횟수 소모 없음).</p>'
+  +'<div class="row" style="justify-content:center;align-items:flex-start;gap:30px;margin:14px 0">'
+  +'<div style="text-align:center">'+portrait(p.portrait,130,"angry")+'<div class="speech" style="margin-top:10px">조금만 더!</div></div>'
+  +'<span style="font-size:34px;font-weight:900;padding-top:50px">VS</span>'
+  +'<div style="text-align:center">'+portrait(inP.portrait,130,"smile")+'<div class="speech" style="margin-top:10px">제가 들어갈게요!</div></div></div>'
+  +'<p>'+esc(p.name)+': "감독님, 조금만 더요… 아직 뛸 수 있어요!"<br>가위바위보로 정합시다. 감독이 이기면 교체, 지거나 비기면 선수 잔류(교체 횟수 소모 없음). 잔류하면 다음 개입 창까지 조금 더 뛰고, 그 뒤엔 실랑이 없이 교체할 수 있습니다.</p>'
   +'<div class="row" style="justify-content:center;margin-top:18px">'+[0,1,2].map(function(k){return '<button class="rpsBtn" data-rps="'+k+'">'+handSvg(k)+RPS_NAMES[k]+'</button>'}).join("")+'</div>');
  d.querySelectorAll("[data-rps]").forEach(function(b){b.onclick=function(){
    var my=+b.dataset.rps,op=Math.floor(rnd()*3),w=rpsWinner(my,op);
-   out.argued=true;beep(760,.12);
+   M.arguedIds[out.id]=true;beep(760,.12);
    d.querySelectorAll("[data-rps]").forEach(function(x){x.disabled=true});
    if(w>0){
      d.querySelector("p").textContent="감독 "+RPS_NAMES[my]+" vs "+p.name+" "+RPS_NAMES[op]+" — 감독 승리! 교체 실행.";
-     yb("sub",S.week+"주차 경기, "+p.name+"와 실랑이 끝에 교체 성사 ("+playerById(inId).name+" 투입).");
+     yb("sub",S.week+"주차 경기, "+p.name+"와 실랑이 끝에 교체 성사 ("+inP.name+" 투입).");
      setTimeout(function(){d.remove();executeSub(out,inId)},1200);
    }else{
-     d.querySelector("p").textContent="감독 "+RPS_NAMES[my]+" vs "+p.name+" "+RPS_NAMES[op]+" — "+(w===0?"무승부":"선수 승리")+"! "+p.name+" 잔류, 교체 횟수 소모 없음. (이 선수와 실랑이는 이번 경기 끝)";
+     M.cooldownIds[out.id]=true; // 다음 개입 창까지 잔류, 그 뒤 실랑이 없이 교체 가능
+     d.querySelector("p").textContent="감독 "+RPS_NAMES[my]+" vs "+p.name+" "+RPS_NAMES[op]+" — "+(w===0?"무승부":"선수 승리")+"! "+p.name+" 잔류, 교체 횟수 소모 없음. 다음 개입 창 후에는 실랑이 없이 교체할 수 있습니다.";
      yb("sub",S.week+"주차 경기, "+p.name+"가 실랑이에서 이겨 잔류했다.");
      setTimeout(function(){d.remove();M.paused=false;M.lastTs=performance.now();M.comment=p.name+" 선수, 조금만 더 뜁니다.";drawMatch()},1500);
    }
  }});
 }
-function executeSub(out,inId){
+function executeSub(out,inId,opts){
+ opts=opts||{};
  var benchEntry=M.bench.find(function(b){return b.id===inId});
  var inPlayer=playerById(inId);
- // 나간 선수는 벤치로(자유 교체에서만 재투입 가능 표시)
+ var outId=out.id;
  M.bench=M.bench.filter(function(b){return b.id!==inId});
- M.bench.push({id:out.id,stamina:out.stamina,warnings:out.warnings,gone:false,subbedOut:true});
+ // 나간 선수는 벤치로. 강제 이탈(귀가)은 gone이라 재투입 불가
+ M.bench.push({id:outId,stamina:out.stamina,warnings:out.warnings,gone:!!opts.goneOut,subbedOut:true});
  out.id=inId;out.stamina=benchEntry?benchEntry.stamina:100;out.warnings=benchEntry?benchEntry.warnings:0;
- out.argued=false;out.played=true;out.onPitch=true;
+ out.played=true;out.onPitch=true;out.resting=false;
  out.x=out.ax;out.y=out.ay;
+ M.playedIds[inId]=true;
+ delete M.crampIds[outId];
  if(M.subsLeft!=="free")M.subsLeft--;
  M.comment="교체! "+inPlayer.name+" 투입 (체력 "+Math.round(out.stamina)+"). 남은 교체 "+(M.subsLeft==="free"?"자유":M.subsLeft+"회")+".";
  beep(700,.12);
  M.paused=false;M.lastTs=performance.now();drawMatch();
 }
-/* F10 돌발 사건 1개 */
+/* F10 돌발 사건 1개: 대상은 선수 사정과 연결 */
 function openIncident(){
  M.paused=true;
  var onPitch=M.ours.filter(function(o){return o.onPitch&&o.slot!==0});
  var benchAvail=M.bench.filter(function(b){return !b.gone&&!b.subbedOut});
- var cands=["cramp","home"];if(benchAvail.length)cands.push("carpool");
- var kind=pick(cands);
- var target,title,body,btnLabel="확인";
- if(kind==="cramp"){target=pick(onPitch);title="돌발! 다리 경련";
-   body=playerById(target.id).name+" 선수가 다리를 붙잡고 주저앉았습니다.\n체력이 즉시 -40 됩니다. 교체를 권합니다.";}
- else if(kind==="home"){target=pick(onPitch);title="돌발! 급한 귀가";
-   body=playerById(target.id).name+" 선수: \"감독님, 집에 급한 일이 생겼어요!\"\n강제 이탈합니다. 실랑이는 없습니다.";btnLabel="보내주기";}
- else{var b=pick(benchAvail);target=b;title="돌발! 카풀 귀가";
-   body="벤치의 "+playerById(b.id).name+" 선수가 카풀 차를 타고 먼저 귀가합니다.\n벤치에서 빠집니다 ('공 하나 더' 수행자 상실 가능).";}
+ var kind=M.incidentKind||"cramp";
+ var target=null;
+ if(kind==="home")target=M.ours.find(function(o){return o.id==="p3"&&o.onPitch})||pick(onPitch);
+ else if(kind==="cramp")target=M.ours.find(function(o){return o.id==="p2"&&o.onPitch})||pick(onPitch);
+ else{target=M.bench.find(function(b){return b.id==="p4"&&!b.gone})||benchAvail[0];if(!target){kind="cramp";target=pick(onPitch)}}
  var tp=playerById(target.id);
- var d=modal('<h2>'+title+'</h2><div class="row" style="justify-content:center;margin:12px 0">'+portrait(tp.portrait,120,"wow")+'</div><p>'+esc(body)+'</p>'
-  +'<div class="row" style="justify-content:center;margin-top:22px"><button class="btn primary" id="incOk">'+btnLabel+'</button></div>');
+ var title,body;
+ if(kind==="cramp"){title="돌발! 다리 경련";body=tp.name+" 선수가 다리를 붙잡고 주저앉았습니다.\n즉시 교체하거나, 잠시 휴식 후 복귀할 수 있습니다. (휴식 복귀는 교체 차감 없음)"}
+ else if(kind==="home"){title="돌발! 9시 반 귀가";body=tp.name+": \"감독님, 9시 반이에요. 저 가야 해요!\"\n강제 이탈합니다. 실랑이는 없고, 돌아오지 않습니다."}
+ else{title="돌발! 카풀 귀가";body="벤치의 "+tp.name+" 선수가 카풀 차를 타고 먼저 귀가합니다.\n벤치에서 빠집니다 ('공 하나 더' 수행자 상실 가능)."}
  beep(330,.25,"triangle");
- d.querySelector("#incOk").onclick=function(){
-   d.remove();
-   if(kind==="cramp"){target.stamina=Math.max(0,target.stamina-40);M.comment=tp.name+" 경련! 체력 "+Math.round(target.stamina)+". 교체 버튼으로 바꿀 수 있습니다.";
-     yb("incident",S.week+"주차 경기, "+tp.name+" 다리 경련 (체력 -40).");}
-   else if(kind==="carpool"){target.gone=true;M.comment=tp.name+" 카풀로 먼저 귀가했습니다.";
-     yb("incident",S.week+"주차 경기, 벤치 "+tp.name+" 카풀로 먼저 귀가.");}
-   else{
-     yb("incident",S.week+"주차 경기, "+tp.name+" 급한 사정으로 강제 이탈.");
-     var canSub=benchAvail.length&&(M.subsLeft==="free"||M.subsLeft>0);
-     if(canSub){
-       var inB=benchAvail[0];
-       var d2=modal('<h2>빈자리를 메울까요?</h2><p>벤치의 '+esc(playerById(inB.id).name)+' 선수를 투입할 수 있습니다. (교체 횟수 소모, 실랑이 없음)</p>'
-        +'<div class="row" style="justify-content:center;margin-top:22px"><button class="btn" id="incNo">인원 부족으로 진행</button><button class="btn primary" id="incYes">교체 투입</button></div>');
-       d2.querySelector("#incNo").onclick=function(){d2.remove();target.onPitch=false;M.comment=tp.name+" 이탈. 인원 부족으로 진행합니다.";resumeMatch()};
-       d2.querySelector("#incYes").onclick=function(){d2.remove();executeSub(target,inB.id);M.comment=tp.name+" 이탈, "+playerById(inB.id).name+" 긴급 투입!";drawMatch()};
-       return;
-     }
-     target.onPitch=false;M.comment=tp.name+" 이탈. 교체 자원이 없어 인원 부족으로 진행합니다.";
+ function resumeMatch(){M.paused=false;M.lastTs=performance.now();drawMatch()}
+ if(kind==="cramp"){
+   M.crampIds[target.id]=true;
+   var canSub=benchAvail.length&&(M.subsLeft==="free"||M.subsLeft>0);
+   var d=modal('<h2>'+title+'</h2><div class="row" style="justify-content:center;margin:12px 0">'+portrait(tp.portrait,120,"wow")+'</div><p>'+esc(body)+'</p>'
+    +'<div class="row" style="justify-content:center;margin-top:22px"><button class="btn" id="incRest">잠시 휴식 후 복귀 (차감 없음)</button>'
+    +'<button class="btn primary" id="incSub" '+(canSub?"":"disabled")+'>즉시 교체'+(canSub?"":" (교체 자원 없음)")+'</button></div>');
+   d.querySelector("#incRest").onclick=function(){d.remove();
+     target.stamina=Math.max(0,target.stamina-20);target.resting=true;target.restT=8;
+     M.comment=tp.name+" 경련! 8초 휴식 후 복귀합니다 (교체 차감 없음).";
+     yb("incident",S.week+"주차 경기, "+tp.name+" 다리 경련 — 휴식 후 복귀.");resumeMatch()};
+   var sb=d.querySelector("#incSub");
+   if(sb)sb.onclick=function(){d.remove();
+     yb("incident",S.week+"주차 경기, "+tp.name+" 다리 경련 — 즉시 교체.");
+     executeSub(target,benchAvail[0].id);M.comment=tp.name+" 경련으로 교체, "+playerById(benchAvail[0].id).name+" 투입! (실랑이 없음)";drawMatch()};
+   return;
+ }
+ var d2=modal('<h2>'+title+'</h2><div class="row" style="justify-content:center;margin:12px 0">'+portrait(tp.portrait,120,"wow")+'</div><p>'+esc(body)+'</p>'
+  +'<div class="row" style="justify-content:center;margin-top:22px"><button class="btn primary" id="incOk">'+(kind==="home"?"보내주기":"확인")+'</button></div>');
+ d2.querySelector("#incOk").onclick=function(){
+   d2.remove();
+   if(kind==="carpool"){target.gone=true;M.comment=tp.name+" 카풀로 먼저 귀가했습니다.";
+     yb("incident",S.week+"주차 경기, 벤치 "+tp.name+" 카풀로 먼저 귀가.");resumeMatch();return}
+   yb("incident",S.week+"주차 경기, "+tp.name+" 9시 반 귀가로 강제 이탈.");
+   var canSub2=benchAvail.length&&(M.subsLeft==="free"||M.subsLeft>0);
+   if(canSub2){
+     var inB=benchAvail[0];
+     var d3=modal('<h2>빈자리를 메울까요?</h2><p>벤치의 '+esc(playerById(inB.id).name)+' 선수를 투입할 수 있습니다. (교체 횟수 소모, 실랑이 없음)</p>'
+      +'<div class="row" style="justify-content:center;margin-top:22px"><button class="btn" id="incNo">인원 부족으로 진행</button><button class="btn primary" id="incYes">교체 투입</button></div>');
+     d3.querySelector("#incNo").onclick=function(){d3.remove();target.onPitch=false;
+       M.bench.push({id:target.id,stamina:target.stamina,warnings:target.warnings,gone:true,subbedOut:true});
+       M.comment=tp.name+" 귀가. 인원 부족으로 진행합니다.";resumeMatch()};
+     d3.querySelector("#incYes").onclick=function(){d3.remove();executeSub(target,inB.id,{goneOut:true});
+       M.comment=tp.name+" 귀가, "+playerById(inB.id).name+" 긴급 투입!";drawMatch()};
+     return;
    }
+   target.onPitch=false;
+   M.bench.push({id:target.id,stamina:target.stamina,warnings:target.warnings,gone:true,subbedOut:true});
+   M.comment=tp.name+" 귀가. 교체 자원이 없어 인원 부족으로 진행합니다.";
    resumeMatch();
  };
- function resumeMatch(){M.paused=false;M.lastTs=performance.now();drawMatch()}
 }
-/* 경기 종료: 결과 1회 집계 */
+/* 경기 종료: 결과 1회 집계 (골·도움·경고는 선수 단위) */
 function endMatch(){
  M.over=true;beep(990,.4,"square");
  var matchId=S.seasonNo+"-"+S.week;
  var opp=OPPONENTS[S.week];
  if(!S.matchResultApplied[matchId]){
    S.matchResultApplied[matchId]=true;
-   M.ours.forEach(function(o){if(o.played)playerById(o.id).season.apps+=1;if(o.goals)playerById(o.id).season.goals+=o.goals});
-   // 벤치로 나간 출전 선수도 출전 집계
-   M.bench.forEach(function(b){if(b.subbedOut)playerById(b.id).season.apps+=1});
-   S.results.push({week:S.week,us:M.us,them:M.themScore,opp:opp.name});
-   yb("result",S.week+"주차 "+opp.name+"전 종료. 우리 "+M.us+" : "+M.themScore+" "+(M.us>M.themScore?"승리!":M.us<M.themScore?"패배.":"무승부."));
+   Object.keys(M.playedIds).forEach(function(id){var p=playerById(id);if(!p)return;
+     p.season.apps+=1;
+     p.season.goals+=M.goalsById[id]||0;
+     p.season.assists=(p.season.assists===null?0:p.season.assists)+(M.assistsById[id]||0);
+     p.season.yellows+=M.warnById[id]||0;
+     p.season.reds+=M.redById[id]||0;
+     p.season.ordersOk+=M.ordersById[id]||0;});
+   var scorerNames=Object.keys(M.goalsById).map(function(id){return playerById(id).name+(M.goalsById[id]>1?" "+M.goalsById[id]+"골":"")});
+   S.results.push({week:S.week,us:M.us,them:M.themScore,opp:opp.name,scorers:scorerNames});
+   yb("result",S.week+"주차 "+opp.name+"전 종료. "+CLUB+" "+M.us+" : "+M.themScore+" "+(M.us>M.themScore?"승리!":M.us<M.themScore?"패배.":"무승부."));
    if(S.week===1){S.phase="gukbap"}else{S.phase="yearbook"}
    S.checkpoint="matchEnd";save();
  }
  var verdict=M.us>M.themScore?"승리!":M.us<M.themScore?"패배…":"무승부";
- var d=modal('<h2>경기 종료 — '+verdict+'</h2><p style="font-size:44px" class="num">우리 '+M.us+' : '+M.themScore+' '+esc(opp.name)+'</p>'
+ var d=modal('<h2>경기 종료 — '+verdict+'</h2><p style="font-size:44px" class="num">'+CLUB+' '+M.us+' : '+M.themScore+' '+esc(opp.name)+'</p>'
   +'<p>'+(S.week===1?"다들 국밥집으로 갑시다. 오늘 사건은 연감에 적어뒀습니다.":"시즌이 끝났습니다. 연감을 펼쳐봅시다.")+'</p>'
   +'<div class="row" style="justify-content:center;margin-top:22px"><button class="btn primary" id="endOk" style="font-size:27px">'+(S.week===1?"국밥집으로":"시즌 연감 보기")+'</button></div>');
  d.querySelector("#endOk").onclick=function(){d.remove();M=null;curLineup=null;if(S.week===1)showGukbap();else showYearbook(0)};
 }
 /* ===== F11 국밥집 ===== */
+function finishGukbap(recruited){
+ if(!S.recruitApplied){
+   S.recruitApplied=true;
+   var dong=playerById("p7");
+   if(recruited&&!dong){S.squad.push(freshPlayer(DONG));yb("recruit","국밥집에서 만난 동식 영입! 명단이 "+activeSquad().length+"명이 됐다.")}
+   else if(recruited&&dong&&dong.released){dong.released=false;dong.season={apps:0,goals:0,assists:null,yellows:0,reds:0,ordersOk:0};yb("recruit","동식이 다시 돌아왔다! 단톡방에 재초대했다.")}
+   else if(!recruited)yb("recruit","동식의 제안을 정중히 거절했다. 국밥은 맛있었다.");
+ }
+ S.week=2;S.phase="attendance";S.lineup=null;curLineup=null;S.checkpoint="week2";save();
+ toast(recruited?"동식 영입 완료! 감독실에서 방출도 가능합니다.":"2주차 새벽FC전 준비를 시작합니다.");
+ showOffice();
+}
 function showGukbap(){
- var r=S.results.find(function(x){return x.week===1})||{us:1,them:1,opp:"동네 조기회"};
+ var r=S.results.find(function(x){return x.week===1})||{us:1,them:1,opp:OPPONENTS[1].name};
  var today=S.yearbook.filter(function(e){return e.seasonNo===S.seasonNo&&e.week===1}).slice(-3);
  var heads=activeSquad().length;
+ var dong=playerById("p7"),dongActive=dong&&!dong.released;
+ var line=r.us>r.them?"“감독님, 오늘 지시 타이밍 좋았어요. 이긴 날 국밥이 제일 맛있네요.”"
+   :r.us<r.them?"“졌지만 국밥은 먹어야죠. 다음 주 새벽FC전엔 꼭 이겨요.”"
+   :"“비긴 날엔 국밥으로 아쉬움을 달래야죠.”";
  app.innerHTML='<div class="screen bg-gukbap">'+topbar("국밥집 회식",showOffice)
  +'<div class="row" style="align-items:flex-start;gap:30px">'
  +'<div style="width:560px;text-align:center"><div class="row" style="justify-content:center;gap:6px">'
- +activeSquad().slice(0,4).map(function(p){return portrait(p.portrait,118,"smile")}).join("")
+ +activeSquad().slice(0,4).map(function(pl){return portrait(pl.portrait,118,"smile")}).join("")
  +'</div><div class="card" style="margin-top:18px;padding:20px 26px;font-size:22px;font-weight:800;line-height:1.55">'
- +'“감독님, 오늘 지시 타이밍 좋았어요.”<br>김이 모락모락, 다들 한 그릇씩 비웁니다.<br>'
- +'<span class="muted">주방에서 수건을 두른 청년이 자꾸 이쪽을 봅니다…</span></div>'
+ +line+'<br>김이 모락모락, 다들 한 그릇씩 비웁니다.<br>'
+ +(dongActive?'<span class="muted">동식도 함께 앉아 국밥을 비웁니다.</span>':'<span class="muted">주방에서 수건을 두른 청년이 자꾸 이쪽을 봅니다…</span>')+'</div>'
  +'<div style="margin-top:16px">'+portrait("p7",130,"smile")+'<div class="chip" style="margin-top:6px">동식 · 국밥집 아들</div></div></div>'
  +'<div class="grow"><div class="receipt"><h3 style="font-size:30px;text-align:center">영 수 증</h3>'
- +'<div class="line"><span>1주차 경기 결과</span><span class="num">우리 '+r.us+' : '+r.them+'</span></div>'
+ +'<div class="line"><span>'+CLUB+' vs '+esc(r.opp)+'</span><span class="num">'+r.us+' : '+r.them+'</span></div>'
  +today.map(function(e){return '<div class="line"><span style="font-size:19px">'+esc(e.text)+'</span></div>'}).join("")
  +'<div class="line"><span>국밥 × '+heads+'</span><span class="num">'+(9000*heads).toLocaleString()+'원</span></div>'
  +'<div class="line"><span>깍두기 추가</span><span>서비스</span></div>'
  +'<div class="line" style="font-size:26px"><span>합계 (감독 카드)</span><span class="num">'+(9000*heads).toLocaleString()+'원</span></div>'
- +'</div><button class="btn primary" id="toRecruit" style="width:100%;margin-top:26px;font-size:28px">영수증 확인 — 동식이 다가온다</button></div>'
- +'</div></div>';
+ +'</div>'
+ +(dongActive
+   ?'<button class="btn primary" id="finishMeal" style="width:100%;margin-top:26px;font-size:28px">식사 마치기 — 2주차로</button>'
+   :'<div class="row" style="margin-top:26px"><button class="btn primary grow" id="toRecruit" style="font-size:27px">동식에게 말 걸기</button><button class="btn grow" id="finishMeal" style="font-size:27px">식사 마치기</button></div>')
+ +'</div></div></div>';
  bindBack(showOffice);
- document.getElementById("toRecruit").onclick=function(){S.phase="recruit";save();showRecruit()};
+ var tr=document.getElementById("toRecruit");
+ if(tr)tr.onclick=function(){S.phase="recruit";save();showRecruit()};
+ document.getElementById("finishMeal").onclick=function(){finishGukbap(false)};
 }
 /* ===== F12 동식 영입/거절 ===== */
 function showRecruit(){
+ var dong=playerById("p7");
+ if(dong&&!dong.released){finishGukbap(false);return}
  app.innerHTML='<div class="screen bg-gukbap">'+topbar("동식의 제안",showOffice)
  +'<div class="row" style="justify-content:center;align-items:stretch;gap:34px">'
- +'<div class="card" style="width:430px;padding:30px;text-align:center">'+portrait("p7",210,"smile")
- +'<h3 style="font-size:38px;margin-top:12px">동식 <span class="muted">#11</span></h3>'
- +'<p style="font-size:22px;font-weight:800;line-height:1.55">포지션 FW / MF<br>새벽 러닝으로 다져진 체력.<br>“저도 일요일에 뛸 수 있어요!<br>국밥은 제가 쏠게요.”</p>'
- +'<span class="chip">영입하면 명단 '+activeSquad().length+'명 → '+(activeSquad().length+1)+'명</span></div>'
+ +'<div class="card" style="width:470px;padding:28px;text-align:center">'+portrait("p7",190,"smile")
+ +'<div class="speech" style="margin:14px 0">다음 주에도 한 자리 있어요?</div>'
+ +'<h3 style="font-size:36px">동식 <span class="muted" style="font-size:22px">#11 · FW / MF</span></h3>'
+ +statBars(DONG)
+ +'<div class="row" style="justify-content:center;margin-top:12px"><span class="chip">강한 슈팅</span><span class="chip">일요일 출석 가능</span></div>'
+ +'<span class="chip" style="margin-top:12px">영입하면 명단 '+activeSquad().length+'명 → '+(activeSquad().length+1)+'명'+(dong?" (재영입)":"")+'</span></div>'
  +'<div class="col" style="justify-content:center;width:400px">'
- +'<button class="btn primary" id="recruitYes" style="font-size:30px;min-height:84px">영입한다</button>'
- +'<button class="btn" id="recruitNo" style="font-size:26px;min-height:72px">거절한다</button>'
- +'<p class="muted" style="font-size:19px;font-weight:800;text-align:center">영입하면 2주차 전에 한 명 방출할 수도 있습니다.<br>거절하면 지금 명단 그대로 라이벌전을 치릅니다.</p>'
+ +'<button class="btn primary" id="recruitYes" style="font-size:30px;min-height:84px">단톡방 초대</button>'
+ +'<button class="btn" id="recruitNo" style="font-size:26px;min-height:72px">다음에 봐요</button>'
+ +'<p class="muted" style="font-size:19px;font-weight:800;text-align:center">영입하면 2주차 전에 한 명 방출할 수도 있습니다.<br>거절하면 지금 명단 그대로 새벽FC전을 치릅니다.</p>'
  +'</div></div></div>';
  bindBack(showOffice);
- function done(recruited){
-   if(!S.recruitApplied){
-     S.recruitApplied=true;
-     if(recruited&&!playerById("p7")){
-       S.squad.push(freshPlayer(DONG));
-       yb("recruit","국밥집 동식 영입! 명단이 7명이 됐다.");
-     }else if(!recruited){
-       yb("recruit","동식의 제안을 정중히 거절했다. 국밥은 맛있었다.");
-     }
-   }
-   S.week=2;S.phase="attendance";S.lineup=null;curLineup=null;S.checkpoint="week2";save();
-   toast(recruited?"동식 영입 완료! 감독실에서 방출도 가능합니다.":"2주차 라이벌전 준비를 시작합니다.");
-   showOffice();
- }
- document.getElementById("recruitYes").onclick=function(){beep(880,.15);done(true)};
- document.getElementById("recruitNo").onclick=function(){done(false)};
+ document.getElementById("recruitYes").onclick=function(){beep(880,.15);finishGukbap(true)};
+ document.getElementById("recruitNo").onclick=function(){finishGukbap(false)};
 }
-/* ===== F13 연감 ===== */
+/* ===== F13 연감 (이전 시즌 열람 가능) ===== */
+var ybSeasonSel=null;
+function seasonList(){
+ var set={};S.yearbook.forEach(function(e){set[e.seasonNo]=1});set[S.seasonNo]=1;
+ return Object.keys(set).map(Number).sort(function(a,b){return a-b});
+}
+function seasonSummary(no){
+ var res=no===S.seasonNo?S.results:((S.pastSeasons.find(function(x){return x.seasonNo===no})||{}).results||[]);
+ var w=res.filter(function(r){return r.us>r.them}).length,d=res.filter(function(r){return r.us===r.them}).length;
+ return res.length+"경기 · "+w+"승 "+d+"무 "+(res.length-w-d)+"패";
+}
 function showYearbook(page){
- var items=S.yearbook.filter(function(e){return e.seasonNo===S.seasonNo});
+ if(ybSeasonSel===null||seasonList().indexOf(ybSeasonSel)<0)ybSeasonSel=S.seasonNo;
+ var items=S.yearbook.filter(function(e){return e.seasonNo===ybSeasonSel});
  var per=6,pages=Math.max(1,Math.ceil(items.length/per));
  page=Math.max(0,Math.min(page,pages-1));
  var slice=items.slice(page*per,page*per+per);
+ var captions=items.filter(function(e){return e.type==="recruit"||e.type==="result"}).slice(0,2);
  app.innerHTML='<div class="screen" style="background:linear-gradient(#E8D9B0,#FFFBF0)">'+topbar("시즌 연감",showOffice)
- +'<div class="book"><h3 style="font-size:34px;text-align:center;margin-bottom:16px">시즌 '+S.seasonNo+' 연감 <span class="muted" style="font-size:20px">실제로 일어난 사건만 기록</span></h3>'
+ +'<div class="row" style="margin-bottom:14px">'
+ +seasonList().map(function(no){return '<button class="tabBtn'+(no===ybSeasonSel?" sel":"")+'" data-ybseason="'+no+'">시즌 '+no+'</button>'}).join("")
+ +'<span class="chip">'+seasonSummary(ybSeasonSel)+'</span></div>'
+ +'<div class="book" style="min-height:400px"><h3 style="font-size:34px;text-align:center;margin-bottom:12px">시즌 '+ybSeasonSel+' 연감 <span class="muted" style="font-size:20px">실제로 일어난 사건만 기록</span></h3>'
+ +(captions.length?'<div class="row" style="justify-content:center;margin-bottom:12px">'+captions.map(function(e){return '<span class="chip">'+esc(e.text)+'</span>'}).join("")+'</div>':"")
  +(slice.length?slice.map(function(e){return '<div class="ybItem"><span class="wk">'+e.week+'주차</span>'+esc(e.text)+'</div>'}).join("")
    :'<p class="muted" style="font-size:23px;text-align:center">아직 적힌 사건이 없습니다. 경기를 치러봅시다.</p>')
- +'</div><div class="row" style="justify-content:center;margin-top:20px">'
+ +'</div><div class="row" style="justify-content:center;margin-top:16px">'
  +'<button class="btn small" id="ybPrev" '+(page===0?"disabled":"")+'>← 이전 장</button>'
  +'<span class="chip num">'+(page+1)+' / '+pages+'</span>'
  +'<button class="btn small" id="ybNext" '+(page>=pages-1?"disabled":"")+'>다음 장 →</button>'
  +(S.phase==="yearbook"||S.phase==="records"?'<button class="btn primary" id="ybToRecords" style="margin-left:20px">기록표로 →</button>':"")
  +'</div></div>';
  bindBack(showOffice);
+ app.querySelectorAll("[data-ybseason]").forEach(function(b){b.onclick=function(){ybSeasonSel=+b.dataset.ybseason;beep(560,.06);showYearbook(0)}});
  document.getElementById("ybPrev").onclick=function(){showYearbook(page-1)};
  document.getElementById("ybNext").onclick=function(){showYearbook(page+1)};
  var tr=document.getElementById("ybToRecords");
  if(tr)tr.onclick=function(){S.phase="records";save();showRecords()};
 }
-/* ===== F14 기록표·새 시즌 ===== */
+/* ===== F14 기록표·새 시즌 (도움·득점왕·지난 시즌 보존) ===== */
+var recSeasonSel=null;
 function showRecords(){
- var wins=S.results.filter(function(r){return r.us>r.them}).length;
- var draws=S.results.filter(function(r){return r.us===r.them}).length;
- var losses=S.results.length-wins-draws;
+ if(recSeasonSel===null||seasonList().indexOf(recSeasonSel)<0)recSeasonSel=S.seasonNo;
+ var past=S.pastSeasons.find(function(x){return x.seasonNo===recSeasonSel});
+ var rows=(recSeasonSel===S.seasonNo)
+   ?S.squad.map(function(p){return{id:p.id,name:p.name,num:p.num,positions:p.positions,apps:p.season.apps,goals:p.season.goals,assists:p.season.assists,yellows:p.season.yellows,reds:p.season.reds,ordersOk:p.season.ordersOk,released:p.released}})
+   :(past?past.players:[]);
+ var maxGoals=rows.reduce(function(m,r){return Math.max(m,r.goals)},0);
+ var kings=maxGoals>0?rows.filter(function(r){return r.goals===maxGoals}):[];
  app.innerHTML='<div class="screen" style="background:linear-gradient(#DFF3E4,#FFFBF0)">'+topbar("시즌 기록표",showOffice)
- +'<div class="card" style="padding:24px 34px"><div class="row" style="margin-bottom:12px"><h3 style="font-size:30px">시즌 '+S.seasonNo+' 요약</h3><span class="chip">'+wins+'승 '+draws+'무 '+losses+'패</span>'
- +S.results.map(function(r){return '<span class="chip num">'+r.week+'주차 '+r.us+':'+r.them+'</span>'}).join("")+'</div>'
- +'<table><tr><th>선수</th><th>포지션</th><th>출전</th><th>골</th><th>경고</th><th>퇴장</th><th>지시 성공</th><th>상태</th></tr>'
- +S.squad.map(function(p){return '<tr style="'+(p.released?"opacity:.55":"")+'"><td>'+esc(p.name)+' #'+p.num+'</td><td>'+p.positions.join("/")+'</td><td class="num">'+p.season.apps+'</td><td class="num">'+p.season.goals+'</td><td class="num">'+p.season.yellows+'</td><td class="num">'+p.season.reds+'</td><td class="num">'+p.season.ordersOk+'</td><td>'+(p.released?"방출":"현역")+'</td></tr>'}).join("")
- +'</table></div>'
- +'<div class="row" style="justify-content:center;margin-top:24px">'
- +(S.results.length>=2?'<button class="btn primary" id="newSeason" style="font-size:29px;min-width:380px">새 시즌 시작 (선수단·연감 보존)</button>'
+ +'<div class="row" style="margin-bottom:14px">'
+ +seasonList().map(function(no){return '<button class="tabBtn'+(no===recSeasonSel?" sel":"")+'" data-recseason="'+no+'">시즌 '+no+'</button>'}).join("")
+ +'<span class="chip">'+seasonSummary(recSeasonSel)+'</span></div>'
+ +(kings.length?'<div class="card" style="padding:10px 26px;margin-bottom:10px"><div class="row"><span style="font-size:28px;font-weight:900">득점왕'+(kings.length>1?" (공동)":"")+'</span>'
+   +kings.map(function(k){var pl=playerById(k.id);return '<span class="row" style="gap:8px">'+(pl?portrait(pl.portrait,54,"smile"):"")+'<b style="font-size:24px">'+esc(k.name)+' · '+k.goals+'골</b></span>'}).join("")+'</div></div>'
+   :'<div class="chip" style="margin-bottom:14px">득점왕: 아직 골이 없습니다</div>')
+ +'<div class="card" style="padding:20px 34px">'
+ +'<table><tr><th>선수</th><th>출전</th><th>득점</th><th>도움</th><th>경고</th><th>퇴장</th><th>지시 성공</th><th>상태</th></tr>'
+ +rows.map(function(r){return '<tr style="'+(r.released?"opacity:.55":"")+'"><td>'+esc(r.name)+' #'+r.num+'</td><td class="num">'+r.apps+'</td><td class="num">'+r.goals+'</td><td class="num">'+(r.assists===null||r.assists===undefined?"—":r.assists)+'</td><td class="num">'+r.yellows+'</td><td class="num">'+r.reds+'</td><td class="num">'+r.ordersOk+'</td><td>'+(r.released?"방출":"현역")+'</td></tr>'}).join("")
+ +'</table><p class="muted" style="font-size:17px;font-weight:800;margin:10px 0 0">도움 “—”는 아직 출전 기록이 없어 미집계라는 뜻입니다.</p></div>'
+ +'<div class="row" style="justify-content:center;margin-top:20px">'
+ +(S.results.length>=2?'<button class="btn primary" id="newSeason" style="font-size:26px;min-width:420px">새 시즌 시작 (선수단·연감·기록 보존)</button>'
    :'<span class="chip">시즌 2경기를 모두 치르면 새 시즌을 시작할 수 있습니다</span>')
  +'</div></div>';
  bindBack(showOffice);
+ app.querySelectorAll("[data-recseason]").forEach(function(b){b.onclick=function(){recSeasonSel=+b.dataset.recseason;beep(560,.06);showRecords()}});
  var ns=document.getElementById("newSeason");
  if(ns)ns.onclick=function(){
+   S.pastSeasons.push({seasonNo:S.seasonNo,results:S.results.slice(),
+     players:S.squad.map(function(p){return{id:p.id,name:p.name,num:p.num,positions:p.positions.slice(),apps:p.season.apps,goals:p.season.goals,assists:p.season.assists,yellows:p.season.yellows,reds:p.season.reds,ordersOk:p.season.ordersOk,released:p.released}})});
    S.seasonNo++;S.week=1;S.phase="attendance";S.results=[];S.matchResultApplied={};
-   S.lineup=null;curLineup=null;
-   S.squad.forEach(function(p){p.season={apps:0,goals:0,yellows:0,reds:0,ordersOk:0};p.stamina=100});
-   S.recruitApplied=!!playerById("p7")&&!playerById("p7").released;
-   yb("season","시즌 "+S.seasonNo+" 개막! 선수단과 연감은 그대로 이어진다.");
+   S.lineup=null;curLineup=null;ybSeasonSel=null;recSeasonSel=null;
+   S.squad.forEach(function(p){p.season={apps:0,goals:0,assists:null,yellows:0,reds:0,ordersOk:0};p.stamina=100});
+   S.recruitApplied=false; // 동식 현역이면 국밥집에서 식사 마치기만, 방출 상태면 재영입 가능
+   yb("season","시즌 "+S.seasonNo+" 개막! 선수단과 연감, 지난 시즌 기록은 그대로 이어진다.");
    S.checkpoint="newSeason";save();toast("새 시즌 시작!");showOffice();
  };
 }
 /* 테스트 훅 (화면에 노출 안 함) */
 window.__coach={getState:function(){return S},getMatch:function(){return M},inConeCalc:inConeCalc,goalCounts:goalCounts,rpsWinner:rpsWinner,
- startMatch:startMatch,doOrder:doOrder,version:1};
+ startMatch:startMatch,doOrder:doOrder,executeSub:executeSub,maybeArgue:maybeArgue,openIncident:openIncident,endMatch:endMatch,
+ showOffice:showOffice,showYearbook:showYearbook,showRecords:showRecords,showGukbap:showGukbap,finishGukbap:finishGukbap,version:2};
 showMain();
 }
 </script>
