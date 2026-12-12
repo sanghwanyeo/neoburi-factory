@@ -3865,19 +3865,19 @@ try {
     const r = size * 0.42, a = o && o.a != null ? o.a : 1;
     g.push();
     if (name === 'pause') {
-      g.stroke(3, P.line);
+      g.stroke(2, 0x8a7396);
       g.crect(x - r * 0.42, y, r * 0.5, r * 1.6, r * 0.2, P.white, a);
       g.crect(x + r * 0.42, y, r * 0.5, r * 1.6, r * 0.2, P.white, a);
     } else if (name === 'play' || name === 'arrow_r') {
-      g.stroke(3, P.line);
+      g.stroke(2, 0x8a7396);
       g.tri(x - r * 0.6, y - r * 0.85, x - r * 0.6, y + r * 0.85, x + r * 0.9, y, P.white, a);
     } else if (name === 'home') {
-      g.stroke(3, P.line);
+      g.stroke(2, 0x8a7396);
       g.crect(x, y + r * 0.35, r * 1.3, r * 1.1, r * 0.15, P.white, a);
       g.tri(x - r * 1.05, y - r * 0.1, x + r * 1.05, y - r * 0.1, x, y - r * 1.05, P.red, a);
     } else {
       const col = G.RES[name] ? G.RES[name].col : P.white;
-      g.stroke(3, P.line);
+      g.stroke(2, 0xffffff);
       g.circle(x, y, r, col, a);
       g.noStroke();
       g.circle(x - r * 0.3, y - r * 0.32, r * 0.26, P.white, 0.7 * a);
@@ -3913,24 +3913,27 @@ try {
     }
     if (held && !dis) sc *= 0.97;
 
-    const lip = Math.round(G.clamp(h * 0.11, 4, 9));
-    const fh = h - lip;
-    const r = Math.min(fh * 0.4, 28, w * 0.5);
-    const off = held ? lip * 0.7 : 0;
+    // 2026 문법: 립 베벨·광택·어두운 외곽선 없이 플랫 소프트 면 + 얇은 흰 스트로크 + 레이어드 소프트 섀도
+    const fh = h;
+    const r = Math.min(fh * 0.34, 26, w * 0.5);
+    const off = held ? 2 : 0;
     const size = o.size || Math.round(G.clamp(fh * 0.42, 16, 40));
     const cx = x + w / 2, cy = y + off + fh / 2;
+    const face = dis ? G.col.mix(col, P.white, 0.32) : (held ? G.col.dark(col, 0.07) : G.col.mix(col, P.white, 0.07));
 
     g.push();
     if (sc !== 1) { g.translate(cx, y + h / 2); g.scale(sc); g.translate(-cx, -(y + h / 2)); }
     g.noStroke();
-    g.rrect(x + 2, y + lip + 5, w - 4, fh, r, P.black, 0.22);
-    g.stroke(3, P.line);
-    g.rrect(x, y + lip, w, fh, r, G.col.dark(col, 0.3));
-    g.rrect(x, y + off, w, fh, r, col);
+    if (!held) {
+      g.rrect(x + 6, y + 10, w - 12, fh, r, 0x3a2a4d, 0.10);
+      g.rrect(x + 3, y + 6, w - 6, fh, r, 0x3a2a4d, 0.10);
+      g.rrect(x + 1, y + 3, w - 2, fh, r, 0x3a2a4d, 0.10);
+    }
+    g.stroke(1.6, P.white);
+    g.rrect(x, y + off, w, fh, r, face, dis ? 0.92 : 0.97);
     g.noStroke();
-    g.rrect(x + 7, y + off + 5, w - 14, fh * 0.4, Math.min(r * 0.75, fh * 0.2), P.white, dis ? 0.12 : 0.26);
 
-    const tcol = dis ? 0xf2ede8 : P.white;
+    const tcol = dis ? 0x8a8194 : P.white;
     const hasLabel = label != null && label !== '';
     if (o.stack && o.icon) {
       const isz = Math.min(w * 0.42, fh * 0.40);
@@ -3938,11 +3941,11 @@ try {
       ui.icon(o.icon, cx, iy, isz, dis ? { a: 0.6 } : undefined);
       if (hasLabel) {
         const ty = o.sub ? y + off + fh * 0.61 : y + off + fh * 0.72;
-        g.text(String(label), cx, ty, size, tcol, { outline: P.line, ow: 5, maxW: w - 12 });
+        g.text(String(label), cx, ty, size, tcol, { outline: null, maxW: w - 12 });
       }
       if (o.sub) {
-        g.text(String(o.sub), cx, y + off + fh * 0.84, Math.max(13, Math.round(size * 0.62)), dis ? 0xf2ede8 : P.cream,
-          { outline: P.line, ow: 3.5, maxW: w - 10 });
+        g.text(String(o.sub), cx, y + off + fh * 0.84, Math.max(13, Math.round(size * 0.62)), dis ? 0x8a8194 : P.white,
+          { a: dis ? 1 : 0.85, outline: null, maxW: w - 10 });
       }
     } else {
       const ly = o.sub ? cy - size * 0.42 : cy;
@@ -3953,23 +3956,23 @@ try {
           const tw = Math.min(g.textW(String(label), size), maxT);
           const sx = cx - (isz + 8 + tw) / 2;
           ui.icon(o.icon, sx + isz / 2, ly, isz, dis ? { a: 0.6 } : undefined);
-          g.text(String(label), sx + isz + 8, ly, size, tcol, { align: 'left', outline: P.line, ow: 5, maxW: maxT });
+          g.text(String(label), sx + isz + 8, ly, size, tcol, { align: 'left', outline: null, maxW: maxT });
         } else {
           ui.icon(o.icon, cx, cy, isz, dis ? { a: 0.6 } : undefined);
         }
       } else if (hasLabel) {
-        g.text(String(label), cx, ly, size, tcol, { outline: P.line, ow: 5, maxW: w - 18 });
+        g.text(String(label), cx, ly, size, tcol, { outline: null, maxW: w - 18 });
       }
       if (o.sub) {
-        g.text(String(o.sub), cx, cy + size * 0.74, Math.max(13, Math.round(size * 0.56)), dis ? 0xf2ede8 : P.cream,
-          { outline: P.line, ow: 3.8, maxW: w - 16 });
+        g.text(String(o.sub), cx, cy + size * 0.74, Math.max(13, Math.round(size * 0.56)), dis ? 0x8a8194 : P.white,
+          { a: dis ? 1 : 0.85, outline: null, maxW: w - 16 });
       }
     }
     if (o.badge) {
-      g.stroke(2.5, P.line);
+      g.stroke(2.5, P.white);
       g.circle(x + w - 10, y + 10, 14, P.red);
       g.noStroke();
-      g.text(String(o.badge), x + w - 10, y + 10, 16, P.white, { outline: P.line, ow: 3 });
+      g.text(String(o.badge), x + w - 10, y + 10, 16, P.white, { outline: null });
     }
     g.pop();
     return tap;
@@ -3978,28 +3981,26 @@ try {
   ui.panel = function (x, y, w, h, o) {
     gfx();
     o = o || NO;
+    // 프로스티드 크림 단일 면: 이중 프레임·플라크·광택 제거, 얇은 웜 보더 + 소프트 섀도
     const col = o.col != null ? o.col : P.ui;
-    const edge = o.col != null ? G.col.dark(col, 0.14) : P.uiD;
-    const r = Math.min(30, w / 2, h / 2);
+    const r = Math.min(32, w / 2, h / 2);
     g.push();
     g.noStroke();
-    g.rrect(x + 3, y + 10, w - 6, h, r, P.black, 0.24);
-    g.stroke(4, P.line);
-    g.rrect(x, y, w, h, r, edge);
+    g.rrect(x + 8, y + 14, w - 16, h, r, 0x2b1d45, 0.12);
+    g.rrect(x + 4, y + 8, w - 8, h, r, 0x2b1d45, 0.12);
+    g.stroke(1.6, G.col.mix(P.uiD, P.white, 0.35));
+    g.rrect(x, y, w, h, r, col, 0.97);
     g.noStroke();
-    g.rrect(x + 9, y + 9, w - 18, h - 18, Math.max(4, r - 8), col);
-    g.rrect(x + 18, y + 15, w - 36, 10, 5, P.white, 0.45);
     if (o.title) {
       const tc = o.titleCol != null ? o.titleCol : P.purple;
-      const tw = G.clamp(g.textW(String(o.title), 36) + 104, 240, w - 28);
-      const tx = x + (w - tw) / 2, ty = y - 32;
-      g.rrect(tx + 2, ty + 9, tw - 4, 62, 20, P.black, 0.22);
-      g.stroke(4, P.line);
-      g.rrect(tx, ty + 6, tw, 62, 20, G.col.dark(tc, 0.28));
-      g.rrect(tx, ty, tw, 62, 20, tc);
+      const tw = G.clamp(g.textW(String(o.title), 33) + 92, 230, w - 28);
+      const tx = x + (w - tw) / 2, ty = y - 27;
+      g.rrect(tx + 3, ty + 6, tw - 6, 54, 27, 0x2b1d45, 0.14);
+      g.stroke(1.6, P.white);
+      g.rrect(tx, ty, tw, 54, 27, 0xfffaf0, 0.94);
       g.noStroke();
-      g.rrect(tx + 10, ty + 6, tw - 20, 20, 10, P.white, 0.28);
-      g.text(String(o.title), x + w / 2, ty + 31, 35, P.white, { outline: P.line, ow: 6, maxW: tw - 36 });
+      g.circle(tx + 30, ty + 27, 7, tc);
+      g.text(String(o.title), x + w / 2 + 12, ty + 28, 33, G.col.dark(tc, 0.32), { outline: null, maxW: tw - 76 });
     }
     g.pop();
   };
@@ -4009,18 +4010,16 @@ try {
     o = o || NO;
     frac = G.clamp(frac || 0, 0, 1);
     if (col == null) col = P.good;
-    const pad = Math.min(4, h * 0.14), ih = h - pad * 2;
+    const pad = Math.min(3, h * 0.12), ih = h - pad * 2;
     g.push();
-    g.stroke(3, P.line);
-    g.rrect(x, y, w, h, h / 2, o.bg != null ? o.bg : 0xe8d9bd);
     g.noStroke();
+    g.rrect(x, y, w, h, h / 2, o.bg != null ? o.bg : 0xeadfc8, 0.92);
     if (frac > 0) {
       const fw = Math.max(ih, (w - pad * 2) * frac);
-      g.rrect(x + pad, y + pad, fw, ih, ih / 2, col);
-      if (fw > ih * 1.2) g.rrect(x + pad + ih * 0.3, y + pad + ih * 0.14, fw - ih * 0.6, ih * 0.28, ih * 0.14, P.white, 0.35);
+      g.rrect(x + pad, y + pad, fw, ih, ih / 2, G.col.mix(col, P.white, 0.06));
     }
     if (o.label != null && o.label !== '') {
-      g.text(String(o.label), x + w / 2, y + h / 2 + 1, Math.max(12, Math.round(h * 0.56)), P.white, { outline: P.line, ow: 3, maxW: w - 16 });
+      g.text(String(o.label), x + w / 2, y + h / 2 + 1, Math.max(12, Math.round(h * 0.56)), 0x5c4632, { outline: null, maxW: w - 16 });
     }
     g.pop();
   };
@@ -4041,9 +4040,9 @@ try {
     const cy = y + size / 2;
     g.push();
     g.noStroke();
-    g.rrect(x + size * 0.3, y + size * 0.12 + 4, w - size * 0.3, size * 0.76, size * 0.38, P.black, 0.25);
-    g.stroke(3, P.line);
-    g.rrect(x + size * 0.3, y + size * 0.12, w - size * 0.3, size * 0.76, size * 0.38, 0xfff6e3, 0.95);
+    g.rrect(x + size * 0.3 + 2, y + size * 0.12 + 5, w - size * 0.3 - 4, size * 0.76, size * 0.38, 0x2b1d45, 0.16);
+    g.stroke(1.5, P.white);
+    g.rrect(x + size * 0.3, y + size * 0.12, w - size * 0.3, size * 0.76, size * 0.38, 0xfffaf0, 0.88);
     g.noStroke();
     g.text(G.fmt(n), x + size * 0.95 + (w - size * 1.05) / 2, cy + 1, Math.round(size * 0.54 * (1 + (punch - 1) * 0.45)),
       k < 1 && o.n == null ? 0xd98a00 : P.line, { outline: null, maxW: w - size * 1.2 });
@@ -4092,9 +4091,9 @@ try {
     g.push();
     g.translate(cx, cy); g.scale(s); g.translate(-cx, -cy);
     g.noStroke();
-    g.rrect(cx - w / 2 + 2, cy - h / 2 + 6, w - 4, h, h / 2, P.black, 0.22 * a);
-    g.stroke(3, P.line);
-    g.rrect(cx - w / 2, cy - h / 2, w, h, h / 2, P.white, 0.95 * a);
+    g.rrect(cx - w / 2 + 3, cy - h / 2 + 7, w - 6, h, h / 2, 0x2b1d45, 0.16 * a);
+    g.stroke(1.5, P.white);
+    g.rrect(cx - w / 2, cy - h / 2, w, h, h / 2, 0xfffaf0, 0.92 * a);
     g.noStroke();
     ui.icon('star', cx - w / 2 + 32, cy, 30, { a: a });
     g.text(hint.msg, cx + 14, cy + 1, size, P.line, { a: a, outline: null, maxW: w - 82 });
@@ -4112,11 +4111,11 @@ try {
       const size = 27;
       const w = G.clamp(g.textW(tt.msg, size) + 68, 220, 680), h = 60;
       const cx = G.W / 2, cy = 1152 - (toasts.length - 1 - i) * 70 + (1 - kin) * 44;
-      g.rrect(cx - w / 2, cy - h / 2 + 5, w, h, 28, P.black, 0.28 * a);
-      g.stroke(3, P.line);
-      g.rrect(cx - w / 2, cy - h / 2, w, h, 28, 0x3b2957, 0.96 * a);
+      g.rrect(cx - w / 2 + 3, cy - h / 2 + 7, w - 6, h, 30, 0x1d1233, 0.20 * a);
+      g.stroke(1.5, 0xb9a8d9);
+      g.rrect(cx - w / 2, cy - h / 2, w, h, 30, 0x3b2957, 0.88 * a);
       g.noStroke();
-      g.text(tt.msg, cx, cy, size, P.white, { a: a, outline: P.line, ow: 4, maxW: w - 36 });
+      g.text(tt.msg, cx, cy, size, P.white, { a: a, outline: null, maxW: w - 36 });
     }
     g.pop();
   };
@@ -7569,13 +7568,15 @@ try {
     if (guideOpen) I.block(true);
 
     // 상단 타이틀 배지 & 로고
-    g.stroke(3.5, P.line);
-    g.rrect(200, 76, 320, 42, 21, 0xfff6e3, 0.94);
+    g.noStroke();
+    g.rrect(203, 80, 314, 42, 21, 0x2b1d45, 0.18);
+    g.stroke(1.6, P.white);
+    g.rrect(200, 76, 320, 42, 21, 0xfffaf0, 0.88);
     g.noStroke();
     g.text('천공 정령 컬렉션 타이쿤', W / 2, 97, 21, 0x7a4a9e, { outline: null });
 
-    g.text('에테르 정원', W / 2, 168, 76, 0xffffff, { outline: 0x341f5c, ow: 12 });
-    g.text('천공 정령섬', W / 2, 232, 36, 0xffdf6b, { outline: 0x341f5c, ow: 7 });
+    g.text('에테르 정원', W / 2, 168, 76, 0xffffff, { outline: 0x341f5c, ow: 7 });
+    g.text('천공 정령섬', W / 2, 232, 36, 0xffdf6b, { outline: 0x341f5c, ow: 4 });
 
     // 중앙 메인 부유섬 디오라마 (키아트가 있으면 섬은 키아트, 정령 스프라이트만 얹음)
     const iy = 560 + Math.sin(t * 1.6) * 7;
@@ -7592,8 +7593,10 @@ try {
     const tags = ['속성 융합·부화', '구름·바위 개간', '빈 땅 자유건설', '3단 외형진화'];
     for (let i = 0; i < 4; i++) {
       const tx = 44 + (i % 2) * 324, ty = 716 + ((i / 2) | 0) * 52;
-      g.stroke(3, P.line);
-      g.rrect(tx, ty, 308, 42, 21, 0xfff6e3, 0.92);
+      g.noStroke();
+      g.rrect(tx + 3, ty + 4, 302, 42, 21, 0x2b1d45, 0.16);
+      g.stroke(1.6, P.white);
+      g.rrect(tx, ty, 308, 42, 21, 0xfffaf0, 0.88);
       g.noStroke();
       g.text(tags[i], tx + 154, ty + 21, 22, 0x5c4632, { outline: null });
     }
@@ -8168,8 +8171,10 @@ try {
   }
 
   function drawTopHud(g) {
-    g.stroke(3, P.line);
-    g.rrect(10, 10, 700, 104, 24, 0xfff6e3, 0.92);
+    g.noStroke();
+    g.rrect(14, 16, 692, 104, 28, 0x2b1d45, 0.14);
+    g.stroke(1.6, P.white);
+    g.rrect(10, 10, 700, 104, 28, 0xfffaf0, 0.86);
     g.noStroke();
 
     if (ui.button(18, 18, 104, 88, '정산', {
@@ -8198,8 +8203,10 @@ try {
     if (q) {
       const pr = G.quest.progress(q);
       const isDone = pr[0] >= pr[1];
-      g.stroke(3, isDone ? P.gold : P.line);
-      g.rrect(16, 120, 688, 60, 20, isDone ? 0xffe1a8 : 0xfff0d0, 0.94);
+      g.noStroke();
+      g.rrect(19, 125, 682, 60, 24, 0x2b1d45, 0.12);
+      g.stroke(1.6, isDone ? P.gold : P.white);
+      g.rrect(16, 120, 688, 60, 24, isDone ? 0xffe9bd : 0xfffaf0, 0.90);
       g.noStroke();
       g.text('목표: ' + q.text + ' (' + pr[0] + '/' + pr[1] + ')', 36, 150, 21, P.line, {
         align: 'left', outline: null, maxW: isDone ? 440 : 418,
@@ -8217,8 +8224,8 @@ try {
         g.text(E.costText(q.reward), 686, 150, 18, 0xb5761a, { align: 'right', outline: null, maxW: 210 });
       }
     } else {
-      g.stroke(3, P.gold);
-      g.rrect(16, 120, 688, 56, 20, 0xffe9b8, 0.94);
+      g.stroke(1.6, P.gold);
+      g.rrect(16, 120, 688, 56, 24, 0xfff3d6, 0.92);
       g.noStroke();
       g.text('모든 대륙 개척 가이드를 완수했어요! 최고 번영도 랭킹에 도전하세요!', W / 2, 148, 20, 0x7a5410, { outline: null });
     }
@@ -8267,11 +8274,14 @@ try {
             g.scale(pulse);
             g.translate(-cx, -(cy + 32));
           }
-          g.stroke(2.5, canAffordCloud ? P.gold : P.line);
-          g.rrect(cx - 88, cy + 16, 176, 34, 17, canAffordCloud ? 0x3b8c52 : 0x4b3d75, 0.96);
           g.noStroke();
-          g.text('구름 걷기 · 구슬 ' + G.fmt(cloudCost.orb) + '개', cx, cy + 33, 15, canAffordCloud ? 0xfff6b8 : P.white, {
-            outline: P.line, ow: 3, maxW: 164,
+          g.rrect(cx - 85, cy + 20, 170, 34, 17, 0x2b1d45, 0.16);
+          g.stroke(1.6, canAffordCloud ? P.gold : P.white);
+          g.rrect(cx - 88, cy + 16, 176, 34, 17, 0xfffaf0, 0.92);
+          g.noStroke();
+          g.circle(cx - 70, cy + 33, 5, canAffordCloud ? 0x3b8c52 : 0x8a7396);
+          g.text('구름 걷기 · 구슬 ' + G.fmt(cloudCost.orb) + '개', cx + 8, cy + 33, 15, canAffordCloud ? 0x2f6b3e : 0x5c4a72, {
+            outline: null, maxW: 148,
           });
           g.pop();
 
@@ -8286,7 +8296,8 @@ try {
           }
         } else {
           g.noStroke();
-          g.text('인접 땅 개척 시 개방', cx, cy + 14, 14, 0xd8ccf5, { a: 0.78, outline: P.line, ow: 3, maxW: 164 });
+          g.rrect(cx - 78, cy + 1, 156, 26, 13, 0xfffaf0, 0.72);
+          g.text('인접 땅 개척 시 개방', cx, cy + 14, 14, 0x5c4a72, { a: 0.9, outline: null, maxW: 148 });
           if (ui.tapped(hitX, hitY, hitW, hitH)) {
             sfx('tap');
             ui.toast('맞닿아 있는 옆 구름 구역부터 차례대로 개척할 수 있어요!');
@@ -8310,11 +8321,14 @@ try {
         g.translate(cx, cy + 44);
         g.scale(bounce);
         g.translate(-cx, -(cy + 44));
-        g.stroke(2.5, P.gold);
-        g.rrect(cx - 88, cy + 28, 176, 32, 16, 0xd96528, 0.96);
         g.noStroke();
-        g.text('탭해 개간! (' + doneSteps + '/' + G.ROUGH_MAX_HITS + ')', cx, cy + 44, 15, P.white, {
-          outline: P.line, ow: 3, maxW: 162,
+        g.rrect(cx - 85, cy + 32, 170, 32, 16, 0x2b1d45, 0.16);
+        g.stroke(1.6, P.gold);
+        g.rrect(cx - 88, cy + 28, 176, 32, 16, 0xfffaf0, 0.93);
+        g.noStroke();
+        g.circle(cx - 70, cy + 44, 5, 0xd96528);
+        g.text('탭해 개간! (' + doneSteps + '/' + G.ROUGH_MAX_HITS + ')', cx + 8, cy + 44, 15, 0x9a4a1a, {
+          outline: null, maxW: 148,
         });
         g.pop();
 
@@ -8357,7 +8371,7 @@ try {
         art.prop('grass', ox - cw * 0.20, oy + ch * 0.36, 30, { t: t, seed: i });
         art.prop('grass', ox + cw * 0.22, oy - ch * 0.28, 26, { t: t + 2, seed: i + 5 });
         // 건설 팻말 (중앙, 크게)
-        g.stroke(3, P.line);
+        g.stroke(1.6, 0xe3d0ac);
         g.line(ox, oy + 26, ox, oy - 16, 7, 0x8c5e3c);
         g.crect(ox, oy - 30, 52, 32, 7, 0xffd27d);
         g.noStroke();
@@ -8367,10 +8381,13 @@ try {
         g.translate(cx, cy + 40);
         g.scale(pulse);
         g.translate(-cx, -(cy + 40));
-        g.stroke(2.6, P.gold);
-        g.rrect(cx - 82, cy + 22, 164, 36, 18, 0x2f7d47, 0.94);
         g.noStroke();
-        g.text('빈 땅에 건설!', cx, cy + 40, 17, 0xfff3a8, { outline: P.line, ow: 3.5, maxW: 150 });
+        g.rrect(cx - 79, cy + 26, 158, 36, 18, 0x2b1d45, 0.16);
+        g.stroke(1.6, P.gold);
+        g.rrect(cx - 82, cy + 22, 164, 36, 18, 0xfffaf0, 0.93);
+        g.noStroke();
+        g.circle(cx - 62, cy + 40, 5, 0x2f7d47);
+        g.text('빈 땅에 건설!', cx + 8, cy + 40, 17, 0x2f6b3e, { outline: null, maxW: 132 });
         g.pop();
 
         if (ui.tapped(hitX, hitY, hitW, hitH)) {
@@ -8409,13 +8426,16 @@ try {
         const canUp = pl.lvl < 3 && E.canPay(G.plotUpgradeCost(pl));
         const bw = 188, bh = 28;
         const bx = cx - bw / 2, by = cy + 44;
-        g.stroke(2.2, canUp ? P.gold : P.line);
-        g.rrect(bx, by, bw, bh, 14, 0x281c45, 0.92);
         g.noStroke();
-        art.icon(info.icon, bx + 18, by + 14, 19);
+        g.rrect(bx + 3, by + 4, bw - 6, bh, 14, 0x2b1d45, 0.16);
+        g.stroke(canUp ? 2 : 1.5, canUp ? P.gold : P.white);
+        g.rrect(bx, by, bw, bh, 14, 0xfffaf0, 0.90);
+        g.noStroke();
+        g.circle(bx + 16, by + 14, 5, info.col);
+        art.icon(info.icon, bx + 34, by + 14, 19);
         g.text(
           info.name + ' Lv.' + pl.lvl + ' (' + residents.length + '/' + maxU + ')' + (canUp ? ' ▲' : ''),
-          bx + 104, by + 14, 15, 0xf2e8ff, { outline: null, maxW: 150 }
+          bx + 112, by + 14, 15, 0x4a3428, { outline: null, maxW: 140 }
         );
 
         const storedInt = Math.floor(pl.stored);
@@ -8426,11 +8446,13 @@ try {
           const full = storedInt >= cap;
           g.noStroke();
           g.glow(mx, my, 40, full ? P.gold : 0x5cc8ff, 0.46);
-          g.stroke(2.6, P.line);
-          g.rrect(mx - 56, my - 18, 112, 36, 18, full ? 0xffb72b : 0x2b7fff, 0.96);
+          g.noStroke();
+          g.rrect(mx - 53, my - 14, 106, 36, 18, 0x2b1d45, 0.16);
+          g.stroke(1.6, full ? P.gold : P.white);
+          g.rrect(mx - 56, my - 18, 112, 36, 18, 0xfffaf0, 0.94);
           g.noStroke();
           art.icon('orb', mx - 34, my, 27);
-          g.text('+' + G.fmt(storedInt), mx + 12, my + 1, 19, P.white, { outline: P.line, ow: 3.5 });
+          g.text('+' + G.fmt(storedInt), mx + 12, my + 1, 19, full ? 0xb5761a : 0x1f6fd6, { outline: null });
         }
 
         if (ui.tapped(bx - 6, by - 4, bw + 12, bh + 12)) {
@@ -8452,11 +8474,14 @@ try {
         const canUpF = pl.lvl < 3 && E.canPay(G.plotUpgradeCost(pl));
         const bw = 188, bh = 28;
         const bx = cx - bw / 2, by = cy + 44;
-        g.stroke(2.2, canUpF ? P.gold : P.line);
-        g.rrect(bx, by, bw, bh, 14, 0x3b2238, 0.92);
         g.noStroke();
-        art.icon('berry', bx + 18, by + 14, 19);
-        g.text('열매밭 Lv.' + pl.lvl + ' (+' + G.farmBerryRate(pl) + '/분)' + (canUpF ? ' ▲' : ''), bx + 104, by + 14, 15, 0xffe4e1, { outline: null, maxW: 150 });
+        g.rrect(bx + 3, by + 4, bw - 6, bh, 14, 0x2b1d45, 0.16);
+        g.stroke(canUpF ? 2 : 1.5, canUpF ? P.gold : P.white);
+        g.rrect(bx, by, bw, bh, 14, 0xfffaf0, 0.90);
+        g.noStroke();
+        g.circle(bx + 16, by + 14, 5, 0xff645c);
+        art.icon('berry', bx + 34, by + 14, 19);
+        g.text('열매밭 Lv.' + pl.lvl + ' (+' + G.farmBerryRate(pl) + '/분)' + (canUpF ? ' ▲' : ''), bx + 112, by + 14, 15, 0x4a3428, { outline: null, maxW: 140 });
 
         if (storedB >= 1) {
           const popFloat = Math.sin(t * 4.2 + i) * 3.5;
@@ -8464,11 +8489,13 @@ try {
           const full = storedB >= capB;
           g.noStroke();
           g.glow(mx, my, 40, full ? P.gold : 0xff7868, 0.46);
-          g.stroke(2.6, P.line);
-          g.rrect(mx - 54, my - 18, 108, 36, 18, full ? 0xffb72b : 0xff645c, 0.96);
+          g.noStroke();
+          g.rrect(mx - 51, my - 14, 102, 36, 18, 0x2b1d45, 0.16);
+          g.stroke(1.6, full ? P.gold : P.white);
+          g.rrect(mx - 54, my - 18, 108, 36, 18, 0xfffaf0, 0.94);
           g.noStroke();
           art.icon('berry', mx - 32, my, 27);
-          g.text('+' + G.fmt(storedB), mx + 12, my + 1, 19, P.white, { outline: P.line, ow: 3.5 });
+          g.text('+' + G.fmt(storedB), mx + 12, my + 1, 19, full ? 0xb5761a : 0xd6453d, { outline: null });
         }
 
         if (ui.tapped(bx - 6, by - 4, bw + 12, bh + 12)) {
@@ -8533,7 +8560,7 @@ try {
       const fs = 168, fh = fs / art.imgAspect('facility-tree');
       art.drawImg('facility-tree', tx - fs / 2, ty + 30 - fh, fs, fh, {});
     } else {
-      g.stroke(3.5, P.line);
+      g.stroke(1.6, 0xe3d0ac);
       g.ellipse(tx, ty + 24, 92, 30, 0x62c456);
       g.noStroke();
       art.prop('tree', tx, ty + 22, 102, { t: t, fruit: true, col: 0x69db6e });
@@ -8541,14 +8568,18 @@ try {
     const tb = Math.floor(treeBerries);
     if (tb >= 1) {
       const fy = ty - 52 + Math.sin(t * 4) * 3;
-      g.stroke(2.5, P.line);
-      g.rrect(tx - 46, fy - 17, 92, 34, 17, 0xff6b5b);
+      g.noStroke();
+      g.rrect(tx - 43, fy - 13, 86, 34, 17, 0x2b1d45, 0.16);
+      g.stroke(1.6, P.white);
+      g.rrect(tx - 46, fy - 17, 92, 34, 17, 0xfffaf0, 0.94);
       g.noStroke();
       art.icon('berry', tx - 24, fy, 26);
-      g.text('+' + tb, tx + 14, fy + 1, 20, P.white, { outline: P.line, ow: 4 });
+      g.text('+' + tb, tx + 14, fy + 1, 20, 0xd6453d, { outline: null });
     }
-    g.stroke(2.5, P.line);
-    g.rrect(tx - 74, ty + 38, 148, 28, 14, 0xfff6e3, 0.94);
+    g.noStroke();
+    g.rrect(tx - 71, ty + 42, 142, 28, 14, 0x2b1d45, 0.15);
+    g.stroke(1.5, P.white);
+    g.rrect(tx - 74, ty + 38, 148, 28, 14, 0xfffaf0, 0.88);
     g.noStroke();
     g.text('별열매 나무', tx, ty + 52, 16, P.line, { outline: null });
 
@@ -8582,8 +8613,10 @@ try {
       g.ring(ax, ay + 18, 52, 3, 0xffe98a, 0.75);
       art.icon('fuse', ax, ay - 6 + Math.sin(t * 3) * 4, 62);
     }
-    g.stroke(2.5, P.line);
-    g.rrect(ax - 86, ay + 38, 172, 30, 15, 0xfff6e3, 0.94);
+    g.noStroke();
+    g.rrect(ax - 83, ay + 42, 166, 30, 15, 0x2b1d45, 0.15);
+    g.stroke(1.5, P.white);
+    g.rrect(ax - 86, ay + 38, 172, 30, 15, 0xfffaf0, 0.88);
     g.noStroke();
     g.text('정령 융합의 샘', ax, ay + 53, 17, 0x6b3fa0, { outline: null });
 
@@ -8603,7 +8636,7 @@ try {
       const fs = 168, fh = fs / art.imgAspect('facility-nest');
       art.drawImg('facility-nest', sx - fs / 2, sy + 32 - fh, fs, fh, {});
     } else {
-      g.stroke(3.5, P.line);
+      g.stroke(1.6, 0xe3d0ac);
       g.ellipse(sx, sy + 24, 94, 31, 0x8b6f9c);
       g.ellipse(sx, sy + 18, 78, 24, 0xd8c9eb);
     }
@@ -8611,7 +8644,8 @@ try {
 
     if (slots.length === 0) {
       art.icon('egg', sx, sy - 4, 52, { a: 0.55 });
-      g.text('비어 있음', sx, sy - 4, 16, P.white, { outline: P.line, ow: 3 });
+      g.rrect(sx - 46, sy - 18, 92, 28, 14, 0xfffaf0, 0.85);
+      g.text('비어 있음', sx, sy - 4, 16, 0x5c4632, { outline: null });
     } else {
       for (let i = 0; i < slots.length; i++) {
         const ox = sx + (i - (slots.length - 1) * 0.5) * 50;
@@ -8619,14 +8653,18 @@ try {
       }
       const first = slots[0];
       const badgeTxt = anyReady ? '부화 완료!' : ('' + Math.ceil(first.remSec) + '초 (탭 가속!)');
-      g.stroke(2.5, P.line);
-      g.rrect(sx - 76, sy - 58, 152, 28, 14, anyReady ? P.gold : 0x3b2a66);
       g.noStroke();
-      g.text(badgeTxt, sx, sy - 44, 15, anyReady ? P.line : P.white, { outline: anyReady ? null : P.line, ow: 3 });
+      g.rrect(sx - 73, sy - 54, 146, 28, 14, 0x2b1d45, 0.15);
+      g.stroke(1.5, anyReady ? P.white : P.white);
+      g.rrect(sx - 76, sy - 58, 152, 28, 14, anyReady ? P.gold : 0xfffaf0, 0.94);
+      g.noStroke();
+      g.text(badgeTxt, sx, sy - 44, 15, anyReady ? P.line : 0x5c4a72, { outline: null });
     }
 
-    g.stroke(2.5, P.line);
-    g.rrect(sx - 78, sy + 38, 156, 28, 14, 0xfff6e3, 0.94);
+    g.noStroke();
+    g.rrect(sx - 75, sy + 42, 150, 28, 14, 0x2b1d45, 0.15);
+    g.stroke(1.5, P.white);
+    g.rrect(sx - 78, sy + 38, 156, 28, 14, 0xfffaf0, 0.88);
     g.noStroke();
     g.text('부화 둥지 (' + slots.length + '/' + G.state.nest.maxSlots + ')', sx, sy + 52, 16, P.line, { outline: null });
 
@@ -8651,8 +8689,11 @@ try {
 
   function drawActionDock(g) {
     const y = 984, h = 114;
-    g.stroke(3, P.line);
-    g.rrect(6, y - 10, W - 12, h + 22, 28, 0xfff6e3, 0.88);
+    g.noStroke();
+    g.rrect(12, y - 2, W - 24, h + 22, 34, 0x2b1d45, 0.18);
+    g.rrect(9, y - 6, W - 18, h + 22, 34, 0x2b1d45, 0.12);
+    g.stroke(1.6, P.white);
+    g.rrect(6, y - 10, W - 12, h + 22, 34, 0xfffaf0, 0.80);
     g.noStroke();
     const unclaimed = G.unclaimedCodexCount();
     let readyOrb = 0, readyBerry = Math.floor(treeBerries);
@@ -8711,7 +8752,7 @@ try {
       const canPay = E.canPay(cost);
       const count = G.countBuiltOf(it.building, it.elem);
 
-      g.stroke(3, P.line);
+      g.stroke(1.6, 0xe3d0ac);
       g.rrect(bx, by, bw, bh, 20, 0xfff8ea);
       g.noStroke();
 
@@ -8770,7 +8811,7 @@ try {
         const sp = G.SPECIES[basics[i]];
         const eInfo = G.ELEMS[sp.elems[0]];
         const y = 334 + i * 152;
-        g.stroke(3, P.line);
+        g.stroke(1.6, 0xe3d0ac);
         g.rrect(58, y, 604, 138, 20, 0xfff8ea);
         g.noStroke();
         art.spirit(sp.id, 1, 122, y + 118, 96, { t: t + i, pose: 'cheer' });
@@ -8807,7 +8848,7 @@ try {
       const p = s === 0 ? pA : pB;
       const sx = s === 0 ? 58 : 402, sy = 286, sw = 258, sh = 178;
       const active = parentSlot === s;
-      g.stroke(active ? 4.5 : 3, active ? P.purple : P.line);
+      g.stroke(active ? 3 : 1.6, active ? P.purple : 0xe3d0ac);
       g.rrect(sx, sy, sw, sh, 22, active ? 0xf6ecff : 0xfff8ea);
       g.noStroke();
       g.text(s === 0 ? '부모 A (탭해 변경)' : '부모 B (탭해 변경)', sx + sw / 2, sy + 24, 18, 0x6b4ca6, { outline: null });
@@ -8826,8 +8867,8 @@ try {
     }
     art.icon('fuse', W / 2, 375, 48);
 
-    g.stroke(3, P.line);
-    g.rrect(58, 476, 604, 140, 20, 0x2a1d4a);
+    g.stroke(1.6, 0xe3d0ac);
+    g.rrect(58, 476, 604, 140, 24, 0x352659, 0.94);
     g.noStroke();
     if (pA && pB && pA.uid !== pB.uid) {
       const pool = G.breedPool(pA, pB);
@@ -8868,7 +8909,7 @@ try {
       const colIdx = i % 3, rowIdx = (i / 3) | 0;
       const bx = 58 + colIdx * 204, by = 664 + rowIdx * 104, bw = 196, bh = 94;
       const isA = p.uid === uidA, isB = p.uid === uidB;
-      g.stroke(isA || isB ? 4 : 2.5, isA ? P.purple : (isB ? P.blue : P.line));
+      g.stroke(isA || isB ? 2.8 : 1.4, isA ? P.purple : (isB ? P.blue : 0xe3d0ac));
       g.rrect(bx, by, bw, bh, 16, isA || isB ? 0xfff0c2 : 0xfffaf0);
       g.noStroke();
       g.noStroke();
@@ -8931,7 +8972,7 @@ try {
     for (let i = 0; i < 3; i++) {
       const y = 308 + i * 192;
       if (i >= G.state.nest.maxSlots) {
-        g.stroke(3, P.line);
+        g.stroke(1.6, 0xe3d0ac);
         g.rrect(68, y, 584, 172, 22, 0xe8dcc4);
         g.noStroke();
         g.text('3번째 부화 둥지 슬롯 (잠김)', 230, y + 86, 23, 0x6b5848, { outline: null });
@@ -8949,7 +8990,7 @@ try {
       }
 
       const s = slots[i];
-      g.stroke(3, P.line);
+      g.stroke(1.6, 0xe3d0ac);
       g.rrect(68, y, 584, 172, 22, 0xfff8ea);
       g.noStroke();
 
@@ -9024,7 +9065,7 @@ try {
       const stg = G.stageOf(p.level);
       const curRate = G.spiritRate(p);
 
-      g.stroke(3, P.line);
+      g.stroke(1.6, 0xe3d0ac);
       g.rrect(56, 212, 608, 304, 24, 0xfff8ea);
       g.noStroke();
       g.circle(168, 338, 86, G.col.light(sp.col, 0.55), 0.85);
@@ -9032,12 +9073,12 @@ try {
       art.spirit(p.species, stg, 168, 398, 114, { t: t, pose: 'cheer' });
 
       // 좌측 단상 하단: 정령 속성 아이콘 + 속성명 캡슐 배지
-      g.stroke(2.2, P.line);
-      g.rrect(74, 414, 188, 36, 18, 0x2c1f4a, 0.94);
+      g.stroke(1.4, 0xb9a8d9);
+      g.rrect(74, 414, 188, 36, 18, 0xfffaf0, 0.92);
       g.noStroke();
       const iconSpan = sp.elems.length * 24;
       drawElemBadges(sp.elems, 92 + (sp.elems.length - 1) * 12, 432, 23);
-      g.text(elemNamesStr(sp.elems) + ' 속성', 86 + iconSpan, 432, 16, 0xffe98a, { align: 'left', outline: null, maxW: 162 - iconSpan });
+      g.text(elemNamesStr(sp.elems) + ' 속성', 86 + iconSpan, 432, 16, 0x6b4ca6, { align: 'left', outline: null, maxW: 162 - iconSpan });
 
       if (stg < 3) {
         g.stroke(2.5, 0xb9a8d9);
@@ -9192,7 +9233,7 @@ try {
       const c = i % 3, r = (i / 3) | 0;
       const bx = 56 + c * 206, by = 572 + r * 134, bw = 196, bh = 122;
       const sel = it.uid === careUid;
-      g.stroke(sel ? 4.2 : 2.5, sel ? 0xff7868 : P.line);
+      g.stroke(sel ? 3 : 1.4, sel ? 0xff7868 : 0xe3d0ac);
       g.rrect(bx, by, bw, bh, 18, sel ? 0xfff0c7 : 0xfffaf2);
       g.noStroke();
       art.spirit(it.species, G.stageOf(it.level), bx + 44, by + 98, 58, { t: t + i, shadow: false });
@@ -9279,18 +9320,18 @@ try {
     ui.panel(36, 190, 648, 810, { title: '' + plotTitle(pl), titleCol: info.col });
 
     // 서식지 속성 배너
-    g.stroke(2.5, P.line);
-    g.rrect(62, 246, 596, 38, 19, 0x2c1f4a);
+    g.stroke(1.4, 0xe3d0ac);
+    g.rrect(62, 246, 596, 38, 19, 0xfffaf0, 0.92);
     g.noStroke();
     art.icon(info.icon, 86, 265, 25);
     g.text(
       pl.elem === 'galaxy' ? '은하 성소 (전설 은하 + 모든 속성 정령 배치 가능!)' : (info.name + ' 속성 서식지 (' + info.name + ' 속성을 가진 정령 배치 가능)'),
-      106, 265, 16, 0xfff3a8, { align: 'left', outline: null, maxW: 390 }
+      106, 265, 16, 0x5c4632, { align: 'left', outline: null, maxW: 390 }
     );
-    g.text('서식지 Lv.' + pl.lvl + ' / 3', 640, 265, 16, 0xc9f0ff, { align: 'right', outline: null });
+    g.text('서식지 Lv.' + pl.lvl + ' / 3', 640, 265, 16, 0x1f6fd6, { align: 'right', outline: null });
 
     // 라이브 서식지 쇼케이스
-    g.stroke(2.6, P.line);
+    g.stroke(1.4, 0xb9a8d9);
     g.rrect(62, 294, 596, 152, 22, 0x2f3f7a, 0.42);
     g.noStroke();
     art.habitat(pl.elem, pl.lvl + 1, W / 2, 380, 320, 98, { t: t });
@@ -9370,7 +9411,7 @@ try {
       }
 
       const rp = residents[i];
-      g.stroke(2.5, P.line);
+      g.stroke(1.4, 0xe3d0ac);
       g.rrect(bx, by, bw, bh, 16, rp ? 0xfff8ea : 0xeadcc4);
       g.noStroke();
       if (rp) {
@@ -9477,7 +9518,7 @@ try {
       art.spirit(sp.id, c.prevStage, 210, 550, 108, { t: t, pose: 'idle' });
       g.text(c.prevStage + '단계', 210, 594, 21, 0x7c6252, { outline: null });
 
-      g.text('➡', 346, 492, 46, P.gold, { outline: P.line, ow: 6 });
+      g.text('➡', 346, 492, 46, P.gold, { outline: null });
 
       g.circle(494, 492, 104, G.col.light(sp.col, 0.55), 0.92);
       g.glow(494, 492, 130, sp.col, 0.38);
@@ -9596,7 +9637,7 @@ try {
     if (ui.button(18, 18, 128, 72, '돌아가기', { col: P.orange, size: 23, icon: 'arrow_l' })) {
       G.scenes.go(backTo);
     }
-    g.text('천공 정령 도감 (' + G.codexCount() + ' / ' + G.SPECIES_IDS.length + ')', 335, 54, 30, P.white, { outline: P.line, ow: 6 });
+    g.text('천공 정령 도감 (' + G.codexCount() + ' / ' + G.SPECIES_IDS.length + ')', 335, 54, 30, P.white, { outline: null });
     ui.chip('gems', 534, 24, { size: 44, w: 168 });
 
     // 수집 달성률 게이지
@@ -9717,10 +9758,10 @@ try {
 
       // 미수령 보석 배지 (좌하단에 배치하여 우측 속성 아이콘과 겹침 원천 방지)
       if (isKnown && !r.claimed) {
-        g.stroke(2.5, P.line);
+        g.stroke(1.4, 0xe3d0ac);
         g.rrect(x + 10, y + ch - 32, 66, 24, 12, P.red);
         g.noStroke();
-        g.text('받기', x + 43, y + ch - 20, 14, P.white, { outline: P.line, ow: 3 });
+        g.text('받기', x + 43, y + ch - 20, 14, P.white, { outline: null });
       }
 
       if (ui.tapped(x, y, cw, ch)) {
@@ -10030,7 +10071,7 @@ try {
         g.push();
         g.translate(it.x, it.y);
         g.rotate(it.rot);
-        g.stroke(3.5, P.line);
+        g.stroke(1.6, 0xe3d0ac);
         g.star(0, 0, 28, 15, 7, 0x6b3a7a, 1, 0);
         g.noStroke();
         g.circle(-7, -3, 4, 0xff5d5d);
@@ -10061,7 +10102,7 @@ try {
     ui.panel(114, 14, 590, 86, { col: 0xfff5dc });
     g.text('' + Math.ceil(timeLeft) + '초', 202, 56, 32, timeLeft <= 8 ? P.red : P.line, { outline: null });
     art.icon('berry', 328, 56, 40);
-    g.text('+' + gotBerry, 382, 56, 30, P.white, { outline: P.line, ow: 5 });
+    g.text('+' + gotBerry, 382, 56, 30, 0xd6453d, { outline: null });
     g.text('점수 ' + G.fmt(score), 576, 56, 30, P.purple, { outline: null });
 
     // 피버 게이지 바
