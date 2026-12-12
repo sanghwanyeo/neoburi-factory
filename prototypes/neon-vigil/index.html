@@ -274,7 +274,7 @@ QA: 규칙 테스트 → 3개 시드의 고정 스텝 자동 플레이 → 시�
 <canvas id="world" aria-label="Neon Vigil 3D game area"></canvas>
 <div id="vignette"></div>
 <div id="skyline" aria-hidden="true"></div>
-<div id="bossCard" hidden><img id="bossCardImg" src="assets/boss-portrait.svg" alt="Bellkeeper of the Void portrait" onerror="this.style.display='none'"><b id="bossCardName">Bellkeeper Appears</b><span class="hint" id="bossHint">Ring shockwave underfoot — get out of the circle!</span><div class="track boss"><i id="bossCardBar"></i></div><span>The boss has arrived — survive</span></div>
+<div id="bossCard" hidden><img id="bossCardImg" src="assets/boss-portrait.jpg" alt="Bellkeeper of the Void portrait" onerror="this.style.display='none'"><b id="bossCardName">Bellkeeper Appears</b><span class="hint" id="bossHint">Ring shockwave underfoot — get out of the circle!</span><div class="track boss"><i id="bossCardBar"></i></div><span>The boss has arrived — survive</span></div>
 <div id="hud" hidden>
  <div id="lowhp" aria-hidden="true"></div><div id="bossFlash" aria-hidden="true"></div><div id="dmgLayer" aria-hidden="true"></div><div id="stickHome" aria-hidden="true"></div>
  <div id="glyphEdge" aria-hidden="true">
@@ -379,7 +379,7 @@ function upCard(i,j,extra){
  const pips=owned===0?'○○○○○':max===Infinity?'●'.repeat(Math.min(owned,5)):'●'.repeat(owned)+'○'.repeat(Math.max(0,Math.min(5,max)-owned));
  return `<button class="card" data-up="${i}"><span class="rarity ${cls}">${tier}</span><b><span class="upIcon" style="--ic:${UP_ICON_COLORS[i]}">${UP_ICONS[i]}</span>${j+1} · ${UP[i][0]}</b><span>${extra||UP[i][1]}<br>Upgraded ${owned}×</span><span class="pips">${pips}</span></button>`;
 }
-const BOSS_PORTRAITS=['boss-portrait.svg','boss-lightning-weaver.svg','boss-iron-sovereign.svg','boss-white-night-eye.svg','boss-twin-moon-devourer.svg'];
+const BOSS_PORTRAITS=['boss-portrait.jpg','boss-lightning-weaver.jpg','boss-iron-sovereign.jpg','boss-white-night-eye.jpg','boss-twin-moon-devourer.jpg'];
 const UP = [
  ['Armor-Piercing Rounds','Projectile damage +9','power'],
  ['Twin Chamber','Shots fired at once +1','shots',5],
@@ -837,10 +837,14 @@ function initGL(){
  bossU=gl.getUniformLocation(program,'uBoss');
  dawnU=gl.getUniformLocation(program,'uDawn');
  basaltU=gl.getUniformLocation(program,'uBasalt');
- // Floor texture: the seeded 1024 canvas is the single source of truth
- // (synchronous upload, deterministic, no async-load race). The exported
- // assets/floor-basalt-veins.png is the same canvas, for the resource list.
+ // Floor texture: upload the seeded 1024 canvas first as an instant,
+ // deterministic fallback, then swap in the AI basalt tile
+ // (assets/floor-basalt-veins.png, seamlessly tileable 1024) when it loads.
+ // Same texture object, unit, REPEAT wrap and mipmaps either way, so the
+ // base and campaign programs (shared bind in draw()) both pick it up.
+ // If the image fails to load, the canvas texture simply stays.
  basaltTex=gl.createTexture();
+ const floorTex=basaltTex;
  gl.bindTexture(gl.TEXTURE_2D,basaltTex);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
@@ -848,6 +852,14 @@ function initGL(){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,basaltTexture());
  gl.generateMipmap(gl.TEXTURE_2D);
+ const floorImg=new Image();
+ floorImg.onload=()=>{
+  if(basaltTex!==floorTex||gl.isContextLost())return;
+  gl.bindTexture(gl.TEXTURE_2D,floorTex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,floorImg);
+  gl.generateMipmap(gl.TEXTURE_2D);
+ };
+ floorImg.src='assets/floor-basalt-veins.png';
  const cube=[],gem=[],ring=[],disc=[],ground=[],pyr=[],up=[0,1,0];
  for(let ax=0;ax<3;ax++)for(const sign of [-1,1]){
   const p=(u,v)=>{const a=[];a[ax]=sign;a[(ax+1)%3]=u;a[(ax+2)%3]=v;return a};
@@ -1317,7 +1329,7 @@ function show(name){
  const wrap=(label,title,body)=>`<div class="eyebrow">${label}</div><h2>${title}</h2>${body}`;
  if(name==='title')panel.innerHTML=`<button class="titleSound" data-act="mute" title="Mute (M)" aria-label="Mute">${soundIcon()}</button>
   <div class="eyebrow">Single HTML · Procedural 3D arena</div>
-  <img class="keyart" src="assets/key-art-title.svg" alt="Rain-soaked neon ruins at dawn — key art" onerror="this.style.display='none'">
+  <img class="keyart" src="assets/key-art-title.jpg" alt="Rain-soaked neon ruins at dawn — key art" onerror="this.style.display='none'">
   <div class="glyphRow" aria-hidden="true"><img src="assets/neon-sign-glyph-01.svg" alt=""><img src="assets/neon-sign-glyph-02.svg" alt=""><img src="assets/neon-sign-glyph-03.svg" alt=""></div>
   <h1>Neon Vigil</h1>
   <p class="titleLines"><span class="ic"><svg viewBox="0 0 16 16" fill="#fbbf24"><path d="M8 1l2 4 4 .5-3 3 .8 4.5L8 11l-3.8 2 .8-4.5-3-3L6 5z"/></svg></span> <b>Survive 04:30 + slay the Bellkeeper</b> to win<br>
