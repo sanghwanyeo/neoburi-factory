@@ -8936,13 +8936,10 @@ try {
   // 뒤쪽 언덕 작은 건물(성문·어둠숲·광산·대장간·연금술·성벽)로 나눈다.
   // 같은 열은 218px 이상 띄워 터치 영역이 겹치지 않게 한다.
   const B = {
-    raid:     { x: 360, y: 404 },
-    potion:   { x: 122, y: 520 }, survivor: { x: 598, y: 520 },
-    forge:    { x: 360, y: 640 },
-    match3:   { x: 122, y: 750 }, mergedef: { x: 598, y: 750 },
-    farm:     { x: 360, y: 862 },
-    runner:   { x: 122, y: 978 }, pin:      { x: 598, y: 978 },
-    tower:    { x: 360, y: 1100 },
+    survivor: { x: 68, y: 585 }, match3: { x: 163, y: 550 }, forge: { x: 260, y: 585 },
+    raid: { x: 460, y: 585 }, potion: { x: 557, y: 550 }, mergedef: { x: 652, y: 585 },
+    tower: { x: 360, y: 855 }, runner: { x: 552, y: 905 },
+    farm: { x: 128, y: 1085 }, pin: { x: 598, y: 1100 },
   };
   const IDS = G.GAME_IDS;
   const BUILD_ORDER = ['runner', 'tower', 'pin', 'survivor', 'match3', 'forge', 'potion', 'mergedef'];   // 사슬 순서대로 짓는다
@@ -8984,14 +8981,12 @@ try {
     survivor: { how: '드래그로 이동만 해요. 무기는 자동으로 싸워요.\n보스를 잡으면 승리!', goal: '70초 생존 + 보스 격파' },
     raid:     { how: '들판을 꾹 눌러 화살을 쏴요. 금빛 약점을 노리고\n건물 카드를 눌러 도움을 받아요! 버튼으로 바위와 물약 폭탄도 써요', goal: '5웨이브 + 보스 격파' },
   };
-  const LANE_L = [242, 436, 234, 560, 248, 700, 236, 850, 247, 1000, 240, 1140, 242, 1700];
-  const LANE_R = [478, 436, 486, 560, 472, 700, 484, 850, 473, 1000, 480, 1140, 478, 1700];
 
   // ------------------------------------------------------------ 상태
   let tab = 'village', sel = null, sheetId = null, sheetK = 0, camY = 0;
   let helpOn = false, helpK = 0;
   let leaving = false;
-  const hero = { x: 242, y: 800, tx: 242, ty: 800, face: 1, moving: false, cheer: 0, atk: 0 };
+  const hero = { x: 255, y: 1048, tx: 255, ty: 1048, face: 1, moving: false, cheer: 0, atk: 0 };
   const popT = {};
   const buddies = [];
   const clouds = [];
@@ -9225,7 +9220,7 @@ try {
   function pop(id, amt) { popT[id] = { t: 0, a: amt || 0.22 }; }
   // §2: 앞줄 건물은 크게, 뒤 언덕 건물은 작게 그린다(원근 파노라마).
   const FRONT_IDS = { farm: 1, runner: 1, tower: 1, pin: 1 };
-  function rowScale(id) { return FRONT_IDS[id] ? 1 : 0.62; }
+  function rowScale(id) { return FRONT_IDS[id] ? 1 : 0.47; }
   function bScale(id) { const l = G.lvl(id); return (l < 1 ? 0.9 : 0.82 + 0.033 * l) * rowScale(id); }
   function bH(id, l) {   // 레벨 l일 때 건물의 높이(스케일 전)
     if (id === 'tower') return 170 + 9 * l; if (id === 'raid') return 175 + 3 * l; if (id === 'runner') return 135;
@@ -9236,13 +9231,17 @@ try {
   // 영역끼리 최소 8px 간격을 둔다(위쪽은 건물 높이만큼만 잡는다).
   function tapRect(id) {
     const b = B[id], front = !!FRONT_IDS[id];
-    const hw = front ? 100 : 78;
-    const top = Math.min(bTop(id), front ? 164 : 120);
+    const hw = front ? ({ farm: 104, tower: 96, runner: 92, pin: 96 })[id] : 46;
+    const top = Math.min(bTop(id), front ? 190 : 92);
     return { x0: b.x - hw, y0: b.y - top - 6, x1: b.x + hw, y1: b.y + 46 };
   }
   function standPos(id) {
     const b = B[id];
-    return { x: b.x < 300 ? 232 : b.x > 420 ? 488 : 240, y: b.y + 22 };
+    if (id === 'farm') return { x: 268, y: 1112 };
+    if (id === 'tower') return { x: 255, y: 1048 };
+    if (id === 'runner') return { x: 432, y: 972 };
+    if (id === 'pin') return { x: 468, y: 1128 };
+    return { x: b.x + (b.x < 360 ? 52 : -52), y: b.y + 96 };
   }
   function select(id) {
     if (!B[id]) { sel = null; return; }
@@ -9632,7 +9631,7 @@ try {
     },
     tower: function (l, t) {
       if (SPR.tower.ready) {
-        const w = 168, h = w * SPR.tower.h / SPR.tower.w;
+        const w = 200, h = w * SPR.tower.h / SPR.tower.w;
         g.sprite(SPR.tower, -w / 2, -h + 4, w, h, plotGrey);
         const vh = 92 + 9 * l;
         twinkle(-46, -vh - 22, 7, t, 0); twinkle(48, -vh - 30, 7, t, 2); twinkle(0, -vh - 74, 7, t, 4);
@@ -9957,84 +9956,87 @@ try {
     g.tint(0x9aa3ad, 0.72); plotGrey = true;
     DRAW[id](1, t);   // 잠겨도 건물 형태가 보이는 파노라마 실루엣
     g.tint(0, 0); plotGrey = false;
+    const back = !FRONT_IDS[id];
     const ly = -top * 0.52;
     // 자물쇠·가격표는 건물 스케일과 무관하게 화면에서 같은 크기로(역스케일).
+    // 뒷줄은 간격이 좁아 한 단계 작게 잡아 이웃 가격표와 겹치지 않게 한다.
     g.push(); g.translate(0, ly); g.scale(1 / s);
-    N(); g.circle(0, 3, 25, P.black, 0.16);
-    S(2); g.circle(0, 0, 25, P.white, 0.95); N();
-    art.icon('lock', 0, 0, 34);
+    N(); g.circle(0, 3, back ? 22 : 25, P.black, 0.16);
+    S(2); g.circle(0, 0, back ? 22 : 25, P.white, 0.95); N();
+    art.icon('lock', 0, 0, back ? 30 : 34);
     g.pop();
-    // 가격표 — 실루엣 위에 띄운다. 마탑만 키가 커서 농장 라벨과
-    // 겹치므로 옆으로 옮긴다. 오른쪽(+105)은 농장 퀘스트 태그와
-    // 겹쳤고, 왼쪽(-120)은 농장 라벨 높이에서 여우 옆에 떠서
-    // 어느 건물 가격표인지 안 보였다(라이브 실기 확인, fix2).
-    // 그래서 왼쪽으로 조금만(-90) 옮기고 아래로 내려(-top+40)
-    // 마탑 몸통 왼쪽 아랫부분에 붙인다.
+    // 가격표 — 실루엣 위에 띄운다. 마탑도 지붕 위 중앙(뒷줄 라벨 아래 빈자리).
     const cost = E.buildCost(id), k = Object.keys(cost)[0];
-    const bx = id === 'tower' ? -90 : 0;
-    const by = (id === 'tower' ? -top + 40 : -top - 34) + (can ? -abs(sin(t * 4)) * 8 : 0);
-    if (can) g.glow(bx, by, 60, P.yellow, 0.35);
-    g.push(); g.translate(bx, by); g.scale(1 / s);
-    N(); g.rrect(-47, -16, 96, 38, 19, P.black, 0.16);
-    S(2); g.rrect(-48, -19, 96, 38, 19, can ? 0xfff6c8 : P.white, 0.97);
-    N(); g.tri(-8, 17, 8, 17, 0, 29, can ? 0xfff6c8 : P.white);
-    art.icon(k, -27, 0, 30);
-    g.text(G.fmt(cost[k]), 11, 1, 24, can ? 0x3d9a4a : 0xc0675a, { outline: null });
+    const by = -top - (back ? 30 : 34) + (id === 'tower' ? -14 : id === 'pin' ? 12 : 0) + (can ? -abs(sin(t * 4)) * 8 : 0);
+    if (can) g.glow(0, by, back ? 44 : 60, P.yellow, 0.35);
+    const hw2 = back ? 42 : 48, hh2 = back ? 17 : 19;
+    g.push(); g.translate(0, by); g.scale(1 / s);
+    N(); g.rrect(-hw2 + 1, -hh2 + 3, hw2 * 2, hh2 * 2, hh2, P.black, 0.16);
+    S(2); g.rrect(-hw2, -hh2, hw2 * 2, hh2 * 2, hh2, can ? 0xfff6c8 : P.white, 0.97);
+    N(); g.tri(-8, hh2 - 2, 8, hh2 - 2, 0, hh2 + 10, can ? 0xfff6c8 : P.white);
+    art.icon(k, back ? -24 : -27, 0, back ? 26 : 30);
+    g.text(G.fmt(cost[k]), back ? 9 : 11, 1, back ? 21 : 24, can ? 0x3d9a4a : 0xc0675a, { outline: null });
     g.pop();
     void e;
   }
 
   function drawLabel(id, isGoal, t) {
     const b = B[id], e = G.ECON[id], l = G.lvl(id);
-    const tw = g.textW(e.name, 20), pw = tw + (l > 0 ? 54 : 30), px = b.x - pw / 2, py = b.y + 10;
+    // 마을 배치: 뒷줄은 간격이 좁아 라벨 글자·알약을 한 단계 줄인다.
+    // 솟은 건물(광산·연금술)은 y가 높아 라벨 높이도 이웃과 엇갈린다.
+    const back = !FRONT_IDS[id], fs = back ? 17 : 20, lh = back ? 28 : 32;
+    const tw = g.textW(e.name, fs), pw = tw + (l > 0 ? (back ? 46 : 54) : (back ? 24 : 30)), px = b.x - pw / 2, py = b.y + 10;
     g.push();
     // 트렌드 라운드: 진한 갈색 알약 → 흰 글래스 알약 + 잉크 글자.
-    N(); g.rrect(px + 1, py + 4, pw, 32, 16, P.black, 0.14);
-    g.stroke(2, P.white); g.rrect(px, py, pw, 32, 16, P.white, l > 0 ? 0.94 : 0.82); N();
-    g.text(e.name, b.x + (l > 0 ? 13 : 0), py + 16, 20, l > 0 ? 0x4a3428 : 0x8a8378, { outline: null });
+    N(); g.rrect(px + 1, py + 4, pw, lh, lh / 2, P.black, 0.14);
+    g.stroke(2, P.white); g.rrect(px, py, pw, lh, lh / 2, P.white, l > 0 ? 0.94 : 0.82); N();
+    g.text(e.name, b.x + (l > 0 ? (back ? 11 : 13) : 0), py + lh / 2, fs, l > 0 ? 0x4a3428 : 0x8a8378, { outline: null });
     if (l > 0) {
-      N(); g.circle(px + 16, py + 16, 15, l >= 7 ? P.gold : 0xff8a3d);
-      g.circle(px + 11, py + 10, 5, P.white, 0.45);
-      g.text(String(l), px + 16, py + 17, 19, P.white, { outline: null });
+      N(); g.circle(px + (back ? 15 : 16), py + lh / 2, back ? 13 : 15, l >= 7 ? P.gold : 0xff8a3d);
+      g.circle(px + (back ? 11 : 11), py + lh / 2 - 6, 5, P.white, 0.45);
+      g.text(String(l), px + (back ? 15 : 16), py + lh / 2 + 1, fs - 1, P.white, { outline: null });
       if (id !== sel && l < G.BAL.maxLvl && E.canPay(E.upgradeCost(id))) {
         if (goalC && goalC.kind === 'up' && goalC.id === id) {      // 지금 올리면 좋은 건물만 크게 알린다
-          const uy = py + 16 - abs(sin(t * 3 + b.x)) * 4;
+          const uy = py + lh / 2 - abs(sin(t * 3 + b.x)) * 4;
           S(2.5); g.circle(px + pw + 4, uy, 14, P.green); N(); art.icon('arrow_u', px + pw + 4, uy, 20);
         } else { S(2); g.circle(px + pw - 3, py + 3, 6, P.green); N(); }
       }
       if (id === 'raid' && st().raidCharge > 0) {
-        const ay = Math.max(196, b.y - bTop(id) - 26) - abs(sin(t * 5)) * 8;
-        S(); g.rrect(b.x - 50, ay - 21, 100, 42, 20, 0xffe1e1); N();
-        art.icon('skull_cute', b.x - 24, ay, 34); g.text('x' + st().raidCharge, b.x + 18, ay + 1, 26, 0xd9483c, { outline: null });
+        const ay = b.y - bTop(id) - 28 - abs(sin(t * 5)) * 8;
+        S(); g.rrect(b.x - 42, ay - 20, 84, 40, 20, 0xffe1e1); N();
+        art.icon('skull_cute', b.x - 22, ay, 32); g.text('x' + st().raidCharge, b.x + 17, ay + 1, 25, 0xd9483c, { outline: null });
       }
     }
     if (l > 0 && !e.raid && ob() >= 9) {
       const pk = G.idle.peek(id), f = G.idle.frac(id), rd = G.idle.ready(id);
       if (rd) {
         const k0 = Object.keys(e.reward)[0];
-        const bx = b.x + 58, by = Math.max(196, b.y - bTop(id) + 14) - abs(sin(t * 3 + b.x)) * 6;
-        if (f >= 0.99) g.glow(bx, by, 46, P.yellow, 0.5);
-        S(); g.circle(bx, by, 30, P.white); N();
-        g.tri(bx - 9, by + 25, bx + 9, by + 25, bx - 4, by + 40, P.white);
-        g.arc(bx, by, 25, 5, -PI / 2, -PI / 2 + TAU * f, f >= 0.99 ? P.green : P.yellow);
-        art.icon(k0, bx, by, 34);
-        if (pk[k0]) g.text(G.fmt(pk[k0]), bx + 20, by + 20, 18, P.white, { outline: P.line, ow: 3.5 });
+        const br = back ? 22 : 30;
+        const bx = b.x + (back ? 34 : 58), by = b.y - bTop(id) + (back ? 4 : 14) - abs(sin(t * 3 + b.x)) * 6;
+        if (f >= 0.99) g.glow(bx, by, br + 16, P.yellow, 0.5);
+        S(); g.circle(bx, by, br, P.white); N();
+        g.tri(bx - 8, by + br - 5, bx + 8, by + br - 5, bx - 4, by + br + 10, P.white);
+        g.arc(bx, by, br - 5, 5, -PI / 2, -PI / 2 + TAU * f, f >= 0.99 ? P.green : P.yellow);
+        art.icon(k0, bx, by, back ? 26 : 34);
+        if (pk[k0]) g.text(G.fmt(pk[k0]), bx + br - 8, by + br - 8, 18, P.white, { outline: P.line, ow: 3.5 });
       }
     }
     if (isGoal && id !== sel && !(id === 'raid' && st().raidCharge > 0 && l > 0)) {
-      // P2: "퀘스트!" 핑을 건물 위가 아니라 자기 라벨 옆에 붙인다.
-      // 위쪽에 띄우면 바로 윗줄 건물 라벨과 겹쳤었다(감사 차이 10).
-      // 오른쪽 열(보물굴·어둠숲·성벽)은 왼쪽에, 나머지는 오른쪽에 붙인다.
+      // 퀘스트 핑: 앞줄은 라벨 옆(농장은 오른쪽, 나머지는 왼쪽 — 이웃 건물과 안 겹치는 쪽),
+      // 뒷줄은 옆자리가 없어 건물 위(잠겼으면 가격표 위)에 띄운다.
       const qw = g.textW('퀘스트!', 20) + 26;
-      const toRight = b.x < 400;
-      const qx = toRight ? px + pw + 6 : px - 6 - qw;
-      const qy = py + 1;
+      let qx, qy;
+      if (back) { qx = b.x - qw / 2; qy = b.y - (l < 1 ? 138 : bTop(id) + 46); }
+      else if (id === 'farm') { qx = px + pw + 6; qy = py + 1; }
+      else { qx = px - 6 - qw; qy = py + 1; }
       N(); g.rrect(qx + 1, qy + 4, qw, 30, 15, P.black, 0.2);
       S(); g.rrect(qx, qy + 2, qw, 30, 15, 0xffc93c); N();
       g.text('퀘스트!', qx + qw / 2, qy + 17, 20, P.line, { outline: null });
-      const ax = qx + qw / 2, ay = qy - 6 - abs(sin(t * 5)) * 5;
-      g.glow(ax, ay, 22, P.yellow, 0.5);
-      art.icon('arrow_d', ax, ay, 30);
+      if (!(back && l < 1)) {   // 뒷줄 잠긴 건물은 가격표가 바로 아래라 화살표 생략
+        const ax = qx + qw / 2, ay = (back ? qy + 40 : qy - 6) + (back ? 1 : -1) * abs(sin(t * 5)) * 5;
+        g.glow(ax, ay, 22, P.yellow, 0.5);
+        art.icon('arrow_d', ax, ay, 30);
+      }
     }
     g.pop();
   }
@@ -10058,95 +10060,53 @@ try {
   }
 
   // ------------------------------------------------------------ 마을
-  function drawLane(pts) {
-    for (let pass = 0; pass < 2; pass++) {
-      const w = pass ? 40 : 52, c = pass ? P.sand : 0xd9ba7c;
-      for (let i = 0; i + 3 < pts.length; i += 2) {
-        g.line(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], w, c);
-        g.circle(pts[i], pts[i + 1], w / 2, c);
-      }
-    }
-  }
   const order = [];
+  // 마을 배경·배치: 시안 문법 — 하늘 그라데이션, 좌상단 태양, 구름 3덩이,
+  // 언덕 물결 띠 3겹(마루 y480/660/850), 크림 V자 흙길 + 훈련장 가지선.
+  // 뒷줄로는 길을 내지 않고, 줄무늬·꽃밭 면·전경 덤불·양옆 큰 나무는 두지 않는다.
+  function hillBand(crest, colTop, colBot, a) {
+    N();
+    g.ellipse(110, crest + 46, 300, 62, colTop, a);
+    g.ellipse(400, crest + 30, 330, 72, colTop, a);
+    g.ellipse(680, crest + 50, 280, 60, colTop, a);
+    if (colBot) g.grad(0, crest + 30, W, 1280 - crest, colTop, colBot, a);
+    else g.rect(0, crest + 30, W, 1280 - crest, colTop, a);
+  }
   function drawVillage() {
     const t = G.time, gl = goal();
     g.push();
     N();
-    g.grad(0, 0, W, 420, P.sky1, P.sky2); g.rect(0, 420, W, 200, P.sky2);
-    // P2: 하늘 레이어 — 태양 광선 + 속도(v)로 천천히 흘러 화면 밖에서 순환하는 구름 + 새 3마리
+    g.grad(0, 0, W, 560, 0x8fd4ff, 0xc8efff);
+    g.grad(0, 430, W, 190, 0xc8efff, 0xd9f7d2);
+    // 태양: 출석 스트립 아래 좌상단 + 헤일로
     N();
-    for (let r = 0; r < 8; r++) { const a = t * 0.05 + r * TAU / 8; g.tri(600, 215, 600 + cos(a - 0.06) * 120, 215 + sin(a - 0.06) * 120, 600 + cos(a + 0.06) * 120, 215 + sin(a + 0.06) * 120, 0xfff3b0, 0.16); }
-    g.glow(600, 215, 150, 0xfff3b0, 0.5); g.circle(600, 215, 44, 0xfff2a8);
-    N(); g.circle(588, 206, 10, P.white, 0.5); g.circle(612, 224, 8, P.white, 0.45);
+    g.glow(70, 395, 120, 0xfff3b0, 0.55);
+    g.circle(70, 395, 36, 0xfff2a8);
+    g.circle(58, 384, 9, P.white, 0.5); g.circle(82, 404, 7, P.white, 0.45);
     for (let i = 0; i < clouds.length; i++) { const c = clouds[i]; const cx = ((c.x + t * c.v) % (W + 200)) - 100; art.prop('cloud', cx, c.y + camY * 0.2, c.s, { a: 0.95 }); }
-    // 먼 구름 2개(작고 옅게, 시차 0.1)
-    art.prop('cloud', ((180 + t * 4) % (W + 200)) - 100, 300 + camY * 0.1, 46, { a: 0.6 });
-    art.prop('cloud', ((520 + t * 3) % (W + 200)) - 100, 268 + camY * 0.1, 38, { a: 0.55 });
-    N();
-    for (let b = 0; b < 3; b++) { const bx = ((140 + b * 190 + t * 12) % (W + 120)) - 60, by = 250 + b * 22 + sin(t * 2 + b * 2) * 6, fl = 3 + sin(t * 9 + b) * 2; g.line(bx - 9, by, bx - 2, by - fl, 2.5, 0x5a6b8a); g.line(bx + 2, by - fl, bx + 9, by, 2.5, 0x5a6b8a); }
-    N();
-    // 먼 언덕
-    g.push(); g.translate(0, camY * 0.5);
-    g.ellipse(120, 372, 260, 86, 0xa5e3c0); g.ellipse(560, 380, 300, 100, 0x97dcb4); g.ellipse(350, 392, 240, 70, 0xb4ebc8);
-    g.pop();
     g.translate(0, camY);
-    g.ellipse(80, 400, 280, 70, 0x7fcf63); g.ellipse(640, 404, 300, 76, 0x7fcf63);
-    g.grad(0, 372, W, 500, 0xa5e26e, 0x8ad45a); g.rect(0, 870, W, 1000, 0x8ad45a);
-    // 트렌드 라운드: 잔디 깎은 줄무늬(사선 밝은 띠)로 평면을 깨고 깊이를 준다.
-    g.push(); g.translate(360, 860); g.rotate(-0.32);
-    for (let i = -6; i < 7; i += 2) g.rect(-560, i * 74, 1120, 74, P.white, 0.055);
-    g.pop();
-    // §2: 뒤쪽 언덕 마운드 — 뒤줄 건물들이 언덕 위에 선 파노라마 전경
-    g.ellipse(360, 555, 430, 165, 0x93dc6e, 0.55);
-    for (let i = 0; i < 9; i++) g.ellipse((i * 197 + 60) % W, 470 + i * 86, 70, 20, 0xa8e874, 0.55);
-    // P2: 언덕 가장자리 들꽃·풀잎(건물·길과 안 겹치는 양쪽 여백에만)
-    for (let i = 0; i < 12; i++) {
-      const fx = i % 2 ? 692 - (i % 3) * 14 : 28 + (i % 3) * 14, fy = 470 + i * 62;
-      const fc = [P.pink, P.yellow, P.white, 0xff9f43][i % 4];
-      N(); g.circle(fx, fy, 4, fc, 0.95); g.circle(fx - 6, fy + 4, 3, fc, 0.8); g.circle(fx + 6, fy + 5, 3, P.white, 0.7);
-      g.line(fx, fy + 4, fx, fy + 12, 2.5, 0x4a9a4a);
-    }
-    // 뒤쪽 나무 줄
-    for (let i = 0; i < 9; i++) {
-      const x = 14 + i * 87 + (i % 2) * 14;
-      if (abs(x - 360) < 120) continue;
-      art.prop(i % 3 === 1 ? 'bush' : 'tree', x, 396 + (i % 2) * 8, i % 3 === 1 ? 50 : 86 + (i % 3) * 10, { t: t + i, fruit: i % 4 === 0 });
-    }
-    // 길 — 트렌드 라운드: 이음매 원으로 둥글게 잇고, 자갈 점으로 질감을 준다.
+    // 언덕 띠 3겹
+    hillBand(480, 0xb9ecab, null, 0.85);
+    hillBand(660, 0xa8e58f, 0x8fdc7a, 1);
+    hillBand(850, 0x8fe06e, 0x6fc95c, 1);
+    // 길: 농장 앞 → 마탑 라벨 아래 분기점 → 보물굴 앞 얕은 V자 + 훈련장 가지선
     N();
+    const path = [[185, 1135, 360, 922], [360, 922, 575, 1145], [360, 922, 520, 965]];
     for (let pass = 0; pass < 2; pass++) {
-      const w = pass ? 34 : 46, c = pass ? P.sand : 0xd9ba7c;
-      for (let i = 0; i < IDS.length; i++) {
-        const b = B[IDS[i]], y = b.y + 24;
-        if (IDS[i] === 'raid') { g.line(242, 440, 300, 420, w, c); g.line(300, 420, 420, 420, w, c); g.line(420, 420, 478, 440, w, c); }
-        else if (b.x < 300) g.line(b.x + 40, y, 240, y, w, c);
-        else if (b.x > 420) g.line(b.x - 40, y, 480, y, w, c);
-        else g.line(240, y, 480, y, w, c);
-        g.circle(b.x < 300 ? 240 : b.x > 420 ? 480 : 360, y, w / 2, c);
+      const w = pass ? 42 : 52, c = pass ? 0xf3ddae : 0xe9cf9a;
+      for (let i = 0; i < path.length; i++) {
+        g.line(path[i][0], path[i][1], path[i][2], path[i][3], w, c);
+        g.circle(path[i][0], path[i][1], w / 2, c);
+        g.circle(path[i][2], path[i][3], w / 2, c);
       }
     }
-    drawLane(LANE_L); drawLane(LANE_R);
-    // 자갈: 길 위에 결정적 패턴으로 작은 돌을 흩뿌린다.
-    for (let i = 0; i < 46; i++) {
-      const left = i % 2 === 0, y = 452 + i * 15.5, x = laneX(left, y) + ((i * 37) % 25) - 12;
-      g.ellipse(x, y, 5 + (i % 3), 3.5, i % 3 ? 0xe8d096 : 0xcbb27a, 0.85);
+    // 자갈 점 몇 개 (길 위 결정적 패턴)
+    for (let i = 0; i < 16; i++) {
+      const seg = path[i % 3], k = ((i * 37) % 90 + 5) / 100;
+      const gx = seg[0] + (seg[2] - seg[0]) * k + ((i * 23) % 17) - 8;
+      const gy = seg[1] + (seg[3] - seg[1]) * k + ((i * 13) % 11) - 5;
+      g.ellipse(gx, gy, 5 + (i % 3), 3.5, i % 3 ? 0xe8d096 : 0xd9ba7c, 0.85);
     }
-    for (let i = 0; i < 12; i++) g.ellipse(i % 2 ? 236 + (i % 3) * 6 : 474 + (i % 3) * 5, 470 + i * 58, 7, 4, 0xe2c88a, 0.9);
-    // 꽃밭 패치: 길·건물을 피해 가장자리와 빈틈에 무리로 심는다.
-    {
-      const patches = [[64, 596], [656, 606], [58, 830], [664, 836], [70, 1064], [652, 1058], [360, 724], [356, 952]];
-      const fc = [P.pink, P.yellow, P.white, 0xff9f43, 0xc3a5ff];
-      for (let p = 0; p < patches.length; p++) {
-        const px = patches[p][0], py = patches[p][1];
-        g.ellipse(px, py + 6, 42, 13, 0x6fbf4e, 0.5);
-        for (let i = 0; i < 9; i++) {
-          const fx = px + ((i * 29 + p * 13) % 64) - 32, fy = py + ((i * 17 + p * 7) % 18) - 9;
-          g.circle(fx, fy, 4.5, fc[(i + p) % fc.length], 0.95);
-          g.circle(fx, fy, 1.8, 0xfff3b0, 0.95);
-        }
-      }
-    }
-
     // 깊이 정렬
     order.length = 0;
     for (let i = 0; i < IDS.length; i++) order.push(B[IDS[i]].y * 1000 + i);
@@ -10174,11 +10134,6 @@ try {
       N(); g.tri(f.x, f.y, f.x - fl, f.y - 7, f.x - fl, f.y + 5, f.col); g.tri(f.x, f.y, f.x + fl, f.y - 7, f.x + fl, f.y + 5, f.col);
       g.line(f.x, f.y - 3, f.x, f.y + 4, 2.5, P.line);
     }
-    // 트렌드 라운드: 전경 덤불·풀포기로 화면 아래쪽에 깊이를 준다(탭바 뒤로 살짝).
-    art.prop('bush', 36, 1152, 92, { t: t, fruit: true });
-    art.prop('bush', 688, 1146, 104, { t: t + 2, fruit: false });
-    art.prop('bush', 120, 1178, 64, { t: t + 4 });
-    art.prop('bush', 606, 1182, 70, { t: t + 1 });
     for (let i = 0; i < IDS.length; i++) drawLabel(IDS[i], (gl.id === IDS[i] && ob() >= 9) || (ob() >= 1 && ob() <= 3 && TUT[ob() - 1].id === IDS[i]), t);
     // 주인공 이름표(항상 맨 위, 전투력 포함)
     {
@@ -10196,8 +10151,9 @@ try {
     const o = ob();
     if (o >= 1 && o <= 3) {
       const id = TUT[o - 1].id, b = B[id], ay = b.y - bTop(id) - 24 - abs(sin(t * 5)) * 14;
-      g.ring(b.x, b.y - 40, 100 + sin(t * 4) * 6, 6, P.yellow, 0.8);
-      g.glow(b.x, ay, 40, P.yellow, 0.6); art.icon('arrow_d', b.x, ay, 60);
+      const rr = FRONT_IDS[id] ? 100 : 52;
+      g.ring(b.x, b.y - 40, rr + sin(t * 4) * 6, 6, P.yellow, 0.8);
+      g.glow(b.x, ay, 40, P.yellow, 0.6); art.icon('arrow_d', b.x, ay, FRONT_IDS[id] ? 60 : 44);
     }
     g.pop();
   }
@@ -10220,7 +10176,7 @@ try {
     for (let i = 0; i < IDS.length; i++) {
       const id = IDS[i], b = B[id];
       if (G.lvl(id) < 1 || G.ECON[id].raid || !G.idle.ready(id)) continue;
-      const bx = b.x + 58, by = Math.max(196, b.y - bTop(id) + 14);
+      const bx = b.x + (FRONT_IDS[id] ? 58 : 34), by = b.y - bTop(id) + (FRONT_IDS[id] ? 14 : 4);
       if (abs(I.x - bx) < 40 && abs(wy - by) < 42) { doCollect(id); return; }
     }
     if (best && G.idle.ready(best) && best !== sel) { doCollect(best); return; }
@@ -10228,7 +10184,7 @@ try {
       if (best === sel) { pop(best, 0.12); sfx('tap'); }
       else { select(best); sfx('tap'); fx.burst(B[best].x, B[best].y + camY - 40, { n: 6, col: P.white, spd: 140, life: 0.4, size: 9, shape: 'star', grav: 0 }); }
     } else if (sel) { sel = null; sfx('tap'); }
-    else { hero.tx = G.clamp(I.x, 30, W - 30); hero.ty = G.clamp(wy, 440, 1130); sfx('step'); }
+    else { hero.tx = G.clamp(I.x, 36, W - 36); hero.ty = G.clamp(wy, 680, 1145); sfx('step'); }
   }
 
   // ------------------------------------------------------------ 공용 UI 조각
@@ -11070,13 +11026,14 @@ try {
   function totalLvl() { let n = 0; for (let i = 0; i < IDS.length; i++) n += G.lvl(IDS[i]); return n; }
   function builtCount() { let n = 0; for (let i = 0; i < IDS.length; i++) if (G.lvl(IDS[i]) > 0) n++; return n; }
   function totalPlays() { let n = 0; for (let i = 0; i < IDS.length; i++) { const r = st().games[IDS[i]]; n += (r && r.plays) || 0; } return n; }
-  function laneX(left, y) { const p = left ? LANE_L : LANE_R; for (let i = 0; i + 3 < p.length; i += 2) if (y <= p[i + 3]) { const k = (y - p[i + 1]) / (p[i + 3] - p[i + 1]); return p[i] + (p[i + 2] - p[i]) * G.clamp(k, 0, 1); } return p[0]; }
+  // 친구 동물 산책 범위: V자 길 위와 앞마당 빈자리 (건물·라벨을 가리지 않게)
+  const BUDDY_SPOTS = [[255, 1048], [360, 950], [470, 1055], [300, 1135], [455, 1140], [205, 960], [520, 985], [150, 1145], [610, 1150], [360, 1095]];
   function buddyTarget(bd) {
-    bd.left = G.chance(0.8) ? bd.left : !bd.left;
-    bd.ty = G.rnd(450, 1125); bd.tx = laneX(bd.left, bd.ty) + G.rnd(-13, 13);
+    const sp = G.pick(BUDDY_SPOTS);
+    bd.tx = sp[0] + G.rnd(-26, 26); bd.ty = sp[1] + G.rnd(-14, 14);
   }
   function addBuddy() {
-    const bd = { kind: G.pick(art.BUDDIES), x: 0, y: 0, tx: 0, ty: 0, wait: G.rnd(0, 2), face: 1, ph: G.rnd(0, 6), left: G.chance(0.5), spd: G.rnd(38, 62) };
+    const bd = { kind: G.pick(art.BUDDIES), x: 0, y: 0, tx: 0, ty: 0, wait: G.rnd(0, 2), face: 1, ph: G.rnd(0, 6), spd: G.rnd(38, 62) };
     buddyTarget(bd); bd.x = bd.tx; bd.y = bd.ty; buddyTarget(bd);
     buddies.push(bd);
   }
@@ -11093,7 +11050,7 @@ try {
       const s = st(), q = (G.app && G.app.query) || {};
       if (!s.flags.hubOb && (q.grant || totalPlays() > 0)) { s.flags.hubOb = 9; if (!s.name) s.name = '용사'; }
       obPick = s.hero.animal; animalSel = s.hero.animal; cosSel = s.hero.cos[cosSlot] || 'none';
-      hero.x = hero.tx = 242; hero.y = hero.ty = 806; hero.face = 1; hero.moving = false; hero.cheer = 0; hero.atk = 0;
+      hero.x = hero.tx = 255; hero.y = hero.ty = 1048; hero.face = 1; hero.moving = false; hero.cheer = 0; hero.atk = 0;
       celeb = null; retFx = null; questBump = 0; powLast = pw(); powPunch = 0; idleT = 0;
       G.idle.tick();
       // 방금 하고 온 게임 건물 앞에 서서 보상을 받는다
@@ -11104,20 +11061,20 @@ try {
         if (params.win) hero.cheer = 1.6;
       }
       clouds.length = 0;
-      for (let i = 0; i < 4; i++) clouds.push({ x: G.rnd(0, W), y: 250 + i * 34 + G.rnd(-10, 10), s: G.rnd(50, 90), v: G.rnd(6, 14) });
+      for (let i = 0; i < 3; i++) clouds.push({ x: 140 + i * 230 + G.rnd(-40, 40), y: 262 + i * 44 + G.rnd(-8, 8), s: G.rnd(54, 84), v: G.rnd(6, 12) });
       buddies.length = 0;
       const nb = G.clamp(3 + Math.floor(G.wallet.get('troops') / 15), 3, 9);
       for (let i = 0; i < nb; i++) addBuddy();
       // 장식: 왕국이 클수록 꽃이 늘어난다
       decor.length = 0;
-      const spots = [[30, 628, 'flower'], [690, 632, 'flower'], [206, 470, 'grass'], [512, 474, 'flower'], [28, 862, 'bush'], [694, 858, 'flower'], [300, 742, 'flower'], [424, 746, 'grass'],
-        [206, 905, 'flower'], [516, 900, 'grass'], [300, 1000, 'flower'], [420, 996, 'flower'], [30, 1085, 'flower'], [690, 1090, 'bush'], [204, 1110, 'grass'], [520, 1112, 'flower'],
-        [20, 745, 'grass'], [700, 742, 'grass'], [282, 520, 'flower'], [440, 524, 'grass'], [214, 660, 'flower'], [508, 668, 'flower']];
+      const spots = [[425, 982, 'sign'], [36, 762, 'bush'], [688, 748, 'bush'],
+        [92, 702, 'flower'], [638, 682, 'flower'], [212, 792, 'flower'], [468, 718, 'flower'],
+        [118, 928, 'flower'], [700, 1012, 'flower'], [298, 1152, 'flower'], [452, 828, 'grass'], [262, 728, 'grass']];
       const fc = [P.pink, P.yellow, 0xffffff, 0xff9f6b, 0xc3a5ff];
-      const tl = totalLvl(), nd = G.clamp(6 + Math.floor(tl * 0.5), 6, spots.length);
+      const tl = totalLvl(), nd = G.clamp(5 + Math.floor(tl * 0.5), 5, spots.length);
       for (let i = 0; i < spots.length; i++) {
         const sp = spots[i];
-        decor.push({ x: sp[0], y: sp[1], kind: sp[2], s: sp[2] === 'bush' ? 44 : sp[2] === 'grass' ? 24 : 34, col: sp[2] === 'flower' ? fc[i % fc.length] : undefined, on: i < nd });
+        decor.push({ x: sp[0], y: sp[1], kind: sp[2], s: sp[2] === 'sign' ? 58 : sp[2] === 'bush' ? 56 : sp[2] === 'grass' ? 24 : 24, col: sp[2] === 'flower' ? fc[i % fc.length] : undefined, on: i < nd });
       }
       flies.length = 0;
       for (let i = 0; i < 3; i++) flies.push({ x: G.rnd(60, 660), y: G.rnd(480, 1100), a: G.rnd(0, 6), col: [P.pink, P.yellow, 0x9be8ff][i] });
