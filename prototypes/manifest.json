@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-11T16:13:23.916Z",
-  "count": 11,
+  "updatedAt": "2026-12-12T02:47:45.021Z",
+  "count": 12,
   "prototypes": [
     {
       "id": "1bit-signalman",
@@ -14,7 +14,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./1bit-signalman/",
-      "updatedAt": "2026-12-11T12:48:02.333Z",
+      "updatedAt": "2026-12-12T02:35:27.061Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -30,7 +30,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./necromancer-excel/",
-      "updatedAt": "2026-12-11T12:48:02.445Z",
+      "updatedAt": "2026-12-12T02:35:27.336Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -46,7 +46,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./aether-isle/",
-      "updatedAt": "2026-12-11T12:48:02.343Z",
+      "updatedAt": "2026-12-12T02:35:27.071Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -62,7 +62,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./neon-vigil/",
-      "updatedAt": "2026-12-11T16:13:09.492Z",
+      "updatedAt": "2026-12-12T02:35:27.359Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -78,7 +78,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./echo-library/",
-      "updatedAt": "2026-12-11T12:48:02.373Z",
+      "updatedAt": "2026-12-12T02:35:27.196Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -94,7 +94,7 @@
       "steamCandidate": true,
       "status": "proto_ready",
       "path": "./dice-forge/",
-      "updatedAt": "2026-12-11T12:48:02.372Z",
+      "updatedAt": "2026-12-12T02:35:27.191Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -110,7 +110,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./aquarium-courier/",
-      "updatedAt": "2026-12-11T12:48:02.371Z",
+      "updatedAt": "2026-12-12T02:35:27.187Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -126,7 +126,7 @@
       "steamCandidate": true,
       "status": "proto_ready",
       "path": "./reverse-labyrinth/",
-      "updatedAt": "2026-12-11T12:48:02.460Z",
+      "updatedAt": "2026-12-12T02:35:27.377Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -142,7 +142,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./minute-court/",
-      "updatedAt": "2026-12-11T12:48:02.442Z",
+      "updatedAt": "2026-12-12T02:35:27.333Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -158,7 +158,7 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./afterlife-transit/",
-      "updatedAt": "2026-12-11T16:12:25.406Z",
+      "updatedAt": "2026-12-12T02:35:27.152Z",
       "promotedWorker": null,
       "hubUrl": null
     },
@@ -174,7 +174,23 @@
       "steamCandidate": false,
       "status": "proto_ready",
       "path": "./animal-kingdom/",
-      "updatedAt": "2026-12-11T16:13:09.520Z",
+      "updatedAt": "2026-12-12T02:35:27.182Z",
+      "promotedWorker": null,
+      "hubUrl": null
+    },
+    {
+      "id": "chimera-fossil-arena",
+      "title": "화석 복원사: 키메라 골격 오토배틀러",
+      "platform": "모바일",
+      "genre": "발굴 추론 + 골격 조립 오토배틀러",
+      "summary": "지층 단면을 단서로 파서 화석 파츠를 캐고, 척추 코어 소켓 6곳에 조립한 키메라로 10승 토너먼트에 도전하는 모바일 오토배틀러. 관절이 파괴되면 그 파츠의 스탯과 시너지가 함께 무너진다.",
+      "grade": "S",
+      "score": 95,
+      "steamTarget": false,
+      "steamCandidate": false,
+      "status": "proto_ready",
+      "path": "./chimera-fossil-arena/",
+      "updatedAt": "2026-12-12T02:47:02.206Z",
       "promotedWorker": null,
       "hubUrl": null
     }
