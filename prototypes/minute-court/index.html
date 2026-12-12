@@ -481,6 +481,9 @@ img,svg{max-width:100%}
   margin-top:-18px;border:3px solid #2a1c0d}
 .lb-tab .lb-lock{position:absolute;top:4px;right:8px;font-size:10px;background:#7a2d1d;color:#fff;
   border-radius:8px;padding:1px 5px}
+.lb-tab .lb-count{position:absolute;top:2px;right:calc(50% - 30px);min-width:20px;height:20px;
+  background:#c0392b;color:#fff;border:2px solid #2a1c0d;border-radius:10px;
+  font-size:11px;font-weight:800;line-height:16px;padding:0 4px;box-sizing:border-box}
 .lb-subtabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
 .lb-subtab{flex:1 1 70px;min-height:48px;border-radius:10px;background:var(--paper2);color:var(--ink-dark);
   border:2px solid var(--wood);font-weight:700;font-size:14px}
@@ -554,6 +557,11 @@ img,svg{max-width:100%}
 .lobby-doc-grade{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;
   font-weight:800;background:#f5eeda;color:#241505}
 .lobby-comm,.lobby-file{border-left:4px solid #8a5a2b}
+.lobby-new{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;
+  font-weight:800;background:#c0392b;color:#fff;vertical-align:middle}
+.lobby-inbox-sec{display:flex;align-items:baseline;gap:8px;margin:16px 0 6px}
+.lobby-inbox-sec h2{margin:0}
+.lobby-inbox-sec .mut{font-size:13px}
 .lobby-file.empty{border:2px dashed #3b4a68;border-left:2px dashed #3b4a68;
   text-align:center;padding:18px 12px}
 .lobby-dim{opacity:.55}
@@ -3864,7 +3872,7 @@ function lobbyMakeCommission(state, grade, seed){
     fee: g.fee,
     deadlineDay: g.deadlineDays == null ? null : state.day + g.deadlineDays,
     offeredDay: state.day, acceptedDay: null,
-    status: "offered", bonusLocked: false, retrialUsed: false
+    status: "offered", bonusLocked: false, retrialUsed: false, seen: false
   };
   state.commissions.push(comm);
   return comm;
@@ -4675,6 +4683,25 @@ function LobbyCurrencyBarHtml(lb){
     '<span>집중력 <span class="lb-pips">' + pips + "</span> " + lb.focus + "/8</span>" +
     '<span class="lb-day">' + lb.day + "일차</span></div>";
 }
+/* 새 의뢰(미수락·미확인) 수 — 사건 탭 배지 카운트. 의뢰함을 열면 확인 처리된다. */
+function LobbyUnseenOfferedCount(lb){
+  return ((lb && lb.commissions) || []).filter(function(c){
+    return c.status === "offered" && !c.seen;
+  }).length;
+}
+function LobbyRefreshCaseBadge(){
+  var b = document.querySelector('.lb-tab[data-lb-tab="cases"]');
+  if (!b) return;
+  var old = b.querySelector(".lb-count");
+  if (old) old.remove();
+  var n = (typeof LB !== "undefined" && LB) ? LobbyUnseenOfferedCount(LB) : 0;
+  if (n > 0){
+    var s = document.createElement("span");
+    s.className = "lb-count"; s.textContent = n;
+    s.setAttribute("aria-label", "새 의뢰 " + n + "건");
+    b.appendChild(s);
+  }
+}
 function LobbyTabBarHtml(lb, active){
   var locked = !lb.onboard.firstTrialDone;
   var tabs = [
@@ -4688,7 +4715,10 @@ function LobbyTabBarHtml(lb, active){
     return '<button class="lb-tab' + (t.center ? " center" : "") + (active === t.id ? " on" : "") +
       '" data-lb-tab="' + t.id + '" aria-label="' + t.name + '">' +
       '<span class="lb-tab-ic">' + t.ic + "</span><span>" + t.name + "</span>" +
-      (t.lock ? '<span class="lb-lock">잠김</span>' : "") + "</button>";
+      (t.lock ? '<span class="lb-lock">잠김</span>' : "") +
+      (t.id === "cases" && LobbyUnseenOfferedCount(lb) > 0
+        ? '<span class="lb-count" aria-label="새 의뢰 ' + LobbyUnseenOfferedCount(lb) + '건">' +
+          LobbyUnseenOfferedCount(lb) + "</span>" : "") + "</button>";
   }).join("") + "</nav>";
 }
 function LobbyBindTabBar(root){
@@ -4966,6 +4996,7 @@ function LobbyCaseSpendFocus(kind){
     if (ev.type === "consult-done") LobbyCaseToast(ev.success ? "위임 상담으로 의뢰가 들어왔습니다." : "위임 상담이 성사되지 않았습니다.");
   });
   LobbyCaseSave();
+  if (typeof LobbyRefreshCaseBadge === "function") LobbyRefreshCaseBadge();
   return true;
 }
 /* 광고 stub: ads 섹션 watchLobbyAd 우선, 없으면 종류별 상한 카운트 폴백 */
@@ -5103,7 +5134,16 @@ function LobbyInboxHtml(){
         <button data-consult-delegate="${c.id}" ${st.staff.length ? "" : "disabled"}>비서 위임</button>
       </div></div>`;
   }).join("");
-  const commCards = st.commissions.map(comm => {
+  const seqOf = comm => { const m = String(comm.id || "").match(/-(\d+)$/); return m ? +m[1] : 0; };
+  const newComms = st.commissions.filter(c => c.status === "offered")
+    .sort((a, b) => ((b.offeredDay || 0) - (a.offeredDay || 0)) || (seqOf(b) - seqOf(a)));
+  const progComms = st.commissions.filter(c => c.status === "accepted")
+    .sort((a, b) => {
+      const da = a.deadlineDay == null ? Infinity : a.deadlineDay;
+      const db = b.deadlineDay == null ? Infinity : b.deadlineDay;
+      return (da - db) || ((a.offeredDay || 0) - (b.offeredDay || 0)) || (seqOf(a) - seqOf(b));
+    });
+  const commCard = comm => {
     const C2 = C, prep = C2.prepTypes[comm.requiredPrep];
     const feeShown = comm.bonusLocked || comm.status === "offered"
       ? Math.round(comm.fee * (1 + C2.acceptBonusRate)) : comm.fee;
@@ -5116,20 +5156,33 @@ function LobbyInboxHtml(){
     const extend = (comm.grade === "vip" || comm.grade === "urgent") && comm.deadlineDay != null
       ? `<button data-extend="${comm.id}">광고 보고 기한 +1일</button>` : "";
     return `<div class="card lobby-comm">
-      <p style="margin:0">${LobbyGradeBadge(comm.grade)} <b>${esc(LobbyCommissionTitle(comm))}</b></p>
+      <p style="margin:0">${comm.status === "offered" ? '<span class="lobby-new">NEW</span> ' : ""}${LobbyGradeBadge(comm.grade)} <b>${esc(LobbyCommissionTitle(comm))}</b></p>
       <p class="mut" style="margin:4px 0">의뢰인 ${esc(comm.client)} · 승소 수임료 ${feeShown} · ${LobbyDeadlineText(comm)}
         · 필수 준비 ${esc(prep.label)}(${esc(prep.docGrade)})
         ${file ? " · 파일 " + (file.status === "done" ? "준비 완료" : file.status === "working" ? "진행 중 " + file.turnsLeft + "턴" : "대기") : ""}</p>
       <p class="mut" style="margin:0">기한 경과 자동 취소 위약금 ${Math.round(comm.fee * C2.autoCancelPenaltyRate)} · 자진 취소 ${Math.round(comm.fee * C2.selfCancelPenaltyRate)}</p>
       <div class="actions">${actions}${extend}</div></div>`;
-  }).join("");
+  };
   return `
-    <div class="actions"><button data-goals="1">경영 목표</button>
+    <div class="actions"><button data-goals="1">경영 목표</button></div>
+    <div class="lobby-inbox-sec"><h2>상담 인카운터</h2><span class="mut">오늘 ${st.consults.length}건</span></div>
+    ${consultCards || `<p class="mut">오늘 상담이 없습니다.</p>`}
+    <div class="actions">
       <button data-ad-consult="free">광고 보고 무료 상담 추가 (집중력 면제)</button>
       <button data-ad-consult="premium" ${LobbyCaseArrears() ? "disabled" : ""}>광고 보고 고등급 의뢰 유치${LobbyCaseArrears() ? " (체납 중 불가)" : ""}</button>
     </div>
-    <h2>오늘 상담</h2>${consultCards || `<p class="mut">오늘 상담이 없습니다.</p>`}
-    <h2>의뢰함</h2>${commCards || `<p class="mut">아직 의뢰가 없습니다. 상담에서 의뢰를 받아보세요.</p>`}`;
+    <div class="lobby-inbox-sec"><h2>새 의뢰</h2><span class="mut">${newComms.length}건 · 최신순</span></div>
+    ${newComms.map(commCard).join("") || `<p class="mut">새 의뢰가 없습니다. 상담에서 의뢰를 받아보세요.</p>`}
+    <div class="lobby-inbox-sec"><h2>진행 중 의뢰</h2><span class="mut">${progComms.length}건 · 기한 임박 순</span></div>
+    ${progComms.map(commCard).join("") || `<p class="mut">진행 중인 의뢰가 없습니다. 새 의뢰를 수락해 보세요.</p>`}`;
+}
+/* 의뢰함을 열면 새 의뢰 확인 처리 → 사건 탭 배지 카운트 제거. NEW 표시는 수락/거절 전까지 유지. */
+function LobbyMarkInboxSeen(){
+  const st = LobbyCaseState(); if (!st) return;
+  let changed = false;
+  st.commissions.forEach(c => { if (c.status === "offered" && !c.seen){ c.seen = true; changed = true; } });
+  if (changed) LobbyCaseSave();
+  if (typeof LobbyRefreshCaseBadge === "function") LobbyRefreshCaseBadge();
 }
 
 /* --- S4 준비 파일함 --- */
@@ -5226,12 +5279,14 @@ function LobbyMountCases(host, sub){
   lobbyCaseSub = sub || lobbyCaseSub || "inbox";
   host.innerHTML = LobbyCasesHtml(lobbyCaseSub);
   LobbyBindCases(lobbyCaseSub);
+  if (lobbyCaseSub === "inbox") LobbyMarkInboxSeen();
 }
 function LobbyShowCases(sub){
   lobbyCaseSub = sub || "inbox";
   if (typeof screen !== "undefined") screen = "lobby:cases";
   app.innerHTML = LobbyCasesHtml(lobbyCaseSub);
   LobbyBindCases(lobbyCaseSub);
+  if (lobbyCaseSub === "inbox") LobbyMarkInboxSeen();
 }
 
 /* --- 직원 선택 시트 (위임) --- */
