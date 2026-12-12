@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-12T02:47:45.021Z",
-  "count": 12,
+  "updatedAt": "2026-12-12T03:24:31.000Z",
+  "count": 13,
   "prototypes": [
     {
       "id": "1bit-signalman",
@@ -191,6 +191,22 @@
       "status": "proto_ready",
       "path": "./chimera-fossil-arena/",
       "updatedAt": "2026-12-12T02:47:02.206Z",
+      "promotedWorker": null,
+      "hubUrl": null
+    },
+    {
+      "id": "coach-crossed-line",
+      "title": "감독님 선 넘었어요",
+      "platform": "모바일 / 웹",
+      "genre": "생활체육 축구 감독 · 심판 시야 개입 코미디",
+      "summary": "후반 1:1 남은 90초, 심판 부채꼴 시야를 피해 옷자락 잡기·여분 공·감독 난입을 지시하고 교체 인원수까지 협상하는 1시즌 2경기 감독 생활",
+      "grade": "B",
+      "score": 78,
+      "steamTarget": false,
+      "steamCandidate": false,
+      "status": "proto_ready",
+      "path": "./coach-crossed-line/",
+      "updatedAt": "2026-12-12T03:05:23.000Z",
       "promotedWorker": null,
       "hubUrl": null
     }
