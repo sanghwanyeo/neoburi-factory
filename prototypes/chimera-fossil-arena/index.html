@@ -377,6 +377,135 @@ img.partimg{object-fit:contain;display:block}
 @keyframes fxpop{0%{opacity:0;scale:.55}25%{opacity:1}100%{opacity:0;scale:1.3}}
 @keyframes fxshard{0%{opacity:0;scale:.5;rotate:0deg}20%{opacity:1}100%{opacity:0;scale:1.35;rotate:24deg}}
 .result-box{width:68px;height:68px;margin:2px auto 0;display:block;filter:drop-shadow(0 6px 18px rgba(242,179,61,.3))}
+
+/* ===== 전투 애니메이션 (2026-12-12, 계약서 chimera-fossil-anim) — 연출만, .arena-field 스코프 ===== */
+.arena-field{--spd:1}
+.arena-field .fighter.foe{--ph:-.9s}
+/* transform-origin: 소켓 접합점 (§2.1) */
+.arena-field .piece[data-socket="head"],.arena-field .piece[data-socket="head"]>img,.arena-field .piece[data-socket="head"]>svg{transform-origin:18% 68%}
+.arena-field .piece[data-socket="wing"],.arena-field .piece[data-socket="wing"]>img,.arena-field .piece[data-socket="wing"]>svg{transform-origin:38% 84%}
+.arena-field .piece[data-socket="front"],.arena-field .piece[data-socket="front"]>img,.arena-field .piece[data-socket="front"]>svg{transform-origin:45% 10%}
+.arena-field .piece[data-socket="hind"],.arena-field .piece[data-socket="hind"]>img,.arena-field .piece[data-socket="hind"]>svg{transform-origin:45% 10%}
+.arena-field .piece[data-socket="tail"],.arena-field .piece[data-socket="tail"]>img,.arena-field .piece[data-socket="tail"]>svg{transform-origin:88% 55%}
+.arena-field .piece[data-socket="rib"],.arena-field .piece[data-socket="rib"]>img,.arena-field .piece[data-socket="rib"]>svg{transform-origin:50% 50%}
+/* 낙하·붕괴 주저앉기 전이 (개별 속성, 인라인 transform과 합성) */
+.arena-field .piece{transition:translate calc(500ms/var(--spd)) ease-in,rotate calc(500ms/var(--spd)) ease-in,scale calc(500ms/var(--spd)) ease-in,opacity calc(500ms/var(--spd)) ease-in}
+.arena-field .piece>img,.arena-field .piece>svg{transition:transform calc(180ms/var(--spd)) ease}
+.arena-field .piece.falling>img,.arena-field .piece.falling>svg{transform:none}
+.arena-field.noanim .piece,.arena-field.noanim .fighter{transition:none!important}
+/* 대기 모션 (§5.1, 배속 무관) */
+.arena-field .chimera{animation:idleBob 2.8s ease-in-out infinite alternate;animation-delay:var(--ph,0s)}
+.arena-field .piece[data-socket="wing"]>img,.arena-field .piece[data-socket="wing"]>svg{animation:idleWing 1.6s ease-in-out infinite alternate;animation-delay:var(--ph,0s)}
+.arena-field .piece[data-socket="tail"]>img,.arena-field .piece[data-socket="tail"]>svg{animation:idleTail 2.2s ease-in-out infinite alternate;animation-delay:calc(var(--ph,0s) - .7s)}
+.arena-field .piece[data-socket="rib"]>img,.arena-field .piece[data-socket="rib"]>svg{animation:idleRib 2.6s ease-in-out infinite alternate;animation-delay:var(--ph,0s)}
+.arena-field .piece[data-socket="core"]>img,.arena-field .piece[data-socket="core"]>svg{animation:idleCore 2.6s ease-in-out infinite alternate;animation-delay:var(--ph,0s)}
+.arena-field .piece[data-socket="head"]>img,.arena-field .piece[data-socket="head"]>svg{animation:idleHead 2.8s ease-in-out infinite alternate;animation-delay:var(--ph,0s)}
+.arena-field .piece[data-socket="front"]>img,.arena-field .piece[data-socket="front"]>svg{animation:idleFront 2.8s ease-in-out infinite alternate;animation-delay:var(--ph,0s)}
+.arena-field .piece[data-socket="hind"]>img,.arena-field .piece[data-socket="hind"]>svg{animation:idleHind 2.8s ease-in-out infinite alternate;animation-delay:var(--ph,0s)}
+.arena-field .piece.broken[data-socket]>img,.arena-field .piece.broken[data-socket]>svg{animation:none}
+.arena-field .fighter.collapsed .chimera{animation:none}
+.arena-field .fighter.collapsed .piece>img,.arena-field .fighter.collapsed .piece>svg{animation:none}
+@keyframes idleBob{from{translate:0 0}to{translate:0 -2px}}
+@keyframes idleWing{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+@keyframes idleTail{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes idleRib{from{transform:scale(1)}to{transform:scale(1.04)}}
+@keyframes idleCore{from{transform:scale(1)}to{transform:scale(1.015)}}
+@keyframes idleHead{from{transform:rotate(-1.6deg) translateY(0)}to{transform:rotate(1.6deg) translateY(1px)}}
+@keyframes idleFront{from{transform:translateY(-1px)}to{transform:translateY(1px)}}
+@keyframes idleHind{from{transform:translateY(1px)}to{transform:translateY(-1px)}}
+/* 돌진 (§5.3): 예비 후퇴 → 접촉 최대 → 복귀 */
+.arena-field .fighter.atk{animation:atkMove calc(var(--atk-dur,900ms)/var(--spd)) ease-in-out}
+.arena-field .fighter.atk-crit{animation-name:atkMoveCrit}
+.arena-field .fighter.atk-second{animation-name:atkMoveSecond}
+@keyframes atkMove{0%{transform:none}10%{transform:translateX(calc(var(--dir)*-6px))}29%{transform:translateX(calc(var(--dir)*var(--lunge,34px)))}62%{transform:none}100%{transform:none}}
+@keyframes atkMoveCrit{0%{transform:none}12%{transform:translateX(calc(var(--dir)*-6px))}29%{transform:translateX(calc(var(--dir)*var(--lunge,34px)))}67%{transform:none}100%{transform:none}}
+@keyframes atkMoveSecond{0%{transform:none}8%{transform:translateX(calc(var(--dir)*-6px))}27%{transform:translateX(calc(var(--dir)*var(--lunge,22px)))}60%{transform:none}100%{transform:none}}
+/* 부위 휘두르기 (.piece 개별 속성, 값은 JS가 CSS 변수로) */
+.arena-field .piece.swing{animation:swingMove calc(var(--swing-dur,900ms)/var(--spd)) ease-in-out;will-change:transform}
+.arena-field .piece.swing-crit{animation-name:swingCrit}
+.arena-field .piece.swing-second{animation-name:swingSecond}
+@keyframes swingMove{0%{rotate:0deg;translate:0 0;scale:1}10%{rotate:var(--wr,0deg);translate:var(--wtx,0px) 0;scale:var(--ws,1)}29%{rotate:var(--sr,0deg);translate:var(--stx,0px) var(--sty,0px);scale:var(--ss,1)}62%{rotate:0deg;translate:0 0;scale:1}100%{rotate:0deg;translate:0 0;scale:1}}
+@keyframes swingCrit{0%{rotate:0deg;translate:0 0;scale:1}12%{rotate:var(--wr,0deg);translate:var(--wtx,0px) 0;scale:var(--ws,1)}29%{rotate:var(--sr,0deg);translate:var(--stx,0px) var(--sty,0px);scale:var(--ss,1)}67%{rotate:0deg;translate:0 0;scale:1}100%{rotate:0deg;translate:0 0;scale:1}}
+@keyframes swingSecond{0%{rotate:0deg;translate:0 0;scale:1}8%{rotate:var(--wr,0deg);translate:var(--wtx,0px) 0;scale:var(--ws,1)}27%{rotate:var(--sr,0deg);translate:var(--stx,0px) var(--sty,0px);scale:var(--ss,1)}60%{rotate:0deg;translate:0 0;scale:1}100%{rotate:0deg;translate:0 0;scale:1}}
+/* 피격 넉백·관절 튕김·균열 떨림 */
+.arena-field .fighter.knocked{animation:knockMove calc(440ms/var(--spd)) ease-out}
+@keyframes knockMove{0%{transform:none}30%{transform:translateX(calc(var(--kdir)*var(--kb,10px))) rotate(var(--krot,2deg))}60%{transform:translateX(calc(var(--kdir)*-4px)) rotate(calc(var(--krot,2deg)*-.5))}100%{transform:none}}
+.arena-field .piece.recoil{animation:recoilMove calc(320ms/var(--spd)) ease-out}
+@keyframes recoilMove{0%{rotate:0deg}35%{rotate:6deg}100%{rotate:0deg}}
+.arena-field .piece.cracking{animation:crackShake calc(120ms/var(--spd)) linear;will-change:transform}
+@keyframes crackShake{0%{rotate:0deg;translate:0 0}25%{rotate:2deg;translate:1px 0}50%{rotate:-2deg;translate:-1px 1px}75%{rotate:1.5deg;translate:1px -1px}100%{rotate:0deg;translate:0 0}}
+.arena-field .piece.fallen{will-change:transform,opacity}
+/* 회피 대시·잔상 */
+.arena-field .fighter.evading{animation:evadeDash calc(420ms/var(--spd)) ease-in-out}
+@keyframes evadeDash{0%{transform:none}25%{transform:translateX(calc(var(--edir)*-28px))}60%{transform:translateX(calc(var(--edir)*-28px))}100%{transform:none}}
+.arena-field .ghost{position:absolute;z-index:2;opacity:.35;pointer-events:none;animation:ghostFade calc(300ms/var(--spd)) ease-out forwards}
+.arena-field .ghost .piece>img,.arena-field .ghost .piece>svg{animation:none}
+@keyframes ghostFade{from{opacity:.35}to{opacity:0}}
+/* 비틀거림·독 주저앉음·지진 튐·날개 버스트 */
+.arena-field .fighter.stumbled{animation:stumbleMove calc(600ms/var(--spd)) ease-in-out}
+@keyframes stumbleMove{0%{transform:none}25%{transform:rotate(3deg) translateY(2px)}50%{transform:rotate(-2.5deg) translateY(1px)}75%{transform:rotate(1.5deg) translateY(2px)}100%{transform:none}}
+.arena-field .fighter.sag{animation:sagMove calc(400ms/var(--spd)) ease-in-out}
+@keyframes sagMove{0%{transform:none}45%{transform:translateY(3px)}100%{transform:none}}
+.arena-field .fighter.quakeb{animation:quakeBounce calc(400ms/var(--spd)) ease-in-out}
+@keyframes quakeBounce{0%{transform:none}40%{transform:translateY(-4px)}100%{transform:none}}
+.arena-field .piece.burst>img,.arena-field .piece.burst>svg{animation:wingBurst calc(400ms/var(--spd)) ease-in-out}
+@keyframes wingBurst{0%{transform:rotate(0)}25%{transform:rotate(-18deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-14deg)}100%{transform:rotate(0)}}
+/* 화면 흔들림·히트스톱 */
+.arena-field.shaking{--sh:4px;animation:fieldShake calc(280ms/var(--spd)) ease-in-out}
+.arena-field.shaking-q{--sh:3px;animation:fieldShake calc(400ms/var(--spd)) ease-in-out}
+@keyframes fieldShake{0%,100%{transform:none}25%{transform:translate(calc(var(--sh)*-1),1px) rotate(-.4deg)}55%{transform:translate(var(--sh),-1px) rotate(.4deg)}80%{transform:translate(calc(var(--sh)*-.5),0) rotate(-.2deg)}}
+.arena-field.hitstop .fighter,.arena-field.hitstop .piece,.arena-field.hitstop .piece>img,.arena-field.hitstop .piece>svg,.arena-field.hitstop .chimera{animation-play-state:paused}
+/* 처치 붕괴·승자 머리 들기 */
+.arena-field .fighter.collapsed{transition:transform calc(1100ms/var(--spd)) ease-in;transform:translateY(18px) rotate(var(--crot,0deg))}
+.arena-field .fighter.winner .piece[data-socket="head"]>img,.arena-field .fighter.winner .piece[data-socket="head"]>svg{animation:headRaise calc(600ms/var(--spd)) ease forwards}
+@keyframes headRaise{from{transform:rotate(0)}to{transform:rotate(-6deg)}}
+/* 보호막 거품 */
+.arena-field .shield-bubble{position:absolute;left:7%;right:7%;top:11%;bottom:8%;z-index:3;border-radius:50%;pointer-events:none;
+  border:2px solid rgba(233,217,174,.40);background:radial-gradient(60% 60% at 50% 42%,rgba(233,217,174,.02),rgba(233,217,174,.10) 78%,rgba(242,179,61,.16));opacity:.35}
+.arena-field .shield-bubble.pulse{animation:bubblePulse calc(380ms/var(--spd)) ease-out}
+.arena-field .shield-bubble.pop{animation:bubblePop calc(380ms/var(--spd)) ease-out forwards}
+@keyframes bubblePulse{0%{scale:.94;opacity:.35}45%{scale:1.05;opacity:.6}100%{scale:1;opacity:.35}}
+@keyframes bubblePop{0%{scale:1;opacity:.55}100%{scale:1.12;opacity:0}}
+/* 독 방울·무효 링·속도선 (CSS 도형, 신규 에셋 없음) */
+.arena-field .pdrop{position:absolute;z-index:6;width:10px;height:14px;margin:-7px 0 0 -5px;pointer-events:none;
+  background:#A8C256;border-radius:50% 50% 62% 62%/38% 38% 72% 72%;animation:dropFall calc(420ms/var(--spd)) ease-in forwards}
+.arena-field .pdrop.one{animation-duration:calc(300ms/var(--spd))}
+@keyframes dropFall{0%{opacity:0;transform:translateY(-46px)}30%{opacity:1}78%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(6px)}}
+.arena-field .rulering{position:absolute;z-index:6;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;
+  border:3px solid var(--gold);box-shadow:0 0 14px rgba(242,179,61,.65),inset 0 0 12px rgba(242,179,61,.35);
+  animation:ringPulse calc(500ms/var(--spd)) ease-out forwards}
+@keyframes ringPulse{0%{scale:.7;opacity:.95}100%{scale:1.15;opacity:0}}
+.arena-field .speedline{position:absolute;z-index:4;width:44px;height:3px;border-radius:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(233,217,174,.85));animation:speedLine calc(400ms/var(--spd)) ease-out forwards}
+.arena-field .speedline.rev{background:linear-gradient(270deg,transparent,rgba(233,217,174,.85))}
+@keyframes speedLine{0%{opacity:0;transform:translateX(0)}25%{opacity:1}100%{opacity:0;transform:translateX(calc(var(--sdir)*-34px))}}
+/* FX·플로팅: 배속 스케일 + transform 기반 (§3.4, §8) */
+.arena-field .fx-impact{animation-duration:calc(450ms/var(--spd))}
+.arena-field .fx-shards{animation-duration:calc(800ms/var(--spd))}
+.arena-field .fx-small{opacity:.55}
+.arena-field .dmgfloat{animation:floatUpT max(600ms,calc(1000ms/var(--spd))) ease forwards}
+.arena-field .dmgfloat.shield{color:var(--ivory);font-size:13px}
+.arena-field .dmgfloat.rule{color:var(--gold);font-size:14px}
+.arena-field .dmgfloat.quake{color:var(--muted);font-size:15px}
+@keyframes floatUpT{0%{opacity:0;transform:translate(-50%,8px)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-42px)}}
+.arena-field .xmark.pop{animation:xpop calc(180ms/var(--spd)) ease-out}
+@keyframes xpop{0%{scale:.6;opacity:0}100%{scale:1;opacity:1}}
+/* HUD: HP바 scaleX + 칩 펄스 (아레나 화면 스코프) */
+#scr-arena .hpbar i{width:100%;transform-origin:left center;transition:transform calc(400ms/var(--spd,1)) ease}
+#scr-arena .hpbar .shield{width:100%;transform-origin:left center;transition:transform calc(400ms/var(--spd,1)) ease}
+#scr-arena .jchip.pulse,#scr-arena .jsyn.pulse{animation:chipPulse calc(500ms/var(--spd,1)) ease-in-out}
+#scr-arena .jsyn{transform-origin:left center}
+@keyframes chipPulse{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+/* reduced-motion: 정적 모드 (§7) — 전역 규칙이 플로팅을 지우지 않게 아레나에서 덮음 */
+.arena-field.rm .chimera,.arena-field.rm .piece>img,.arena-field.rm .piece>svg{animation:none}
+.arena-field.rm .dmgfloat{animation-name:floatStatic;animation-duration:max(600ms,calc(1000ms/var(--spd)))!important}
+.arena-field.rm .fx{animation-name:fxStatic;animation-duration:300ms!important}
+.arena-field.rm .rulering{animation:none;opacity:.85}
+@keyframes floatStatic{0%{opacity:0;transform:translate(-50%,0)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,0)}}
+@keyframes fxStatic{0%{opacity:.95;scale:1}100%{opacity:0;scale:1}}
+@media (prefers-reduced-motion:reduce){
+  .arena-field .dmgfloat{animation-duration:max(600ms,calc(1000ms/var(--spd)))!important}
+  .arena-field .fx{animation-duration:300ms!important}}
 </style>
 </head>
 <body>
@@ -719,8 +848,8 @@ function simBattle(myBuild,enemy,tactic){
       joint=weakestSocket(def.build,def.joints);
     }else if(alive.length){let tot=0;alive.forEach(s=>tot+=JOINT_WEIGHT[s]);let x=R()*tot;
       for(const s of alive){x-=JOINT_WEIGHT[s];if(x<=0){joint=s;break}}if(!joint)joint=alive[alive.length-1]}
-    let rest=dmg;
-    if(def.shield>0){const absorbed=Math.min(def.shield,rest);def.shield-=absorbed;rest-=absorbed}
+    let rest=dmg;let shieldAbsorbed=0;
+    if(def.shield>0){const absorbed=Math.min(def.shield,rest);shieldAbsorbed=absorbed;def.shield-=absorbed;rest-=absorbed}
     def.hp-=rest;
     if(att===B){if(isSecond)diag.foeDmg.second+=dmg;
       else if(crit)diag.foeDmg.crit+=dmg;else diag.foeDmg.normal+=dmg}
@@ -741,13 +870,14 @@ function simBattle(myBuild,enemy,tactic){
         }
       }}
     /* 독 부여 */
-    const venT=synergyTier(ast.tagCount,"venom");
+    const venT=synergyTier(ast.tagCount,"venom");const poisonBefore=def.poison;
     if(venT>=2&&def.hp>0){const cap=venT>=3?8:5;
       def.poison=Math.min(cap,def.poison+1);def.poisonDmg=venT>=3?10:(rule==="venom-stratum"?9:6)}
     events.push({type:"hit",actor:att===A?0:1,dmg,crit,joint,broke,lostSyn,isSecond:!!isSecond,
+      shieldAbsorbed,poisonApplied:def.poison>poisonBefore,
       log:att.name+" 공격"+(isSecond?" (이중공격)":"")+" — "+dmg+" 피해"+(crit?" 크리티컬!":"")+(joint?" · "+SOCKET_NAME[joint]+" 타격":""),
       snap:snap()});
-    if(nullified)events.push({type:"rule",actor:att===A?0:1,
+    if(nullified)events.push({type:"rule",actor:att===A?0:1,joint,
       log:"변형 규칙 — 첫 관절파괴 무효 ("+SOCKET_NAME[joint]+" 관절 생존)",snap:snap()});
     if(broke){const pname=PARTS[def.build[broke].partId].name;
       events.push({type:"break",actor:att===A?0:1,joint:broke,
@@ -1016,7 +1146,7 @@ function chimeraHtml(build,brokenSet,flip){
   const order=["tail","hind","rib","core","wing","front","head"];
   order.forEach(s=>{
     const pos=PIECE_POS[s];
-    if(s==="core"){h+='<div class="piece" style="left:'+pos.x+"%;top:"+pos.y+"%;--s:"+pos.s+'">'+coreIcon()+"</div>";return}
+    if(s==="core"){h+='<div class="piece" data-socket="core" style="left:'+pos.x+"%;top:"+pos.y+"%;--s:"+pos.s+'">'+coreIcon()+"</div>";return}
     const inst=build[s];if(!inst)return;
     const broken=brokenSet&&brokenSet.includes(s);
     h+='<div class="piece'+(broken?" broken":"")+" "+gradeCls(inst.grade)+'" data-socket="'+s+'" style="left:'+pos.x+"%;top:"+pos.y+
@@ -1438,8 +1568,36 @@ function openBox(){
   saveAll();showAssemble();
 }
 /* ===== 아레나 ===== */
-function stopBattle(){if(battleTimer){clearTimeout(battleTimer);battleTimer=null}}
+/* 전투 애니메이션 연출 계층 (계약서 chimera-fossil-anim): 로직·수치·이벤트 순서 불변,
+   접촉 시점 동기화·증분 HUD·파괴 표시 지연·타이머 추적만 담당. 연출에서 R()/Math.random 금지. */
+let animTimers=[],animGen=0,shownBroken=[new Set(),new Set()],arenaMaxHp=[0,0];
+const FALL_VEC={head:[14,34,38],wing:[-8,40,-30],front:[6,30,24],hind:[-6,30,-24],tail:[-16,32,-36],rib:[0,10,4,.96]};
+const SWING_VEC={head:{wr:8,sr:-14,stx:10,sty:4},front:{wr:-18,sr:22,stx:6,sty:0},
+  tail:{wr:16,sr:-28,stx:0,sty:0},hind:{wr:0,sr:20,stx:8,sty:0,wtx:-4},
+  wing:{wr:-24,sr:14,stx:0,sty:0},rib:{wr:0,sr:0,stx:0,sty:0,ss:1.07}};
+function reducedMotion(){return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)}
+function aTimeout(fn,ms){const g=animGen;const id=setTimeout(()=>{if(g===animGen)fn()},ms);animTimers.push(id);return id}
+function clearAnimTimers(){animGen++;animTimers.forEach(clearTimeout);animTimers=[]}
+function fighterEl(side){return $(side===0?"#fighter-me":"#fighter-foe")}
+function pieceEl(side,socket){const f=fighterEl(side);
+  return f?f.querySelector('.piece[data-socket="'+socket+'"]'):null}
+function cleanTransient(){
+  const field=$("#field");if(!field)return;
+  field.querySelectorAll(".fx,.dmgfloat,.pdrop,.rulering,.speedline,.ghost").forEach(e=>e.remove());
+  field.classList.remove("shaking","shaking-q","hitstop");
+  field.querySelectorAll(".fighter").forEach(f=>f.classList.remove(
+    "atk","atk-crit","atk-second","knocked","evading","stumbled","sag","quakeb"));
+  field.querySelectorAll(".piece").forEach(p=>p.classList.remove(
+    "swing","swing-crit","swing-second","cracking","recoil","burst"));
+  field.querySelectorAll(".shield-bubble").forEach(b=>b.classList.remove("pulse","pop"));
+}
+function stopBattle(){
+  if(battleTimer){clearTimeout(battleTimer);battleTimer=null}
+  clearAnimTimers();cleanTransient();
+}
 function startBattle(){
+  if(battleTimer){clearTimeout(battleTimer);battleTimer=null}
+  clearAnimTimers();
   const enemy=ensureEnemy();
   battle=simBattle(myBuild(),enemy,run.tactic);
   battle.enemy=enemy;battleIdx=0;battleDone=false;
@@ -1453,41 +1611,49 @@ function arenaSnapshot(){
 function renderArena(){
   const enemy=battle.enemy;const snap=arenaSnapshot();
   const mySt=calcBuild(myBuild(),1,{tactic:battle.tactic,sealWing:enemy.rule==="wing-seal"});const foeSt=calcBuild(enemy.build,enemy.mult);
-  const hpBar=(hp,max,shield)=>'<div class="hpbar"><i style="width:'+clamp(hp/max*100,0,100)+'%"></i>'+
-    (shield>0?'<span class="shield" style="width:'+clamp(shield/max*100,0,100)+'%"></span>':"")+"</div>";
-  const jointLine=(broken,alive)=>"관절 "+alive+" 온전"+
-    (broken.length?' · <span class="brk">파괴: '+broken.map(s=>SOCKET_NAME[s]).join(", ")+"</span>":"");
-  const xmarks=broken=>broken.map(s=>{const p=PIECE_POS[s];
-    return'<span class="xmark" style="left:'+p.x+"%;top:"+p.y+'%">'+icon("ic-x")+"</span>"}).join("");
+  arenaMaxHp=[mySt.hp,foeSt.hp];
+  shownBroken=[new Set(),new Set()];
+  const hpBar=(hp,max,shield)=>'<div class="hpbar"><i style="transform:scaleX('+clamp(hp/max,0,1)+')"></i>'+
+    '<span class="shield" style="transform:scaleX('+clamp(shield/max,0,1)+')"></span></div>';
+  const jointLine=(side,broken)=>{const build=side===0?myBuild():enemy.build;
+    const alive=SOCKETS.filter(s=>build[s]&&!broken.includes(s)).length;
+    return"관절 "+alive+" 온전"+
+    (broken.length?' · <span class="brk">파괴: '+broken.map(s=>SOCKET_NAME[s]).join(", ")+"</span>":"")};
+  const bubble=shield=>'<div class="shield-bubble" aria-hidden="true" style="display:'+(shield>0?"block":"none")+'"></div>';
   $("#scr-arena").innerHTML=topbar("아레나 전투")+
     '<div class="body">'+
     '<div class="arena-field" id="field"><div class="floor"></div>'+
-    '<div class="fighter me" id="fighter-me">'+chimeraHtml(myBuild(),snap.broken[0],false)+xmarks(snap.broken[0])+"</div>"+
-    '<div class="fighter foe" id="fighter-foe">'+chimeraHtml(enemy.build,snap.broken[1],true)+xmarks(snap.broken[1])+"</div></div>"+
+    '<div class="fighter me" id="fighter-me">'+chimeraHtml(myBuild(),snap.broken[0],false)+bubble(snap.shield[0])+"</div>"+
+    '<div class="fighter foe" id="fighter-foe">'+chimeraHtml(enemy.build,snap.broken[1],true)+bubble(snap.shield[1])+"</div></div>"+
     '<div class="hpwrap">'+
     '<div class="hpcol"><div class="who"><b>내 키메라</b><span id="hp-me">'+snap.hp[0]+" / "+mySt.hp+"</span></div>"+
     '<div id="hpbar-me">'+hpBar(snap.hp[0],mySt.hp,snap.shield[0])+"</div>"+
-    '<div class="joints" id="joints-me">'+jointLine(snap.broken[0],snap.joints[0])+"</div></div>"+
+    '<div class="joints" id="joints-me">'+jointLine(0,snap.broken[0])+"</div></div>"+
     '<div class="hpcol"><div class="who"><b>'+enemy.name+'</b><span id="hp-foe">'+snap.hp[1]+" / "+foeSt.hp+"</span></div>"+
     '<div id="hpbar-foe">'+hpBar(snap.hp[1],foeSt.hp,snap.shield[1])+"</div>"+
-    '<div class="joints" id="joints-foe">'+jointLine(snap.broken[1],snap.joints[1])+"</div></div></div>"+
+    '<div class="joints" id="joints-foe">'+jointLine(1,snap.broken[1])+"</div></div></div>"+
     '<div class="jointpanel" id="jointpanel">'+jointPanelHtml(snap)+"</div>"+
     '<div class="logbox" id="battle-log" aria-live="polite"></div>'+
     "</div>"+
     '<div class="foot"><div class="speedrow">'+
     [1,2,4].map(s=>'<button class="speedbtn'+(meta.speed===s?" sel":"")+'" data-speed="'+s+'">'+s+"x</button>").join("")+
     '<button class="btn" id="btn-skip" style="flex:1">건너뛰기</button></div></div>';
+  $("#scr-arena").style.setProperty("--spd",meta.speed||1);
+  const field=$("#field");if(field&&reducedMotion())field.classList.add("rm");
+  [0,1].forEach(side=>snap.broken[side].forEach(s=>applyFallen(side,s,false)));
+  ["assets/fx-impact.webp","assets/fx-bone-shards.webp"].forEach(src=>{const im=new Image();im.src=src});
   bindMute();
   document.querySelectorAll("[data-speed]").forEach(b=>b.onclick=()=>{
     meta.speed=parseInt(b.dataset.speed,10);saveAll();SFX.tap();
     document.querySelectorAll("[data-speed]").forEach(x=>x.classList.toggle("sel",x===b))});
-  $("#btn-skip").onclick=()=>{stopBattle();battleIdx=battle.events.length;finishBattle()};
+  $("#btn-skip").onclick=()=>{stopBattle();applyFinalState();
+    battleIdx=battle.events.length;finishBattle()};
   appendLog(battle.events[0].log,"imp");
 }
-function jointPanelHtml(snap){
+function jointPanelHtml(snap,synBroken){
   const enemy=battle.enemy;
-  const col=(build,broken)=>{
-    const alive={};SOCKETS.forEach(s=>{alive[s]=broken.includes(s)?null:build[s]});
+  const col=(build,broken,synBrk)=>{
+    const alive={};SOCKETS.forEach(s=>{alive[s]=synBrk.includes(s)?null:build[s]});
     const tc=calcBuild(alive).tagCount;
     const active=TAGS.filter(t=>synergyTier(tc,t)>=2)
       .map(t=>TAG_NAME[t]+(synergyTier(tc,t)>=3?" 강화":"")).join(" · ");
@@ -1495,76 +1661,406 @@ function jointPanelHtml(snap){
       SOCKET_NAME[s]+"</span>").join("");
     return'<div class="jcol"><div class="jchips">'+chips+"</div>"+
       '<div class="jsyn">'+(active?"시너지 "+active:"시너지 없음")+"</div></div>"};
-  return col(myBuild(),snap.broken[0])+col(enemy.build,snap.broken[1]);
+  const syn=synBroken||snap.broken;
+  return col(myBuild(),snap.broken[0],syn[0])+col(enemy.build,snap.broken[1],syn[1]);
 }
 function appendLog(text,cls){
   const log=$("#battle-log");if(!log)return;
   const div=document.createElement("div");if(cls)div.className=cls;div.textContent=text;
   log.appendChild(div);log.scrollTop=log.scrollHeight;
 }
-function spawnFx(side,joint,src,cls,size){
-  const field=$("#field");if(!field)return;
+function jointFieldPos(side,joint){
   const p=joint&&PIECE_POS[joint]?PIECE_POS[joint]:{x:50,y:45};
   const jx=side===0?p.x:100-p.x;
-  const el=document.createElement("img");el.className="fx "+cls;el.src=src;el.alt="";el.draggable=false;
-  el.onerror=()=>el.remove();
-  el.style.left=((side===0?0.5:51.5)+jx*0.48)+"%";
-  el.style.top=((30+p.y*2.3)/272*100)+"%";
-  el.style.width=size+"px";el.style.height=size+"px";
-  field.appendChild(el);setTimeout(()=>el.remove(),900);
+  return{left:(side===0?0.5:51.5)+jx*0.48,top:(30+p.y*2.3)/272*100};
 }
-function floatDmg(side,text,cls){
+function spawnFx(side,joint,src,cls,size){
   const field=$("#field");if(!field)return;
+  const pos=jointFieldPos(side,joint);
+  const el=document.createElement("img");el.className="fx "+cls;el.src=src;el.alt="";el.draggable=false;
+  el.setAttribute("aria-hidden","true");
+  el.onerror=()=>el.remove();
+  el.style.left=pos.left+"%";el.style.top=pos.top+"%";
+  el.style.width=size+"px";el.style.height=size+"px";
+  field.appendChild(el);
+  const speed=parseFloat(getComputedStyle($("#scr-arena")).getPropertyValue("--spd"))||meta.speed||1;
+  const dur=reducedMotion()?300:(cls.indexOf("fx-shards")>=0?800:450)/speed;
+  aTimeout(()=>el.remove(),dur);
+}
+function floatDmg(side,text,cls,opts){
+  const field=$("#field");if(!field)return;
+  const olds=field.querySelectorAll(".dmgfloat");
+  if(olds.length>=3)olds[0].remove();
   const el=document.createElement("div");el.className="dmgfloat "+(cls||"");
-  el.textContent=text;
+  el.textContent=text;el.setAttribute("aria-hidden","true");
   floatDmg.seq=(floatDmg.seq||0)+1;
   const seq=floatDmg.seq;
-  el.style.left=((side===0?24:76)+[-7,5,-2,8,-5,2][seq%6])+"%";
-  el.style.top=[24,36,29,42,32,20][seq%6]+"%";
-  field.appendChild(el);setTimeout(()=>el.remove(),1050);
+  el.style.left=((side===0?24:76)+[-7,5,-2,8,-5,2][seq%6]+((opts&&opts.leftOff)||0))+"%";
+  el.style.top=([24,36,29,42,32,20][seq%6]+((opts&&opts.topOff)||0))+"%";
+  field.appendChild(el);
+  const spd=parseFloat(getComputedStyle($("#scr-arena")).getPropertyValue("--spd"))||meta.speed||1;
+  aTimeout(()=>el.remove(),Math.max(600,1000/spd));
 }
-function refreshArenaHud(snap){
+function addXmark(side,socket,pop){
+  const f=fighterEl(side);if(!f)return;
+  if(f.querySelector('.xmark[data-xmark="'+socket+'"]'))return;
+  const p=PIECE_POS[socket],v=FALL_VEC[socket]||[0,0,0];
+  const dx=side===0?v[0]:-v[0],dy=v[1];
+  const el=document.createElement("span");
+  el.className="xmark"+(pop?" pop":"");el.dataset.xmark=socket;
+  el.setAttribute("aria-hidden","true");
+  el.style.left="calc("+p.x+"% "+(dx<0?"- "+(-dx):"+ "+dx)+"px)";
+  el.style.top="calc("+p.y+"% "+(dy<0?"- "+(-dy):"+ "+dy)+"px)";
+  el.innerHTML=icon("ic-x");
+  f.appendChild(el);
+}
+function setFallenTransform(piece,socket){
+  const v=FALL_VEC[socket]||[0,0,0];
+  piece.style.translate=v[0]+"px "+v[1]+"px";
+  piece.style.rotate=v[2]+"deg";
+  if(v[3])piece.style.scale=String(v[3]);
+}
+/* 파괴 최종 상태 적용 (낙하 완료/건너뛰기/reduced 공용, 멱등) */
+function applyFallen(side,socket,pop){
+  const piece=pieceEl(side,socket);
+  if(piece){piece.classList.remove("cracking");piece.classList.add("broken","fallen");
+    setFallenTransform(piece,socket)}
+  addXmark(side,socket,pop);
+  shownBroken[side].add(socket);
+}
+/* 증분 HUD: fighter DOM 재생성 없음. opts.broken=파괴 표시 기준(지연 가능),
+   opts.synBroken=시너지 문구 기준, opts.defer={side,socket} 낙하 연출 중인 소켓 */
+function refreshArenaHud(snap,opts){
+  opts=opts||{};
+  const broken=opts.broken||snap.broken;
+  const synBroken=opts.synBroken||broken;
   const enemy=battle.enemy;
-  const mySt=calcBuild(myBuild(),1,{tactic:battle.tactic,sealWing:enemy.rule==="wing-seal"});const foeSt=calcBuild(enemy.build,enemy.mult);
   const set=(id,html)=>{const e=document.getElementById(id);if(e)e.innerHTML=html};
-  const bar=(hp,max,shield)=>'<div class="hpbar"><i style="width:'+clamp(hp/max*100,0,100)+'%"></i>'+
-    (shield>0?'<span class="shield" style="width:'+clamp(shield/max*100,0,100)+'%"></span>':"")+"</div>";
-  const jl=(broken,alive)=>"관절 "+alive+" 온전"+
-    (broken.length?' · <span class="brk">파괴: '+broken.map(s=>SOCKET_NAME[s]).join(", ")+"</span>":"");
-  set("hp-me",snap.hp[0]+" / "+mySt.hp);set("hp-foe",snap.hp[1]+" / "+foeSt.hp);
-  set("hpbar-me",bar(snap.hp[0],mySt.hp,snap.shield[0]));
-  set("hpbar-foe",bar(snap.hp[1],foeSt.hp,snap.shield[1]));
-  set("joints-me",jl(snap.broken[0],snap.joints[0]));
-  set("joints-foe",jl(snap.broken[1],snap.joints[1]));
-  const xmarks=broken=>broken.map(s=>{const p=PIECE_POS[s];
-    return'<span class="xmark" style="left:'+p.x+"%;top:"+p.y+'%">'+icon("ic-x")+"</span>"}).join("");
-  set("jointpanel",jointPanelHtml(snap));
-  set("fighter-me",chimeraHtml(myBuild(),snap.broken[0],false)+xmarks(snap.broken[0]));
-  set("fighter-foe",chimeraHtml(enemy.build,snap.broken[1],true)+xmarks(snap.broken[1]));
+  const jl=(side,brk)=>{const build=side===0?myBuild():enemy.build;
+    const alive=SOCKETS.filter(s=>build[s]&&!brk.includes(s)).length;
+    return"관절 "+alive+" 온전"+
+    (brk.length?' · <span class="brk">파괴: '+brk.map(s=>SOCKET_NAME[s]).join(", ")+"</span>":"")};
+  set("hp-me",snap.hp[0]+" / "+arenaMaxHp[0]);set("hp-foe",snap.hp[1]+" / "+arenaMaxHp[1]);
+  [0,1].forEach(side=>{
+    const bar=document.getElementById(side===0?"hpbar-me":"hpbar-foe");
+    if(bar){const i=bar.querySelector("i"),sh=bar.querySelector(".shield");
+      if(i)i.style.transform="scaleX("+clamp(snap.hp[side]/arenaMaxHp[side],0,1)+")";
+      if(sh)sh.style.transform="scaleX("+clamp(snap.shield[side]/arenaMaxHp[side],0,1)+")"}
+    const f=fighterEl(side);
+    if(f){const bub=f.querySelector(".shield-bubble");
+      if(bub&&!opts.keepBubble){bub.classList.remove("pulse","pop");
+        bub.style.display=snap.shield[side]>0?"block":"none"}}
+    broken[side].forEach(s=>{
+      if(opts.defer&&opts.defer.side===side&&opts.defer.socket===s)return;
+      if(shownBroken[side].has(s)){addXmark(side,s,false);return}
+      applyFallen(side,s,false)});
+  });
+  set("joints-me",jl(0,broken[0]));set("joints-foe",jl(1,broken[1]));
+  set("jointpanel",jointPanelHtml({broken},synBroken));
+}
+/* 공격 부위 추정 (§5.2 결정론 해시, 연출 전용) */
+function pickAttackSocket(actor,prevBroken){
+  const build=actor===0?myBuild():battle.enemy.build;
+  const cands=SOCKETS.filter(s=>build[s]&&!prevBroken.includes(s));
+  if(!cands.length)return"rib";
+  const weights=cands.map(s=>Math.max(2,effStat(build[s],"atk"))*(s==="rib"?1:2));
+  const total=weights.reduce((a,b)=>a+b,0);
+  let x=((battleIdx*2654435761)>>>0)%total;
+  for(let i=0;i<cands.length;i++){x-=weights[i];if(x<0)return cands[i]}
+  return cands[cands.length-1];
+}
+function playAttackMotion(ev,speed,dur){
+  const att=fighterEl(ev.actor);if(!att)return null;
+  const prev=battle.events[battleIdx-1].snap;
+  const socket=pickAttackSocket(ev.actor,prev.broken[ev.actor]);
+  const crit=!!ev.crit,second=!!ev.isSecond;
+  att.style.setProperty("--dir",ev.actor===0?1:-1);
+  att.style.setProperty("--lunge",(second?22:socket==="rib"?40:34)+"px");
+  att.style.setProperty("--atk-dur",dur+"ms");
+  att.classList.remove("atk","atk-crit","atk-second");void att.offsetWidth;
+  att.classList.add("atk");if(crit)att.classList.add("atk-crit");else if(second)att.classList.add("atk-second");
+  const piece=pieceEl(ev.actor,socket);
+  if(piece){const v=SWING_VEC[socket],m=crit?1.3:1;
+    piece.style.setProperty("--wr",(v.wr*m)+"deg");
+    piece.style.setProperty("--sr",(v.sr*m)+"deg");
+    piece.style.setProperty("--wtx",((v.wtx||0)*m)+"px");
+    piece.style.setProperty("--stx",(v.stx*m)+"px");
+    piece.style.setProperty("--sty",(v.sty*m)+"px");
+    piece.style.setProperty("--ss",v.ss?String(1+(v.ss-1)*m):"1");
+    piece.style.setProperty("--swing-dur",dur+"ms");
+    piece.classList.remove("swing","swing-crit","swing-second");void piece.offsetWidth;
+    piece.classList.add("swing");if(crit)piece.classList.add("swing-crit");else if(second)piece.classList.add("swing-second");
+  }
+  aTimeout(()=>{att.classList.remove("atk","atk-crit","atk-second");
+    if(piece)piece.classList.remove("swing","swing-crit","swing-second")},dur/speed);
+  return socket;
+}
+function spawnDrop(side,joint,dx,dy,one,speed){
+  const field=$("#field");if(!field)return;
+  const pos=jointFieldPos(side,joint);
+  const el=document.createElement("div");el.className="pdrop"+(one?" one":"");
+  el.setAttribute("aria-hidden","true");
+  el.style.left="calc("+pos.left+"% "+(dx<0?"- "+(-dx):"+ "+dx)+"px)";
+  el.style.top="calc("+pos.top+"% "+(dy<0?"- "+(-dy):"+ "+dy)+"px)";
+  field.appendChild(el);
+  aTimeout(()=>el.remove(),(one?300:420)/speed);
+}
+function applyCollapse(side,instant,speed){
+  const f=fighterEl(side);if(!f)return;
+  f.style.setProperty("--crot",(side===0?-7:7)+"deg");
+  f.classList.add("collapsed");
+  const order=["head","wing","front","hind","tail","rib","core"];
+  const dys={head:6,wing:10,front:12,hind:12,tail:8,rib:14,core:10};
+  order.forEach((s,idx)=>{
+    const piece=pieceEl(side,s);if(!piece)return;
+    const doIt=()=>{
+      const v=piece.classList.contains("fallen")?(FALL_VEC[s]||[0,0]):[0,0];
+      piece.style.translate=v[0]+"px "+(v[1]+dys[s])+"px";
+      if(!piece.classList.contains("broken"))piece.style.opacity=".55";
+    };
+    if(instant)doIt();else aTimeout(doIt,idx*90/speed);
+  });
+}
+function applyEndPose(ev,instant,speed){
+  const hp=ev.snap.hp;
+  [0,1].forEach(side=>{if(hp[side]<=0)applyCollapse(side,instant,speed)});
+  if(!(hp[0]<=0&&hp[1]<=0)){
+    const winner=hp[0]<=0?1:hp[1]<=0?0:(ev.win?0:1);
+    const f=fighterEl(winner);if(f)f.classList.add("winner");
+  }
+}
+/* 건너뛰기 최종 상태 (§7): 로그는 채우지 않고 표시만 최종으로 */
+function applyFinalState(){
+  if(!battle||!battle.events.length)return;
+  const field=$("#field");if(!field)return;
+  const last=battle.events[battle.events.length-1];
+  field.classList.add("noanim");
+  refreshArenaHud(last.snap);
+  [0,1].forEach(side=>last.snap.broken[side].forEach(s=>applyFallen(side,s,false)));
+  applyEndPose(last,true,meta.speed||1);
+  void field.offsetWidth;
+  field.classList.remove("noanim");
+}
+function stepDur(ev){
+  switch(ev.type){
+    case"hit":return ev.crit?1050:ev.isSecond?750:900;
+    case"evade":return 900;
+    case"break":return 950;
+    case"synergy-lost":return 650;
+    case"poison":return 800;
+    case"stumble":return 850;
+    case"quake":return 900;
+    case"extra":return 650;
+    case"rule":return 700;
+    case"end":return(ev.snap.hp[0]<=0||ev.snap.hp[1]<=0)?1500:900;
+    default:return 900;
+  }
 }
 function stepBattle(){
   if(battleDone)return;
   battleIdx++;
   if(battleIdx>=battle.events.length){finishBattle();return}
   const ev=battle.events[battleIdx];
-  const me=$("#fighter-me"),foe=$("#fighter-foe");
+  const prev=battle.events[battleIdx-1].snap;
+  const speed=meta.speed||1;
+  const rm=reducedMotion();
+  const field=$("#field");
+  $("#scr-arena").style.setProperty("--spd",speed);
+  if(field)field.classList.toggle("rm",rm);
+  const dur=stepDur(ev);
+  const at=(ms,fn)=>aTimeout(fn,ms/speed);
+  const logCls=ev.type==="break"||ev.type==="synergy-lost"?"bad":ev.type==="end"?"imp":"";
+  const showLogHud=(broken,synBroken)=>{appendLog(ev.log,logCls);
+    refreshArenaHud(ev.snap,{broken:broken||ev.snap.broken,synBroken})};
+
   if(ev.type==="hit"||ev.type==="evade"){
-    const att=ev.actor===0?me:foe,def=ev.actor===0?foe:me;
-    if(att)att.classList.add(ev.actor===0?"lunge-r":"lunge-l");
-    setTimeout(()=>{if(att)att.classList.remove("lunge-r","lunge-l");
-      if(ev.type==="hit"&&def){def.classList.remove("hit");void def.offsetWidth;def.classList.add("hit")}},240);
-    if(ev.type==="hit"){spawnFx(1-ev.actor,ev.joint,"assets/fx-impact.webp","fx-impact",ev.crit?150:112);
-      floatDmg(1-ev.actor,"-"+ev.dmg+(ev.crit?"!":""),ev.crit?"crit":"");
-      if(ev.crit)SFX.crit();else SFX.hit()}
-    else{floatDmg(1-ev.actor,"회피","evade");SFX.evade()}
+    const defSide=1-ev.actor;
+    const contact=ev.type==="evade"?260:ev.crit?300:ev.isSecond?200:260;
+    if(!rm)playAttackMotion(ev,speed,dur);
+    if(ev.type==="evade"&&!rm){
+      at(180,()=>{
+        const def=fighterEl(defSide);if(!def||!field)return;
+        const chim=def.querySelector(".chimera");
+        if(chim){const ghost=document.createElement("div");
+          ghost.className="ghost";ghost.setAttribute("aria-hidden","true");
+          ghost.style.left=def.offsetLeft+"px";ghost.style.top=def.offsetTop+"px";
+          ghost.style.width=def.offsetWidth+"px";ghost.style.height=def.offsetHeight+"px";
+          const clone=chim.cloneNode(true);
+          clone.style.translate=getComputedStyle(chim).translate;
+          ghost.appendChild(clone);field.appendChild(ghost);
+          aTimeout(()=>ghost.remove(),300/speed)}
+        def.style.setProperty("--edir",defSide===0?1:-1);
+        def.classList.remove("evading");void def.offsetWidth;def.classList.add("evading");
+        aTimeout(()=>def.classList.remove("evading"),420/speed);
+      });
+    }
+    const onContact=()=>{
+      if(ev.type==="hit"){
+        spawnFx(defSide,ev.joint,"assets/fx-impact.webp","fx-impact",ev.crit?150:112);
+        if(!rm)spawnFx(defSide,ev.joint,"assets/fx-bone-shards.webp","fx-shards fx-small",72);
+        floatDmg(defSide,"-"+ev.dmg+(ev.crit?"!":""),ev.crit?"crit":"");
+        if(ev.crit)SFX.crit();else SFX.hit();
+        showLogHud(prev.broken,prev.broken);
+        if(!rm){
+          const def=fighterEl(defSide);
+          if(def){def.style.setProperty("--kdir",defSide===0?-1:1);
+            def.style.setProperty("--kb",(ev.crit?16:10)+"px");
+            def.style.setProperty("--krot",(defSide===0?-2:2)+"deg");
+            def.classList.remove("knocked");void def.offsetWidth;def.classList.add("knocked");
+            aTimeout(()=>def.classList.remove("knocked"),440/speed)}
+          if(ev.joint){const jp=pieceEl(defSide,ev.joint);
+            if(jp){jp.classList.remove("recoil");void jp.offsetWidth;jp.classList.add("recoil");
+              aTimeout(()=>jp.classList.remove("recoil"),320/speed)}}
+          if(ev.crit&&field){field.classList.add("shaking","hitstop");
+            at(90,()=>field.classList.remove("hitstop"));
+            aTimeout(()=>field.classList.remove("shaking"),280/speed)}
+          if(ev.shieldAbsorbed>0){
+            const def=fighterEl(defSide);
+            const bub=def?def.querySelector(".shield-bubble"):null;
+            if(bub){if(ev.snap.shield[defSide]>0){
+                bub.style.display="block";bub.classList.remove("pulse");void bub.offsetWidth;
+                bub.classList.add("pulse");
+                aTimeout(()=>bub.classList.remove("pulse"),380/speed);
+              }else{
+                bub.style.display="block";bub.classList.remove("pop");void bub.offsetWidth;
+                bub.classList.add("pop");
+                aTimeout(()=>{bub.classList.remove("pop");bub.style.display="none"},380/speed);
+              }}
+            if(ev.shieldAbsorbed>=ev.dmg)
+              floatDmg(defSide,"보호막","shield",{topOff:-15,leftOff:11});
+          }
+          if(ev.poisonApplied)spawnDrop(defSide,ev.joint,0,-6,true,speed);
+        }
+      }else{
+        floatDmg(defSide,"회피","evade");SFX.evade();
+        showLogHud();
+      }
+    };
+    if(rm)onContact();else aTimeout(onContact,Math.max(60,contact/speed));
   }
-  if(ev.type==="poison"){floatDmg(ev.actor===0?1:0,"독 -"+ev.dmg,"poison")}
-  if(ev.type==="break"){SFX.brk();spawnFx(1-ev.actor,ev.joint,"assets/fx-bone-shards.webp","fx-shards",118)}
-  if(ev.type==="stumble")SFX.hit();
-  appendLog(ev.log,ev.type==="break"||ev.type==="synergy-lost"?"bad":ev.type==="end"?"imp":"");
-  refreshArenaHud(ev.snap);
-  const base=900/(meta.speed||1);
-  battleTimer=setTimeout(stepBattle,ev.type==="break"||ev.type==="synergy-lost"?base*0.8:base);
+  else if(ev.type==="break"){
+    const victim=1-ev.actor;
+    SFX.brk();appendLog(ev.log,"bad");
+    const shownBefore=[prev.broken[0].slice(),prev.broken[1].slice()];
+    shownBefore[victim]=shownBefore[victim].filter(s=>s!==ev.joint);
+    refreshArenaHud(ev.snap,{broken:shownBefore,synBroken:shownBefore,
+      defer:{side:victim,socket:ev.joint}});
+    if(rm){
+      spawnFx(victim,ev.joint,"assets/fx-bone-shards.webp","fx-shards",118);
+      applyFallen(victim,ev.joint,false);
+      refreshArenaHud(ev.snap,{broken:ev.snap.broken,synBroken:shownBefore});
+    }else{
+      const piece=pieceEl(victim,ev.joint);
+      spawnFx(victim,ev.joint,"assets/fx-bone-shards.webp","fx-shards fx-small",90);
+      if(piece){piece.classList.add("cracking")}
+      shownBroken[victim].add(ev.joint);
+      at(120,()=>{
+        if(piece){piece.classList.remove("cracking");
+          piece.classList.add("broken","fallen");setFallenTransform(piece,ev.joint)}
+      });
+      at(620,()=>{
+        spawnFx(victim,ev.joint,"assets/fx-bone-shards.webp","fx-shards",118);
+        addXmark(victim,ev.joint,true);
+        refreshArenaHud(ev.snap,{broken:ev.snap.broken,synBroken:shownBefore});
+      });
+    }
+  }
+  else if(ev.type==="synergy-lost"){
+    const victim=1-ev.actor;
+    showLogHud();
+    if(!rm){
+      const cols=document.querySelectorAll("#jointpanel .jcol");
+      const col=cols[victim];
+      if(col){const syn=col.querySelector(".jsyn");
+        if(syn){syn.classList.add("pulse");
+          aTimeout(()=>syn.classList.remove("pulse"),500/speed)}
+        const chips=col.querySelectorAll(".jchip");
+        SOCKETS.forEach((s,i)=>{if(ev.snap.broken[victim].includes(s)&&chips[i]){
+          chips[i].classList.add("pulse");
+          aTimeout(()=>chips[i].classList.remove("pulse"),500/speed)}});
+      }
+    }
+  }
+  else if(ev.type==="poison"){
+    const victim=1-ev.actor;
+    if(rm){floatDmg(victim,"독 -"+ev.dmg,"poison");showLogHud()}
+    else{
+      const offs=[[-26,-8],[-12,4],[0,-14],[13,2],[27,-6]];
+      offs.forEach((o,i)=>at(i*60,()=>spawnDrop(victim,"rib",o[0],o[1],false,speed)));
+      const f=fighterEl(victim);
+      if(f){f.classList.remove("sag");void f.offsetWidth;f.classList.add("sag");
+        aTimeout(()=>f.classList.remove("sag"),400/speed)}
+      at(200,()=>{floatDmg(victim,"독 -"+ev.dmg,"poison");showLogHud()});
+    }
+  }
+  else if(ev.type==="stumble"){
+    const side=ev.actor;
+    const brokenShown=ev.broke?prev.broken:ev.snap.broken;
+    if(rm){
+      if(ev.joint)spawnFx(side,ev.joint,"assets/fx-bone-shards.webp","fx-shards fx-small",72);
+      SFX.hit();showLogHud(brokenShown,ev.broke?prev.broken:undefined);
+    }else{
+      const f=fighterEl(side);
+      if(f){f.classList.remove("stumbled");void f.offsetWidth;f.classList.add("stumbled");
+        aTimeout(()=>f.classList.remove("stumbled"),600/speed)}
+      at(300,()=>{
+        if(ev.joint)spawnFx(side,ev.joint,"assets/fx-bone-shards.webp","fx-shards fx-small",72);
+        SFX.hit();showLogHud(brokenShown,ev.broke?prev.broken:undefined);
+      });
+    }
+  }
+  else if(ev.type==="quake"){
+    if(rm){floatDmg(0,"지층 -10","quake");floatDmg(1,"지층 -10","quake");showLogHud()}
+    else{
+      if(field){field.classList.add("shaking-q");
+        aTimeout(()=>field.classList.remove("shaking-q"),400/speed)}
+      [0,1].forEach(side=>{const f=fighterEl(side);
+        if(f){f.classList.remove("quakeb");void f.offsetWidth;f.classList.add("quakeb");
+          aTimeout(()=>f.classList.remove("quakeb"),400/speed)}});
+      at(150,()=>{floatDmg(0,"지층 -10","quake");floatDmg(1,"지층 -10","quake");showLogHud()});
+    }
+  }
+  else if(ev.type==="extra"){
+    showLogHud();
+    if(!rm&&field){
+      const wing=pieceEl(ev.actor,"wing");
+      if(wing&&!wing.classList.contains("broken")){
+        wing.classList.remove("burst");void wing.offsetWidth;wing.classList.add("burst");
+        aTimeout(()=>wing.classList.remove("burst"),400/speed)}
+      [26,40,54].forEach(y=>{
+        const line=document.createElement("div");
+        line.className="speedline"+(ev.actor===1?" rev":"");
+        line.setAttribute("aria-hidden","true");
+        line.style.top=y+"%";
+        line.style.left=ev.actor===0?"14%":"calc(86% - 44px)";
+        line.style.setProperty("--sdir",ev.actor===0?1:-1);
+        field.appendChild(line);
+        aTimeout(()=>line.remove(),400/speed);
+      });
+    }
+  }
+  else if(ev.type==="rule"){
+    const victim=1-ev.actor;
+    const show=()=>{
+      if(field){const pos=jointFieldPos(victim,ev.joint);
+        const ring=document.createElement("div");ring.className="rulering";
+        ring.setAttribute("aria-hidden","true");
+        ring.style.left=pos.left+"%";ring.style.top=pos.top+"%";
+        field.appendChild(ring);
+        aTimeout(()=>ring.remove(),Math.max(300,500/speed))}
+      floatDmg(victim,"무효","rule",{topOff:-12});
+      showLogHud();
+    };
+    if(rm)show();else at(100,show);
+  }
+  else if(ev.type==="end"){
+    showLogHud();
+    if(rm&&field){field.classList.add("noanim");applyEndPose(ev,true,speed);
+      void field.offsetWidth;field.classList.remove("noanim")}
+    else applyEndPose(ev,false,speed);
+  }
+  else{showLogHud()}
+  battleTimer=setTimeout(stepBattle,dur/speed);
 }
 function finishBattle(){
   if(battleDone)return;battleDone=true;stopBattle();
