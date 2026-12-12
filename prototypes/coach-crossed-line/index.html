@@ -1210,5 +1210,38 @@ window.__coach={getState:function(){return S},getMatch:function(){return M},inCo
 showMain();
 }
 </script>
+<style>
+#rotateOverlay{position:fixed;inset:0;z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 30%,#175C36,#082A19 75%);color:#FFF6DF;text-align:center;padding:24px;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+#rotateOverlay .phone{font-size:64px;animation:rotateHint 1.6s ease-in-out infinite}
+@keyframes rotateHint{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+#rotateOverlay h2{margin:0;font-size:26px}
+#rotateOverlay p{margin:0;font-size:15px;opacity:.85;line-height:1.5}
+#rotateOverlay button,#fsBtn{background:#FFC93C;color:#14532D;border:3px solid #14532D;border-radius:14px;font-size:17px;font-weight:900;padding:12px 26px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+#fsBtn{position:fixed;right:12px;bottom:12px;z-index:998;font-size:14px;padding:8px 14px;opacity:.9}
+@media (orientation:portrait) and (max-width:900px){#rotateOverlay{display:flex}#fsBtn{display:none}}
+</style>
+<div id="rotateOverlay">
+ <div class="phone">📱</div>
+ <h2>가로로 돌려주세요</h2>
+ <p>감독님 선 넘었어요는 가로 화면 전용입니다.<br>폰을 옆으로 돌리면 바로 이어서 플레이할 수 있어요.</p>
+ <button id="rotateFsBtn" type="button">전체화면으로 가로 고정</button>
+</div>
+<button id="fsBtn" type="button">⛶ 전체화면</button>
+<script>
+(function(){
+ function goFullscreen(){
+  var el=document.documentElement;
+  var p=el.requestFullscreen?el.requestFullscreen():Promise.reject();
+  Promise.resolve(p).then(function(){
+   if(screen.orientation&&screen.orientation.lock){return screen.orientation.lock("landscape")}
+  }).catch(function(){});
+ }
+ document.getElementById("rotateFsBtn").addEventListener("click",goFullscreen);
+ document.getElementById("fsBtn").addEventListener("click",goFullscreen);
+ document.addEventListener("fullscreenchange",function(){
+  document.getElementById("fsBtn").style.display=document.fullscreenElement?"none":"";
+ });
+})();
+</script>
 </body>
 </html>
