@@ -471,15 +471,20 @@ function makeWeekly(w,asc){
   return {hero,mod:null,ban:null,entry,rule,w};
 }
 
-/* ===== 무한 스테이지 용사 (스테이지 시드 기반, +10%/스테이지) ===== */
+/* ===== 무한 스테이지 용사 (스테이지 시드 기반) =====
+   곡선 (2026-12-12 결정 8건 시뮬레이션 조정): 완만한 지수 곡선.
+   용사 HP ×1.055/스테이지, 공격력 ×1.04/스테이지, 유닛 버프 ×1.02/스테이지(endlessUnitMap).
+   구 선형 곡선(HP +6%·공격 +3%·유닛 +4%)은 유닛 HP가 용사 공격력보다 빨리 커져
+   몬스터 생존 라운드가 늘고 화력이 초선형으로 증가 — 중간 성장부터 사실상 무한이었다
+   (봇 측정: 성장 없음 중앙값 14·분산 4~34, 중간/풀성장 60캡 도달).
+   조정 후 봇 측정: 성장 없음 중앙값 12, 중간 23, 풀성장 44. */
 function makeEndlessHero(stage,rankOverride){
   const r=rng(murmur("reverse-labyrinth:endless:"+dateStr+":"+stage));
   const name=HERO_NAMES[Math.floor(r()*HERO_NAMES.length)];
-  // HP +6%/스테이지, 공격력 +3%/스테이지 — 공격력이 빨리 오르면 몬스터 반격이 사라져
-  // 플레이어 화력이 붕괴하므로 공격력 상승을 일부러 느리게 잡았다 (솔버 검증 기준).
-  const hpScale=1+0.06*(stage-1),atkScale=1+0.03*(stage-1);
-  const baseHp=200+Math.floor(r()*61);   // 200~260
-  const baseAtk=35+Math.floor(r()*21);   // 35~55
+  const hpScale=Math.pow(1.055,stage-1),atkScale=Math.pow(1.04,stage-1);
+  // 추첨 분산 축소: HP 205~230, 공격력 32~39 (구 200~260 / 35~55)
+  const baseHp=205+Math.floor(r()*26);
+  const baseAtk=32+Math.floor(r()*8);
   const isMiniBoss=stage%5===0&&stage%10!==0;
   const isBoss=stage%10===0;
   const maxHp=Math.round(baseHp*hpScale*(isMiniBoss?1.05:1)*(isBoss?1.1:1));
@@ -488,17 +493,21 @@ function makeEndlessHero(stage,rankOverride){
   const pool=Object.keys(TRAITS);
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   const DEF=DEF_TRAITS;
-  // 보스는 특성 최대 4개 — 5개면 지속(물약 낭비+흡혈검)·방어·광전사·분노가 겹쳐 솔버 상한으로도 클리어 불가
-  const traitCount=Math.min(isBoss?4:5,2+Math.floor((stage-1)/3)+(isMiniBoss?1:0)+(isBoss?1:0));
-  const traits=[];let defCount=0;
+  // 보스는 특성 최대 4개 — 5개면 지속(물약 낭비+흡혈검)·방어·광전사·분노가 겹쳐 솔버 상한으로도 클리어 불가.
+  // 특성 증가 속도는 5스테이지당 +1로 완화(구 3스테이지당) — 5/10스테이지 벽 완화.
+  // 지속 특성(물약 낭비·흡혈검)은 데일리와 동일하게 최대 1개 — 둘이 겹치면 회복 중첩으로 클리어 불가.
+  const traitCount=Math.min(isBoss?4:5,2+Math.floor((stage-1)/5)+(isMiniBoss?1:0)+(isBoss?1:0));
+  const traits=[];let defCount=0,susCount=0;
   for(const t of pool){
     if(traits.length>=traitCount)break;
     if(DEF.includes(t)&&defCount>=1)continue;
+    if(SUSTAIN_TRAITS.includes(t)&&susCount>=1)continue;
     if(DEF.includes(t))defCount++;
+    if(SUSTAIN_TRAITS.includes(t))susCount++;
     traits.push(t);
   }
   const rank=rankOverride!=null?rankOverride:keeperRank();
-  const budget=260+Math.floor(r()*5)*10+rank*10; // 260~300 + 키퍼 랭크 보너스 (최대 +60 → 320~360)
+  const budget=280+Math.floor(r()*3)*10+rank*10; // 280~300 + 키퍼 랭크 보너스 (최대 +60 → 340~360)
   const h={date:dateStr,name,maxHp,atk,potions,traits,budget,stage,isMiniBoss,isBoss};
   if(isBoss)h.bossTrait="RAGE";
   return h;
@@ -506,11 +515,10 @@ function makeEndlessHero(stage,rankOverride){
 
 /* ===== 유닛 실효 스탯 (무한 스테이지 전용) =====
    미궁의 기운: 무한 스테이지에서는 깊어질수록 미궁이 강해져 배치 유닛의
-   HP·공격력·함정 피해가 스테이지당 +4% (스테이지 10: +36%). 용사 공격력이 오르면
-   몬스터 반격이 사라져 플레이어 화력이 붕괴하는 것을 막는 장치. 데일리에는 적용 안 됨.
-   3단계에서 강화·진화·리더 효과를 이 함수에 얹는다. */
+   HP·공격력·함정 피해가 스테이지당 ×1.02 (스테이지 10: ×1.20). 용사 HP(×1.055)·
+   공격력(×1.04)보다 느리게 커져야 깊어질수록 압박이 쌓인다. 데일리에는 적용 안 됨. */
 function endlessUnitMap(stage,unlockedIds){
-  const buff=1+0.04*(stage-1);
+  const buff=Math.pow(1.02,stage-1);
   const map={};
   const ids=unlockedIds||Object.keys(UNITS);
   for(const id of ids){
@@ -583,7 +591,7 @@ function simulate(hero,placement,unitMap){
   // placement: {tileNumber: unitId}  (1~9)
   const ev=[];const log=(type,text)=>ev.push({type,text});
   let hp=hero.maxHp,potions=hero.potions,poison=0,cautiousArmed=false,frozen=0,cursed=false,rogueDodged=false;
-  let pos=0,turns=0,damageDealt=0,dead=false,monstersLost=0;
+  let pos=0,turns=0,damageDealt=0,dead=false,monstersLost=0,guardianLost=false;
   const alive={};for(const t in placement){const u=unitMap[placement[t]];alive[t]={...u,hp:u.hp,maxHp:u.hp}}
   const usedOnce={};
   const fireDmg=(base)=>hero.traits.includes("FIRE_RESIST")?Math.round(base*0.6):base;
@@ -706,6 +714,7 @@ function simulate(hero,placement,unitMap){
         ev[ev.length-1].pos=pos;ev[ev.length-1].hp=hp;ev[ev.length-1].potions=potions;
         if(unit.hp<=0){
           monstersLost++;
+          if(hero.guardian&&pos===9)guardianLost=true; // 9번 칸 무료 수호자 사망은 퍼펙트 탈락 사유에서 제외 (보너스 절반)
           log("good",`${unit.name} 처치!`);
           if(unit.explode){
             const ed=hurt(unit.explode,"explode",false);
@@ -743,25 +752,28 @@ function simulate(hero,placement,unitMap){
   const win=dead;
   const deathTile=win?pos:10;
   let monstersLeftHp=0;
-  for(const t in alive)if(alive[t].kind==="monster")monstersLeftHp+=Math.max(0,alive[t].hp);
-  const perfect=win&&monstersLost===0;
+  // 잔존 HP는 플레이어가 배치한 몬스터만 — 무료 수호자(9번 칸) HP까지 세면 수호자 있는 날만 상한이 공짜로 찬다
+  for(const t in alive)if(alive[t].kind==="monster"&&!(hero.guardian&&Number(t)===9))monstersLeftHp+=Math.max(0,alive[t].hp);
+  const perfect=win&&(monstersLost-(guardianLost?1:0))===0;
   return {win,deathTile,turns,damageDealt,hpLeft:hp,potionsLeft:potions,events:ev,
-    monstersLost,monstersLeftHp,perfect};
+    monstersLost,guardianLost,monstersLeftHp,perfect};
 }
 /* ===== 점수 내역 (아이디어 3) =====
-   승리: 기본 1000 + 남은 골드×10 + 멈춘 타일 보너스(10-사망타일)×20 + 퍼펙트 200.
-   수요일 유리 심장 모디파이어는 승리 점수 ×2. 패배: 입힌 피해 + 턴×20 (최대 999). */
+   승리: 기본 1000 + 남은 골드×10 + 멈춘 타일 보너스(10-사망타일)×20 + 잔존 HP(상한 200) + 퍼펙트 200.
+   수호자만 죽은 퍼펙트는 100으로 절반. 수요일 유리 심장 모디파이어는 승리 점수 ×2.
+   패배: 입힌 피해 + 턴×20 (최대 999). */
 function scoreBreakdown(hero,placement,result,mult){
   const map=effectiveUnitMap();
   const spentGold=Object.values(placement).reduce((a,id)=>a+(map[id]?map[id].cost:unitDef(id).cost),0);
   const remaining=hero.budget-spentGold;
   const goldPts=remaining*10;
   const tilePts=(10-result.deathTile)*20;
-  const perfectPts=result.perfect?200:0;
+  const hpPts=result.win?Math.min(200,Math.max(0,result.monstersLeftHp||0)):0;
+  const perfectPts=result.perfect?(result.guardianLost?100:200):0;
   let total;
-  if(result.win)total=Math.round((1000+goldPts+tilePts+perfectPts)*(mult||1));
+  if(result.win)total=Math.round((1000+goldPts+tilePts+hpPts+perfectPts)*(mult||1));
   else total=Math.min(999,Math.round(result.damageDealt+result.turns*20));
-  return {spentGold,remaining,goldPts,tilePts,perfectPts,mult:mult||1,total};
+  return {spentGold,remaining,goldPts,tilePts,hpPts,perfectPts,mult:mult||1,total};
 }
 function calcScore(hero,placement,result,mult){
   return scoreBreakdown(hero,placement,result,mult).total;
@@ -772,8 +784,9 @@ function winRate(){const g=profile.wins+profile.losses;return g?Math.round(profi
 function scoreBreakdownText(sb,r){
   if(r.win){
     const parts=[`기본 1000`,`골드 ${sb.goldPts}`,`타일 ${sb.tilePts}`];
-    if(sb.perfectPts)parts.push(`퍼펙트 ${sb.perfectPts}`);
-    const sub=1000+sb.goldPts+sb.tilePts+sb.perfectPts;
+    if(sb.hpPts)parts.push(`잔존 HP ${sb.hpPts}`);
+    if(sb.perfectPts)parts.push(`퍼펙트 ${sb.perfectPts}${r.guardianLost?" (수호자 사망 절반)":""}`);
+    const sub=1000+sb.goldPts+sb.tilePts+(sb.hpPts||0)+sb.perfectPts;
     let t="내역: "+parts.join(" + ");
     if(sb.mult>1)t+=` = ${sub} ×${sb.mult} = <b>총 ${sb.total}점</b>`;
     else t+=` = <b>총 ${sb.total}점</b>`;
@@ -827,6 +840,7 @@ let currentFirstAttempt=true;
 const PROFILE_KEY="reverse-labyrinth.profile.v2";
 function DEFAULT_PROFILE(){
   return {souls:0,bossSouls:0,streak:0,bestStreak:0,lastStreakDate:"",updatedAt:0,wins:0,losses:0,totalClears:0,bestStage:0,perfects:0,ascension:0,
+    farmDate:"",farmSouls:0,bossStageClaimed:0,archiveLog:{},
     unlocked:{},levels:{},evolved:{},leader:null,
     daily:{date:"",attempts:0,firstWin:false,firstScore:0},
     weekly:{week:-1,attempts:0,firstWin:false,firstScore:0,best:0,ascension:0}};
@@ -836,6 +850,11 @@ function mergeProfileData(p){
   const d=DEFAULT_PROFILE();p=p||{};
   const m={...d,...p,daily:{...d.daily,...(p.daily||{})},weekly:{...d.weekly,...(p.weekly||{})}};
   if(!Number.isFinite(m.updatedAt))m.updatedAt=0;
+  /* 결정 8건 신규 필드 마이그레이션 (구 프로필에 없으면 기본값, 깨진 값이면 기본값으로) */
+  if(typeof m.farmDate!=="string")m.farmDate="";
+  if(!Number.isFinite(m.farmSouls)||m.farmSouls<0)m.farmSouls=0;
+  if(!Number.isFinite(m.bossStageClaimed)||m.bossStageClaimed<0)m.bossStageClaimed=0;
+  if(!m.archiveLog||typeof m.archiveLog!=="object"||Array.isArray(m.archiveLog))m.archiveLog={};
   /* 구 프로필 마이그레이션: 마지막 스트릭 날짜가 없으면 첫 시도 승리한 데일리 날짜로 추정 */
   if(!m.lastStreakDate&&m.daily.firstWin&&m.daily.date)m.lastStreakDate=m.daily.date;
   return m;
@@ -885,6 +904,24 @@ function renderProfile(){
   if(sb)sb.hidden=!SHOP_ITEMS.some(it=>!profile.unlocked[it.id]&&profile.souls>=it.price);
   const wb=$("weeklyBadge");
   if(wb){const w=weekIndex(dateStr);wb.hidden=profile.weekly.week===w&&profile.weekly.attempts>0}
+}
+/* ===== 연습 보상 하루 상한 (결정 8건 1번) =====
+   연습/아카이브/데일리 재도전/주간 재도전의 +5와 무한 패배 위로금 +3은 하루 합산 30까지.
+   데일리·주간 첫 시도 보상은 상한과 무관. 날짜가 바뀌면 누적 리셋. */
+const FARM_CAP=30;
+function claimFarmSouls(amount){
+  const today=todayStr();
+  if(profile.farmDate!==today){profile.farmDate=today;profile.farmSouls=0}
+  const gain=Math.max(0,Math.min(amount,FARM_CAP-profile.farmSouls));
+  profile.farmSouls+=gain;profile.souls+=gain;
+  return {gain,capped:gain<amount};
+}
+/* 아카이브 달력용 기록: 날짜별 클리어 여부·최고 점수·플레이 수. 데일리 첫 시도와 아카이브 플레이만 쌓는다. */
+function recordArchiveLog(ds,win,score){
+  if(!ds||ds<LAUNCH_DATE)return;
+  const cur=profile.archiveLog[ds]||{win:false,score:0,plays:0};
+  cur.win=cur.win||!!win;cur.score=Math.max(cur.score||0,score||0);cur.plays=(cur.plays||0)+1;
+  profile.archiveLog[ds]=cur;
 }
 function recordDailyAttempt(){
   if(mode!=="daily")return true;
@@ -1266,9 +1303,9 @@ function openUnitPopup(id){
     <p>${u.desc}</p>
     <div class="stat-rows">
       <div class="stat-card"><div class="k">${u.kind==="monster"?"체력 / 공격력":"피해"}</div><div class="v">${u.kind==="monster"?`${u.hp} / ${u.atk}`:u.dmg}</div><div class="s">${stat}</div></div>
-      <div class="stat-card"><div class="k">배치 비용</div><div class="v">${curImg("gold")} ${u.cost}G</div><div class="s">${inHub?`무한 예산 ${260+keeperRank()*10}~${300+keeperRank()*10}G`:`남은 예산 ${hero.budget-spent()}G${placedCount?` · 배치 ${placedCount}개`:""}`}</div></div>
+      <div class="stat-card"><div class="k">배치 비용</div><div class="v">${curImg("gold")} ${u.cost}G</div><div class="s">${inHub?`무한 예산 ${280+keeperRank()*10}~${300+keeperRank()*10}G`:`남은 예산 ${hero.budget-spent()}G${placedCount?` · 배치 ${placedCount}개`:""}`}</div></div>
     </div>
-    ${inHub?`<p class="mini">스탯은 무한 스테이지 1 기준(강화·리더 반영)이며 스테이지마다 +4% 강해져요. 데일리 보스판에서는 기본 7종만 사용할 수 있어요.</p>`
+    ${inHub?`<p class="mini">스탯은 무한 스테이지 1 기준(강화·리더 반영)이며 스테이지마다 ×1.02 강해져요. 데일리 보스판에서는 기본 7종만 사용할 수 있어요.</p>`
     :`${banned?`<p style="color:#ff9a9a">오늘 고장 — 오늘은 사용할 수 없어요.</p>`:""}
     <p class="mini">선택된 상태로 유지돼요 — 팝업을 닫고 빈 칸을 탭하면 바로 배치됩니다.</p>`}
     <div class="actions">
@@ -1503,16 +1540,23 @@ function finishSim(){
   const spentGold=spent();
   const box=$("sheetBox");
   if(mode==="endless"){
-    // 무한 스테이지: 스트릭·랭킹과 무관. 클리어 시 스테이지 비례 영혼, 패배 시 위로금 +3.
-    let soulGain=0;
+    // 무한 스테이지: 스트릭·랭킹과 무관.
+    // 클리어 보상 1+2×스테이지(+미니보스 5/보스 10) — 1스테이지 반복 수익 +3 수준으로 축소(구 10+5×스테이지).
+    // 패배 위로금 +3은 가장 빠른 반복 파밍 경로라 연습 보상 하루 상한(30)에 합산한다.
+    // 10스테이지 단위 보스 클리어 시 보스 영혼 +1 — 수령한 최고 스테이지를 기록해 같은 스테이지 반복 수령 방지.
+    let soulGain=0,bossSoulGain=0,farmCapped=false;
     if(r.win){
-      soulGain=10+endlessStage*5+(hero.isMiniBoss?10:0)+(hero.isBoss?20:0);
+      soulGain=1+endlessStage*2+(hero.isMiniBoss?5:0)+(hero.isBoss?10:0);
       profile.souls+=soulGain;profile.totalClears++;
       profile.bestStage=Math.max(profile.bestStage,endlessStage);
+      if(endlessStage%10===0&&endlessStage>profile.bossStageClaimed){
+        bossSoulGain=1;profile.bossSouls+=1;profile.bossStageClaimed=endlessStage;
+      }
       endlessRunSouls+=soulGain;
       saveProfile();renderProfile();
     }else{
-      soulGain=3;profile.souls+=soulGain;endlessRunSouls+=soulGain;
+      const claim=claimFarmSouls(3);soulGain=claim.gain;farmCapped=claim.capped;
+      endlessRunSouls+=soulGain;
       saveProfile();renderProfile();
     }
     if(window.Neoburi){
@@ -1528,6 +1572,8 @@ function finishSim(){
       <p class="big" style="text-align:center">${r.win?`용사 ${hero.name}${josa(hero.name,"이","가")} ${r.deathTile}번 칸에서 쓰러졌습니다.`:`용사 ${hero.name}${josa(hero.name,"이","가")} 보물상자에 도달했습니다.`}</p>
       <div class="result-rewards">
         <span class="reward-chip">${curImg("soul")} 영혼 <b>+${soulGain}</b><span class="reward-sub">(이번 런 누적 +${endlessRunSouls})</span></span>
+        ${bossSoulGain?`<span class="reward-chip">${curImg("boss-soul")} 보스 영혼 <b>+${bossSoulGain}</b></span>`:""}
+        ${farmCapped?`<span class="reward-chip">오늘 연습 보상 상한 도달</span>`:""}
         <span class="reward-chip">최고 스테이지 <b>${profile.bestStage}</b></span>
       </div>
       <p>사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
@@ -1553,15 +1599,16 @@ function finishSim(){
     // 주간 챌린지: 첫 시도만 어센션·주간 최고 기록. 재도전은 연습(영혼 +5만).
     // 주간 최고 점수는 첫 시도 점수 — 데일리 랭킹과 동일 원칙 (재도전으로 갱신 안 함).
     const isFirst=profile.weekly.attempts===1;
-    let soulGain=0,ascGain=0;
+    let soulGain=0,ascGain=0,bossSoulGain=0,farmCapped=false;
     if(isFirst){
       profile.weekly.firstWin=r.win;profile.weekly.firstScore=score;profile.weekly.best=score;
-      if(r.win){profile.ascension++;ascGain=1;profile.totalClears++;soulGain=50}
+      if(r.win){profile.ascension++;ascGain=1;profile.totalClears++;soulGain=50;bossSoulGain=1}
       else soulGain=5;
-      profile.souls+=soulGain;
+      profile.souls+=soulGain;profile.bossSouls+=bossSoulGain;
       saveProfile();renderProfile();
     }else{
-      soulGain=5;profile.souls+=soulGain;saveProfile();renderProfile();
+      const claim=claimFarmSouls(5);soulGain=claim.gain;farmCapped=claim.capped;
+      saveProfile();renderProfile();
     }
     if(window.Neoburi){
       try{window.Neoburi.save({best,date:hero.date,profile},"default",{silent:true})}catch(e){console.warn(e)}
@@ -1578,6 +1625,8 @@ function finishSim(){
         <span class="reward-chip">어센션 <b>${profile.ascension}</b>${ascGain?` (+1! 다음 주부터 용사 HP +1%/랭크(최대 +10%), 공격력 변화 없음)`:""}</span>
         <span class="reward-chip">주간 최고 <b>${profile.weekly.best}점</b></span>
         <span class="reward-chip">${curImg("soul")} 영혼 <b>+${soulGain}</b>${isFirst?"":" · 연습 (어센션·주간 기록 미반영)"}</span>
+        ${bossSoulGain?`<span class="reward-chip">${curImg("boss-soul")} 보스 영혼 <b>+${bossSoulGain}</b></span>`:""}
+        ${farmCapped?`<span class="reward-chip">오늘 연습 보상 상한 도달</span>`:""}
       </div>
       <p>${rule?`주간 규칙: ${rule.name} — ${rule.desc}<br>`:""}사용 골드 <b>${spentGold}G</b> / 예산 ${hero.budget}G · 남은 골드 ${hero.budget-spentGold}G<br>
       진행 턴 ${r.turns} · 용사에게 입힌 피해 ${r.damageDealt} · 용사 남은 회복약 ${r.potionsLeft}개</p>
@@ -1603,8 +1652,8 @@ function finishSim(){
     $("btnTitle").onclick=()=>{$("sheet").hidden=true;showTitle()};
     return;
   }
-  // 첫 시도만 스트릭·랭킹·보스 영혼 기록. 연습은 영혼 +5만.
-  let soulGain=0,bossSoulGain=0;
+  // 첫 시도만 스트릭·랭킹·보스 영혼 기록. 재도전·연습·아카이브는 영혼 +5(하루 상한 30 합산).
+  let soulGain=0,bossSoulGain=0,farmCapped=false;
   if(currentFirstAttempt){
     const ds=hero.date||dateStr;
     if(r.win){
@@ -1623,12 +1672,15 @@ function finishSim(){
       soulGain=5;
     }
     profile.souls+=soulGain;profile.bossSouls+=bossSoulGain;
+    recordArchiveLog(hero.date||dateStr,r.win,score);
     saveProfile();renderProfile();
     if(window.Neoburi){
       try{window.Neoburi.submitScore(score,{date:hero.date,win:r.win,deathTile:r.deathTile,spent:spent(),hero:hero.name})}catch(e){console.warn(e)}
     }
   }else{
-    soulGain=5;profile.souls+=soulGain;saveProfile();renderProfile();
+    const claim=claimFarmSouls(5);soulGain=claim.gain;farmCapped=claim.capped;
+    if(mode==="archive")recordArchiveLog(archiveDate,r.win,score);
+    saveProfile();renderProfile();
   }
   if(window.Neoburi){
     try{window.Neoburi.save({best,date:hero.date,profile},"default",{silent:true})}catch(e){console.warn(e)}
@@ -1641,6 +1693,7 @@ function finishSim(){
   rewardSegs.push(`${curImg("soul")} 영혼 <b>+${soulGain}</b>`);
   if(currentFirstAttempt&&r.win&&currentMod&&currentMod.id==="greed")rewardSegs.push(`탐욕 보너스 영혼 +10 포함`);
   if(bossSoulGain)rewardSegs.push(`${curImg("boss-soul")} 보스 영혼 <b>+${bossSoulGain}</b>`);
+  if(farmCapped)rewardSegs.push(`오늘 연습 보상 상한 도달`);
   if(!currentFirstAttempt&&modeNote)rewardSegs.push(modeNote);
   box.className="sheet-box result";
   box.innerHTML=`
@@ -1715,6 +1768,17 @@ function shareText(r,score){
   return `🏰 거꾸로 미궁 ${hero.date}\n${rows.join("\n")}\n${r.win?`보스 처치! ${score}점`:`보스에게 함락… ${score}점`} · 🔥 ${profile.streak}일 연승\nhttps://neoburi.racoon.workers.dev/proto/reverse-labyrinth/`;
 }
 
+/* 데일리 첫 시도인 배치 화면에서만 전투 개시 버튼에 "첫 시도 기록" 서브라벨 표시.
+   기록 시점은 현행대로 개시 시(recordDailyAttempt). 재도전·타 모드는 표시 없음. */
+function isDailyFirstAttemptPending(){
+  return mode==="daily"&&(profile.daily.date!==hero.date||!profile.daily.attempts);
+}
+function updateStartBadge(){
+  const b=$("btnStart");if(!b)return;
+  b.innerHTML=isDailyFirstAttemptPending()
+    ?`<span class="start-main">전투 개시</span><span class="start-sub">첫 시도 기록</span>`
+    :"전투 개시";
+}
 function resetRound(){
   closeUnitPopup();
   document.querySelectorAll(".legend-details[open]").forEach(d=>d.removeAttribute("open"));
@@ -1747,6 +1811,7 @@ function resetRound(){
   logLine("특성: "+hero.traits.map(t=>TRAITS[t].label+" — "+TRAITS[t].desc).join(" / ")+(hero.bossTrait?" / "+BOSS_TRAITS[hero.bossTrait].label+" — "+BOSS_TRAITS[hero.bossTrait].desc:"")+(hero.isSunday?" / "+BOSS_SUNDAY.label+" — "+BOSS_SUNDAY.desc:""),"info");
   logLine(`예산 ${hero.budget}G · 몬스터 최대 3기, 함정 최대 ${effectiveMaxTrap()}개. 싸게 막을수록 고득점!`,"info");
   renderAll();
+  updateStartBadge();
   if(mode==="daily")showFirstHint();
 }
 /* ===== 영혼 상점 (확정 구매만 — 뽑기 없음) ===== */
@@ -1890,7 +1955,7 @@ function showShop(){
       <div>누적 클리어 <b>${profile.totalClears}회</b> · 무한 예산 <b>+${rank*10}G</b>${rank<6?` · 다음 랭크까지 <b>${nextRankNeed}회</b>`:" · 최고 랭크"}</div>
       <div class="shop-rank-bar" aria-hidden="true"><i style="width:${rank<6?Math.min(100,((profile.totalClears||0)%2)/2*100):100}%"></i></div>
     </div>
-    <p class="mini">데일리 보스 승리 +30 영혼 · 보스 영혼 +1 · 무한 스테이지 클리어 시 영혼 획득. 해금·강화·진화는 확정 구매 — 뽑기 없음. 강화·진화·리더 효과는 <b>무한 스테이지에서만</b> 적용돼요.</p>
+    <p class="mini">데일리·주간 첫 시도 승리 시 보스 영혼 +1, 무한 10스테이지 단위 보스 클리어 시에도 보스 영혼 +1. 연습·재도전 영혼은 하루 합산 30까지. 해금·강화·진화는 확정 구매 — 뽑기 없음. 강화·진화·리더 효과는 <b>무한 스테이지에서만</b> 적용돼요.</p>
     <div class="shop-tabs" role="tablist" aria-label="상점 분류">
       <button class="shop-tab" role="tab" data-tab="unlock" aria-selected="${shopTab==="unlock"}">해금 <span>${ownedCount}/5</span></button>
       <button class="shop-tab" role="tab" data-tab="enhance" aria-selected="${shopTab==="enhance"}">강화</button>
@@ -2000,6 +2065,64 @@ function renderDeckView(){
     el.onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target===el){e.preventDefault();Sound.SFX.click();showShop()}};
   });
 }
+/* ===== 아카이브 달력 (결정 8건 7번) =====
+   월 이동 + 날짜 셀 클리어/도전 표시. 데이터는 archiveLog(새로 축적)와 기존 daily 기록으로
+   알 수 있는 것만 — 없는 과거는 표시하지 않는다. 날짜 탭 → 아카이브 플레이, 미래·오늘·출시 전 선택 불가. */
+let calMonth=""; // "YYYY-MM", 비어 있으면 이번 달
+function archiveDayMark(ds){
+  let win=false,played=false,score=0;
+  const log=profile.archiveLog[ds];
+  if(log){played=true;win=!!log.win;score=log.score||0}
+  if(profile.daily.date===ds&&profile.daily.attempts>0){
+    played=true;win=win||!!profile.daily.firstWin;score=Math.max(score,profile.daily.firstScore||0);
+  }
+  return played?{win,score}:null;
+}
+function renderArchiveCalendar(){
+  const el=$("archiveCal");if(!el)return;
+  const curMonth=dateStr.slice(0,7),launchMonth=LAUNCH_DATE.slice(0,7);
+  if(!calMonth||calMonth>curMonth)calMonth=curMonth;
+  if(calMonth<launchMonth)calMonth=launchMonth;
+  const [y,m]=calMonth.split("-").map(Number);
+  const firstDow=new Date(y,m-1,1).getDay();
+  const daysInMonth=new Date(y,m,0).getDate();
+  let cells="";
+  for(let i=0;i<firstDow;i++)cells+=`<span class="cal-cell empty"></span>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${calMonth}-${String(d).padStart(2,"0")}`;
+    const mark=archiveDayMark(ds);
+    const playable=ds>=LAUNCH_DATE&&ds<dateStr;
+    const cls=["cal-cell",mark?(mark.win?"win":"tried"):"",ds===dateStr?"today":"",playable?"playable":"off"].join(" ");
+    const sub=mark?(mark.win?"클리어":"도전"):ds===dateStr?"오늘":"";
+    cells+=`<button type="button" class="${cls}" data-cal-date="${ds}" ${playable?"":"disabled"}
+      aria-label="${ds}${mark?(mark.win?" 클리어":" 도전"):""}${playable?" 아카이브 플레이":""}"><b>${d}</b>${sub?`<small>${sub}</small>`:""}</button>`;
+  }
+  el.innerHTML=`
+    <div class="cal-head">
+      <button type="button" id="calPrev" ${calMonth<=launchMonth?"disabled":""} aria-label="이전 달">‹</button>
+      <b>${y}년 ${m}월</b>
+      <button type="button" id="calNext" ${calMonth>=curMonth?"disabled":""} aria-label="다음 달">›</button>
+    </div>
+    <div class="cal-grid cal-dow">${["일","월","화","수","목","금","토"].map(d=>`<span>${d}</span>`).join("")}</div>
+    <div class="cal-grid">${cells}</div>`;
+  const shift=delta=>{
+    const dt=new Date(y,m-1+delta,1);
+    calMonth=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");
+    Sound.SFX.click();renderArchiveCalendar();
+  };
+  const prev=$("calPrev"),next=$("calNext");
+  if(prev)prev.onclick=()=>shift(-1);
+  if(next)next.onclick=()=>shift(1);
+  el.querySelectorAll("[data-cal-date]").forEach(cell=>{
+    cell.onclick=()=>{
+      const ds=cell.dataset.calDate;
+      if(ds<LAUNCH_DATE||ds>=dateStr)return; // 미래·오늘 차단 (disabled와 이중 가드)
+      Sound.SFX.click();
+      const ad=$("archiveDate");if(ad)ad.value=ds;
+      startArchive(ds);
+    };
+  });
+}
 function renderRecordsView(){
   const el=$("recordsBody");if(!el)return;
   const w=weekIndex(dateStr),wr=weeklyRule(w);
@@ -2017,6 +2140,7 @@ function renderRecordsView(){
         <div class="v"><b>${keeperRank()}</b> ${RANK_TITLES[keeperRank()]}</div>
         <div class="s">무한 예산 +${keeperRank()*10}G · 데일리 승리 시 영혼 +30, 보스 영혼 +1</div></div>
     </div>`;
+  renderArchiveCalendar();
 }
 
 /* 시트가 열려 있을 때 하단 액션바 숨김 (결과 시트와 겹침 방지) */
