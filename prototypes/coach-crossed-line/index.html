@@ -26,16 +26,16 @@ button{font-family:inherit;cursor:pointer;color:var(--ink)}
 .topbar{display:flex;align-items:center;gap:18px;margin-bottom:20px;padding-right:104px}
 .back{width:60px;height:60px;border-radius:16px;border:3px solid var(--ink);background:var(--cream);font-size:30px;font-weight:900;box-shadow:0 5px 0 rgba(20,83,45,.8)}
 .card{background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 rgba(20,83,45,.55)}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:2.5px solid var(--ink);border-radius:999px;padding:5px 16px;font-weight:800;font-size:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--paper);border:2.5px solid var(--ink);border-radius:999px;padding:5px 16px;font-weight:800;font-size:18px}
 .muted{opacity:.72;font-weight:700}
 .num{font-variant-numeric:tabular-nums}
-#toast{position:absolute;left:50%;bottom:34px;transform:translate(-50%,20px);background:var(--ink);color:var(--cream);font-size:21px;font-weight:800;padding:14px 28px;border-radius:16px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:900px;text-align:center}
+#toast{position:absolute;left:50%;top:118px;transform:translate(-50%,-14px);background:var(--ink);color:var(--cream);font-size:19px;font-weight:800;padding:10px 22px;border-radius:16px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:820px;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #muteBtn{position:absolute;right:18px;top:14px;z-index:95;width:78px;height:52px;white-space:nowrap;border-radius:14px;border:3px solid var(--ink);background:var(--cream);font-size:15px;font-weight:900}
 .modalBack{position:absolute;inset:0;background:rgba(8,42,25,.55);display:flex;align-items:center;justify-content:center;z-index:80;animation:fade .18s}
-.modal{background:var(--paper);border:4px solid var(--ink);border-radius:26px;padding:34px 40px;max-width:760px;width:92%;box-shadow:0 12px 0 rgba(0,0,0,.35);text-align:center}
+.modal{background:var(--paper);border:4px solid var(--ink);border-radius:26px;padding:26px 36px;max-width:880px;width:94%;max-height:688px;overflow-y:auto;box-shadow:0 12px 0 rgba(0,0,0,.35);text-align:center}
 .modal h2{font-size:36px;margin-bottom:14px}
-.modal p{font-size:22px;font-weight:700;line-height:1.5;white-space:pre-line}
+.modal p{font-size:20px;font-weight:700;line-height:1.5;white-space:pre-line}
 .row{display:flex;gap:16px;align-items:center}
 .col{display:flex;flex-direction:column;gap:14px}
 .grow{flex:1}
@@ -50,40 +50,41 @@ button{font-family:inherit;cursor:pointer;color:var(--ink)}
 .board{background:var(--cork);border:14px solid var(--wood);border-radius:20px;box-shadow:inset 0 0 0 3px rgba(20,83,45,.5),0 14px 0 rgba(0,0,0,.25);position:relative}
 .board:before{content:"";position:absolute;inset:0;border-radius:8px;background-image:radial-gradient(rgba(90,55,20,.35) 2px,transparent 2.6px),radial-gradient(rgba(255,246,224,.5) 1.6px,transparent 2.2px);background-size:37px 41px,53px 47px;pointer-events:none}
 .pin{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--red);border:3px solid var(--ink);z-index:3}
-.titleBig{font-size:76px;line-height:1.12;color:var(--ink);text-shadow:3px 3px 0 var(--cream),-2px -2px 0 var(--cream),2px -2px 0 var(--cream),-2px 2px 0 var(--cream),0 8px 0 rgba(20,83,45,.35)}
+.titleBig{font-size:64px;line-height:1.12;color:var(--ink);text-shadow:3px 3px 0 var(--cream),-2px -2px 0 var(--cream),2px -2px 0 var(--cream),-2px 2px 0 var(--cream),0 8px 0 rgba(20,83,45,.35)}
 /* 감독실 */
 .bg-office{background:linear-gradient(#F7E7C3 0 68%,#B98A56 68%)}
 .window{position:absolute;left:56px;top:48px;width:330px;height:250px;background:linear-gradient(#BDE8F5,#E8F9FF);border:10px solid var(--wood);border-radius:14px;overflow:hidden}
 .window:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;background:var(--wood)}
 .window:after{content:"";position:absolute;left:-30px;right:-30px;bottom:-46px;height:110px;background:var(--pitch);border-radius:50%}
 .menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.menuCard{position:relative;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:20px 22px;text-align:left;min-height:104px;box-shadow:0 6px 0 rgba(20,83,45,.6)}
+.menuCard{position:relative;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:16px 20px;text-align:left;min-height:96px;box-shadow:0 6px 0 rgba(20,83,45,.6)}
 .menuCard b{font-size:27px;display:block}
 .menuCard span{font-size:18px;font-weight:700;opacity:.72}
 .menuCard:active{transform:translateY(3px)}
 /* 출석 */
-.chat{background:#D8EFE2;border:3px solid var(--ink);border-radius:22px;padding:18px;overflow-y:auto}
-.bubble{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:5px 12px;font-size:16.5px;font-weight:700;margin-bottom:6px;max-width:94%;line-height:1.35}
+.chat{background:#D8EFE2;border:3px solid var(--ink);border-radius:22px;padding:14px 16px;overflow-y:auto}
+.bubble{background:#fff;border:2.5px solid var(--ink);border-radius:16px;padding:4px 10px;font-size:15.5px;font-weight:700;margin-bottom:5px;max-width:96%;line-height:1.3}
 .bubble b{color:var(--teal-dark)}
 .bubble .st{float:right;font-size:15px;padding:2px 10px;border-radius:999px;border:2px solid var(--ink);margin-left:8px}
 .st-ok{background:#BFF0C8}.st-late{background:#FFE58A}.st-no{background:#FFC9C0}
-.tabBtn{border:3px solid var(--ink);border-radius:14px;background:var(--cream);font-size:21px;font-weight:900;padding:10px 26px}
+.tabBtn{border:3px solid var(--ink);border-radius:14px;background:var(--cream);font-size:19px;font-weight:900;padding:8px 18px;flex:0 0 auto;white-space:nowrap}
 .tabBtn.sel{background:var(--yellow)}
-.statRow{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:900;margin:10px 0}
+.statRow{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:900;margin:6px 0}
 .statRow .bar{flex:1;height:20px}
-.magnetBoard{position:relative;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--pitch-alt) 64px 128px);border:4px solid var(--ink);border-radius:22px;height:300px;overflow:hidden}
+.magnetBoard{position:relative;background:repeating-linear-gradient(90deg,var(--pitch) 0 64px,var(--pitch-alt) 64px 128px);border:4px solid var(--ink);border-radius:22px;height:262px;overflow:hidden}
 .magnetBoard:before{content:"";position:absolute;inset:16px;border:4px solid rgba(255,255,255,.85);border-radius:8px}
 .magnet{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:2}
-.magnet .nm{display:block;background:var(--cream);border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-weight:900;padding:1px 10px;margin-top:1px}
+.magnet .nm{display:block;background:var(--cream);border:2.5px solid var(--ink);border-radius:999px;font-size:15px;font-weight:900;padding:1px 10px;margin-top:1px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .speech{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 18px;font-size:21px;font-weight:800;position:relative}
 .tacticCard:disabled{opacity:.55;cursor:not-allowed}
-.lineupBoard{position:relative;background:repeating-linear-gradient(90deg,var(--pitch) 0 86px,var(--pitch-alt) 86px 172px);border:4px solid var(--ink);border-radius:22px;height:430px;overflow:hidden}
+.lineupBoard{position:relative;background:repeating-linear-gradient(90deg,var(--pitch) 0 86px,var(--pitch-alt) 86px 172px);border:4px solid var(--ink);border-radius:22px;height:360px;overflow:hidden}
 .lineupBoard:before{content:"";position:absolute;inset:22px;border:4px solid rgba(255,255,255,.85);border-radius:8px}
 .lineupBoard:after{content:"";position:absolute;left:50%;top:50%;width:150px;height:150px;border:4px solid rgba(255,255,255,.85);border-radius:50%;transform:translate(-50%,-50%)}
 .slot{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:2;background:none;border:none;padding:0}
-.slot .nm{display:block;margin-top:2px;background:var(--cream);border:2.5px solid var(--ink);border-radius:999px;font-size:17px;font-weight:900;padding:2px 12px}
+.slot .nm{display:block;margin-top:2px;background:var(--cream);border:2.5px solid var(--ink);border-radius:999px;font-size:16px;font-weight:900;padding:2px 12px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot.sel .portrait{outline:6px solid var(--yellow)}
-.cand{display:flex;align-items:center;gap:10px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:8px 16px 8px 8px;font-size:20px;font-weight:900;min-height:64px}
+.cand{display:flex;align-items:center;gap:9px;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:6px 14px 6px 6px;font-size:19px;font-weight:900;min-height:56px;min-width:0;max-width:100%;white-space:nowrap}
+.candName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .cand:disabled{opacity:.4}
 /* 선수 */
 .playerGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
@@ -92,25 +93,26 @@ button{font-family:inherit;cursor:pointer;color:var(--ink)}
 .pcard .sub{font-size:17px;font-weight:800;opacity:.72}
 .bar{height:14px;background:#E7DCC0;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--teal)}
-table{width:100%;border-collapse:collapse;font-size:21px;font-weight:800}
-th,td{padding:5px 10px;border-bottom:2.5px solid rgba(20,83,45,.35);text-align:center}
+table{width:100%;border-collapse:collapse;font-size:19px;font-weight:800;table-layout:fixed}
+td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+th,td{padding:4px 8px;border-bottom:2.5px solid rgba(20,83,45,.35);text-align:center}
 th{background:var(--teal-dark);color:var(--cream)}
 /* 전술/협상 */
 .tacticCard{flex:1;background:var(--cream);border:4px solid var(--ink);border-radius:26px;padding:28px;text-align:left;box-shadow:0 8px 0 rgba(20,83,45,.55)}
 .tacticCard.sel{outline:7px solid var(--yellow);background:#FFF3C4}
 .tacticCard h3{font-size:40px;margin-bottom:12px}
-.tacticCard li{font-size:22px;font-weight:800;margin:8px 0}
+.tacticCard li{font-size:19px;font-weight:800;margin:4px 0;line-height:1.3}
 .propCard{width:230px;height:250px;border:4px solid var(--ink);border-radius:24px;background:var(--cream);font-size:34px;font-weight:900;box-shadow:0 8px 0 rgba(20,83,45,.6);padding:20px}
 .propCard.sel{outline:7px solid var(--yellow);background:#FFF3C4}
 .propCard small{display:block;font-size:17px;white-space:nowrap;opacity:.7;margin-top:10px;line-height:1.4}
-.rpsBtn{width:170px;height:170px;border-radius:26px;border:4px solid var(--ink);background:var(--cream);font-size:24px;font-weight:900;box-shadow:0 7px 0 rgba(20,83,45,.6)}
-.rpsBtn svg{width:96px;height:96px;display:block;margin:0 auto 4px}
+.rpsBtn{width:150px;height:150px;border-radius:26px;border:4px solid var(--ink);background:var(--cream);font-size:24px;font-weight:900;box-shadow:0 7px 0 rgba(20,83,45,.6)}
+.rpsBtn svg{width:84px;height:84px;display:block;margin:0 auto 4px}
 /* 경기 */
 #matchScreen{padding:0;background:linear-gradient(#BDE8F5 0 96px,#7FBF6E 96px)}
 #scorebar{position:absolute;left:0;right:0;top:0;height:92px;display:flex;align-items:center;gap:18px;padding:12px 110px 12px 30px;z-index:20}
-.scoreChip{background:var(--teal-dark);color:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:8px 26px;font-size:32px;font-weight:900}
-.clockChip{background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:8px 22px;font-size:32px;font-weight:900}
-#commentary{flex:1;background:rgba(255,251,240,.94);border:3px solid var(--ink);border-radius:16px;padding:10px 20px;font-size:23px;font-weight:900;min-height:58px;display:flex;align-items:center}
+.scoreChip{background:var(--teal-dark);color:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:8px 22px;font-size:30px;font-weight:900;white-space:nowrap;flex:0 0 auto}
+.clockChip{background:var(--cream);border:3px solid var(--ink);border-radius:16px;padding:8px 20px;font-size:30px;font-weight:900;white-space:nowrap;flex:0 0 auto}
+#commentary{flex:1;min-width:0;background:rgba(255,251,240,.94);border:3px solid var(--ink);border-radius:16px;padding:8px 18px;font-size:21px;font-weight:900;line-height:1.25;min-height:58px;max-height:76px;overflow:hidden;display:flex;align-items:center}
 #pitch{position:absolute;left:36px;right:36px;top:104px;height:452px;border:4px solid var(--ink);border-radius:20px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--pitch) 0 120px,var(--pitch-alt) 120px 240px)}
 #pitch:before{content:"";position:absolute;inset:24px;border:4px solid rgba(255,255,255,.9);border-radius:6px}
 #pitch .mid{position:absolute;left:50%;top:24px;bottom:24px;width:4px;background:rgba(255,255,255,.9)}
@@ -119,12 +121,14 @@ th{background:var(--teal-dark);color:var(--cream)}
 #coneSvg{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 .token{position:absolute;width:62px;height:74px;transform:translate(-50%,-82%);z-index:6;text-align:center;transition:none;pointer-events:none}
 .token .body{width:52px;height:52px;margin:0 auto;border:3px solid var(--ink);border-radius:50% 50% 42% 42%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:20px;text-shadow:1px 1px 0 rgba(0,0,0,.5)}
-.token .tnm{display:inline-block;background:rgba(255,246,224,.95);border:2px solid var(--ink);border-radius:999px;font-size:14px;font-weight:900;padding:0 8px;margin-top:1px;white-space:nowrap}
+.token .tnm{display:inline-block;background:rgba(255,246,224,.95);border:2px solid var(--ink);border-radius:999px;font-size:14px;font-weight:900;padding:0 8px;margin-top:1px;white-space:nowrap;max-width:118px;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .token .warn{position:absolute;right:-2px;top:-8px;width:16px;height:22px;background:var(--yellow);border:2px solid var(--ink);border-radius:3px}
 .ball{position:absolute;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#fff 0 34%,#222 35% 48%,#fff 49%);border:2.5px solid #222;transform:translate(-50%,-50%);z-index:8;pointer-events:none}
 .ball.extra{background:radial-gradient(circle at 35% 32%,#FFF3C4 0 34%,#B98A56 35% 48%,#FFE9B8 49%);opacity:.85;border-style:dashed}
-#benchRow{position:absolute;left:36px;right:36px;top:562px;height:52px;display:flex;align-items:center;gap:14px;z-index:10;font-weight:900;font-size:19px}
-#orderBar{position:absolute;left:0;right:0;bottom:0;height:104px;display:flex;gap:16px;align-items:center;padding:14px 30px;background:rgba(8,76,79,.92);z-index:20}
+#benchRow{position:absolute;left:36px;right:36px;top:562px;height:52px;display:flex;align-items:center;gap:12px;z-index:10;font-weight:900;font-size:19px}
+#benchRow .chip{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#subBtn{flex:0 0 auto}
+#orderBar{position:absolute;left:0;right:0;bottom:0;height:104px;display:flex;gap:16px;align-items:center;padding:14px 138px 14px 30px;background:rgba(8,76,79,.92);z-index:20}
 .orderBtn{flex:1;height:76px;border-radius:20px;border:3.5px solid var(--ink);background:var(--cream);font-size:26px;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.45);position:relative}
 .orderBtn small{display:block;font-size:15px;opacity:.7}
 .orderBtn.live{background:var(--yellow);animation:pulse .5s infinite alternate}
@@ -136,11 +140,11 @@ th{background:var(--teal-dark);color:var(--cream)}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.4) rotate(-8deg)}to{transform:translate(-50%,-50%) scale(1) rotate(-3deg)}}
 /* 국밥/연감 */
 .bg-gukbap{background:linear-gradient(#F3D9AE 0 60%,#8A5A33 60%)}
-.receipt{background:#fff;border:3px solid var(--ink);border-radius:6px;padding:20px 30px;font-size:20px;font-weight:800;box-shadow:0 10px 0 rgba(0,0,0,.25);position:relative}
+.receipt{background:#fff;border:3px solid var(--ink);border-radius:6px;padding:16px 26px;font-size:19px;max-height:436px;overflow-y:auto;font-weight:800;box-shadow:0 10px 0 rgba(0,0,0,.25);position:relative}
 .receipt:after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:linear-gradient(-45deg,transparent 8px,#fff 0) 0 0/18px 18px repeat-x}
-.receipt .line{display:flex;justify-content:space-between;border-bottom:2px dashed rgba(20,83,45,.4);padding:7px 0}
-.book{background:linear-gradient(90deg,#F1E2BC,#FFFBF0 8%,#FFFBF0 92%,#F1E2BC);border:4px solid var(--wood);border-radius:16px;padding:34px 48px;min-height:470px;box-shadow:0 12px 0 rgba(0,0,0,.25)}
-.ybItem{font-size:23px;font-weight:800;padding:12px 4px;border-bottom:2px dashed rgba(20,83,45,.35);line-height:1.45}
+.receipt .line{display:flex;justify-content:space-between;gap:14px;border-bottom:2px dashed rgba(20,83,45,.4);padding:5px 0}
+.book{background:linear-gradient(90deg,#F1E2BC,#FFFBF0 8%,#FFFBF0 92%,#F1E2BC);border:4px solid var(--wood);border-radius:16px;padding:20px 40px;box-shadow:0 12px 0 rgba(0,0,0,.25)}
+.ybItem{font-size:21px;font-weight:800;padding:8px 4px;border-bottom:2px dashed rgba(20,83,45,.35);line-height:1.4}
 .ybItem .wk{color:var(--orange);margin-right:10px}
 </style>
 </head>
@@ -285,17 +289,17 @@ function showMain(){
  +'<div style="position:absolute;left:300px;bottom:96px">'+portrait("p2",150)+'</div>'
  +'<div style="position:absolute;left:392px;bottom:170px">'+portrait("p4",128,"smile")+'</div>'
  +'<div style="position:absolute;left:8px;bottom:52px" class="chip">일요일 아침 8시, 생활체육 축구</div></div>'
- +'<div class="board" style="flex:1;margin:26px 6px 66px;padding:36px 40px;text-align:center">'
+ +'<div class="board" style="flex:1;margin:14px 6px 10px;padding:22px 40px;text-align:center">'
  +'<span class="pin" style="left:22px;top:18px"></span><span class="pin" style="right:22px;top:18px"></span>'
  +'<div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:14px">'
  +'<svg width="64" height="72" viewBox="0 0 64 72"><path d="M32 3 L59 11 V36 Q59 58 32 69 Q5 58 5 36 V11Z" fill="#0E6B6E" stroke="#14532D" stroke-width="4"/><circle cx="32" cy="32" r="14" fill="#FFFBF0" stroke="#14532D" stroke-width="3"/><path d="M32 22 L38 30 L35 40 L29 40 L26 30Z" fill="#14532D"/></svg>'
  +'<div style="text-align:left"><div style="font-size:34px;font-weight:900">'+CLUB+'</div>'
  +'<div style="font-size:19px;font-weight:800" class="muted">현재 시즌 '+(saved?saved.seasonNo+" · "+saved.week+"주차":"1")+' · 다음 상대 '+esc(nextOpp)+'</div></div></div>'
- +'<h1 class="titleBig" style="position:relative;z-index:2;margin:14px 0 10px">감독님<br>선 넘었어요</h1>'
- +'<p style="position:relative;z-index:2;font-size:22px;font-weight:800;line-height:1.45">심판 눈을 피해 지시하고, 교체 인원수부터 협상하는 감독 생활. 1시즌 2경기, 약 5분.</p>'
- +(saved?'<p style="position:relative;z-index:2;font-size:20px;font-weight:900;margin:8px 0 0">이어갈 일: '+esc(phaseLabel(saved))+'</p>':"")
- +'<div class="col" style="position:relative;z-index:2;align-items:center;margin-top:18px">'
- +(seasonDone?'<button class="btn primary" id="ybBtn" style="font-size:28px;min-width:340px">시즌 연감</button><button class="btn" id="continueBtn">계속하기</button><button class="btn" id="newBtn">처음부터</button>'
+ +'<h1 class="titleBig" style="position:relative;z-index:2;margin:8px 0 6px">감독님<br>선 넘었어요</h1>'
+ +'<p style="position:relative;z-index:2;font-size:20px;font-weight:800;line-height:1.4;margin:6px 0">심판 눈을 피해 지시하고, 교체 인원수부터 협상하는 감독 생활. 1시즌 2경기, 약 5분.</p>'
+ +(saved?'<p style="position:relative;z-index:2;font-size:19px;font-weight:900;margin:4px 0 0">이어갈 일: '+esc(phaseLabel(saved))+'</p>':"")
+ +'<div class="col" style="position:relative;z-index:2;align-items:center;margin-top:12px;gap:10px">'
+ +(seasonDone?'<button class="btn primary" id="ybBtn" style="font-size:26px;min-width:340px;min-height:56px">시즌 연감</button><button class="btn" id="continueBtn" style="min-height:54px">계속하기</button><button class="btn" id="newBtn" style="min-height:54px">처음부터</button>'
    :saved?'<button class="btn primary" id="continueBtn" style="font-size:30px;min-width:340px">계속하기 (시즌 '+saved.seasonNo+' · '+saved.week+'주차)</button><button class="btn" id="newBtn">처음부터</button>'
         :'<button class="btn primary" id="startBtn" style="font-size:30px;min-width:360px">싱글 시즌 시작하기</button>')
  +'</div></div></div></div>';
@@ -335,16 +339,16 @@ function showOffice(){
  ];
  app.innerHTML='<div class="screen bg-office"><div class="window"></div>'
  +'<div style="position:relative;z-index:2;display:flex;gap:34px;height:100%">'
- +'<div style="width:360px;text-align:center;padding-top:238px">'+portrait("coach",240,"smile")
+ +'<div style="width:360px;text-align:center;padding-top:216px">'+portrait("coach",228,"smile")
  +'<div class="chip" style="margin-top:14px">감독 · 커피는 필수</div>'
  +'<div class="card" style="margin-top:18px;padding:16px 20px;font-size:21px;font-weight:900">다음 경기<br>'+esc(opp.name)+'전<br><span class="muted">일요일 08:00 · 후반 1:1부터</span></div></div>'
- +'<div class="board" style="flex:1;margin:6px 0 8px;padding:30px 34px">'
+ +'<div class="board" style="flex:1;margin:4px 0 6px;padding:24px 32px">'
  +'<span class="pin" style="left:20px;top:16px"></span><span class="pin" style="right:20px;top:16px"></span>'
- +'<h2 style="position:relative;z-index:2;font-size:40px;margin-bottom:18px">감독실 게시판 <span class="chip">시즌 '+S.seasonNo+' · '+S.week+'주차</span></h2>'
+ +'<h2 style="position:relative;z-index:2;font-size:38px;margin-bottom:14px">감독실 게시판 <span class="chip">시즌 '+S.seasonNo+' · '+S.week+'주차</span></h2>'
  +'<div class="menuGrid" style="position:relative;z-index:2">'
  +menus.map(function(m,i){return '<button class="menuCard" data-menu="'+i+'"><b>'+m[0]+'</b><span>'+m[1]+'</span></button>'}).join("")
  +'</div>'
- +'<button class="btn primary" id="ctaBtn" style="position:relative;z-index:2;width:100%;margin-top:20px;font-size:29px;min-height:72px">▶ '+esc(cta.label)+'</button>'
+ +'<button class="btn primary" id="ctaBtn" style="position:relative;z-index:2;width:100%;margin-top:16px;font-size:28px;min-height:68px">▶ '+esc(cta.label)+'</button>'
  +'</div></div></div>';
  app.querySelectorAll("[data-menu]").forEach(function(b){b.onclick=function(){beep(560,.07);menus[+b.dataset.menu][2]()}});
  document.getElementById("ctaBtn").onclick=function(){beep(700,.1);cta.fn()};
@@ -378,11 +382,11 @@ function showSchedule(){
 function showMatchDetail(r){
  var evts=S.yearbook.filter(function(e){return e.seasonNo===S.seasonNo&&e.week===r.week});
  app.innerHTML='<div class="screen" style="background:linear-gradient(#F7E7C3,#FFFBF0)">'+topbar("경기 상세",showSchedule)
- +'<div class="card" style="padding:28px 36px;text-align:center"><div style="font-size:24px;font-weight:800" class="muted">'+r.week+'주차 일요일 08:00</div>'
- +'<div style="font-size:52px;font-weight:900" class="num">'+CLUB+' '+r.us+' : '+r.them+' '+esc(r.opp)+'</div>'
+ +'<div class="card" style="padding:20px 36px;text-align:center"><div style="font-size:23px;font-weight:800" class="muted">'+r.week+'주차 일요일 08:00</div>'
+ +'<div style="font-size:46px;font-weight:900" class="num">'+CLUB+' '+r.us+' : '+r.them+' '+esc(r.opp)+'</div>'
  +'<div class="chip" style="margin:10px 0">'+(r.us>r.them?"승리":r.us<r.them?"패배":"무승부")+'</div>'
- +(r.scorers&&r.scorers.length?'<p style="font-size:22px;font-weight:800">득점: '+r.scorers.map(esc).join(", ")+'</p>':"")
- +'<div style="text-align:left;margin-top:14px">'+(evts.length?evts.map(function(e){return '<div class="ybItem">'+esc(e.text)+'</div>'}).join(""):'<p class="muted" style="font-size:21px">기록된 사건이 없습니다.</p>')+'</div>'
+ +(r.scorers&&r.scorers.length?'<p style="font-size:21px;font-weight:800;margin:6px 0">득점: '+r.scorers.map(esc).join(", ")+'</p>':"")
+ +'<div style="text-align:left;margin-top:10px;max-height:288px;overflow-y:auto">'+(evts.length?evts.map(function(e){return '<div class="ybItem">'+esc(e.text)+'</div>'}).join(""):'<p class="muted" style="font-size:21px">기록된 사건이 없습니다.</p>')+'</div>'
  +'</div></div>';
  bindBack(showSchedule);
 }
@@ -416,22 +420,22 @@ function showAttendance(){
  });
  app.innerHTML='<div class="screen" style="background:linear-gradient(#DFF3E4,#FFFBF0)">'+topbar(S.week+"주차 출석 · 선발",showOffice)
  +'<div class="row" style="align-items:flex-start;gap:26px">'
- +'<div class="chat" style="width:430px;height:520px"><h3 style="font-size:26px;margin-bottom:10px">단톡방 · 일요일 조기축구</h3><div class="chip" style="margin-bottom:12px">참석 '+act.filter(function(p){return att[p.id].status==="ok"}).length+'명 · 미정 '+act.filter(function(p){return att[p.id].status==="maybe"}).length+'명 · 불참 '+absent.length+'명</div>'
+ +'<div class="chat" style="width:430px;height:564px;flex:0 0 auto"><h3 style="font-size:24px;margin-bottom:8px">단톡방 · 일요일 조기축구</h3><div class="chip" style="margin-bottom:9px">참석 '+act.filter(function(p){return att[p.id].status==="ok"}).length+'명 · 미정 '+act.filter(function(p){return att[p.id].status==="maybe"}).length+'명 · 불참 '+absent.length+'명</div>'
  +act.map(function(p){var a=att[p.id];var st=a.status==="ok"?'<span class="st st-ok">참석</span>':a.status==="maybe"?'<span class="st st-late">미정 · 체력 -20%</span>':'<span class="st st-no">불참</span>';
    return '<div class="bubble">'+st+'<b>'+esc(p.name)+'</b><br>'+esc(a.reason)+'</div>'}).join("")
  +'</div>'
  +'<div class="grow"><div class="lineupBoard">'
  +SLOT_DEFS.map(function(sd,i){var p=playerById(curLineup[i]);
-   return '<button class="slot'+(i===selSlot?" sel":"")+'" data-slot="'+i+'" style="left:'+sd.x+'%;top:'+sd.y+'%">'+(p?portrait(p.portrait,92):'<span class="portrait" style="width:92px;height:92px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900">?</span>')
+   return '<button class="slot'+(i===selSlot?" sel":"")+'" data-slot="'+i+'" style="left:'+sd.x+'%;top:'+sd.y+'%">'+(p?portrait(p.portrait,80):'<span class="portrait" style="width:80px;height:80px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900">?</span>')
    +'<span class="nm">'+sd.pos+(p?" · "+esc(p.name):" · 비어 있음")+'</span></button>'}).join("")
  +'</div>'
- +'<div class="row" style="margin-top:14px;flex-wrap:wrap"><span class="chip">'+slot.pos+' 슬롯 후보</span>'
- +cands.map(function(p){return '<button class="cand" data-cand="'+p.id+'" '+(editable?"":"disabled")+'>'+portrait(p.portrait,46)+esc(p.name)+' <span class="muted">'+p.positions.join("/")+'</span></button>'}).join("")
+ +'<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:10px"><span class="chip">'+slot.pos+' 슬롯 후보</span>'
+ +cands.map(function(p){return '<button class="cand" data-cand="'+p.id+'" '+(editable?"":"disabled")+'>'+portrait(p.portrait,40)+'<span class="candName">'+esc(p.name)+'</span> <span class="muted">'+p.positions.join("/")+'</span></button>'}).join("")
  +'</div>'
- +'<div class="row" style="margin-top:14px"><span class="chip">벤치: '+(bench.length?bench.map(function(p){return esc(p.name)}).join(", "):"없음 — '공 하나 더' 사용 불가")+'</span>'
- +(absent.length?'<span class="chip">불참: '+absent.map(function(p){return esc(p.name)}).join(", ")+'</span>':"")
+ +'<div class="row" style="margin-top:10px;padding-right:126px;gap:10px"><span class="chip" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">벤치: '+(bench.length?bench.map(function(p){return esc(p.name)}).join(", "):"없음 — '공 하나 더' 사용 불가")+'</span>'
+ +(absent.length?'<span class="chip" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">불참: '+absent.map(function(p){return esc(p.name)}).join(", ")+'</span>':"")
  +'<span class="grow"></span>'
- +(editable?'<button class="btn primary" id="confirmLineup" '+(curLineup.every(Boolean)?"":"disabled")+'>선발 확정</button>'
+ +(editable?'<button class="btn primary" id="confirmLineup" style="flex:0 0 auto;min-height:56px" '+(curLineup.every(Boolean)?"":"disabled")+'>선발 확정</button>'
            :'<span class="chip">지금 단계에서는 보기만 가능해요</span>')
  +'</div></div></div></div>';
  bindBack(showOffice);
@@ -466,12 +470,12 @@ function showPlayers(){
  var releaseWhy=sel.released?"이미 방출된 선수입니다":act.length<=5?"최소 구성(5명)이라 더 방출할 수 없습니다":"GK 가능 선수가 남지 않아 방출할 수 없습니다";
  app.innerHTML='<div class="screen" style="background:linear-gradient(#F7E7C3,#FFFBF0)">'+topbar("선수 명단 ("+act.length+"명)",showOffice)
  +'<div class="row" style="align-items:flex-start;gap:24px">'
- +'<div class="col" style="width:270px;gap:10px">'
- +S.squad.map(function(pl){return '<button class="cand" data-sel="'+pl.id+'" style="'+(pl.id===sel.id?"outline:5px solid var(--yellow);":"")+(pl.released?"opacity:.5":"")+'">'+portrait(pl.portrait,46)+esc(pl.name)+' <span class="muted">'+pl.positions.join("/")+(pl.released?" · 방출":"")+'</span></button>'}).join("")
+ +'<div class="col" style="width:270px;gap:8px;flex:0 0 auto">'
+ +S.squad.map(function(pl){return '<button class="cand" data-sel="'+pl.id+'" style="'+(pl.id===sel.id?"outline:5px solid var(--yellow);":"")+(pl.released?"opacity:.5":"")+'">'+portrait(pl.portrait,40)+'<span class="candName">'+esc(pl.name)+'</span> <span class="muted">'+pl.positions.join("/")+(pl.released?" · 방출":"")+'</span></button>'}).join("")
  +'</div>'
- +'<div style="width:360px;text-align:center">'+portrait(sel.portrait,250,sel.released?"angry":"smile")
- +'<div class="speech" style="margin-top:16px">“'+esc(sel.released?"그동안 감사했습니다.":(att[sel.id]?att[sel.id].reason:sel.concern))+'”</div></div>'
- +'<div class="card grow" style="padding:26px 32px"><h3 style="font-size:38px">'+esc(sel.name)+' <span class="muted" style="font-size:24px">#'+sel.num+' · '+sel.positions.join(" / ")+'</span></h3>'
+ +'<div style="width:340px;text-align:center;flex:0 0 auto">'+portrait(sel.portrait,226,sel.released?"angry":"smile")
+ +'<div class="speech" style="margin-top:12px">“'+esc(sel.released?"그동안 감사했습니다.":(att[sel.id]?att[sel.id].reason:sel.concern))+'”</div></div>'
+ +'<div class="card grow" style="padding:20px 28px;min-width:0"><h3 style="font-size:34px">'+esc(sel.name)+' <span class="muted" style="font-size:24px">#'+sel.num+' · '+sel.positions.join(" / ")+'</span></h3>'
  +'<p style="font-size:22px;font-weight:800;margin:8px 0">특기: '+esc(sel.skill)+'</p>'
  +statBars(sel)
  +'<p style="font-size:20px;font-weight:800;margin:12px 0">'+esc(sel.trait)+'</p>'
@@ -505,15 +509,16 @@ function showTactic(){
  +'<div class="row" style="align-items:flex-start;gap:26px">'
  +'<div style="width:560px"><div class="magnetBoard">'
  +(lineup.length?SLOT_DEFS.map(function(sd,i){var pl=lineup[i];if(!pl)return "";
-   return '<div class="magnet" style="left:'+sd.x+'%;top:'+sd.y+'%">'+portrait(pl.portrait,76)+'<span class="nm">'+sd.pos+" · "+esc(pl.name)+'</span></div>'}).join("")
+   return '<div class="magnet" style="left:'+sd.x+'%;top:'+sd.y+'%">'+portrait(pl.portrait,66)+'<span class="nm">'+sd.pos+" · "+esc(pl.name)+'</span></div>'}).join("")
    :'<p style="position:relative;z-index:2;text-align:center;font-size:22px;font-weight:900;color:#fff;padding-top:120px">선발 확정 후 자석이 붙습니다</p>')
- +'</div><div class="chip" style="margin-top:14px">'+esc(hint)+'</div></div>'
- +'<div class="col grow">'
- +cards.map(function(c){return '<button class="tacticCard'+(S.tactic===c.id?" sel":"")+'" data-tactic="'+c.id+'" '+(editable?"":"disabled")+' style="padding:20px 26px"><h3 style="font-size:34px">'+c.name+'</h3><p style="font-size:20px;font-weight:800;margin:4px 0" class="muted">'+c.desc+'</p><ul style="margin:0;padding-left:24px">'
-   +c.items.map(function(i){return "<li style=\"font-size:20px\">"+i+"</li>"}).join("")+'</ul></button>'}).join("")
- +'<div class="row"><span class="chip">선발: '+(lineup.length?lineup.map(function(pl){return esc(pl.name)}).join(" · "):"아직 없음")+'</span><span class="grow"></span>'
- +(editable?'<button class="btn primary" id="toNegotiate" style="font-size:26px">전술 적용 → 교체 협상</button>':'<span class="chip">전술은 출석 확정 뒤 단계에서만 바꿀 수 있어요</span>')
- +'</div></div></div></div>';
+ +'</div><div class="chip" style="margin-top:10px">'+esc(hint)+'</div></div>'
+ +'<div class="col grow" style="gap:10px;min-width:0">'
+ +cards.map(function(c){return '<button class="tacticCard'+(S.tactic===c.id?" sel":"")+'" data-tactic="'+c.id+'" '+(editable?"":"disabled")+' style="padding:14px 22px"><h3 style="font-size:30px;margin-bottom:4px">'+c.name+'</h3><p style="font-size:19px;font-weight:800;margin:2px 0" class="muted">'+c.desc+'</p><ul style="margin:0;padding-left:24px">'
+   +c.items.map(function(i){return "<li style=\"font-size:19px\">"+i+"</li>"}).join("")+'</ul></button>'}).join("")
+ +'<div class="col" style="gap:8px"><span class="chip" style="align-self:flex-start;line-height:1.25">선발: '+(lineup.length?lineup.map(function(pl){return esc(pl.name)}).join(" · "):"아직 없음")+'</span>'
+ +'<div class="row" style="justify-content:flex-end;padding-right:126px">'
+ +(editable?'<button class="btn primary" id="toNegotiate" style="font-size:25px;flex:0 0 auto;min-height:56px">전술 적용 → 교체 협상</button>':'<span class="chip" style="white-space:nowrap">전술은 출석 확정 뒤 단계에서만 바꿀 수 있어요</span>')
+ +'</div></div></div></div></div>';
  bindBack(showOffice);
  app.querySelectorAll("[data-tactic]").forEach(function(b){b.onclick=function(){if(!editable)return;S.tactic=b.dataset.tactic;beep(620,.07);save();showTactic()}});
  var go=document.getElementById("toNegotiate");
@@ -570,7 +575,7 @@ function showNegotiate(){
    var cap=playerById(capId)||playerById("p2");
    var remain=5,done=false;
    var d=modal('<h2>주장 가위바위보</h2><p>우리 주장 '+esc(cap.name)+'의 손을 골라주세요. 이긴 쪽 제안('+subsLabel(mine)+' vs '+subsLabel(theirs)+')으로 확정됩니다. 비기면 기본 2회!</p>'
-    +'<div class="row" style="justify-content:center;margin:16px 0">'+portrait(cap.portrait,110,"angry")+'<span style="font-size:34px;font-weight:900">VS</span>'+portrait("rivalCaptain",110,"angry")+'</div>'
+    +'<div class="row" style="justify-content:center;margin:16px 0">'+portrait(cap.portrait,96,"angry")+'<span style="font-size:34px;font-weight:900">VS</span>'+portrait("rivalCaptain",96,"angry")+'</div>'
     +'<div class="clockChip num" id="rpsClock" style="margin-bottom:14px">5.0</div>'
     +'<div class="row" style="justify-content:center">'+[0,1,2].map(function(k){return '<button class="rpsBtn" data-rps="'+k+'">'+handSvg(k)+RPS_NAMES[k]+'</button>'}).join("")+'</div>');
    var timer=setInterval(function(){
@@ -904,12 +909,12 @@ function openSubstitution(){
  M.paused=true;drawMatch();
  var outSel=null,inSel=null;
  var d=modal('<h2>선수 교체</h2><p>나갈 선수와 들어갈 선수를 고르세요. 남은 교체: '+(M.subsLeft==="free"?"자유":M.subsLeft+"회")+(M.subsLeft==="free"?" (재투입 가능)":" (재투입 불가)")+(M.coachEjected?"<br>감독 퇴장 상태: 실랑이 없이 자동 처리됩니다.":"")+'</p>'
-  +'<h3 style="margin:16px 0 8px;font-size:24px">나갈 선수</h3><div class="row" id="outRow" style="justify-content:center;flex-wrap:wrap">'
+  +'<h3 style="margin:10px 0 7px;font-size:23px">나갈 선수</h3><div class="row" id="outRow" style="justify-content:center;flex-wrap:wrap">'
   +M.ours.filter(function(o){return o.onPitch}).map(function(o){var p=playerById(o.id);var cool=M.cooldownIds[o.id];
-    return '<button class="cand" data-out="'+o.id+'" '+(cool?"disabled title='다음 개입 창 후 교체 가능'":"")+'>'+portrait(p.portrait,46)+esc(p.name)+' <span class="muted">체력 '+Math.round(o.stamina)+(cool?" · 조금만 더 뛰는 중":M.crampIds[o.id]?" · 경련":"")+'</span></button>'}).join("")
-  +'</div><h3 style="margin:16px 0 8px;font-size:24px">들어갈 선수</h3><div class="row" id="inRow" style="justify-content:center;flex-wrap:wrap">'
-  +benchAvail.map(function(b){var p=playerById(b.id);return '<button class="cand" data-in="'+b.id+'">'+portrait(p.portrait,46)+esc(p.name)+' <span class="muted">'+p.positions.join("/")+(b.subbedOut?" · 재투입":"")+'</span></button>'}).join("")
-  +'</div><div class="row" style="justify-content:center;margin-top:22px"><button class="btn" id="subCancel">취소</button><button class="btn primary" id="subGo" disabled>교체 실행</button></div>');
+    return '<button class="cand" data-out="'+o.id+'" '+(cool?"disabled title='다음 개입 창 후 교체 가능'":"")+'>'+portrait(p.portrait,40)+'<span class="candName">'+esc(p.name)+'</span> <span class="muted">체력 '+Math.round(o.stamina)+(cool?" · 조금만 더 뛰는 중":M.crampIds[o.id]?" · 경련":"")+'</span></button>'}).join("")
+  +'</div><h3 style="margin:10px 0 7px;font-size:23px">들어갈 선수</h3><div class="row" id="inRow" style="justify-content:center;flex-wrap:wrap">'
+  +benchAvail.map(function(b){var p=playerById(b.id);return '<button class="cand" data-in="'+b.id+'">'+portrait(p.portrait,40)+'<span class="candName">'+esc(p.name)+'</span> <span class="muted">'+p.positions.join("/")+(b.subbedOut?" · 재투입":"")+'</span></button>'}).join("")
+  +'</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="subCancel" style="min-height:56px">취소</button><button class="btn primary" id="subGo" style="min-height:56px" disabled>교체 실행</button></div>');
  function refresh(){
    d.querySelectorAll("[data-out]").forEach(function(b){b.style.outline=b.dataset.out===outSel?"5px solid var(--yellow)":""});
    d.querySelectorAll("[data-in]").forEach(function(b){b.style.outline=b.dataset.in===inSel?"5px solid var(--yellow)":""});
@@ -936,9 +941,9 @@ function maybeArgue(out,inId){
  var inP=playerById(inId);
  var d=modal('<h2>6-2 · 선수 교체 실랑이</h2>'
   +'<div class="row" style="justify-content:center;align-items:flex-start;gap:30px;margin:14px 0">'
-  +'<div style="text-align:center">'+portrait(p.portrait,130,"angry")+'<div class="speech" style="margin-top:10px">조금만 더!</div></div>'
+  +'<div style="text-align:center">'+portrait(p.portrait,110,"angry")+'<div class="speech" style="margin-top:10px">조금만 더!</div></div>'
   +'<span style="font-size:34px;font-weight:900;padding-top:50px">VS</span>'
-  +'<div style="text-align:center">'+portrait(inP.portrait,130,"smile")+'<div class="speech" style="margin-top:10px">제가 들어갈게요!</div></div></div>'
+  +'<div style="text-align:center">'+portrait(inP.portrait,110,"smile")+'<div class="speech" style="margin-top:10px">제가 들어갈게요!</div></div></div>'
   +'<p>'+esc(p.name)+': "감독님, 조금만 더요… 아직 뛸 수 있어요!"<br>가위바위보로 정합시다. 감독이 이기면 교체, 지거나 비기면 선수 잔류(교체 횟수 소모 없음). 잔류하면 다음 개입 창까지 조금 더 뛰고, 그 뒤엔 실랑이 없이 교체할 수 있습니다.</p>'
   +'<div class="row" style="justify-content:center;margin-top:18px">'+[0,1,2].map(function(k){return '<button class="rpsBtn" data-rps="'+k+'">'+handSvg(k)+RPS_NAMES[k]+'</button>'}).join("")+'</div>');
  d.querySelectorAll("[data-rps]").forEach(function(b){b.onclick=function(){
@@ -1083,21 +1088,21 @@ function showGukbap(){
  app.innerHTML='<div class="screen bg-gukbap">'+topbar("국밥집 회식",showOffice)
  +'<div class="row" style="align-items:flex-start;gap:30px">'
  +'<div style="width:560px;text-align:center"><div class="row" style="justify-content:center;gap:6px">'
- +activeSquad().slice(0,4).map(function(pl){return portrait(pl.portrait,118,"smile")}).join("")
- +'</div><div class="card" style="margin-top:18px;padding:20px 26px;font-size:22px;font-weight:800;line-height:1.55">'
+ +activeSquad().slice(0,4).map(function(pl){return portrait(pl.portrait,102,"smile")}).join("")
+ +'</div><div class="card" style="margin-top:14px;padding:15px 22px;font-size:20px;font-weight:800;line-height:1.45">'
  +line+'<br>김이 모락모락, 다들 한 그릇씩 비웁니다.<br>'
  +(dongActive?'<span class="muted">동식도 함께 앉아 국밥을 비웁니다.</span>':'<span class="muted">주방에서 수건을 두른 청년이 자꾸 이쪽을 봅니다…</span>')+'</div>'
- +'<div style="margin-top:16px">'+portrait("p7",130,"smile")+'<div class="chip" style="margin-top:6px">동식 · 국밥집 아들</div></div></div>'
+ +'<div style="margin-top:12px">'+portrait("p7",108,"smile")+'<div class="chip" style="margin-top:6px">동식 · 국밥집 아들</div></div></div>'
  +'<div class="grow"><div class="receipt"><h3 style="font-size:30px;text-align:center">영 수 증</h3>'
  +'<div class="line"><span>'+CLUB+' vs '+esc(r.opp)+'</span><span class="num">'+r.us+' : '+r.them+'</span></div>'
- +today.map(function(e){return '<div class="line"><span style="font-size:19px">'+esc(e.text)+'</span></div>'}).join("")
+ +today.map(function(e){return '<div class="line"><span style="font-size:18px">'+esc(e.text)+'</span></div>'}).join("")
  +'<div class="line"><span>국밥 × '+heads+'</span><span class="num">'+(9000*heads).toLocaleString()+'원</span></div>'
  +'<div class="line"><span>깍두기 추가</span><span>서비스</span></div>'
  +'<div class="line" style="font-size:26px"><span>합계 (감독 카드)</span><span class="num">'+(9000*heads).toLocaleString()+'원</span></div>'
  +'</div>'
  +(dongActive
-   ?'<button class="btn primary" id="finishMeal" style="width:100%;margin-top:26px;font-size:28px">식사 마치기 — 2주차로</button>'
-   :'<div class="row" style="margin-top:26px"><button class="btn primary grow" id="toRecruit" style="font-size:27px">동식에게 말 걸기</button><button class="btn grow" id="finishMeal" style="font-size:27px">식사 마치기</button></div>')
+   ?'<button class="btn primary" id="finishMeal" style="width:calc(100% - 126px);margin-top:18px;font-size:26px;min-height:58px;white-space:nowrap">식사 마치기 — 2주차로</button>'
+   :'<div class="row" style="margin-top:18px;margin-right:126px"><button class="btn primary grow" id="toRecruit" style="font-size:24px;min-height:58px;white-space:nowrap">동식에게 말 걸기</button><button class="btn grow" id="finishMeal" style="font-size:24px;min-height:58px;white-space:nowrap">식사 마치기</button></div>')
  +'</div></div></div>';
  bindBack(showOffice);
  var tr=document.getElementById("toRecruit");
@@ -1110,12 +1115,12 @@ function showRecruit(){
  if(dong&&!dong.released){finishGukbap(false);return}
  app.innerHTML='<div class="screen bg-gukbap">'+topbar("동식의 제안",showOffice)
  +'<div class="row" style="justify-content:center;align-items:stretch;gap:34px">'
- +'<div class="card" style="width:470px;padding:28px;text-align:center">'+portrait("p7",190,"smile")
- +'<div class="speech" style="margin:14px 0">다음 주에도 한 자리 있어요?</div>'
+ +'<div class="card" style="width:470px;padding:18px 24px;text-align:center">'+portrait("p7",148,"smile")
+ +'<div class="speech" style="margin:10px 0">다음 주에도 한 자리 있어요?</div>'
  +'<h3 style="font-size:36px">동식 <span class="muted" style="font-size:22px">#11 · FW / MF</span></h3>'
  +statBars(DONG)
- +'<div class="row" style="justify-content:center;margin-top:12px"><span class="chip">강한 슈팅</span><span class="chip">일요일 출석 가능</span></div>'
- +'<span class="chip" style="margin-top:12px">영입하면 명단 '+activeSquad().length+'명 → '+(activeSquad().length+1)+'명'+(dong?" (재영입)":"")+'</span></div>'
+ +'<div class="row" style="justify-content:center;margin-top:8px"><span class="chip">강한 슈팅</span><span class="chip">일요일 출석 가능</span></div>'
+ +'<span class="chip" style="margin-top:8px">영입하면 명단 '+activeSquad().length+'명 → '+(activeSquad().length+1)+'명'+(dong?" (재영입)":"")+'</span></div>'
  +'<div class="col" style="justify-content:center;width:400px">'
  +'<button class="btn primary" id="recruitYes" style="font-size:30px;min-height:84px">단톡방 초대</button>'
  +'<button class="btn" id="recruitNo" style="font-size:26px;min-height:72px">다음에 봐요</button>'
@@ -1144,21 +1149,22 @@ function showYearbook(page){
  var slice=items.slice(page*per,page*per+per);
  var captions=items.filter(function(e){return e.type==="recruit"||e.type==="result"}).slice(0,2);
  app.innerHTML='<div class="screen" style="background:linear-gradient(#E8D9B0,#FFFBF0)">'+topbar("시즌 연감",showOffice)
- +'<div class="row" style="margin-bottom:14px">'
- +seasonList().map(function(no){return '<button class="tabBtn'+(no===ybSeasonSel?" sel":"")+'" data-ybseason="'+no+'">시즌 '+no+'</button>'}).join("")
- +'<span class="chip">'+seasonSummary(ybSeasonSel)+'</span></div>'
- +'<div class="book" style="min-height:400px"><h3 style="font-size:34px;text-align:center;margin-bottom:12px">시즌 '+ybSeasonSel+' 연감 <span class="muted" style="font-size:20px">실제로 일어난 사건만 기록</span></h3>'
- +(captions.length?'<div class="row" style="justify-content:center;margin-bottom:12px">'+captions.map(function(e){return '<span class="chip">'+esc(e.text)+'</span>'}).join("")+'</div>':"")
+ +'<div class="row" style="margin-bottom:12px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px">'
+ +'<span class="chip" style="flex:0 0 auto;white-space:nowrap">'+seasonSummary(ybSeasonSel)+'</span>'
+ +seasonList().map(function(no){return '<button class="tabBtn'+(no===ybSeasonSel?" sel":"")+'" data-ybseason="'+no+'">시즌 '+no+'</button>'}).join("")+'</div>'
+ +'<div class="book"><h3 style="font-size:30px;text-align:center;margin-bottom:8px">시즌 '+ybSeasonSel+' 연감 <span class="muted" style="font-size:20px">실제로 일어난 사건만 기록</span></h3>'
+ +(captions.length?'<div class="row" style="justify-content:center;margin-bottom:8px;flex-wrap:nowrap">'+captions.map(function(e){return '<span class="chip" style="font-size:16px;padding:4px 12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(e.text)+'</span>'}).join("")+'</div>':"")
  +(slice.length?slice.map(function(e){return '<div class="ybItem"><span class="wk">'+e.week+'주차</span>'+esc(e.text)+'</div>'}).join("")
    :'<p class="muted" style="font-size:23px;text-align:center">아직 적힌 사건이 없습니다. 경기를 치러봅시다.</p>')
  +'</div><div class="row" style="justify-content:center;margin-top:16px">'
- +'<button class="btn small" id="ybPrev" '+(page===0?"disabled":"")+'>← 이전 장</button>'
+ +'<button class="btn small" id="ybPrev" style="min-height:52px" '+(page===0?"disabled":"")+'>← 이전 장</button>'
  +'<span class="chip num">'+(page+1)+' / '+pages+'</span>'
- +'<button class="btn small" id="ybNext" '+(page>=pages-1?"disabled":"")+'>다음 장 →</button>'
- +(S.phase==="yearbook"||S.phase==="records"?'<button class="btn primary" id="ybToRecords" style="margin-left:20px">기록표로 →</button>':"")
+ +'<button class="btn small" id="ybNext" style="min-height:52px" '+(page>=pages-1?"disabled":"")+'>다음 장 →</button>'
+ +(S.phase==="yearbook"||S.phase==="records"?'<button class="btn primary" id="ybToRecords" style="margin-left:20px;min-height:54px">기록표로 →</button>':"")
  +'</div></div>';
  bindBack(showOffice);
  app.querySelectorAll("[data-ybseason]").forEach(function(b){b.onclick=function(){ybSeasonSel=+b.dataset.ybseason;beep(560,.06);showYearbook(0)}});
+ var ybSel=app.querySelector("[data-ybseason].sel");if(ybSel)ybSel.scrollIntoView({block:"nearest",inline:"center"});
  document.getElementById("ybPrev").onclick=function(){showYearbook(page-1)};
  document.getElementById("ybNext").onclick=function(){showYearbook(page+1)};
  var tr=document.getElementById("ybToRecords");
@@ -1175,22 +1181,23 @@ function showRecords(){
  var maxGoals=rows.reduce(function(m,r){return Math.max(m,r.goals)},0);
  var kings=maxGoals>0?rows.filter(function(r){return r.goals===maxGoals}):[];
  app.innerHTML='<div class="screen" style="background:linear-gradient(#DFF3E4,#FFFBF0)">'+topbar("시즌 기록표",showOffice)
- +'<div class="row" style="margin-bottom:14px">'
- +seasonList().map(function(no){return '<button class="tabBtn'+(no===recSeasonSel?" sel":"")+'" data-recseason="'+no+'">시즌 '+no+'</button>'}).join("")
- +'<span class="chip">'+seasonSummary(recSeasonSel)+'</span></div>'
- +(kings.length?'<div class="card" style="padding:10px 26px;margin-bottom:10px"><div class="row"><span style="font-size:28px;font-weight:900">득점왕'+(kings.length>1?" (공동)":"")+'</span>'
-   +kings.map(function(k){var pl=playerById(k.id);return '<span class="row" style="gap:8px">'+(pl?portrait(pl.portrait,54,"smile"):"")+'<b style="font-size:24px">'+esc(k.name)+' · '+k.goals+'골</b></span>'}).join("")+'</div></div>'
-   :'<div class="chip" style="margin-bottom:14px">득점왕: 아직 골이 없습니다</div>')
- +'<div class="card" style="padding:20px 34px">'
+ +'<div class="row" style="margin-bottom:10px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px">'
+ +'<span class="chip" style="flex:0 0 auto;white-space:nowrap">'+seasonSummary(recSeasonSel)+'</span>'
+ +seasonList().map(function(no){return '<button class="tabBtn'+(no===recSeasonSel?" sel":"")+'" data-recseason="'+no+'">시즌 '+no+'</button>'}).join("")+'</div>'
+ +(kings.length?'<div class="card" style="padding:7px 22px;margin-bottom:8px"><div class="row" style="flex-wrap:nowrap;overflow:hidden"><span style="font-size:24px;font-weight:900;white-space:nowrap">득점왕'+(kings.length>1?" (공동)":"")+'</span>'
+   +kings.map(function(k){var pl=playerById(k.id);return '<span class="row" style="gap:7px;flex-wrap:nowrap;min-width:0">'+(pl?portrait(pl.portrait,42,"smile"):"")+'<b style="font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(k.name)+' · '+k.goals+'골</b></span>'}).join("")+'</div></div>'
+   :'<div class="chip" style="margin-bottom:10px">득점왕: 아직 골이 없습니다</div>')
+ +'<div class="card" style="padding:13px 28px">'
  +'<table><tr><th>선수</th><th>출전</th><th>득점</th><th>도움</th><th>경고</th><th>퇴장</th><th>지시 성공</th><th>상태</th></tr>'
  +rows.map(function(r){return '<tr style="'+(r.released?"opacity:.55":"")+'"><td>'+esc(r.name)+' #'+r.num+'</td><td class="num">'+r.apps+'</td><td class="num">'+r.goals+'</td><td class="num">'+(r.assists===null||r.assists===undefined?"—":r.assists)+'</td><td class="num">'+r.yellows+'</td><td class="num">'+r.reds+'</td><td class="num">'+r.ordersOk+'</td><td>'+(r.released?"방출":"현역")+'</td></tr>'}).join("")
- +'</table><p class="muted" style="font-size:17px;font-weight:800;margin:10px 0 0">도움 “—”는 아직 출전 기록이 없어 미집계라는 뜻입니다.</p></div>'
- +'<div class="row" style="justify-content:center;margin-top:20px">'
- +(S.results.length>=2?'<button class="btn primary" id="newSeason" style="font-size:26px;min-width:420px">새 시즌 시작 (선수단·연감·기록 보존)</button>'
+ +'</table><p class="muted" style="font-size:15px;font-weight:800;margin:6px 0 0">도움 “—”는 아직 출전 기록이 없어 미집계라는 뜻입니다.</p></div>'
+ +'<div class="row" style="justify-content:center;margin-top:12px">'
+ +(S.results.length>=2?'<button class="btn primary" id="newSeason" style="font-size:25px;min-width:420px;min-height:56px">새 시즌 시작 (선수단·연감·기록 보존)</button>'
    :'<span class="chip">시즌 2경기를 모두 치르면 새 시즌을 시작할 수 있습니다</span>')
  +'</div></div>';
  bindBack(showOffice);
  app.querySelectorAll("[data-recseason]").forEach(function(b){b.onclick=function(){recSeasonSel=+b.dataset.recseason;beep(560,.06);showRecords()}});
+ var recSel=app.querySelector("[data-recseason].sel");if(recSel)recSel.scrollIntoView({block:"nearest",inline:"center"});
  var ns=document.getElementById("newSeason");
  if(ns)ns.onclick=function(){
    S.pastSeasons.push({seasonNo:S.seasonNo,results:S.results.slice(),
@@ -1217,7 +1224,7 @@ showMain();
 #rotateOverlay h2{margin:0;font-size:26px}
 #rotateOverlay p{margin:0;font-size:15px;opacity:.85;line-height:1.5}
 #rotateOverlay button,#fsBtn{background:#FFC93C;color:#14532D;border:3px solid #14532D;border-radius:14px;font-size:17px;font-weight:900;padding:12px 26px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.35)}
-#fsBtn{position:fixed;right:12px;bottom:12px;z-index:998;font-size:14px;padding:8px 14px;opacity:.9}
+#fsBtn{position:fixed;right:12px;bottom:12px;z-index:998;font-size:13px;padding:7px 11px;opacity:.92;white-space:nowrap}
 @media (orientation:portrait) and (max-width:900px){#rotateOverlay{display:flex}#fsBtn{display:none}}
 </style>
 <div id="rotateOverlay">
