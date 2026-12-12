@@ -677,6 +677,67 @@ html{scrollbar-width:auto;scrollbar-color:#F5EBD7 #6B4E35;overflow-y:auto}
    배너가 나타나/사라져도 아래 레이아웃이 밀리지 않아 전환 순간 도장 클릭이 씹히지 않음. */
 #rush-banner{display:block;visibility:hidden}
 #rush-banner.on{display:block;visibility:visible}
+
+/* ===== 방향 B 프레임 fix8 (P1-P7 — audit ~/workspace/at-frame-fix8-audit.json) ===== */
+/* P1: 승객 서류는 크림 종이 위 잉크 글씨 — #desk의 크림 상속을 서식 안에서 끊는다.
+   (근본 원인: body/#desk 크림색이 .passenger 종이 카드까지 상속돼 성명이 크림-온-크림으로
+   렌더링됨. DOM 텍스트 존재 ≠ 렌더링 가시성.) 인용구는 어두운 나무 책상 위 크림색으로. */
+.passenger{color:#3A3340}
+.passenger .pname{color:#3A3340}
+#desk #p-quote{color:#F5EBD7}
+#p-tags{display:flex;flex-wrap:wrap;gap:4px}
+.ptag{margin:0;padding:2px 10px;background:#F5EBD7 url(./assets/tex-paper-fiber.jpg);background-size:120px 120px;line-height:1.45}
+/* P2: 종이 태그 SVG 2종에 preserveAspectRatio="none" (assets) — background-size:100% 100%가
+   실제로 태그를 버튼 크기로 늘린다 (M1과 같은 근본 원인). 태그 구멍이 첫 글자 아래로
+   들어가지 않게 작은 태그 사용처는 왼쪽 패딩을 넓힌다. 넓은 보조 버튼은 내용 너비로
+   캡해 태그가 깨져 보일 만큼 늘어나지 않게 한다. */
+#btn-mute{padding:4px 14px 4px 24px}
+#screen-title.poster .poster-secondary button{padding:4px 16px 4px 28px}
+.actions{justify-content:center}
+.actions .ghost,.actions .danger{flex:none;width:max-content;max-width:100%;padding:12px 30px}
+#screen-title.poster .poster-secondary .ghost{flex:0 0 auto;width:auto;padding:4px 16px 4px 28px}
+#btn-smuggle,#btn-bribe{display:block;width:max-content;max-width:100%;margin:8px auto 0;padding:12px 36px 12px 80px}
+.ghost,.danger{padding-left:34px}
+.topbar-actions .ghost{padding-left:6px}
+#screen-title.poster .paper-tag{padding:10px 24px 10px 34px}
+.primary{background-size:100% 100%;padding:10px 38px}
+#first-hint button{padding:2px 10px 2px 16px}
+.audience-board .vote-btn{padding:2px 8px 2px 18px}
+/* P3: 넓은 바 안의 .primary는 #btn-next-day 패턴 — 내용 너비 + 패딩, 플라크를 버튼에
+   맞춰 늘려 라벨이 안쪽 프레임·황동 못을 비켜간다. 타이틀 포스터(.poster-primary)와
+   정산 다음 날 버튼은 건드리지 않는다. */
+.actions .primary{flex:none;width:max-content;min-width:min(240px,100%);max-width:100%;min-height:56px;padding:12px 40px;background-size:100% 100%}
+#screen-result #btn-next-day{min-width:0}
+#fortune-box .primary{width:max-content;max-width:100%;min-height:52px;padding:10px 38px;background-size:100% 100%}
+#fortune-box #btn-guardian{min-width:min(248px,100%)}
+/* P4: 도장 서브라벨을 도장 윤곽 안쪽으로 — 아이콘·줄높이만 줄이고 레일 높이는 유지 */
+.stamp-rail .stamps button{padding:2px 6px;line-height:1.12}
+.stamp-rail .stamp-ic{width:19px;height:19px;vertical-align:-4px}
+.stamp-rail .stamps button .small{display:inline-block;margin-top:2px;line-height:1.15;font-size:10.5px}
+/* P6: 진영 바는 중앙 0 눈금으로 읽히게 — 트랙 너비 캡, 양끝 -100/+100 라벨,
+   굵은 중앙 눈금, 값 위치 마커. 채움 left/width 계산과 값은 불변. */
+.faction-bars{max-width:520px}
+.faction-scale{display:flex;align-items:center;gap:6px;margin:2px 0 6px}
+.faction-end{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:10px;color:inherit;opacity:.75;white-space:nowrap}
+.faction-bars .small{color:inherit}
+.faction-track{position:relative;flex:1;max-width:420px;background:#E3D7BC;height:10px;border:1px solid #3A3340;border-radius:4px;overflow:hidden}
+.faction-fill{position:absolute;top:0;height:10px}
+.faction-center-tick{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#3A3340}
+.faction-marker{position:absolute;top:0;bottom:0;width:3px;transform:translateX(-50%);background:#3A3340}
+/* P7: 손글씨 메모만 — 공유 타일은 그대로 두고, 첫 붉은 여백선(x=28)은 글자 열 왼쪽
+   여백에 남기되 반복되는 붉은선 열(x=308/588)만 크림 스트립 레이어로 덮어 본문을
+   가로지르지 않게 한다. 세로 괘선 간격·위상은 N4b 그대로(line-height 28px,
+   background-position-y 11px). 테두리는 background-clip:padding-box + 회전 제거로 깨끗하게. */
+/* repair: 크림 스트립이 가로 괘선까지 지워 틈이 보이던 잔여 결함 — 같은 위상(11.75px 오프셋,
+   28px 간격, #B9A98A 1.5px)의 괘선 레이어를 최상단에 다시 그어 스트립 위에서도 선이 이어진다. */
+.hand-review{padding:16px 16px 10px 48px;background-image:linear-gradient(to bottom,transparent 26.5px,#B9A98A 26.5px,#B9A98A 28px),linear-gradient(#F5EBD7,#F5EBD7),linear-gradient(#F5EBD7,#F5EBD7),url(./assets/tex-ruled-paper.svg);background-size:100% 28px,8px 100%,8px 100%,280px 280px;background-position:0 11.75px,304px 0,584px 0,0 11px;background-repeat:repeat,no-repeat,no-repeat,repeat;background-clip:padding-box;border:2px solid #3A3340;transform:none}
+/* repair: 도장 버튼이 레일 전체 너비로 늘어나 도장 윤곽(contain) 양옆이 빈 크림으로 남던
+   잔여 결함 — 격자 너비를 캡해 도장이 버튼을 채우게 하고, 높이를 조금 키워 윤곽·글자를 키운다
+   (레일 +10px, D1 기준선 안). 서브라벨은 윤곽 안쪽 유지. */
+.stamp-rail .stamps{max-width:880px;margin-inline:auto}
+.stamp-rail .stamps button{min-height:66px;font-size:15px;padding:0 6px;line-height:1.1}
+.stamp-rail .stamp-ic{width:18px;height:18px;vertical-align:-4px}
+.stamp-rail .stamps button .small{font-size:10.5px;margin-top:0;line-height:1.1}
 </style>
 <script src="/neoburi-sdk.js"></script>
 </head>
@@ -1039,7 +1100,13 @@ function explainDest(p,dayCfg,knownFlags,karmaOpts,opts){
   // 현생 덕행 라인: 전생·의행이 있으면 덕행만으로는 결론을 낼 수 없으므로 결론 문구를 뺀다.
   push("virtue","덕행 "+p.virtue+"점 "+((hasPast||heroicKnown)?"(현생만 본 기준)":(p.virtue>=80?"≥ 80 → 천국 자격 충족":"< 80 → 천국 자격 미달")));
   const major=known.find(f=>MAJOR_FLAGS.includes(f));
-  push("major",major?"중죄 발견: "+(FLAG_LABEL[major]||major)+" → 지옥행이 규정":"중죄 없음");
+  // P5: 전생 대공덕 감형이 행선지를 정하면 사유 문구도 감형을 말해야 한다 (복기에서
+  // "지옥행이 규정"인데 정답은 환생행인 모순 방지). 전생을 아직 못 본 수칙 대조에서는
+  // 숨은 전생 업을 흘리지 않도록 기존 문구 유지.
+  const pastKnownEarly=!karmaOpts||karmaOpts.past!==false;
+  const fullKnowledge=!karmaOpts||!!(opts&&opts.all);
+  const commuted=!!major&&pastSumOf(p)>=30&&!known.includes("WRONG_DOCS")&&!(dayCfg.wanted&&p.name===dayCfg.wanted.name);
+  push("major",major?("중죄 발견: "+(FLAG_LABEL[major]||major)+(commuted&&(fullKnowledge||pastKnownEarly)?" → 원칙은 지옥행이나 전생 대공덕(업 +"+pastSumOf(p)+")으로 환생행으로 감형":" → 지옥행이 규정")):"중죄 없음");
   if(known.includes("WRONG_DOCS"))push("docs","타인 서류 — 서류의 주인이 이 영혼이 아님 → 반려");
   if(known.includes("DOCUMENT_UNVERIFIED"))push("docs","서류 미검증 → 규정상 환생행 (서류가 완비될 때까지 천국 불가)");
   if(known.includes("EXPIRED_DOC"))push("docs","중음 49일 기한 초과 → 규정상 환생행 (기한을 놓쳐 다음 순번을 기다려야 한다)");
@@ -1087,6 +1154,29 @@ function explainDest(p,dayCfg,knownFlags,karmaOpts,opts){
   }
   // 날짜 숙달 필터 (opts.all=true면 우회 — 오배정 복기·테스트용).
   // 현상수배 라인은 10일차부터(현상수배 자체가 10일차부터 등장한다).
+  // P5: 예외 규정이 행선지를 정한 경우 최종 판정 사유를 한 줄로 명시한다 (표시 전용 —
+  // computeDest 판정·점수·경제 불변). 전체를 아는 호출(오배정 복기 opts.all, karmaOpts
+  // 없는 호출)에서만 붙여 수칙 대조에 정답을 흘리지 않는다.
+  if(fullKnowledge){
+    const docsHit=known.some(f=>["DOCUMENT_UNVERIFIED","EXPIRED_DOC","NAME_MISMATCH","DATE_MISMATCH"].includes(f));
+    const crackHit=known.some(f=>dayCfg.crackdown.includes(f));
+    const karma=karmaTotal(p);
+    if(known.includes("WRONG_DOCS")){
+      push("verdict","최종 판정: 타인 서류라 다른 규정보다 반려가 우선 적용된다");
+    }else if(dayCfg.wanted&&p.name===dayCfg.wanted.name){
+      push("verdict","최종 판정: 현상수배라 다른 규정보다 즉시 지옥행이 우선 적용된다");
+    }else if(major&&!commuted&&(docsHit||crackHit)){
+      push("verdict","최종 판정: 중죄가 서류계·단속령 규정보다 우선해 지옥행");
+    }else if(!major&&docsHit&&karma>=80){
+      push("verdict","최종 판정: 업 합산 "+karma+"로 천국 자격이 있어도 서류계 규정으로 환생행으로 강등");
+    }else if(!major&&!docsHit&&crackHit&&karma>=80){
+      push("verdict","최종 판정: 업 합산 "+karma+"로 천국 자격이 있어도 금일 단속령으로 천국행 금지 — 환생행으로 강등");
+    }else if(!major&&!docsHit&&!crackHit&&p.virtue>=80&&karma<80){
+      push("verdict","최종 판정: 현생 덕행은 천국 자격이나 전생 업·의행을 합산하면 "+karma+"로 80 미만이라 환생행으로 강등");
+    }else if(!major&&!docsHit&&!crackHit&&p.virtue<80&&karma>=80){
+      push("verdict","최종 판정: 현생 덕행만으로는 부족하나 전생 공덕을 합산하면 "+karma+"로 천국 자격 충족");
+    }
+  }
   const day=(opts&&opts.day!==undefined)?opts.day:((dayCfg&&dayCfg.day)||1);
   const UNLOCK={virtue:1,major:3,crackdown:5,docs:7,karma:10,wanted:10};
   if(opts&&opts.all)return out.map(o=>o.text);
@@ -1640,7 +1730,7 @@ function factionOf(c){const f=(c&&c.faction)||{};return {rail:clamp(Number(f.rai
 function bumpFaction(dr,du,dl){const f=factionOf(campaign);campaign.faction={rail:clamp(f.rail+dr,-100,100),under:clamp(f.under+du,-100,100),lib:clamp(f.lib+dl,-100,100)};checkAchievements();}
 function factionBarsHtml(){
   const f=factionOf(campaign);
-  const bar=(label,v)=>{const w=Math.abs(v)/2,left=v>=0?50:50-w;return "<div class='small'>"+label+" "+(v>=0?"+":"")+v+"</div><div style='position:relative;background:#E3D7BC;height:8px;border:1px solid #3A3340;border-radius:4px;overflow:hidden;margin:2px 0 6px'><div style='position:absolute;left:"+left+"%;width:"+w+"%;height:8px;background:"+(v>=0?"#8A6B4F":"#8C2B2B")+"'></div><div style='position:absolute;left:50%;top:0;bottom:0;width:1px;background:#3A3340'></div></div>";};
+  const bar=(label,v)=>{const w=Math.abs(v)/2,left=v>=0?50:50-w;return "<div class='small'>"+label+" "+(v>=0?"+":"")+v+"</div><div class='faction-scale'><span class='faction-end'>-100</span><div class='faction-track'><div class='faction-fill' style='left:"+left+"%;width:"+w+"%;background:"+(v>=0?"#8A6B4F":"#8C2B2B")+"'></div><div class='faction-center-tick'></div><div class='faction-marker' style='left:"+(50+v/2)+"%'></div></div><span class='faction-end'>+100</span></div>";};
   return "<div class='faction-bars'>"+bar("<img src='./assets/ico-heaven.svg' class='faction-ic' alt=''>철도청",f.rail)+bar("<img src='./assets/ico-hell.svg' class='faction-ic' alt=''>지하 조직",f.under)+bar("<img src='./assets/ico-rebirth.svg' class='faction-ic' alt=''>해방전선",f.lib)+"</div>";
 }
 let campaign=defaultCampaign();
