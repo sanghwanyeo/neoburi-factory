@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T09:51:25.000Z",
+  "updatedAt": "2026-12-12T10:32:41.000Z",
   "count": 12,
   "prototypes": [
     {
@@ -8,8 +8,8 @@
       "platform": "웹 / 모바일",
       "genre": "1비트 모스부호 관제 서바이벌 퍼즐",
       "summary": "밤바다 불빛(모스 부호)과 무전 파형으로 구조선과 심해 괴수를 판별하는 관제 퍼즐",
-      "grade": "S",
-      "score": 91,
+      "grade": "B",
+      "score": 76,
       "steamTarget": false,
       "steamCandidate": false,
       "status": "proto_ready",
