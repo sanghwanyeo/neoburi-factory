@@ -160,7 +160,11 @@ const WORLD_W=420, WORLD_H=2400, START_Y=70, DEST_Y=2280, CAP_R=16;
 const G=70;            // 중력 가속 (하강 +)
 const BUOY=175;        // 밸브 100%일 때 부력 가속 (상승 -)
 const DRAG=0.0045;     // 2차 항력 계수 (v|v|)
-const GATE_ACC=340;    // 수류 게이트 가속
+const LIN_DRAG_X=1.0;  // 수평 선형 항력 — 게이트를 떼면 활주하지 않고 멈추게
+const LIN_DRAG_Y=0.15; // 수직 선형 항력 — 밸브 단계 사이에 느린 하강 확보
+const HOVER_DAMP=1.8;  // 호버 중 수직 댐핑 — 기존 속도를 죽여 제자리 유지
+const CURRENT_SCALE=0.7, CURRENT_PULL=0.9; // 해류: 표시 유속의 0.7배 속도에 수렴
+const GATE_ACC=300;    // 수류 게이트 가속
 const HOVER_VALVE=0.40;// 중립 부력 밸브 (0.40*175 = 70 = G)
 const TIME_LIMIT=60;
 const AIR_DRAIN=1.8;   // 밸브 100% 기준 초당 공기 소모 (%p)
@@ -168,7 +172,7 @@ const MAX_SPEED=320;
 const VALVE_STEPS=[0,0.25,0.5,0.75,1];
 const VALVE_DESC=["0% · 자유 낙하","25% · 천천히 하강","50% · 살짝 상승","75% · 빠르게 상승","100% · 급상승"];
 const ZONE_NAMES=["표층 수역 · 저압","중층 수역 · 고압","심층 수역 · 초고압"];
-const safeSpeed = level => 200*(1-0.15*level);
+const safeSpeed = level => 165*(1-0.15*level);
 const depthLevel = y => y<800 ? 0 : y<1600 ? 1 : 2;
 
 /* ---- 배관 형상 ---- */
@@ -299,9 +303,10 @@ function stepState(st, inp, dt){
   let ax=0, ay=G - valve*BUOY;
   ax += inp.gate*GATE_ACC;
   const flow=currentAt(p.y);
-  if(flow) ax += flow*0.8;
-  ax -= DRAG*p.vx*Math.abs(p.vx);
-  ay -= DRAG*p.vy*Math.abs(p.vy);
+  if(flow) ax += (flow*CURRENT_SCALE - p.vx)*CURRENT_PULL;
+  ax -= DRAG*p.vx*Math.abs(p.vx) + LIN_DRAG_X*p.vx;
+  ay -= DRAG*p.vy*Math.abs(p.vy) + LIN_DRAG_Y*p.vy;
+  if(inp.hover) ay -= HOVER_DAMP*p.vy;
   if(inp.brake){ ax -= 2.2*p.vx; ay -= 2.2*p.vy; }
   p.vx+=ax*dt; p.vy+=ay*dt;
   const sp=Math.hypot(p.vx,p.vy);
@@ -717,6 +722,7 @@ function help(back){
 }
 function brief(){
   mode="brief"; st=createState(); camY=0; bubbles=[];
+  valve=0.25; gateDir=0; hoverHeld=false; brakeHeld=false;
   show('<small>배송 브리핑 · 오늘의 화물</small><h2>초롱아귀 배송</h2>'
     +'<img src="./assets/treasure.svg" class="sheet-art" alt="심해 보물상자 — 목적지" width="200" height="160">'
     +'<div class="fishcard">🐠 <b>초롱아귀</b> (angler_09)<br>'
