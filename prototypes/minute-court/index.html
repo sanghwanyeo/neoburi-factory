@@ -562,6 +562,17 @@ img,svg{max-width:100%}
 .lobby-inbox-sec{display:flex;align-items:baseline;gap:8px;margin:16px 0 6px}
 .lobby-inbox-sec h2{margin:0}
 .lobby-inbox-sec .mut{font-size:13px}
+.lobby-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
+.lobby-mode-btn{min-height:68px;display:flex;align-items:center;gap:10px;text-align:left;
+  padding:10px 12px;border-radius:14px}
+.lobby-mode-btn .ic{font-size:24px;line-height:1;flex:none}
+.lobby-mode-btn b{display:block;font-size:15px}
+.lobby-mode-btn small{display:block;font-size:12px;opacity:.75;margin-top:2px}
+.lobby-help-btn{margin-left:auto;min-width:44px;min-height:44px;border-radius:50%;
+  font-weight:800;padding:0}
+.lobby-comm-compact{padding:12px 14px}
+.lobby-comm-compact .actions{margin-top:8px}
+.lobby-comm-compact .sub-btn{min-height:44px;font-size:13px}
 .lobby-file.empty{border:2px dashed #3b4a68;border-left:2px dashed #3b4a68;
   text-align:center;padding:18px 12px}
 .lobby-dim{opacity:.55}
@@ -5115,6 +5126,28 @@ function LobbyDeadlineText(comm){
   return left <= 0 ? "오늘까지" : left + "일 남음";
 }
 
+/* 의뢰 카드 (의뢰함 새 의뢰 · 재판 탭 진행 중 의뢰 공용) */
+function LobbyCommissionCardHtml(st, comm){
+    const C2 = lobbyCaseConst(), prep = C2.prepTypes[comm.requiredPrep];
+    const feeShown = comm.bonusLocked || comm.status === "offered"
+      ? Math.round(comm.fee * (1 + C2.acceptBonusRate)) : comm.fee;
+    const file = lobbyCommissionFile(st, comm.id);
+    const actions = comm.status === "offered"
+      ? `<button class="primary" data-accept="${comm.id}">수락 (보너스 확정)</button>
+         <button data-cancel="${comm.id}">거절</button>`
+      : `<button class="primary" data-trial="${comm.id}">재판 시작 (집중력 1)</button>
+         <button data-cancel="${comm.id}">자진 취소 (위약금 ${Math.round(comm.fee * C2.selfCancelPenaltyRate)})</button>`;
+    const extend = (comm.grade === "vip" || comm.grade === "urgent") && comm.deadlineDay != null
+      ? `<button data-extend="${comm.id}">광고 보고 기한 +1일</button>` : "";
+    return `<div class="card lobby-comm">
+      <p style="margin:0">${comm.status === "offered" ? '<span class="lobby-new">NEW</span> ' : ""}${LobbyGradeBadge(comm.grade)} <b>${esc(LobbyCommissionTitle(comm))}</b></p>
+      <p class="mut" style="margin:4px 0">의뢰인 ${esc(comm.client)} · 승소 수임료 ${feeShown} · ${LobbyDeadlineText(comm)}
+        · 필수 준비 ${esc(prep.label)}(${esc(prep.docGrade)})
+        ${file ? " · 파일 " + (file.status === "done" ? "준비 완료" : file.status === "working" ? "진행 중 " + file.turnsLeft + "턴" : "대기") : ""}</p>
+      <p class="mut" style="margin:0">기한 경과 자동 취소 위약금 ${Math.round(comm.fee * C2.autoCancelPenaltyRate)} · 자진 취소 ${Math.round(comm.fee * C2.selfCancelPenaltyRate)}</p>
+      <div class="actions">${actions}${extend}</div></div>`;
+}
+
 /* --- S3 의뢰함 --- */
 function LobbyInboxHtml(){
   const st = LobbyCaseState(); if (!st) return "";
@@ -5143,26 +5176,7 @@ function LobbyInboxHtml(){
       const db = b.deadlineDay == null ? Infinity : b.deadlineDay;
       return (da - db) || ((a.offeredDay || 0) - (b.offeredDay || 0)) || (seqOf(a) - seqOf(b));
     });
-  const commCard = comm => {
-    const C2 = C, prep = C2.prepTypes[comm.requiredPrep];
-    const feeShown = comm.bonusLocked || comm.status === "offered"
-      ? Math.round(comm.fee * (1 + C2.acceptBonusRate)) : comm.fee;
-    const file = lobbyCommissionFile(st, comm.id);
-    const actions = comm.status === "offered"
-      ? `<button class="primary" data-accept="${comm.id}">수락 (보너스 확정)</button>
-         <button data-cancel="${comm.id}">거절</button>`
-      : `<button class="primary" data-trial="${comm.id}">재판 시작 (집중력 1)</button>
-         <button data-cancel="${comm.id}">자진 취소 (위약금 ${Math.round(comm.fee * C2.selfCancelPenaltyRate)})</button>`;
-    const extend = (comm.grade === "vip" || comm.grade === "urgent") && comm.deadlineDay != null
-      ? `<button data-extend="${comm.id}">광고 보고 기한 +1일</button>` : "";
-    return `<div class="card lobby-comm">
-      <p style="margin:0">${comm.status === "offered" ? '<span class="lobby-new">NEW</span> ' : ""}${LobbyGradeBadge(comm.grade)} <b>${esc(LobbyCommissionTitle(comm))}</b></p>
-      <p class="mut" style="margin:4px 0">의뢰인 ${esc(comm.client)} · 승소 수임료 ${feeShown} · ${LobbyDeadlineText(comm)}
-        · 필수 준비 ${esc(prep.label)}(${esc(prep.docGrade)})
-        ${file ? " · 파일 " + (file.status === "done" ? "준비 완료" : file.status === "working" ? "진행 중 " + file.turnsLeft + "턴" : "대기") : ""}</p>
-      <p class="mut" style="margin:0">기한 경과 자동 취소 위약금 ${Math.round(comm.fee * C2.autoCancelPenaltyRate)} · 자진 취소 ${Math.round(comm.fee * C2.selfCancelPenaltyRate)}</p>
-      <div class="actions">${actions}${extend}</div></div>`;
-  };
+  const commCard = comm => LobbyCommissionCardHtml(st, comm);
   return `
     <div class="actions"><button data-goals="1">경영 목표</button></div>
     <div class="lobby-inbox-sec"><h2>상담 인카운터</h2><span class="mut">오늘 ${st.consults.length}건</span></div>
@@ -5173,8 +5187,8 @@ function LobbyInboxHtml(){
     </div>
     <div class="lobby-inbox-sec"><h2>새 의뢰</h2><span class="mut">${newComms.length}건 · 최신순</span></div>
     ${newComms.map(commCard).join("") || `<p class="mut">새 의뢰가 없습니다. 상담에서 의뢰를 받아보세요.</p>`}
-    <div class="lobby-inbox-sec"><h2>진행 중 의뢰</h2><span class="mut">${progComms.length}건 · 기한 임박 순</span></div>
-    ${progComms.map(commCard).join("") || `<p class="mut">진행 중인 의뢰가 없습니다. 새 의뢰를 수락해 보세요.</p>`}`;
+    ${progComms.length ? `<p class="mut">수락한 의뢰 ${progComms.length}건은 재판 탭의 진행 중 의뢰에서 시작할 수 있습니다.</p>
+    <div class="actions"><button data-case-sub="trial">재판 탭으로 이동</button></div>` : ""}`;
 }
 /* 의뢰함을 열면 새 의뢰 확인 처리 → 사건 탭 배지 카운트 제거. NEW 표시는 수락/거절 전까지 유지. */
 function LobbyMarkInboxSeen(){
@@ -5230,40 +5244,117 @@ function LobbyFilesHtml(){
     ${queueHtml}`;
 }
 
-/* --- S5 재판 모드 --- */
+/* --- S5 재판 탭: 진행 중 의뢰(압축 카드) + 모드 그리드. 설명은 ? 도움말 뒤로. --- */
+function LobbyAcceptedCardHtml(st, comm){
+  const C = lobbyCaseConst(), prep = C.prepTypes[comm.requiredPrep];
+  const file = lobbyCommissionFile(st, comm.id);
+  const prepState = !file ? "파일 없음"
+    : file.status === "done" ? (file.result === "great" ? "대성공 완료" : "준비 완료")
+    : file.status === "working" ? "준비 중 " + file.turnsLeft + "턴"
+    : file.status === "failed" ? "준비 실패" : "준비 대기";
+  const extend = (comm.grade === "vip" || comm.grade === "urgent") && comm.deadlineDay != null
+    ? `<button class="sub-btn" data-extend="${comm.id}">광고 기한 +1일</button>` : "";
+  return `<div class="card lobby-comm lobby-comm-compact">
+    <p style="margin:0">${LobbyGradeBadge(comm.grade)} <b>${esc(LobbyCommissionTitle(comm))}</b></p>
+    <p class="mut" style="margin:4px 0 0">${LobbyDeadlineText(comm)} · 필수 준비 ${esc(prep.label)} ${prepState}</p>
+    <div class="actions"><button class="primary" data-trial="${comm.id}">재판 시작 (집중력 1)</button>${extend}
+      <button class="sub-btn" data-cancel="${comm.id}">자진 취소</button></div></div>`;
+}
 function LobbyTrialHtml(){
   const st = LobbyCaseState(); if (!st) return "";
   const today = (typeof kstTodayStr === "function") ? kstTodayStr() : "";
   const dailyDone = (typeof loadDailyLog === "function") && !!loadDailyLog()[today];
   const weeklyDone = (typeof weeklyLogLoad === "function" && typeof weeklyKeyFor === "function")
     && !!weeklyLogLoad()["w" + weeklyKeyFor(today)];
-  const careerMap = (typeof CAREER_CHAPTERS !== "undefined") ? CAREER_CHAPTERS.map((ch, ci) => {
-    const unlocked = (typeof careerChapterUnlocked === "function") ? careerChapterUnlocked(ci) : ci === 0;
-    const cells = [];
-    for (let i = 0; i < 6; i++){
-      const r = (typeof career !== "undefined" && career.results) ? career.results[ci + "-" + i] : null;
-      cells.push(`<button data-career="${ci}-${i}" ${unlocked ? "" : "disabled"}>
-        ${i + 1}${r ? (r.won ? " 승" : " 패") : ""}</button>`);
-    }
-    return `<p style="margin:6px 0 2px"><b>${esc(ch.name)}</b> <span class="mut">${esc(ch.theme)}${unlocked ? "" : " · 이전 장 4승 시 해금"}</span></p>
-      <div class="lobby-career-row">${cells.join("")}</div>`;
-  }).join("") : "";
-  const recordHtml = (typeof CASES !== "undefined") ? CASES.map((c, i) =>
-    `<button data-record="${i}">#${c.no} ${esc(c.title)}</button>`).join("") : "";
+  const seqOf = comm => { const m = String(comm.id || "").match(/-(\d+)$/); return m ? +m[1] : 0; };
+  const progComms = st.commissions.filter(c => c.status === "accepted")
+    .sort((a, b) => {
+      const da = a.deadlineDay == null ? Infinity : a.deadlineDay;
+      const db = b.deadlineDay == null ? Infinity : b.deadlineDay;
+      return (da - db) || ((a.offeredDay || 0) - (b.offeredDay || 0)) || (seqOf(a) - seqOf(b));
+    });
+  const modes = [
+    ["daily", "☀", "데일리", dailyDone ? "오늘 완료" : "첫 시도 면제"],
+    ["weekly", "♛", "주간 챌린지", weeklyDone ? "이번 주 완료" : "첫 시도 면제"],
+    ["career", "▤", "커리어", "장·사건 선택"],
+    ["practice", "✎", "연습", "집중력 1"],
+    ["endless", "∞", "무한 항소심", (st.endlessStage || 0) + "단계"],
+    ["archive", "◷", "아카이브", "과거 데일리"],
+    ["record", "⚖", "기록 사건", "사건 선택"]
+  ];
   return `
-    <div class="card"><p style="margin:0"><b>데일리 재판</b> <span class="mut">${dailyDone ? "오늘 완료 — 재도전은 연습 기록 (집중력 1)" : "첫 시도 집중력 면제 · 스트릭 기록"}</span></p>
-      <div class="actions"><button class="primary" data-mode="daily">데일리 시작</button></div></div>
-    <div class="card"><p style="margin:0"><b>주간 챌린지</b> <span class="mut">${weeklyDone ? "이번 주 완료 — 재도전은 연습 기록 (집중력 1)" : "첫 시도 집중력 면제 · 승리 명성 +100"}</span></p>
-      <div class="actions"><button class="primary" data-mode="weekly">주간 시작</button></div></div>
-    <div class="card"><p style="margin:0"><b>커리어</b> <span class="mut">집중력 1 · 장 해금은 6건 중 4승</span></p>${careerMap}</div>
-    <div class="card"><p style="margin:0"><b>연습 / 무한 항소심</b> <span class="mut">집중력 1 · 항소심 현재 ${st.endlessStage || 0}단계</span></p>
-      <div class="actions"><button data-mode="practice">연습 재판</button>
-      <button data-mode="endless">무한 항소심</button></div></div>
-    <div class="card"><p style="margin:0"><b>아카이브</b> <span class="mut">과거 데일리 다시 풀기 · 집중력 1 · 연습 명성 +5</span></p>
+    <div class="lobby-inbox-sec"><h2>진행 중 의뢰</h2><span class="mut">${progComms.length}건 · 기한 임박 순</span></div>
+    ${progComms.map(comm => LobbyAcceptedCardHtml(st, comm)).join("") ||
+      `<p class="mut">진행 중인 의뢰가 없습니다. 의뢰함에서 새 의뢰를 수락해 보세요.</p>`}
+    <div class="lobby-inbox-sec"><h2>재판 모드</h2>
+      <button class="lobby-help-btn" data-trial-help="1" aria-label="재판 모드 도움말">?</button></div>
+    <div class="lobby-mode-grid">${modes.map(m =>
+      `<button class="lobby-mode-btn" data-mode-grid="${m[0]}"><span class="ic">${m[1]}</span>
+        <span><b>${m[2]}</b><small>${m[3]}</small></span></button>`).join("")}</div>`;
+}
+/* 모드 그리드: 즉시 시작 모드는 바로, 선택이 필요한 모드는 시트로 */
+function LobbyOpenModeSheet(kind){
+  const st = LobbyCaseState(); if (!st) return;
+  if (kind === "career"){
+    const careerMap = (typeof CAREER_CHAPTERS !== "undefined") ? CAREER_CHAPTERS.map((ch, ci) => {
+      const unlocked = (typeof careerChapterUnlocked === "function") ? careerChapterUnlocked(ci) : ci === 0;
+      const cells = [];
+      for (let i = 0; i < 6; i++){
+        const r = (typeof career !== "undefined" && career.results) ? career.results[ci + "-" + i] : null;
+        cells.push(`<button data-career="${ci}-${i}" ${unlocked ? "" : "disabled"}>
+          ${i + 1}${r ? (r.won ? " 승" : " 패") : ""}</button>`);
+      }
+      return `<p style="margin:6px 0 2px"><b>${esc(ch.name)}</b> <span class="mut">${esc(ch.theme)}${unlocked ? "" : " · 이전 장 4승 시 해금"}</span></p>
+        <div class="lobby-career-row">${cells.join("")}</div>`;
+    }).join("") : "";
+    LobbyCaseSheet(`<h2>커리어</h2><p class="mut">집중력 1 · 장 해금은 6건 중 4승</p>${careerMap}
+      <div class="actions"><button data-sheet-close="1">닫기</button></div>`, wrap => {
+      wrap.querySelectorAll("[data-career]").forEach(btn => {
+        btn.onclick = () => { LobbyCaseCloseSheet(); LobbyLaunchMode("career", btn.dataset.career); };
+      });
+      wrap.querySelector("[data-sheet-close]").onclick = LobbyCaseCloseSheet;
+    });
+    return;
+  }
+  if (kind === "archive"){
+    LobbyCaseSheet(`<h2>아카이브</h2><p class="mut">과거 데일리 다시 풀기 · 집중력 1 · 연습 명성 +5</p>
       <div class="actions"><input type="date" id="lobbyArchiveDate" class="lobby-date">
-      <button data-mode="archive">아카이브 시작</button></div></div>
-    <div class="card"><p style="margin:0"><b>기록 사건</b> <span class="mut">집중력 1 · 연습 명성 +5</span></p>
-      <div class="actions lobby-record-row">${recordHtml}</div></div>`;
+      <button class="primary" data-archive-go="1">아카이브 시작</button></div>
+      <div class="actions"><button data-sheet-close="1">닫기</button></div>`, wrap => {
+      wrap.querySelector("[data-archive-go]").onclick = () => {
+        LobbyLaunchMode("archive"); LobbyCaseCloseSheet();
+      };
+      wrap.querySelector("[data-sheet-close]").onclick = LobbyCaseCloseSheet;
+    });
+    return;
+  }
+  if (kind === "record"){
+    const recordHtml = (typeof CASES !== "undefined") ? CASES.map((c, i) =>
+      `<button data-record="${i}">#${c.no} ${esc(c.title)}</button>`).join("") : "";
+    LobbyCaseSheet(`<h2>기록 사건</h2><p class="mut">집중력 1 · 연습 명성 +5</p>
+      <div class="actions lobby-record-row">${recordHtml}</div>
+      <div class="actions"><button data-sheet-close="1">닫기</button></div>`, wrap => {
+      wrap.querySelectorAll("[data-record]").forEach(btn => {
+        btn.onclick = () => { LobbyCaseCloseSheet(); LobbyLaunchMode("record", btn.dataset.record); };
+      });
+      wrap.querySelector("[data-sheet-close]").onclick = LobbyCaseCloseSheet;
+    });
+    return;
+  }
+  LobbyLaunchMode(kind);
+}
+function LobbyTrialHelpSheet(){
+  LobbyCaseSheet(`<h2>재판 모드 안내</h2>
+    <p><b>진행 중 의뢰</b> — 수락한 의뢰입니다. 필수 준비를 마치고 시작하면 준비 보너스를 쓸 수 있습니다. 기한이 지나면 자동 취소와 위약금이 있습니다.</p>
+    <p><b>데일리</b> — 매일 같은 사건, 첫 시도만 집중력 면제·스트릭 기록. 재도전은 연습 기록(집중력 1).</p>
+    <p><b>주간 챌린지</b> — 첫 시도 집중력 면제, 승리 명성 +100. 재도전은 연습 기록(집중력 1).</p>
+    <p><b>커리어</b> — 집중력 1, 장 해금은 6건 중 4승.</p>
+    <p><b>연습 / 무한 항소심</b> — 집중력 1, 절차적 생성 사건.</p>
+    <p><b>아카이브</b> — 과거 데일리 다시 풀기, 집중력 1, 연습 명성 +5.</p>
+    <p><b>기록 사건</b> — 집중력 1, 연습 명성 +5.</p>
+    <div class="actions"><button data-sheet-close="1">닫기</button></div>`, wrap => {
+    wrap.querySelector("[data-sheet-close]").onclick = LobbyCaseCloseSheet;
+  });
 }
 
 function LobbyCasesHtml(sub){
@@ -5654,7 +5745,8 @@ function LobbyBindCases(sub){
   on("[data-accept]", el => {
     const r = lobbyAcceptCommission(st, el.dataset.accept);
     if (r.ok){ if (typeof LobbyOnboardAdvance === "function") LobbyOnboardAdvance("commissionAccepted");
-      LobbyCaseToast("의뢰를 수락했습니다. 준비 파일이 적재됐습니다."); LobbyCaseRerender(); return; }
+      lobbyCaseSub = "trial";
+      LobbyCaseToast("의뢰를 수락했습니다. 준비 파일이 적재됐고, 재판 탭으로 이동합니다."); LobbyCaseRerender(); return; }
     if (r.reason === "file-full"){
       const rows = st.prepFiles.filter(f => f.status !== "working").map(f => {
         const comm = st.commissions.find(c => c.id === f.commissionId);
@@ -5668,7 +5760,8 @@ function LobbyBindCases(sub){
           btn.onclick = () => {
             const r2 = lobbyAcceptCommission(st, el.dataset.accept, btn.dataset.replace);
             LobbyCaseCloseSheet();
-            LobbyCaseToast(r2.ok ? "의뢰를 수락했습니다." : "수락할 수 없습니다: " + r2.reason);
+            if (r2.ok) lobbyCaseSub = "trial";
+            LobbyCaseToast(r2.ok ? "의뢰를 수락했습니다. 재판 탭으로 이동합니다." : "수락할 수 없습니다: " + r2.reason);
             LobbyCaseRerender();
           };
         });
@@ -5747,6 +5840,8 @@ function LobbyBindCases(sub){
   on("[data-queue-down]", el => queueAct(el, (s, id, i) => lobbyQueueMove(s, id, i, 1)));
   on("[data-queue-cancel]", el => queueAct(el, lobbyQueueCancel));
   on("[data-mode]", el => LobbyLaunchMode(el.dataset.mode));
+  on("[data-mode-grid]", el => LobbyOpenModeSheet(el.dataset.modeGrid));
+  on("[data-trial-help]", () => LobbyTrialHelpSheet());
   on("[data-career]", el => LobbyLaunchMode("career", el.dataset.career));
   on("[data-record]", el => LobbyLaunchMode("record", el.dataset.record));
 }
